@@ -1,0 +1,7 @@
+# Whitespace / formatting-only commits. GitHub skips these in blame automatically.
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# chore: normalize line endings with .gitattributes
+134ad5a1b2481394c76b25cb87abacd8b15ec4a7
+# style: reformat all Java sources (prettier-java, 120 columns)
+88d12b7196898c080e61e9f85ef5251e1e4c7109
