@@ -118,8 +118,8 @@ gradlew test
 # Development Setup
 
 ``` bash
-git clone https://github.com/your-repository/spectrobes-reforged.git
-cd spectrobes-reforged
+git clone https://github.com/jvprz/SpectrobesReforged.git
+cd SpectrobesReforged
 gradlew genIntellijRuns
 ```
 
@@ -130,7 +130,7 @@ configuration.
 
 # Roadmap
 
-## Alpha
+## Alpha (complete)
 
 -   [x] Fossil system
 -   [x] Prizmod
@@ -138,10 +138,10 @@ configuration.
 -   [x] Krawls
 -   [x] Spectrobe revival
 -   [x] Incubator
+
+## Beta (current: 0.7.x)
+
 -   [ ] Evolution
-
-## Beta
-
 -   [ ] Combat
 -   [ ] World structures
 -   [ ] Multiplayer polish
@@ -156,7 +156,7 @@ configuration.
 
 # License
 
-MIT License.
+MIT License. See [LICENSE](LICENSE).
 
 ------------------------------------------------------------------------
 
