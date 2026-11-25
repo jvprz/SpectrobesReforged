@@ -113,6 +113,12 @@ Run all tests with:
 gradlew test
 ```
 
+In-game GameTests (excluded from the released jar) run with:
+
+``` bash
+gradlew runGameTestServer
+```
+
 ------------------------------------------------------------------------
 
 # Development Setup

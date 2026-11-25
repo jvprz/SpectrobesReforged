@@ -135,6 +135,16 @@ tasks.named('test', Test).configure {
     systemProperty 'spectrobes.tests.curios', providers.gradleProperty('withCurios').getOrElse('true')
 }
 
+// GameTests and their test structures are only used by the development runs (runClient,
+// runServer, runGameTestServer), which load classes straight from the source set.
+// Keep them out of the jar that players install.
+tasks.named('jar', Jar).configure {
+    exclude 'com/jvprz/spectrobesreforged/common/gametest/**'
+    exclude 'com/jvprz/spectrobesreforged/common/compat/curios/CuriosEquipmentTests*'
+    exclude 'data/spectrobesreforged/structure/raid_arena.nbt'
+    exclude 'data/spectrobesreforged/structure/server_smoke.nbt'
+}
+
 // This block of code expands all declared replace properties in the specified resource targets.
 // A missing property will result in an error. Properties are expanded using ${} Groovy notation.
 // When "copyIdeResources" is enabled, this will also run before the game launches in IDE environments.
