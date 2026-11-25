@@ -2,19 +2,28 @@ package com.jvprz.spectrobesreforged.common.feature.prizmod.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.UUIDUtil;
 import java.util.*;
+import net.minecraft.core.UUIDUtil;
 
 /** Storage coordinates belong to collection IDs, independently of the dense save list. */
 public final class PrizmodLayout {
+
     public static final int PAGE_SIZE = 30;
     public static final int MAX_PAGES = 547;
     public static final int MAX_NAME = 24;
-    public static final Codec<PrizmodLayout> CODEC = RecordCodecBuilder.create(i -> i.group(
-            Codec.STRING.listOf().fieldOf("pages").forGetter(PrizmodLayout::pages),
-            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).fieldOf("positions").forGetter(PrizmodLayout::positions),
-            UUIDUtil.STRING_CODEC.listOf().fieldOf("favorites").forGetter(l -> List.copyOf(l.favorites))
-    ).apply(i, PrizmodLayout::new));
+    public static final Codec<PrizmodLayout> CODEC = RecordCodecBuilder.create(i ->
+        i
+            .group(
+                Codec.STRING.listOf().fieldOf("pages").forGetter(PrizmodLayout::pages),
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
+                    .fieldOf("positions")
+                    .forGetter(PrizmodLayout::positions),
+                UUIDUtil.STRING_CODEC.listOf()
+                    .fieldOf("favorites")
+                    .forGetter(l -> List.copyOf(l.favorites))
+            )
+            .apply(i, PrizmodLayout::new)
+    );
 
     private final List<String> pages = new ArrayList<>();
     private final Map<UUID, Integer> positions = new LinkedHashMap<>();
@@ -37,15 +46,28 @@ public final class PrizmodLayout {
         this.favorites.addAll(favorites);
     }
 
-    public PrizmodLayout copy() { return new PrizmodLayout(pages, positions, List.copyOf(favorites)); }
+    public PrizmodLayout copy() {
+        return new PrizmodLayout(pages, positions, List.copyOf(favorites));
+    }
 
-    public List<String> pages() { return List.copyOf(pages); }
-    public Map<UUID, Integer> positions() { return Collections.unmodifiableMap(positions); }
-    public Set<UUID> favorites() { return Collections.unmodifiableSet(favorites); }
+    public List<String> pages() {
+        return List.copyOf(pages);
+    }
+
+    public Map<UUID, Integer> positions() {
+        return Collections.unmodifiableMap(positions);
+    }
+
+    public Set<UUID> favorites() {
+        return Collections.unmodifiableSet(favorites);
+    }
 
     private static String cleanName(String name) {
         String clean = net.minecraft.util.StringUtil.filterText(name).strip();
-        return clean.substring(0, clean.offsetByCodePoints(0, Math.min(MAX_NAME, clean.codePointCount(0, clean.length()))));
+        return clean.substring(
+            0,
+            clean.offsetByCodePoints(0, Math.min(MAX_NAME, clean.codePointCount(0, clean.length())))
+        );
     }
 
     public void synchronize(List<SpectrobeEntry> box) {
@@ -67,7 +89,7 @@ public final class PrizmodLayout {
 
     void replaceOccupant(UUID oldId, UUID newId, int slot) {
         positions.remove(oldId);
-        positions.put(newId,slot);
+        positions.put(newId, slot);
     }
 
     public boolean create() {
@@ -83,7 +105,14 @@ public final class PrizmodLayout {
     }
 
     public boolean delete(int page) {
-        if (pages.size() == 1 || !validPage(page) || positions.values().stream().anyMatch(i -> i / PAGE_SIZE == page)) return false;
+        if (
+            pages.size() == 1 ||
+            !validPage(page) ||
+            positions
+                .values()
+                .stream()
+                .anyMatch(i -> i / PAGE_SIZE == page)
+        ) return false;
         pages.remove(page);
         positions.replaceAll((id, slot) -> slot / PAGE_SIZE > page ? slot - PAGE_SIZE : slot);
         return true;
@@ -94,8 +123,11 @@ public final class PrizmodLayout {
         Collections.swap(pages, from, to);
         positions.replaceAll((id, slot) -> {
             int page = slot / PAGE_SIZE;
-            return page == from ? to * PAGE_SIZE + slot % PAGE_SIZE
-                    : page == to ? from * PAGE_SIZE + slot % PAGE_SIZE : slot;
+            return page == from
+                ? to * PAGE_SIZE + (slot % PAGE_SIZE)
+                : page == to
+                  ? from * PAGE_SIZE + (slot % PAGE_SIZE)
+                  : slot;
         });
         return true;
     }
@@ -104,14 +136,21 @@ public final class PrizmodLayout {
         if (!favorites.remove(id)) favorites.add(id);
     }
 
-    private boolean validPage(int page) { return page >= 0 && page < pages.size(); }
+    private boolean validPage(int page) {
+        return page >= 0 && page < pages.size();
+    }
 
     public boolean move(List<UUID> moving, int target, UUID expectedTarget) {
         if (target < 0 || !validPage(target / PAGE_SIZE) || moving.isEmpty() || moving.size() > PAGE_SIZE) return false;
         var unique = new LinkedHashSet<>(moving);
         if (unique.size() != moving.size() || !positions.keySet().containsAll(unique)) return false;
-        UUID occupant = positions.entrySet().stream().filter(e -> e.getValue() == target)
-                .map(Map.Entry::getKey).findFirst().orElse(null);
+        UUID occupant = positions
+            .entrySet()
+            .stream()
+            .filter(e -> e.getValue() == target)
+            .map(Map.Entry::getKey)
+            .findFirst()
+            .orElse(null);
         if (!Objects.equals(occupant, expectedTarget)) return false;
         if (moving.size() == 1) {
             UUID id = moving.getFirst();
@@ -122,25 +161,33 @@ public final class PrizmodLayout {
         }
 
         var blocked = new BitSet();
-        positions.forEach((id, slot) -> { if (!unique.contains(id)) blocked.set(slot); });
+        positions.forEach((id, slot) -> {
+            if (!unique.contains(id)) blocked.set(slot);
+        });
         if (blocked.get(target)) return false;
-        int start = target / PAGE_SIZE * PAGE_SIZE;
+        int start = (target / PAGE_SIZE) * PAGE_SIZE;
         var destinations = new ArrayList<Integer>();
         for (int offset = 0; offset < PAGE_SIZE && destinations.size() < moving.size(); offset++) {
-            int slot = start + (target - start + offset) % PAGE_SIZE;
+            int slot = start + ((target - start + offset) % PAGE_SIZE);
             if (!blocked.get(slot)) destinations.add(slot);
         }
         if (destinations.size() != moving.size()) return false;
         for (int i = 0; i < moving.size(); i++) positions.put(moving.get(i), destinations.get(i));
         return true;
     }
+
     @Override
     public boolean equals(Object other) {
-        return other instanceof PrizmodLayout layout && pages.equals(layout.pages)
-                && positions.equals(layout.positions) && favorites.equals(layout.favorites);
+        return (
+            other instanceof PrizmodLayout layout &&
+            pages.equals(layout.pages) &&
+            positions.equals(layout.positions) &&
+            favorites.equals(layout.favorites)
+        );
     }
 
     @Override
-    public int hashCode() { return Objects.hash(pages, positions, favorites); }
-
+    public int hashCode() {
+        return Objects.hash(pages, positions, favorites);
+    }
 }

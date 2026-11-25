@@ -21,6 +21,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * linked when a packet arrives, so client-only classes are never loaded on a dedicated server.
  */
 public final class ModNetwork {
+
     /** Bump whenever any payload's wire format changes. */
     private static final String PROTOCOL_VERSION = "18";
 
@@ -30,12 +31,15 @@ public final class ModNetwork {
         final PayloadRegistrar registrar = event.registrar(SpectrobesReforged.MODID).versioned(PROTOCOL_VERSION);
 
         // Server -> client
-        toClient(registrar, S2CExcavationCoop.TYPE, S2CExcavationCoop.STREAM_CODEC,
-                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet));
-        toClient(registrar, S2CGameData.TYPE, S2CGameData.STREAM_CODEC,
-                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet));
-        toClient(registrar, S2CPrizmodSnapshot.TYPE, S2CPrizmodSnapshot.STREAM_CODEC,
-                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(packet));
+        toClient(registrar, S2CExcavationCoop.TYPE, S2CExcavationCoop.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet)
+        );
+        toClient(registrar, S2CGameData.TYPE, S2CGameData.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet)
+        );
+        toClient(registrar, S2CPrizmodSnapshot.TYPE, S2CPrizmodSnapshot.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(packet)
+        );
 
         // Client -> server
         toServer(registrar, C2SExcavationCursor.TYPE, C2SExcavationCursor.STREAM_CODEC, C2SExcavationCursor::handle);
@@ -44,23 +48,29 @@ public final class ModNetwork {
         toServer(registrar, C2SFeedSpectrobe.TYPE, C2SFeedSpectrobe.STREAM_CODEC, C2SFeedSpectrobe::handle);
         toServer(registrar, C2SOrganizePrizmod.TYPE, C2SOrganizePrizmod.STREAM_CODEC, C2SOrganizePrizmod::handle);
         toServer(registrar, C2SMoveSpectrobe.TYPE, C2SMoveSpectrobe.STREAM_CODEC, C2SMoveSpectrobe::handle);
-        toServer(registrar, C2STriggerSpectrobeRangeScan.TYPE, C2STriggerSpectrobeRangeScan.STREAM_CODEC,
-                C2STriggerSpectrobeRangeScan::handle);
+        toServer(
+            registrar,
+            C2STriggerSpectrobeRangeScan.TYPE,
+            C2STriggerSpectrobeRangeScan.STREAM_CODEC,
+            C2STriggerSpectrobeRangeScan::handle
+        );
     }
 
     private static <T extends CustomPacketPayload> void toClient(
-            PayloadRegistrar registrar,
-            CustomPacketPayload.Type<T> type,
-            StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
-            Consumer<T> handler) {
+        PayloadRegistrar registrar,
+        CustomPacketPayload.Type<T> type,
+        StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+        Consumer<T> handler
+    ) {
         registrar.playToClient(type, codec, (packet, context) -> context.enqueueWork(() -> handler.accept(packet)));
     }
 
     private static <T extends CustomPacketPayload> void toServer(
-            PayloadRegistrar registrar,
-            CustomPacketPayload.Type<T> type,
-            StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
-            BiConsumer<T, ServerPlayer> handler) {
+        PayloadRegistrar registrar,
+        CustomPacketPayload.Type<T> type,
+        StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+        BiConsumer<T, ServerPlayer> handler
+    ) {
         registrar.playToServer(type, codec, (packet, context) -> {
             if (context.player() instanceof ServerPlayer player) {
                 handler.accept(packet, player);

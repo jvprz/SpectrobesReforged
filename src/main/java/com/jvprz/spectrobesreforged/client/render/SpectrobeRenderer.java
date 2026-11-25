@@ -1,7 +1,7 @@
 package com.jvprz.spectrobesreforged.client.render;
 
-import com.jvprz.spectrobesreforged.client.model.SpectrobeModel;
 import com.jvprz.spectrobesreforged.client.model.PrizmodSpectrobeModel;
+import com.jvprz.spectrobesreforged.client.model.SpectrobeModel;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -29,12 +29,12 @@ public class SpectrobeRenderer extends GeoEntityRenderer<SpectrobeEntity> {
 
     @Override
     public void render(
-            SpectrobeEntity entity,
-            float entityYaw,
-            float partialTicks,
-            PoseStack poseStack,
-            MultiBufferSource bufferSource,
-            int packedLight
+        SpectrobeEntity entity,
+        float entityYaw,
+        float partialTicks,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight
     ) {
         if (!previewOnly && entity.isPrizmodPreview()) {
             if (previewRenderer == null || lastPreviewId != entity.getId()) {
@@ -50,7 +50,7 @@ public class SpectrobeRenderer extends GeoEntityRenderer<SpectrobeEntity> {
         try {
             super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
         } finally {
-            ((SpectrobeModel)getGeoModel()).restoreAnimatedHead();
+            ((SpectrobeModel) getGeoModel()).restoreAnimatedHead();
         }
     }
 }

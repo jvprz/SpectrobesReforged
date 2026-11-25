@@ -1,9 +1,9 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
-import com.jvprz.spectrobesreforged.common.feature.krawl.factory.KrawlFactory;
 import com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
+import com.jvprz.spectrobesreforged.common.feature.krawl.factory.KrawlFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -36,11 +36,11 @@ public class KrawlSpawnEggItem extends Item {
         KrawlEntity entity = KrawlFactory.create(level, definition);
 
         entity.moveTo(
-                pos.getX() + 0.5D,
-                pos.getY(),
-                pos.getZ() + 0.5D,
-                context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F,
-                0.0F
+            pos.getX() + 0.5D,
+            pos.getY(),
+            pos.getZ() + 0.5D,
+            context.getPlayer() != null ? context.getPlayer().getYRot() : 0.0F,
+            0.0F
         );
 
         level.addFreshEntity(entity);

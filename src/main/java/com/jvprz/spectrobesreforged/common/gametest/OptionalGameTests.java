@@ -6,10 +6,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
-@EventBusSubscriber(modid=SpectrobesReforged.MODID)
+@EventBusSubscriber(modid = SpectrobesReforged.MODID)
 public final class OptionalGameTests {
+
     private OptionalGameTests() {}
-    @SubscribeEvent public static void register(RegisterGameTestsEvent event){
-        if(OptionalEquipment.hasCurios())event.register(com.jvprz.spectrobesreforged.common.compat.curios.CuriosEquipmentTests.class);
+
+    @SubscribeEvent
+    public static void register(RegisterGameTestsEvent event) {
+        if (OptionalEquipment.hasCurios()) event.register(
+            com.jvprz.spectrobesreforged.common.compat.curios.CuriosEquipmentTests.class
+        );
     }
 }

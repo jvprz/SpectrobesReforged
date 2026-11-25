@@ -10,10 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-@EventBusSubscriber(
-        modid = SpectrobesReforged.MODID,
-        value = Dist.CLIENT
-)
+@EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT)
 public final class ClientInputEvents {
 
     private ClientInputEvents() {}
@@ -24,10 +21,10 @@ public final class ClientInputEvents {
         if (mc.player == null) return;
 
         while (ModKeybinds.RANGE_SCAN.consumeClick()) {
-            if(mc.screen==null)PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan());
+            if (mc.screen == null) PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan());
         }
         while (ModKeybinds.OPEN_PRIZMOD.consumeClick()) {
-            if(mc.screen!=null)continue;
+            if (mc.screen != null) continue;
             if (com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasCurios()) {
                 com.jvprz.spectrobesreforged.client.compat.CuriosKeys.consumeSharedShortcut(ModKeybinds.OPEN_PRIZMOD);
             }

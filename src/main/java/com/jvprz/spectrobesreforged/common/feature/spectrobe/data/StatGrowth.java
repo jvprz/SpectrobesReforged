@@ -12,11 +12,19 @@ public final class StatGrowth {
         this.increment = increment;
     }
 
-    public int base() { return base; }
-    public int max() { return max; }
-    public int increment() { return increment; }
+    public int base() {
+        return base;
+    }
+
+    public int max() {
+        return max;
+    }
+
+    public int increment() {
+        return increment;
+    }
 
     public static StatGrowth zero() {
-        return new StatGrowth(0,0,0);
+        return new StatGrowth(0, 0, 0);
     }
 }

@@ -18,14 +18,19 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 @EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT)
 public final class ExcavationMusic {
+
     private static Track track;
 
     private ExcavationMusic() {}
 
     private static boolean shouldPlay(Minecraft client) {
-        return client.level != null && client.screen instanceof ExcavationScreen
-                && ClientConfig.volume() > 0 && client.options.getSoundSourceVolume(SoundSource.MUSIC) > 0
-                && client.options.getSoundSourceVolume(SoundSource.MASTER) > 0;
+        return (
+            client.level != null &&
+            client.screen instanceof ExcavationScreen &&
+            ClientConfig.volume() > 0 &&
+            client.options.getSoundSourceVolume(SoundSource.MUSIC) > 0 &&
+            client.options.getSoundSourceVolume(SoundSource.MASTER) > 0
+        );
     }
 
     @SubscribeEvent
@@ -53,6 +58,7 @@ public final class ExcavationMusic {
     }
 
     static final class Track extends AbstractTickableSoundInstance {
+
         Track() {
             super(ModSounds.EXCAVATION_MUSIC.get(), SoundSource.MUSIC, RandomSource.create());
             relative = true;

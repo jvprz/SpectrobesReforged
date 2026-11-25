@@ -4,5 +4,5 @@ public enum MineralTier {
     C,
     B,
     A,
-    A_PLUS
+    A_PLUS,
 }

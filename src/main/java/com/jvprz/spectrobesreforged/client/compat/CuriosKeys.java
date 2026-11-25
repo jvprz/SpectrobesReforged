@@ -5,7 +5,9 @@ import top.theillusivec4.curios.client.KeyRegistry;
 
 /** Referenced only after the optional-mod check on the physical client. */
 public final class CuriosKeys {
+
     private CuriosKeys() {}
+
     public static void consumeSharedShortcut(KeyMapping prizmodKey) {
         var equipmentKey = KeyRegistry.openCurios;
         if (!equipmentKey.getKey().equals(prizmodKey.getKey())) return;

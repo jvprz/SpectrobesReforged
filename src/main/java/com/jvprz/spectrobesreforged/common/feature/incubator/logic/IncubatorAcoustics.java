@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.common.feature.incubator.logic;
 
 /** Pure sound rules for the incubator: vibration strength, frequency clamping and color bands. */
 public final class IncubatorAcoustics {
+
     /** Highest frequency the incubator meter can show. */
     public static final int MAX_FREQUENCY = 16;
 
@@ -19,7 +20,7 @@ public final class IncubatorAcoustics {
         if (vanillaFrequency <= 0 || distance > radius) {
             return 0;
         }
-        int baseFrequency = (int) Math.ceil(vanillaFrequency * 16.0 / 15.0);
+        int baseFrequency = (int) Math.ceil((vanillaFrequency * 16.0) / 15.0);
         double distanceFactor = Math.sqrt(Math.max(0.0, Math.min(1.0, 1.0 - distance / radius)));
         int finalFrequency = (int) Math.round(baseFrequency * distanceFactor);
         return Math.max(finalFrequency, 1);

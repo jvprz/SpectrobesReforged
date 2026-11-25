@@ -8,6 +8,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Particle effects of the incubator: awakening notes and the final transfer to the player. */
 public final class IncubatorEffects {
+
     private IncubatorEffects() {}
 
     /**
@@ -46,11 +47,31 @@ public final class IncubatorEffects {
     }
 
     public static void transferPacket(ServerLevel level, Vec3 position) {
-        level.sendParticles(ModParticles.SPECTROBE_TRANSFER.get(), position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(
+            ModParticles.SPECTROBE_TRANSFER.get(),
+            position.x,
+            position.y,
+            position.z,
+            1,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+        );
     }
 
     public static void transferLaunch(ServerLevel level, Vec3 start) {
-        level.sendParticles(ModParticles.SPECTROBE_TRANSFER.get(), start.x, start.y, start.z, 4, 0.14, 0.12, 0.14, 0.01);
+        level.sendParticles(
+            ModParticles.SPECTROBE_TRANSFER.get(),
+            start.x,
+            start.y,
+            start.z,
+            4,
+            0.14,
+            0.12,
+            0.14,
+            0.01
+        );
     }
 
     public static void transferArrival(ServerLevel level, Vec3 end) {

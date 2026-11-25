@@ -6,17 +6,15 @@ import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-
-import java.util.UUID;
 
 public final class SpectrobeDamageEvents {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingIncomingDamageEvent event) {
-
         if (!(event.getEntity() instanceof SpectrobeEntity spectrobe)) return;
         if (spectrobe.getStage() == com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD) {
             event.setCanceled(true);

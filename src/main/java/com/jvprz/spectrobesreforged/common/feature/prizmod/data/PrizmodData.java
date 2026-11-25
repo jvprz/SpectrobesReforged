@@ -2,7 +2,6 @@ package com.jvprz.spectrobesreforged.common.feature.prizmod.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import java.util.*;
 
 public class PrizmodData {
@@ -13,18 +12,24 @@ public class PrizmodData {
     private PrizmodLayout layout = new PrizmodLayout();
 
     public record TeamSlot(int slot, SpectrobeEntry entry) {
-        public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                Codec.INT.fieldOf("slot").forGetter(TeamSlot::slot),
-                SpectrobeEntry.CODEC.fieldOf("entry").forGetter(TeamSlot::entry)
-        ).apply(inst, TeamSlot::new));
+        public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst ->
+            inst
+                .group(
+                    Codec.INT.fieldOf("slot").forGetter(TeamSlot::slot),
+                    SpectrobeEntry.CODEC.fieldOf("entry").forGetter(TeamSlot::entry)
+                )
+                .apply(inst, TeamSlot::new)
+        );
     }
 
-    public static final Codec<PrizmodData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            SpectrobeEntry.CODEC.listOf()
+    public static final Codec<PrizmodData> CODEC = RecordCodecBuilder.create(inst ->
+        inst
+            .group(
+                SpectrobeEntry.CODEC.listOf()
                     .optionalFieldOf("box", List.of())
                     .forGetter(d -> d.box),
 
-            TeamSlot.CODEC.listOf()
+                TeamSlot.CODEC.listOf()
                     .optionalFieldOf("team", List.of())
                     .forGetter(d -> {
                         List<TeamSlot> out = new ArrayList<>();
@@ -35,29 +40,29 @@ public class PrizmodData {
                         return out;
                     }),
 
-            SpectrobeEntry.CODEC.optionalFieldOf("babySlot")
-                    .forGetter(d -> Optional.ofNullable(d.babySlot)),
-            PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout()))
-    ).apply(inst, (boxList, teamSlots, babyOpt, savedLayout) -> {
+                SpectrobeEntry.CODEC.optionalFieldOf("babySlot").forGetter(d -> Optional.ofNullable(d.babySlot)),
+                PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout()))
+            )
+            .apply(inst, (boxList, teamSlots, babyOpt, savedLayout) -> {
+                PrizmodData d = new PrizmodData();
+                d.box.addAll(boxList);
+                d.layout = savedLayout.orElseGet(PrizmodLayout::new);
+                d.layout.synchronize(d.box);
 
-        PrizmodData d = new PrizmodData();
-        d.box.addAll(boxList);
-        d.layout = savedLayout.orElseGet(PrizmodLayout::new);
-        d.layout.synchronize(d.box);
+                d.team.clear();
+                d.team.addAll(Collections.nCopies(6, null));
 
-        d.team.clear();
-        d.team.addAll(Collections.nCopies(6, null));
+                for (TeamSlot ts : teamSlots) {
+                    int i = ts.slot();
+                    if (i >= 0 && i < 6) {
+                        d.team.set(i, ts.entry());
+                    }
+                }
 
-        for (TeamSlot ts : teamSlots) {
-            int i = ts.slot();
-            if (i >= 0 && i < 6) {
-                d.team.set(i, ts.entry());
-            }
-        }
-
-        d.babySlot = babyOpt.orElse(null);
-        return d;
-    }));
+                d.babySlot = babyOpt.orElse(null);
+                return d;
+            })
+    );
 
     public PrizmodLayout layout() {
         layout.synchronize(box);
@@ -71,7 +76,10 @@ public class PrizmodData {
     }
 
     public Optional<SpectrobeEntry> findInBox(UUID id) {
-        return box.stream().filter(e -> e.id().equals(id)).findFirst();
+        return box
+            .stream()
+            .filter(e -> e.id().equals(id))
+            .findFirst();
     }
 
     public void addToBox(SpectrobeEntry entry) {
@@ -102,8 +110,8 @@ public class PrizmodData {
         else box.add(index, entry);
     }
 
-    public boolean rearrangeBox(int from,int to) {
-        if(from<0||from>=box.size()||to<0||from==to)return false;
+    public boolean rearrangeBox(int from, int to) {
+        if (from < 0 || from >= box.size() || to < 0 || from == to) return false;
         var layout = layout();
         var moving = box.get(from).id();
         var displaced = box.get(Math.min(to, box.size() - 1)).id();
@@ -111,7 +119,7 @@ public class PrizmodData {
         if (to >= box.size()) {
             var entry = box.remove(from);
             box.add(entry);
-        } else Collections.swap(box,from,to);
+        } else Collections.swap(box, from, to);
         return true;
     }
 
@@ -201,8 +209,8 @@ public class PrizmodData {
         var entries = new java.util.ArrayList<SpectrobeEntry>(getBox());
         getTeamView().stream().filter(java.util.Objects::nonNull).forEach(entries::add);
         getBabySlot().ifPresent(entries::add);
-        for (var entry : entries) if (entry.isChild() && entry.hpCur() != entry.hp())
-            replaceEntry(entry.id(), entry.healFull());
+        for (var entry : entries)
+            if (entry.isChild() && entry.hpCur() != entry.hp()) replaceEntry(entry.id(), entry.healFull());
     }
 
     public boolean applyDamage(UUID spectrobeId, int dmg) {

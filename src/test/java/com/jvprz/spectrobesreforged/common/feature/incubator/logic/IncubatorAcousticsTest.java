@@ -1,19 +1,28 @@
 package com.jvprz.spectrobesreforged.common.feature.incubator.logic;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 class IncubatorAcousticsTest {
+
     @Test
     void vibrationsAreStretchedToSixteenAndWeakenWithDistance() {
         assertEquals(16, IncubatorAcoustics.vibrationFrequency(15, 0, 16));
-        assertEquals(0, IncubatorAcoustics.vibrationFrequency(0, 0, 16), "Events without a vanilla frequency are ignored");
+        assertEquals(
+            0,
+            IncubatorAcoustics.vibrationFrequency(0, 0, 16),
+            "Events without a vanilla frequency are ignored"
+        );
         assertEquals(0, IncubatorAcoustics.vibrationFrequency(15, 16.01, 16), "Out of range");
-        assertEquals(1, IncubatorAcoustics.vibrationFrequency(1, 15.99, 16), "Anything that reaches the incubator counts");
+        assertEquals(
+            1,
+            IncubatorAcoustics.vibrationFrequency(1, 15.99, 16),
+            "Anything that reaches the incubator counts"
+        );
         for (int vanilla = 1; vanilla <= 15; vanilla++) {
             int previous = Integer.MAX_VALUE;
             for (double distance = 0; distance <= 16; distance += 0.25) {
@@ -29,8 +38,11 @@ class IncubatorAcousticsTest {
     void vibrationFormulaMatchesThePreRefactorIncubator() {
         for (int vanilla = -1; vanilla <= 15; vanilla++) {
             for (double distance = 0; distance <= 17; distance += 0.125) {
-                assertEquals(original(vanilla, distance), IncubatorAcoustics.vibrationFrequency(vanilla, distance, 16),
-                        "vanilla=" + vanilla + " distance=" + distance);
+                assertEquals(
+                    original(vanilla, distance),
+                    IncubatorAcoustics.vibrationFrequency(vanilla, distance, 16),
+                    "vanilla=" + vanilla + " distance=" + distance
+                );
             }
         }
     }
@@ -38,7 +50,7 @@ class IncubatorAcousticsTest {
     /** Inline formula from the incubator's listener before it was extracted. */
     private static int original(int vanillaFrequency, double distance) {
         if (vanillaFrequency <= 0 || distance > 16) return 0;
-        int baseFrequency = (int) Math.ceil(vanillaFrequency * 16.0 / 15.0);
+        int baseFrequency = (int) Math.ceil((vanillaFrequency * 16.0) / 15.0);
         double distanceFactor = 1.0 - distance / 16;
         distanceFactor = Math.max(0.0, Math.min(1.0, distanceFactor));
         distanceFactor = Math.sqrt(distanceFactor);

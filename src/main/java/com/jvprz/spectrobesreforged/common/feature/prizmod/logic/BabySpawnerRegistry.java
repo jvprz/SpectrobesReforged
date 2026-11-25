@@ -1,14 +1,14 @@
 package com.jvprz.spectrobesreforged.common.feature.prizmod.logic;
 
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 public final class BabySpawnerRegistry {
+
     private BabySpawnerRegistry() {}
 
     @FunctionalInterface

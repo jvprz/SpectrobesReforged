@@ -4,5 +4,5 @@ public enum KrawlElement {
     CORONA,
     AURORA,
     FLASH,
-    DARK
+    DARK,
 }

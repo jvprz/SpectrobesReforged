@@ -9,31 +9,25 @@ public class KrawlModel extends GeoModel<KrawlEntity> {
 
     @Override
     public ResourceLocation getModelResource(KrawlEntity entity) {
-        String key = entity.getDefinition()==null?"blova":entity.getDefinition().key();
+        String key = entity.getDefinition() == null ? "blova" : entity.getDefinition().key();
 
-        return ResourceLocation.fromNamespaceAndPath(
-                SpectrobesReforged.MODID,
-                "geo/entity/krawl/" + key + ".geo.json"
-        );
+        return ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "geo/entity/krawl/" + key + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(KrawlEntity entity) {
-        String key = entity.getDefinition()==null?"blova":entity.getDefinition().key();
+        String key = entity.getDefinition() == null ? "blova" : entity.getDefinition().key();
 
-        return ResourceLocation.fromNamespaceAndPath(
-                SpectrobesReforged.MODID,
-                "textures/entity/krawl/" + key + ".png"
-        );
+        return ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/entity/krawl/" + key + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(KrawlEntity entity) {
         return ResourceLocation.fromNamespaceAndPath(
-                SpectrobesReforged.MODID,
-                "animations/entity/krawl/" +
-                        (entity.getDefinition()==null?"blova":entity.getDefinition().key()) +
-                        ".animation.json"
+            SpectrobesReforged.MODID,
+            "animations/entity/krawl/" +
+                (entity.getDefinition() == null ? "blova" : entity.getDefinition().key()) +
+                ".animation.json"
         );
     }
 }

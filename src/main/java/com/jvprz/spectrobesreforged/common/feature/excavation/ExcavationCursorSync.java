@@ -7,7 +7,9 @@ import java.util.UUID;
 
 /** Per-open-menu delivery state. A new viewer always receives the current cursors. */
 public final class ExcavationCursorSync {
+
     private record Delivery(int container, List<ExcavationCoop.Cursor> cursors) {}
+
     private final Map<UUID, Delivery> delivered = new HashMap<>();
 
     public boolean shouldSend(UUID player, int container, List<ExcavationCoop.Cursor> cursors) {
@@ -15,6 +17,11 @@ public final class ExcavationCursorSync {
         return !next.equals(delivered.put(player, next));
     }
 
-    public void forget(UUID player) { delivered.remove(player); }
-    public void clear() { delivered.clear(); }
+    public void forget(UUID player) {
+        delivered.remove(player);
+    }
+
+    public void clear() {
+        delivered.clear();
+    }
 }

@@ -12,10 +12,22 @@ import net.minecraft.world.item.ItemDisplayContext;
 
 /** Flat, stationary specimen inside the 12x12 recessed work area, like an item frame. */
 public final class ExcavationTableRenderer implements BlockEntityRenderer<ExcavationTableBlockEntity> {
+
     private final ItemRenderer items;
-    public ExcavationTableRenderer(BlockEntityRendererProvider.Context context) { items = context.getItemRenderer(); }
-    @Override public void render(ExcavationTableBlockEntity table, float partial, PoseStack pose,
-            MultiBufferSource buffers, int light, int overlay) {
+
+    public ExcavationTableRenderer(BlockEntityRendererProvider.Context context) {
+        items = context.getItemRenderer();
+    }
+
+    @Override
+    public void render(
+        ExcavationTableBlockEntity table,
+        float partial,
+        PoseStack pose,
+        MultiBufferSource buffers,
+        int light,
+        int overlay
+    ) {
         var stack = table.displayStack();
         if (stack.isEmpty() || table.getLevel() == null) return;
         pose.pushPose();
@@ -23,7 +35,10 @@ public final class ExcavationTableRenderer implements BlockEntityRenderer<Excava
         pose.mulPose(Axis.YP.rotationDegrees(-table.getBlockState().getValue(ExcavationTableBlock.FACING).toYRot()));
         pose.mulPose(Axis.XP.rotationDegrees(90));
         pose.scale(.68F, .68F, .68F);
-        int surfaceLight = net.minecraft.client.renderer.LevelRenderer.getLightColor(table.getLevel(), table.getBlockPos().above());
+        int surfaceLight = net.minecraft.client.renderer.LevelRenderer.getLightColor(
+            table.getLevel(),
+            table.getBlockPos().above()
+        );
         items.renderStatic(stack, ItemDisplayContext.FIXED, surfaceLight, overlay, pose, buffers, table.getLevel(), 0);
         pose.popPose();
     }

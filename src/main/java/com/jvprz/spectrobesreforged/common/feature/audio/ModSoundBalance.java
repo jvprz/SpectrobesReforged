@@ -2,9 +2,11 @@ package com.jvprz.spectrobesreforged.common.feature.audio;
 
 /** Relative mix gains applied locally before Minecraft's own category controls. */
 public final class ModSoundBalance {
+
     private ModSoundBalance() {}
+
     public static float gain(String event) {
-        return switch(event) {
+        return switch (event) {
             case "scanner_found" -> .24F;
             case "scanner_open" -> .60F;
             case "awakening_cue" -> .45F;

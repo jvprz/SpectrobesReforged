@@ -12,12 +12,12 @@ public final class SpectrobeStats {
     private final SupportStats support;
 
     public SpectrobeStats(
-            StatGrowth hp,
-            StatGrowth attack,
-            StatGrowth defense,
-            int moveSpeed,
-            int chargeSpeed,
-            SupportStats support
+        StatGrowth hp,
+        StatGrowth attack,
+        StatGrowth defense,
+        int moveSpeed,
+        int chargeSpeed,
+        SupportStats support
     ) {
         this.hp = hp != null ? hp : StatGrowth.zero();
         this.attack = attack != null ? attack : StatGrowth.zero();
@@ -27,23 +27,31 @@ public final class SpectrobeStats {
         this.support = support != null ? support : SupportStats.zero();
     }
 
-    public StatGrowth hp() { return hp; }
-    public StatGrowth attack() { return attack; }
-    public StatGrowth defense() { return defense; }
+    public StatGrowth hp() {
+        return hp;
+    }
 
-    public int moveSpeed() { return moveSpeed; }
-    public int chargeSpeed() { return chargeSpeed; }
+    public StatGrowth attack() {
+        return attack;
+    }
 
-    public SupportStats support() { return support; }
+    public StatGrowth defense() {
+        return defense;
+    }
+
+    public int moveSpeed() {
+        return moveSpeed;
+    }
+
+    public int chargeSpeed() {
+        return chargeSpeed;
+    }
+
+    public SupportStats support() {
+        return support;
+    }
 
     public static SpectrobeStats empty() {
-        return new SpectrobeStats(
-                StatGrowth.zero(),
-                StatGrowth.zero(),
-                StatGrowth.zero(),
-                0,
-                0,
-                SupportStats.zero()
-        );
+        return new SpectrobeStats(StatGrowth.zero(), StatGrowth.zero(), StatGrowth.zero(), 0, 0, SupportStats.zero());
     }
 }

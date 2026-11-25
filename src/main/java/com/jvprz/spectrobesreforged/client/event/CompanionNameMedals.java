@@ -9,10 +9,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 
-@EventBusSubscriber(modid=SpectrobesReforged.MODID,value=Dist.CLIENT)
+@EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT)
 public final class CompanionNameMedals {
+
     private CompanionNameMedals() {}
-    @SubscribeEvent public static void name(RenderNameTagEvent event) {
-        if(event.getEntity() instanceof SpectrobeEntity && !ClientConfig.nameMedals())event.setContent(MedalSprites.withoutMedals(event.getContent()));
+
+    @SubscribeEvent
+    public static void name(RenderNameTagEvent event) {
+        if (event.getEntity() instanceof SpectrobeEntity && !ClientConfig.nameMedals()) event.setContent(
+            MedalSprites.withoutMedals(event.getContent())
+        );
     }
 }

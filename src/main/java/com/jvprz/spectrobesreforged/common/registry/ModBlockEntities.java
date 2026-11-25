@@ -12,28 +12,25 @@ public final class ModBlockEntities {
 
     private ModBlockEntities() {}
 
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(
-                    Registries.BLOCK_ENTITY_TYPE,
-                    SpectrobesReforged.MODID
-            );
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(
+        Registries.BLOCK_ENTITY_TYPE,
+        SpectrobesReforged.MODID
+    );
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IncubatorBlockEntity>> INCUBATOR =
+        BLOCK_ENTITIES.register("incubator", () ->
+            BlockEntityType.Builder.of(IncubatorBlockEntity::new, ModBlocks.INCUBATOR.get()).build(null)
+        );
 
     public static final DeferredHolder<
-            BlockEntityType<?>,
-            BlockEntityType<IncubatorBlockEntity>
-            > INCUBATOR =
-            BLOCK_ENTITIES.register(
-                    "incubator",
-                    () -> BlockEntityType.Builder.of(
-                            IncubatorBlockEntity::new,
-                            ModBlocks.INCUBATOR.get()
-                    ).build(null)
-            );
-
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity>> EXCAVATION_TABLE =
-            BLOCK_ENTITIES.register("excavation_table", () -> BlockEntityType.Builder.of(
-                    com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity::new,
-                    ModBlocks.EXCAVATION_TABLE.get()).build(null));
+        BlockEntityType<?>,
+        BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity>
+    > EXCAVATION_TABLE = BLOCK_ENTITIES.register("excavation_table", () ->
+        BlockEntityType.Builder.of(
+            com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity::new,
+            ModBlocks.EXCAVATION_TABLE.get()
+        ).build(null)
+    );
 
     public static void register(IEventBus bus) {
         BLOCK_ENTITIES.register(bus);

@@ -20,32 +20,33 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            ItemBlockRenderTypes.setRenderLayer(
-                    ModBlocks.INCUBATOR.get(),
-                    RenderType.cutout()
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.INCUBATOR.get(), RenderType.cutout());
+            ModBlocks.ENVIRONMENTAL_ORES.values().forEach(block ->
+                ItemBlockRenderTypes.setRenderLayer(block.get(), RenderType.cutout())
             );
-            ModBlocks.ENVIRONMENTAL_ORES.values().forEach(block->ItemBlockRenderTypes.setRenderLayer(block.get(),RenderType.cutout()));
         });
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.VILLAGER,
-                com.jvprz.spectrobesreforged.client.render.ExcavatorVillagerRenderer::new);
-        event.registerBlockEntityRenderer(com.jvprz.spectrobesreforged.common.registry.ModBlockEntities.EXCAVATION_TABLE.get(), com.jvprz.spectrobesreforged.client.render.ExcavationTableRenderer::new);
+        event.registerEntityRenderer(
+            net.minecraft.world.entity.EntityType.VILLAGER,
+            com.jvprz.spectrobesreforged.client.render.ExcavatorVillagerRenderer::new
+        );
+        event.registerBlockEntityRenderer(
+            com.jvprz.spectrobesreforged.common.registry.ModBlockEntities.EXCAVATION_TABLE.get(),
+            com.jvprz.spectrobesreforged.client.render.ExcavationTableRenderer::new
+        );
         event.registerEntityRenderer(ModEntities.KRAWL_VORTEX.get(), KrawlVortexRenderer::new);
-        event.registerEntityRenderer(
-                ModEntities.SPECTROBE.get(),
-                SpectrobeRenderer::new
-        );
+        event.registerEntityRenderer(ModEntities.SPECTROBE.get(), SpectrobeRenderer::new);
 
-        event.registerEntityRenderer(
-                ModEntities.KRAWL.get(),
-                KrawlRenderer::new
-        );
+        event.registerEntityRenderer(ModEntities.KRAWL.get(), KrawlRenderer::new);
     }
 
     public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenus.EXCAVATION_MENU.get(), com.jvprz.spectrobesreforged.client.screen.ExcavationScreen::new);
+        event.register(
+            ModMenus.EXCAVATION_MENU.get(),
+            com.jvprz.spectrobesreforged.client.screen.ExcavationScreen::new
+        );
         event.register(ModMenus.PRIZMOD_MENU.get(), PrizmodScreen::new);
         event.register(ModMenus.INCUBATOR_MENU.get(), IncubatorScreen::new);
     }

@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** Turns an incubated fossil into the Prizmod record of a newly awakened Spectrobe. */
 public final class AwakenedSpectrobes {
+
     private static final String FOSSIL_SUFFIX = "_fossil";
 
     private AwakenedSpectrobes() {}
@@ -43,14 +44,27 @@ public final class AwakenedSpectrobes {
         int attack = species.stats().attack().base();
         int defense = species.stats().defense().base();
         SpectrobeEntry entry = new SpectrobeEntry(
-                UUID.randomUUID(), species.key(), color, species.initialStage().name(),
-                1, hp, hp, attack, defense, 0, 0, 0, 0);
+            UUID.randomUUID(),
+            species.key(),
+            color,
+            species.initialStage().name(),
+            1,
+            hp,
+            hp,
+            attack,
+            defense,
+            0,
+            0,
+            0,
+            0
+        );
 
         var excavation = RawFossilItem.data(fossil);
         entry = SpectrobeLevels.fromFossil(
-                entry,
-                excavation.contains("ExcavationIntegrity") ? excavation.getInt("ExcavationIntegrity") : -1,
-                excavation.getBoolean("ExcavationCrown"));
+            entry,
+            excavation.contains("ExcavationIntegrity") ? excavation.getInt("ExcavationIntegrity") : -1,
+            excavation.getBoolean("ExcavationCrown")
+        );
         if (excavation.getBoolean("ExcavationCooperative")) {
             entry = entry.withProgress(entry.progress().withCooperative());
         }
