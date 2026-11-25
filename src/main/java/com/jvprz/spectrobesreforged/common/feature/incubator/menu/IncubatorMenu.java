@@ -23,9 +23,17 @@ public class IncubatorMenu extends AbstractContainerMenu {
     private static final int HOTBAR_END = 37;
     public static final int START_BUTTON_ID = 0;
     public static final int STOP_BUTTON_ID = 1;
+    public static final int MICROPHONE_START_BUTTON_ID = 2;
+    public static final int MICROPHONE_LEVEL_BASE = 32;
 
     private final Container incubatorContainer;
     private final ContainerData data;
+    private final net.minecraft.world.inventory.DataSlot microphoneOwner=new net.minecraft.world.inventory.DataSlot() {
+        private int synced;
+        @Override public int get() { return synced; }
+        @Override public void set(int value) { synced=value; }
+    };
+    public boolean canUseMicrophone() { return microphoneOwner.get()!=0; }
 
 
     public IncubatorMenu(int id, Inventory inventory) {
@@ -51,15 +59,19 @@ public class IncubatorMenu extends AbstractContainerMenu {
         );
         checkContainerDataCount(data, 7);
 
+        this.viewerId=inventory.player.getUUID();
         this.incubatorContainer = incubatorContainer;
         this.data = data;
         this.addDataSlots(data);
+        this.addDataSlot(microphoneOwner);
+        if(incubatorContainer instanceof IncubatorBlockEntity incubator)
+            microphoneOwner.set(inventory.player.getUUID().equals(incubator.getAwakeningPlayerUuid())?1:0);
 
         this.addSlot(new Slot(
                 incubatorContainer,
                 0,
-                42,
-                55
+                100,
+                62
         ) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return !isAwakening()&&!isDelivering()&&stack.getItem() instanceof FossilItem;
@@ -84,6 +96,12 @@ public class IncubatorMenu extends AbstractContainerMenu {
         addPlayerHotbar(inventory);
     }
 
+    @Override public void broadcastChanges() {
+        if(incubatorContainer instanceof IncubatorBlockEntity incubator)
+            microphoneOwner.set(viewerId.equals(incubator.getAwakeningPlayerUuid())?1:0);
+        super.broadcastChanges();
+    }
+    private java.util.UUID viewerId;
     public boolean isAwakening() {
         return this.data.get(0) != 0;
     }
@@ -102,6 +120,7 @@ public class IncubatorMenu extends AbstractContainerMenu {
 
     public boolean isPowered(){return data.get(4)!=0;}
     public int getSignalSource(){return data.get(5);}
+    public int getDeliveredFossilId() { return Math.max(0, data.get(6) - 1); }
     public boolean isDelivering(){return data.get(6)!=0;}
     public boolean canStart() {
         ItemStack fossilStack = this.getSlot(0).getItem();
@@ -114,6 +133,10 @@ public class IncubatorMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
         if(!player.isAlive()||player.isSpectator()||!stillValid(player))return false;
+        if(buttonId>=MICROPHONE_LEVEL_BASE && buttonId<=MICROPHONE_LEVEL_BASE+16) {
+            return incubatorContainer instanceof IncubatorBlockEntity incubator
+                    &&incubator.receiveMicrophone(player,buttonId-MICROPHONE_LEVEL_BASE);
+        }
         if(buttonId==STOP_BUTTON_ID){
             if(incubatorContainer instanceof IncubatorBlockEntity incubator&&incubator.isAwakening()
                     &&incubator.getAwakeningProgress()<200&&player.getUUID().equals(incubator.getAwakeningPlayerUuid())){
@@ -121,7 +144,7 @@ public class IncubatorMenu extends AbstractContainerMenu {
             }
             return false;
         }
-        if (buttonId != START_BUTTON_ID) {
+        if (buttonId != START_BUTTON_ID && buttonId != MICROPHONE_START_BUTTON_ID) {
             return false;
         }
 
@@ -134,6 +157,7 @@ public class IncubatorMenu extends AbstractContainerMenu {
                 return false;
             }
 
+            if(buttonId==MICROPHONE_START_BUTTON_ID)incubator.enableMicrophone();
             player.displayClientMessage(
                     Component.translatable(
                             "message.spectrobesreforged.incubator.start_test"

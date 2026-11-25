@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.client.feature.prizmod;
 
+import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -9,6 +10,7 @@ public final class ClientPrizmodState {
 
     public static final List<Entry> BOX = new ArrayList<>();
     public static final List<Entry> TEAM = new ArrayList<>(6);
+    public static PrizmodLayout layout = new PrizmodLayout();
     public static Entry BABY = null;
 
     public static record Entry(
@@ -36,6 +38,11 @@ public final class ClientPrizmodState {
     }
 
     public static void setSnapshot(List<Entry> box, List<Entry> team, Entry baby) {
+        setSnapshot(box, team, baby, new PrizmodLayout());
+    }
+
+    public static void setSnapshot(List<Entry> box, List<Entry> team, Entry baby, PrizmodLayout storage) {
+        layout = storage;
         BOX.clear();
         BOX.addAll(box);
 

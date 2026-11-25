@@ -44,23 +44,13 @@
   "battle_start": {
     "subtitle": "subtitles.spectrobesreforged.battle_start",
     "sounds": [
-      {
-        "name": "minecraft:entity.evoker.prepare_attack",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0
-      }
+      "spectrobesreforged:cues/battle_start"
     ]
   },
   "battle_end": {
     "subtitle": "subtitles.spectrobesreforged.battle_end",
     "sounds": [
-      {
-        "name": "minecraft:entity.player.levelup",
-        "type": "event",
-        "pitch": 1.15,
-        "volume": 1.0
-      }
+      "spectrobesreforged:cues/battle_end"
     ]
   },
   "awakening_cue": {
@@ -75,10 +65,7 @@
   "vortex_ambient": {
     "subtitle": "subtitle.spectrobesreforged.vortex_ambient",
     "sounds": [
-      {
-        "name": "minecraft:block.portal.ambient",
-        "type": "event"
-      }
+      "spectrobesreforged:cues/vortex_wind"
     ]
   },
   "entity.komainu.cry": {
@@ -96,6 +83,38 @@
       {
         "name": "spectrobesreforged:entity/spectrobe/spiko/cry",
         "attenuation_distance": 12
+      }
+    ]
+  },
+  "awakening_complete": {
+    "subtitle": "subtitles.spectrobesreforged.awakening_complete",
+    "sounds": [
+      "spectrobesreforged:cues/awakening_complete"
+    ]
+  },
+  "mineral_pickup": {
+    "subtitle": "subtitles.spectrobesreforged.mineral_pickup",
+    "sounds": [
+      "spectrobesreforged:cues/mineral_pickup"
+    ]
+  },
+  "mineral_delivery": {
+    "subtitle": "subtitles.spectrobesreforged.mineral_delivery",
+    "sounds": [
+      "spectrobesreforged:cues/mineral_delivery"
+    ]
+  },
+  "scanner_empty": {
+    "subtitle": "subtitles.spectrobesreforged.scanner_empty",
+    "sounds": [
+      "spectrobesreforged:cues/scanner_empty"
+    ]
+  },
+  "excavation_music": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:music/excavation",
+        "stream": true
       }
     ]
   }

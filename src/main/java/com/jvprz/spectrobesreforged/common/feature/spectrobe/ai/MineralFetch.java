@@ -41,7 +41,10 @@ public final class MineralFetch {
         var remainder=item.getItem().copy();var taken=remainder.split(1);
         if(remainder.isEmpty())item.discard();else item.setItem(remainder);
         mob.setItemSlot(EquipmentSlot.MAINHAND,taken);mob.setDropChance(EquipmentSlot.MAINHAND,0);
-        mob.resetCarriedWait();react(mob,false);mob.companionCry(1.06F);return true;
+        mob.resetCarriedWait();
+        react(mob, false);
+        mob.playSound(com.jvprz.spectrobesreforged.common.registry.ModSounds.MINERAL_PICKUP.get(), .30F, 1F);
+        return true;
     }
     public static void react(SpectrobeEntity mob,boolean hearts) {
         if(hearts && !mob.level().isClientSide)mob.reactToCare(false);

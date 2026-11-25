@@ -25,9 +25,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.UUID;
 
 public final class ExcavationTableBlockEntity extends BlockEntity implements Container, MenuProvider {
-    public static final int HEADERS = 19, DATA_COUNT = HEADERS + ExcavationPuzzle.CELLS;
+    public static final int ROTATION_DATA = 19, HEADERS = 20, DATA_COUNT = HEADERS + ExcavationPuzzle.CELLS;
     private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
     private ExcavationPuzzle puzzle;
+    private int specimenRotation;
     private String specimenKey = "", resultPath = "";
     private UUID viewer;
     private int status, lastReward, feedback;
@@ -58,6 +59,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
                 case 16 -> puzzle != null && puzzle.crowned() && resultPath.endsWith("_fossil") ? 1 : 0;
                 case 17 -> feedback;
                 case 18 -> puzzle == null ? 0 : puzzle.rock();
+                case ROTATION_DATA -> specimenRotation;
                 default -> 0;
             };
         }
@@ -136,7 +138,23 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
             public void set(int index,int value){}public int getCount(){return DATA_COUNT;}
         };
     }
+    private boolean jobSiteChecked;
+    @Override public void onLoad() {
+        super.onLoad();
+        jobSiteChecked=false;
+    }
     public static void serverTick(Level level,BlockPos pos,BlockState state,ExcavationTableBlockEntity table){
+        // Old worlds may have saved this section as valid before the table became a POI.
+        // Register missing sites once per load without replacing occupied tickets.
+        if(!table.jobSiteChecked && level instanceof net.minecraft.server.level.ServerLevel server) {
+            table.jobSiteChecked=true;
+            var manager=server.getPoiManager();
+            if(manager.getType(pos).isEmpty()) {
+                var site=level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE)
+                        .getHolderOrThrow(com.jvprz.spectrobesreforged.common.registry.ModVillagers.EXCAVATION_SITE.getKey());
+                manager.add(pos,site);
+            }
+        }
         // release() already persists a normal close. Persist a stale/disconnected final viewer once.
         if(table.coop.isEmpty())return;
         for(var id:table.coop.viewers()){
@@ -176,13 +194,17 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         try {
             if (tag.contains("Excavation")) {
                 var saved = tag.getCompound("Excavation");
+                specimenRotation = Math.clamp(saved.getInt("Rotation"), 0, 3);
                 puzzle = ExcavationPuzzle.restore(new ExcavationPuzzle.State(saved.getByteArray("Cells"), saved.getInt("Integrity"),
                         saved.getInt("Ticks"), saved.getBoolean("Damaged"), saved.getInt("Stress"), saved.getInt("Heat"),
                         saved.getInt("Gas"), saved.getInt("Repairs"), saved.getInt("Overburden"), saved.getInt("Terrain"),
                         saved.getBoolean("Automatic"), saved.getLong("Random"), saved.getInt("Strokes"), saved.getInt("Rock")));
             } else {
                 int terrain = tag.getInt("ExcavationTerrain");
-                puzzle = new ExcavationPuzzle(mask, level.random.nextLong(), terrain, ExcavationProfile.forSpecimen(specimenKey,terrain,tag.getInt("ExcavationRock")));
+                long seed = level.random.nextLong();
+                specimenRotation = (int) (seed >>> 62);
+                puzzle = new ExcavationPuzzle(ExcavationMasks.place(ExcavationMasks.rotate(mask, specimenRotation), seed), seed, terrain,
+                        ExcavationProfile.forSpecimen(specimenKey,terrain,tag.getInt("ExcavationRock")));
             }
         } catch (IllegalArgumentException invalid) { reset(); return; }
         var helpers = tag.getCompound("Excavation").getList("Contributors", net.minecraft.nbt.Tag.TAG_COMPOUND);
@@ -202,6 +224,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         saved.putInt("Stress", state.stress()); saved.putInt("Heat", state.heat()); saved.putInt("Gas", state.gas());
         saved.putInt("Repairs", state.repairs()); saved.putInt("Overburden", state.overburden()); saved.putInt("Terrain", state.terrain());
         saved.putInt("Rock",state.rock());
+        saved.putInt("Rotation", specimenRotation);
         saved.putBoolean("Automatic", state.automatic()); saved.putLong("Random", state.randomState()); saved.putInt("Strokes", state.strokes());
         var helpers = new net.minecraft.nbt.ListTag();
         for (UUID id : contributors) { var helper = new CompoundTag(); helper.putUUID("Id", id); helpers.add(helper); }
@@ -213,7 +236,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
     public void work(ServerPlayer player, int x, int y, int tool) {
         if (!coop.contains(player.getUUID()) || !player.isAlive() || player.isSpectator() || !stillValid(player) || level == null) return;
         ensurePuzzle();
-        if(!items.get(1).isEmpty()||status!=1||puzzle==null||x<0||x>=32||y<0||y>=32)return;
+        if(!items.get(1).isEmpty()||status!=1||puzzle==null||x<0||x>=ExcavationPuzzle.WIDTH||y<0||y>=ExcavationPuzzle.HEIGHT)return;
         var skill=player.getData(ModAttachments.EXCAVATION.get());
         if(tool==ExcavationPuzzle.GIGA&&!skill.knows(resultPath)){feedback=1;return;}
         if(!coop.stroke(player.getUUID(),tool,level.getGameTime()))return;
@@ -270,7 +293,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         player.displayClientMessage(Component.translatable(crown ? "message.spectrobesreforged.excavation_perfect" : "message.spectrobesreforged.excavation_done"), true);
         return true;
     }
-    private void reset() { contributors.clear(); coop.releaseAll(); puzzle = null; specimenKey = ""; resultPath = ""; status = 0; lastReward = 0; feedback = 0; }
+    private void reset() { contributors.clear(); coop.releaseAll(); puzzle = null; specimenRotation = 0; specimenKey = ""; resultPath = ""; status = 0; lastReward = 0; feedback = 0; }
     @Override public Component getDisplayName() { return Component.translatable("block.spectrobesreforged.excavation_table"); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return new ExcavationMenu(id, inventory, this, dataFor(player)); }
     @Override public int getContainerSize() { return 2; }

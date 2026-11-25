@@ -14,6 +14,8 @@ public final class ClientParticleRegistry {
     public static void registerParticleProviders(
             RegisterParticleProvidersEvent event
     ) {
+        event.registerSpriteSet(ModParticles.SCAN_SPARK.get(),
+                com.jvprz.spectrobesreforged.client.particle.ScanSparkParticle.Provider::new);
         event.registerSpriteSet(ModParticles.VORTEX_GAS.get(), VortexGasParticle.Provider::new);
         event.registerSpriteSet(ModParticles.VORTEX_SHADOW_GAS.get(),
                 sprites -> new VortexGasParticle.Provider(sprites, true));

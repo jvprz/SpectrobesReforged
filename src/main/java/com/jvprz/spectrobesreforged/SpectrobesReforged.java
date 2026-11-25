@@ -38,6 +38,8 @@ public class SpectrobesReforged {
         ModMenus.register(modEventBus);
         ModSounds.register(modEventBus);
         ModParticles.register(modEventBus);
+        ModVillagers.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(com.jvprz.spectrobesreforged.common.feature.trading.ExcavatorTrades::register);
 
         // NeoForge events
         NeoForge.EVENT_BUS.addListener(

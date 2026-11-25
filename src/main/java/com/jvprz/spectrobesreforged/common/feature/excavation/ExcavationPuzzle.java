@@ -4,7 +4,9 @@ import java.util.Random;
 
 /** Excavation rules shared by server and tests; no client or registry dependencies. */
 public final class ExcavationPuzzle {
-    public static final int WIDTH = 32, CELLS = WIDTH * WIDTH;
+    public static final int LEGACY_WIDTH = 32;
+    public static final int WIDTH = 51, HEIGHT = 32, CELL_PIXELS = 5, CELLS = WIDTH * HEIGHT;
+    public static final int LEGACY_OFFSET_X = (WIDTH - LEGACY_WIDTH) / 2;
     public static final int DUST = 8, FOSSIL = 16, COVER = 32;
     public static final int DRILL = 0, BLOWER = 1, FINE = 2, HEAVY = 3, RECOVERY = 4,
             PITON = 5, FIRE = 6, WATER = 7, BLOWER_S = 8, VACUUM = 9,
@@ -32,7 +34,7 @@ public final class ExcavationPuzzle {
             case FINE, SOLVENT -> 1;
             case HEAVY, PITON, FIRE, WATER, SONIC -> 3;
             case BLOWER, VACUUM -> 4;
-            case BLOWER_S -> 32;
+            case BLOWER_S -> WIDTH;
             default -> 2;
         };
     }
@@ -42,6 +44,13 @@ public final class ExcavationPuzzle {
         this(mask,seed,terrain,new ExcavationProfile(0,terrain==ROCK?0:1,overburden,2,4));
     }
     public ExcavationPuzzle(boolean[] mask,long seed,int terrain,ExcavationProfile profile) {
+        if (mask.length == LEGACY_WIDTH * HEIGHT) {
+            var template = mask;
+            mask = new boolean[CELLS];
+            for (int row = 0; row < HEIGHT; row++) {
+                System.arraycopy(template, row * LEGACY_WIDTH, mask, row * WIDTH, LEGACY_WIDTH);
+            }
+        }
         if (mask.length != CELLS) throw new IllegalArgumentException("Invalid fossil mask");
         this.terrain = Math.clamp(terrain, ROCK, MUD);
         this.overburden = Math.clamp(profile.openingLayers(), 0, 4);
@@ -51,17 +60,28 @@ public final class ExcavationPuzzle {
         var random = new Random(seed);
         int count = 0;
         // Smooth patches avoid the previous salt-and-pepper depth distribution.
-        int[] patches = new int[64];
+        int patchesPerRow = (WIDTH + 3) / 4;
+        int[] patches = new int[patchesPerRow * ((HEIGHT + 3) / 4)];
         for (int i = 0; i < patches.length; i++) patches[i] = profile.minDepth() + random.nextInt(profile.maxDepth()-profile.minDepth()+1);
         for (int i = 0; i < CELLS; i++) {
-            int depth = patches[(i / WIDTH / 4) * 8 + i % WIDTH / 4];
+            int depth = patches[(i / WIDTH / 4) * patchesPerRow + i % WIDTH / 4];
             cells[i] = (byte) ((mask[i] ? FOSSIL : 0) | depth | (this.terrain == ROCK ? 0 : COVER | (Math.clamp(profile.coverLayers(),1,4)-1)<<6));
             if (mask[i]) count++;
         }
         if (count == 0) throw new IllegalArgumentException("Empty fossil mask");
     }
     private ExcavationPuzzle(State saved) {
-        cells = saved.cells();
+        byte[] stored = saved.cells();
+        if (stored.length == LEGACY_WIDTH * HEIGHT) {
+            cells = new byte[CELLS];
+            byte side = (byte) (saved.automatic() ? 0 : 2 | (saved.terrain() == ROCK ? 0 : COVER));
+            java.util.Arrays.fill(cells, side);
+            for (int row = 0; row < HEIGHT; row++) {
+                System.arraycopy(stored, row * LEGACY_WIDTH, cells, row * WIDTH + LEGACY_OFFSET_X, LEGACY_WIDTH);
+            }
+        } else {
+            cells = stored;
+        }
         if (cells.length != CELLS) throw new IllegalArgumentException("Invalid excavation grid");
         int count = 0;
         for (byte raw : cells) {
@@ -123,6 +143,10 @@ public final class ExcavationPuzzle {
         if (!canExtract() || automatic) return 0;
         return 20 + percent() / 5 + integrity / 5 + (elapsedTicks <= 1200 ? 15 : 0) + (crowned() ? 25 : 0);
     }
+    public static int damageChanceAtMaxStress(int skillLevel) {
+        return Math.max(25, 100 - (Math.clamp(skillLevel, 1, 10) - 1) * 8);
+    }
+
     /** Deterministic saved stream: closing/reopening cannot reroll a blast. */
     private boolean chance(int percent) {
         randomState += 0x9e3779b97f4a7c15L;
@@ -139,7 +163,7 @@ public final class ExcavationPuzzle {
         return applyTool(x, y, tool, skillLevel, catalogued);
     }
     private boolean applyTool(int x, int y, int tool, int skillLevel, boolean catalogued) {
-        if (integrity <= 0 || automatic || x < 0 || y < 0 || x >= WIDTH || y >= WIDTH || tool < 0 || tool > TAP) return false;
+        if (integrity <= 0 || automatic || x < 0 || y < 0 || x >= WIDTH || y >= HEIGHT || tool < 0 || tool > TAP) return false;
         if (overburden > 0) {
             if (tool != TAP) return false;
             overburden--; return true;
@@ -169,7 +193,7 @@ public final class ExcavationPuzzle {
         for (int dy = -radius; dy <= radius; dy++) for (int dx = -radius; dx <= radius; dx++) {
             if (tool != BLOWER_S && dx * dx + dy * dy > radius * radius + 1) continue;
             int xx = x + dx, yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= WIDTH || yy >= WIDTH) continue;
+            if (xx < 0 || yy < 0 || xx >= WIDTH || yy >= HEIGHT) continue;
             int index = yy * WIDTH + xx, value = cell(index), depth = value & 7;
             boolean covered = (value & COVER) != 0;
             if (covered) {
@@ -207,7 +231,7 @@ public final class ExcavationPuzzle {
         if (risky && ((!changed && exposedContact) || heat >= 85)) {
             int pressure = tool == FINE || tool == SOLVENT ? 4 : tool == HEAVY || tool == PITON ? 16 : 9;
             stress = Math.min(100, stress + pressure);
-            if (stress == 100 && chance(Math.max(25, 100 - (Math.clamp(skillLevel, 1, 10) - 1) * 8))) {
+            if (stress == 100 && chance(damageChanceAtMaxStress(skillLevel))) {
                 integrity = Math.max(0, integrity - (tool == HEAVY || tool == PITON ? 6 : 2));
                 damaged = true; stress = 72;
             }

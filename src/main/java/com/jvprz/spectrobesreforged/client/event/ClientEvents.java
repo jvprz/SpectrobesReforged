@@ -29,6 +29,8 @@ public class ClientEvents {
     }
 
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(net.minecraft.world.entity.EntityType.VILLAGER,
+                com.jvprz.spectrobesreforged.client.render.ExcavatorVillagerRenderer::new);
         event.registerBlockEntityRenderer(com.jvprz.spectrobesreforged.common.registry.ModBlockEntities.EXCAVATION_TABLE.get(), com.jvprz.spectrobesreforged.client.render.ExcavationTableRenderer::new);
         event.registerEntityRenderer(ModEntities.KRAWL_VORTEX.get(), KrawlVortexRenderer::new);
         event.registerEntityRenderer(

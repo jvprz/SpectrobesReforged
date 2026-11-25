@@ -21,6 +21,12 @@ public final class ClientConfig {
         public boolean sounds() { return this!=VISUAL; }
         @Override public Component getTranslatedName() { return Component.translatable("spectrobesreforged.configuration.feedback."+name().toLowerCase(Locale.ROOT)); }
     }
+    public enum AwakeningInput implements TranslatableEnum {
+        GAME, MICROPHONE;
+        @Override public Component getTranslatedName() {
+            return Component.translatable("spectrobesreforged.voice.mode."+name().toLowerCase(Locale.ROOT));
+        }
+    }
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
     static { B.translation("spectrobesreforged.configuration.preferences").push("preferences"); }
     public static final ModConfigSpec.EnumValue<ParticleDensity> PARTICLES = B.translation("spectrobesreforged.configuration.particles")
@@ -51,6 +57,15 @@ public final class ClientConfig {
     public static int hudY() { return get(HUD_Y); }
     public static float hudScale() { return get(HUD_SCALE)/100f; }
     public static boolean hudTeam() { return get(HUD_TEAM); }
+    public static final ModConfigSpec.EnumValue<AwakeningInput> AWAKENING_INPUT = B
+            .translation("spectrobesreforged.voice.mode").defineEnum("awakeningInput",AwakeningInput.GAME);
+    public static final ModConfigSpec.ConfigValue<String> MICROPHONE_DEVICE = B
+            .translation("spectrobesreforged.voice.device").define("microphoneDevice", "");
+    public static final ModConfigSpec.IntValue MICROPHONE_GAIN = B
+            .translation("spectrobesreforged.voice.sensitivity").defineInRange("microphoneGain",100,25,400);
+    public static boolean microphoneAwakening() { return get(AWAKENING_INPUT)==AwakeningInput.MICROPHONE; }
+    public static String microphoneDevice() { return get(MICROPHONE_DEVICE); }
+    public static float microphoneGain() { return get(MICROPHONE_GAIN)/100F; }
     static { B.pop(); }
     public static final ModConfigSpec SPEC = B.build();
     private static <T> T get(ModConfigSpec.ConfigValue<T> value) { return SPEC.isLoaded()?value.get():value.getDefault(); }

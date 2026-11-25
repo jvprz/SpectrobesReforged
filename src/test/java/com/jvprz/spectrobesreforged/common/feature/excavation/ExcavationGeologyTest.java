@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ExcavationGeologyTest {
-    private int center(){return 16*32+16;}
+    private int center(){return 16*ExcavationPuzzle.WIDTH+16;}
     @Test void rawGradeChangesCoverThicknessOpeningAndRockDepth() {
         var basic=ExcavationProfile.forSpecimen("power_c",ExcavationPuzzle.ICE,0);
         var rare=ExcavationProfile.forSpecimen("power_a_plus",ExcavationPuzzle.ICE,0);

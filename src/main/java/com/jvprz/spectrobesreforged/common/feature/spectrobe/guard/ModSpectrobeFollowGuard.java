@@ -31,8 +31,7 @@ public final class ModSpectrobeFollowGuard {
         boolean hasBabyHere = SpectrobeManager.hasBabyNearby(player.serverLevel(), player);
 
         if (!hasBabyHere) {
-            SpectrobeManager.despawnBabyEverywhere(player.server, player);
-            SpectrobeManager.spawnBaby(player.serverLevel(), player, baby);
+            SpectrobeManager.recoverBaby(player, baby);
         }
     }
 }

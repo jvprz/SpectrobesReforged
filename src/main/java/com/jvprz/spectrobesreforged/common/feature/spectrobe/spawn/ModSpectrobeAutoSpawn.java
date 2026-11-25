@@ -44,7 +44,6 @@ public final class ModSpectrobeAutoSpawn {
         if (baby == null) return;
 
         // Limpia el bebé en cualquier dimensión y spawnea en la actual
-        SpectrobeManager.despawnBabyEverywhere(player.server, player);
-        SpectrobeManager.spawnBaby(player.serverLevel(), player, baby);
+        SpectrobeManager.recoverBaby(player, baby);
     }
 }

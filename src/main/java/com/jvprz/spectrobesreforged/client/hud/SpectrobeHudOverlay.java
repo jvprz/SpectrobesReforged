@@ -5,7 +5,7 @@ import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.client.input.ModKeybinds;
 import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
-import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 /** Exploration companion and six future combat slots, using the server's existing snapshot. */
 @EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT)
 public final class SpectrobeHudOverlay {
-    private static final int WIDTH = 166, HEIGHT = 94;
+    private static final int WIDTH = 166;
     private static final int TEXT = 0xffe6eff5, MUTED = 0xff92a6b5, EDGE = 0xb34b6475;
     private SpectrobeHudOverlay() {}
 
@@ -37,7 +37,8 @@ public final class SpectrobeHudOverlay {
         var g = event.getGuiGraphics();
         // A dedicated corner avoids vanilla health, hunger, hotbar, chat and the raid bar.
         float scale = ClientConfig.hudScale();
-        int panelHeight = ClientConfig.hudHeight();
+        boolean showTeam = ClientConfig.hudTeam() && occupied > 0;
+        int panelHeight = showTeam ? ClientConfig.hudHeight() : 62;
         float px = 8 + Math.max(0, mc.getWindow().getGuiScaledWidth() - 16 - WIDTH * scale) * ClientConfig.hudX() / 100f;
         float py = 8 + Math.max(0, mc.getWindow().getGuiScaledHeight() - 16 - panelHeight * scale) * ClientConfig.hudY() / 100f;
         g.pose().pushPose();
@@ -64,17 +65,20 @@ public final class SpectrobeHudOverlay {
             int badgeX = x + 65;
             if (child.crowned()) { g.drawString(mc.font, com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.perfect(), badgeX, y + 5, 0xffffffff, false); badgeX += 10; }
             if (child.cooperative()) g.drawString(mc.font, com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.cooperative(), badgeX, y + 5, 0xffffffff, false);
-            g.drawString(mc.font, mc.font.plainSubstrByWidth(Component.translatable("gui.spectrobesreforged.hud.child_level", child.level()).getString(), 107), x + 49, y + 37, MUTED, false);
-            int required = SpectrobeLevels.required(child.level());
-            float progress = required == 0 ? 1 : Mth.clamp(child.xp() / (float) required, 0, 1);
-            g.fill(x + 49, y + 50, x + WIDTH - 10, y + 53, 0xff283b47);
-            g.fill(x + 49, y + 50, x + 49 + Math.round(107 * progress), y + 53, accent);
+            var carriers = mc.level.getEntitiesOfClass(SpectrobeEntity.class, mc.player.getBoundingBox().inflate(32),
+                    companion -> companion.hasCarriedMineral() && companion.getOwner().orElse(null) == mc.player);
+            if (!carriers.isEmpty()) {
+                var mineral = carriers.getFirst().getMainHandItem();
+                g.renderItem(mineral, x + 49, y + 37);
+                g.drawString(mc.font, mc.font.plainSubstrByWidth(mineral.getHoverName().getString(), 87),
+                        x + 69, y + 41, MUTED, false);
+            }
         } else {
             g.drawString(mc.font, "—", x + 21, y + 34, MUTED, false);
             g.drawString(mc.font, Component.translatable("gui.spectrobesreforged.hud.no_child"), x + 49, y + 30, MUTED, false);
         }
 
-        if (ClientConfig.hudTeam()) {
+        if (showTeam) {
         g.drawString(mc.font, Component.translatable("gui.spectrobesreforged.hud.team", occupied), x + 9, y + 59, MUTED, false);
         for (int i = 0; i < 6; i++) {
             int sx = x + 9 + (ClientConfig.hudVertical() ? 0 : i * 25), sy = y + 70 + (ClientConfig.hudVertical() ? i * 24 : 0);
@@ -94,6 +98,12 @@ public final class SpectrobeHudOverlay {
         }
         }
         g.pose().popPose();
+    }
+
+    public static boolean showsTeam() {
+        if (!ClientConfig.hudTeam()) return false;
+        for (int i = 0; i < 6; i++) if (team(i) != null) return true;
+        return false;
     }
 
     private static ClientPrizmodState.Entry team(int index) {

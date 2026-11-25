@@ -30,8 +30,8 @@ public final class ExcavationMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
         });
         addSlot(new Slot(container, 1, 42, 41) { @Override public boolean mayPlace(ItemStack stack) { return false; } });
-        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 88 + column * 18, 134 + row * 18) { @Override public boolean isActive() { return playerInventoryVisible; } });
-        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 88 + column * 18, 192) { @Override public boolean isActive() { return playerInventoryVisible; } });
+        for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column + row * 9 + 9, 52 + column * 18, 101 + row * 18) { @Override public boolean isActive() { return playerInventoryVisible; } });
+        for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 52 + column * 18, 159) { @Override public boolean isActive() { return playerInventoryVisible; } });
         addDataSlots(data);
     }
     public ExcavationTableBlockEntity table() { return container instanceof ExcavationTableBlockEntity table ? table : null; }

@@ -13,9 +13,15 @@ public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, SpectrobesReforged.MODID);
 
+    public static final Supplier<SoundEvent> MINERAL_PICKUP = registerSound("mineral_pickup");
+    public static final Supplier<SoundEvent> MINERAL_DELIVERY = registerSound("mineral_delivery");
+    public static final Supplier<SoundEvent> SCANNER_EMPTY = registerSound("scanner_empty");
+    public static final Supplier<SoundEvent> EXCAVATION_MUSIC = registerSound("excavation_music");
+
     public static final Supplier<SoundEvent> SPIKO_CRY = registerSound("entity.spiko.cry");
     public static final Supplier<SoundEvent> KOMAINU_CRY = registerSound("entity.komainu.cry");
 
+    public static final Supplier<SoundEvent> AWAKENING_COMPLETE = registerSound("awakening_complete");
     public static final Supplier<SoundEvent> AWAKENING_CUE = registerSound("awakening_cue");
     public static final Supplier<SoundEvent> VORTEX_AMBIENT = registerSound("vortex_ambient");
 

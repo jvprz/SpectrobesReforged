@@ -82,6 +82,17 @@ public class IncubatorBlockEntity extends BlockEntity
 
     private boolean awakening = false;
     private int awakeningProgress = 0;
+    private boolean microphoneMode;
+    private int microphoneLevel;
+    private long microphoneTick=Long.MIN_VALUE;
+    public void enableMicrophone() { microphoneMode=true;signalSource=4;setChanged(); }
+    public boolean receiveMicrophone(Player player,int value) {
+        if(!microphoneMode || !awakening || awakeningProgress>=MAX_PROGRESS || level==null
+                || !player.getUUID().equals(awakeningPlayerUuid))return false;
+        long now=level.getGameTime();
+        if(microphoneTick!=Long.MIN_VALUE && now-microphoneTick<3)return false;
+        microphoneTick=now;microphoneLevel=Math.clamp(value,0,16);return true;
+    }
     private int capturedFrequency = 0;
     private int selectedColor = 0;
 
@@ -98,6 +109,7 @@ public class IncubatorBlockEntity extends BlockEntity
      */
     private boolean deliveringSpectrobe = false;
     private int deliveryTicks = 0;
+    private int deliveredFossilId;
 
     @Nullable
     private UUID deliveryPlayerUuid;
@@ -246,7 +258,7 @@ public class IncubatorBlockEntity extends BlockEntity
 
                         case 4 -> IncubatorBlockEntity.this.getBlockState().hasProperty(IncubatorBlock.POWERED)&&IncubatorBlockEntity.this.getBlockState().getValue(IncubatorBlock.POWERED)?1:0;
                         case 5 -> IncubatorBlockEntity.this.signalSource;
-                        case 6 -> IncubatorBlockEntity.this.deliveringSpectrobe?1:0;
+                        case 6 -> deliveringSpectrobe ? deliveredFossilId + 1 : 0;
                         default -> 0;
                     };
                 }
@@ -372,6 +384,11 @@ public class IncubatorBlockEntity extends BlockEntity
 
         int currentSoundFrequency=incubator.signal.tick(jukeboxFrequency);
         incubator.signalSource=incubator.signal.source();
+        if(incubator.microphoneMode) {
+            currentSoundFrequency=incubator.microphoneTick!=Long.MIN_VALUE
+                    &&level.getGameTime()-incubator.microphoneTick<=12?incubator.microphoneLevel:0;
+            incubator.signalSource=4;
+        }
 
         incubator.setCapturedFrequency(
                 currentSoundFrequency
@@ -548,6 +565,7 @@ public class IncubatorBlockEntity extends BlockEntity
          * Begin a moving digital transfer instead of drawing the
          * complete particle path in a single tick.
          */
+        this.deliveredFossilId = BuiltInRegistries.ITEM.getId(fossilStack.getItem());
         this.startSpectrobeDelivery(player);
 
         return true;
@@ -822,6 +840,7 @@ public class IncubatorBlockEntity extends BlockEntity
 
     private void resetTemporarySoundState() {
         this.signal.reset();this.signalSource=0;
+        this.microphoneMode=false;this.microphoneLevel=0;this.microphoneTick=Long.MIN_VALUE;
         this.activeJukeboxPos=null;this.jukeboxSearchCooldown=0;
     }
     private void receiveSoundImpulse(int frequency) {
@@ -1278,10 +1297,11 @@ public class IncubatorBlockEntity extends BlockEntity
             CompoundTag tag,
             HolderLookup.Provider registries
     ) {
-        super.saveAdditional(
-                tag,
-                registries
-        );
+        super.saveAdditional(tag, registries);
+        tag.putBoolean("MicrophoneMode",microphoneMode);
+        if (deliveredFossilId > 0) {
+            tag.putString("DeliveredFossil", BuiltInRegistries.ITEM.getKey(net.minecraft.world.item.Item.byId(deliveredFossilId)).toString());
+        }
 
         ContainerHelper.saveAllItems(
                 tag,
@@ -1339,10 +1359,9 @@ public class IncubatorBlockEntity extends BlockEntity
             CompoundTag tag,
             HolderLookup.Provider registries
     ) {
-        super.loadAdditional(
-                tag,
-                registries
-        );
+        super.loadAdditional(tag, registries);
+        var fossilId = ResourceLocation.tryParse(tag.getString("DeliveredFossil"));
+        deliveredFossilId = fossilId == null ? 0 : BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.get(fossilId));
 
         this.items.clear();
 
@@ -1405,5 +1424,7 @@ public class IncubatorBlockEntity extends BlockEntity
          * runtime state and are recalculated after loading.
          */
         this.resetTemporarySoundState();
+        microphoneMode=tag.getBoolean("MicrophoneMode");
+        if(microphoneMode)signalSource=4;
     }
 }

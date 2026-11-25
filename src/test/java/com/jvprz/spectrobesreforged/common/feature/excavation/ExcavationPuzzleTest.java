@@ -5,12 +5,52 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ExcavationPuzzleTest {
-    private boolean[] mask() { boolean[] result = new boolean[1024]; for (int i = 0; i < 10; i++) result[i] = true; return result; }
+    private boolean[] mask() { boolean[] result = new boolean[ExcavationPuzzle.CELLS]; for (int i = 0; i < 10; i++) result[i] = true; return result; }
     private ExcavationPuzzle revealed(int uncovered, int health, int ticks, boolean damaged) {
-        byte[] cells = new byte[1024];
+        byte[] cells = new byte[ExcavationPuzzle.CELLS];
         for (int i = 0; i < 10; i++) cells[i] = (byte) (ExcavationPuzzle.FOSSIL | (i < uncovered ? 0 : ExcavationPuzzle.DUST));
         return ExcavationPuzzle.restore(cells, health, ticks, damaged);
     }
+    @Test void specimenCanFaceAllFourDirections() {
+        int size = ExcavationPuzzle.LEGACY_WIDTH;
+        var template = new boolean[size * size];
+        template[5 * size + 2] = true;
+        template[6 * size + 2] = true;
+        template[6 * size + 3] = true;
+        assertEquals(java.util.List.of(5*size+2, 6*size+2, 6*size+3), occupiedCells(ExcavationMasks.rotate(template, 0)));
+        assertEquals(java.util.List.of(2*size+25, 2*size+26, 3*size+25), occupiedCells(ExcavationMasks.rotate(template, 1)));
+        assertEquals(java.util.List.of(25*size+28, 25*size+29, 26*size+29), occupiedCells(ExcavationMasks.rotate(template, 2)));
+        assertEquals(java.util.List.of(28*size+6, 29*size+5, 29*size+6), occupiedCells(ExcavationMasks.rotate(template, 3)));
+    }
+
+    @Test void placementVariesWithoutClippingAndSurvivesRestoringTheBoard() {
+        for (String key : new String[]{"komainu", "coronium_c"}) {
+            boolean[] original = ExcavationMasks.get(key);
+            assertNotNull(original, key);
+            var positions = new java.util.HashSet<String>();
+            for (int seed = 0; seed < 20; seed++) {
+                long placementSeed = new java.util.Random(seed).nextLong();
+                boolean[] placed = ExcavationMasks.place(ExcavationMasks.rotate(original, seed % 4), placementSeed);
+                var after = occupiedCells(placed);
+                assertFalse(after.isEmpty(), key);
+                for (int cell : after) {
+                    int x = cell % ExcavationPuzzle.WIDTH, y = cell / ExcavationPuzzle.WIDTH;
+                    assertTrue(x >= 2 && x < ExcavationPuzzle.WIDTH - 2 && y >= 2 && y < ExcavationPuzzle.HEIGHT - 2);
+                }
+                var puzzle = new ExcavationPuzzle(placed, placementSeed);
+                assertArrayEquals(puzzle.snapshot(), ExcavationPuzzle.restore(puzzle.state()).snapshot());
+                positions.add(after.getFirst().toString());
+            }
+            assertTrue(positions.size() > 1, key);
+        }
+    }
+
+    private static java.util.List<Integer> occupiedCells(boolean[] mask) {
+        var cells = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < mask.length; i++) if (mask[i]) cells.add(i);
+        return cells;
+    }
+
     @Test void repeatedProgressReadsStayCorrectAcrossToolsLayersTicksAndRestore() {
         for(int terrain=0;terrain<=ExcavationPuzzle.MUD;terrain++) {
             var puzzle=new ExcavationPuzzle(mask(),42,terrain,2);
@@ -54,9 +94,9 @@ class ExcavationPuzzleTest {
         assertEquals(100, p.percent()); assertEquals(100, p.integrity());
     }
     @Test void drillRemovesLayersAndLeavesDebrisBeforeFossilCountsAsExposed() {
-        boolean[] mask = new boolean[1024]; mask[16*32+16] = true;
+        boolean[] mask = new boolean[ExcavationPuzzle.CELLS]; mask[16*ExcavationPuzzle.WIDTH+16] = true;
         var p = new ExcavationPuzzle(mask, 1);
-        while ((p.cell(16*32+16) & 7) > 0) assertTrue(p.work(16,16,0));
+        while ((p.cell(16*ExcavationPuzzle.WIDTH+16) & 7) > 0) assertTrue(p.work(16,16,0));
         assertEquals(100,p.integrity()); assertEquals(0,p.percent());
         assertTrue(p.work(16,16,1)); assertEquals(100,p.percent());
     }
@@ -66,16 +106,16 @@ class ExcavationPuzzleTest {
         assertEquals(0,p.integrity()); assertFalse(p.canExtract()); assertFalse(p.work(0,0,1));
     }
     @Test void blowerSafelyRemovesTheFinalThinLayer() {
-        byte[] cells = new byte[1024]; cells[16*32+16] = (byte)(ExcavationPuzzle.FOSSIL | 1);
+        byte[] cells = new byte[ExcavationPuzzle.CELLS]; cells[16*ExcavationPuzzle.WIDTH+16] = (byte)(ExcavationPuzzle.FOSSIL | 1);
         var p = ExcavationPuzzle.restore(cells,100,0,false);
         assertTrue(p.work(16,16,ExcavationPuzzle.BLOWER));
         assertEquals(100,p.percent()); assertEquals(100,p.integrity()); assertTrue(p.crowned());
     }
     @Test void accidentalContactHasGraceAndDoesNotBlockNearbyRock() {
-        byte[] cells = new byte[1024]; cells[16*32+16] = ExcavationPuzzle.FOSSIL;
-        cells[16*32+17] = 3;
+        byte[] cells = new byte[ExcavationPuzzle.CELLS]; cells[16*ExcavationPuzzle.WIDTH+16] = ExcavationPuzzle.FOSSIL;
+        cells[16*ExcavationPuzzle.WIDTH+17] = 3;
         var p = ExcavationPuzzle.restore(cells,100,0,false);
-        assertTrue(p.work(16,16,0)); assertEquals(2,p.cell(16*32+17)&7);
+        assertTrue(p.work(16,16,0)); assertEquals(2,p.cell(16*ExcavationPuzzle.WIDTH+17)&7);
         assertEquals(100,p.integrity());
         p.work(16,16,0); p.work(16,16,0);
         for(int i=0;i<11;i++) p.work(16,16,0);
@@ -100,10 +140,10 @@ class ExcavationPuzzleTest {
     }
     @Test void invalidActionsAndMalformedSavedGridsAreRejected() {
         var p = new ExcavationPuzzle(mask(),1); byte[] before=p.snapshot();
-        assertFalse(p.work(-1,0,0)); assertFalse(p.work(32,0,0)); assertFalse(p.work(0,32,0)); assertFalse(p.work(0,0,99));
+        assertFalse(p.work(-1,0,0)); assertFalse(p.work(ExcavationPuzzle.WIDTH,0,0)); assertFalse(p.work(0,ExcavationPuzzle.HEIGHT,0)); assertFalse(p.work(0,0,99));
         assertArrayEquals(before,p.snapshot());
         assertThrows(IllegalArgumentException.class,()->ExcavationPuzzle.restore(new byte[2],100,0,false));
-        assertThrows(IllegalArgumentException.class,()->new ExcavationPuzzle(new boolean[1024],1));
+        assertThrows(IllegalArgumentException.class,()->new ExcavationPuzzle(new boolean[ExcavationPuzzle.CELLS],1));
     }
     @Test void everyPlayableSpeciesHasANonEmptySilhouette() {
         for (String species : new String[]{"komainu","inkana","vilar","segu","spiko","shakin"}) {

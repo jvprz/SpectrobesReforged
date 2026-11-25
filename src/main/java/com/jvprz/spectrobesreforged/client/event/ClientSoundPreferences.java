@@ -17,10 +17,12 @@ import java.util.concurrent.CompletableFuture;
 @EventBusSubscriber(modid=SpectrobesReforged.MODID,value=Dist.CLIENT)
 public final class ClientSoundPreferences {
     private ClientSoundPreferences() {}
+    private static long muteVortexUntil;
     private static final com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown SCANNER_PINGS=
             new com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown(6);
     @SubscribeEvent public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
         SCANNER_PINGS.reset();
+        muteVortexUntil = 0;
     }
 
     @SubscribeEvent public static void sound(PlaySoundEvent event){
@@ -36,6 +38,19 @@ public final class ClientSoundPreferences {
         if(ClientConfig.volume()<=0 || (sound.getLocation().getPath().startsWith("scanner_")&&!ClientConfig.scanSounds())){
             event.setSound(null);return;
         }
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (minecraft.level != null) {
+            long tick = minecraft.level.getGameTime();
+            if (path.equals("battle_start")) {
+                muteVortexUntil = tick + 36;
+                minecraft.getSoundManager().stop(ResourceLocation.fromNamespaceAndPath(
+                        SpectrobesReforged.MODID, "vortex_ambient"), SoundSource.HOSTILE);
+            } else if (path.equals("vortex_ambient") && tick < muteVortexUntil) {
+                event.setSound(null);
+                return;
+            }
+        }
+        if (sound instanceof ExcavationMusic.Track) return;
         if(!(sound instanceof Scaled))event.setSound(sound instanceof TickableSoundInstance ticking?new ScaledTicking(ticking):new Scaled(sound));
     }
     /** Delegate every property, including custom audio streams and ticking lifetimes. */

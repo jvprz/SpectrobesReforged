@@ -70,6 +70,7 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
     @Override
     public void setCustomAnimations(SpectrobeEntity animatable, long instanceId, AnimationState<SpectrobeEntity> animationState) {
         super.setCustomAnimations(animatable, instanceId, animationState);
+        if (animatable.isPrizmodPreview()) return;
 
         // Hold half of Spiko's 22.5-degree cry opening while carrying a mineral.
         // Apply after animation sampling, then restore after rendering to avoid pose accumulation.

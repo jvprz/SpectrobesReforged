@@ -15,7 +15,7 @@ public final class ClientPayloadHandlers {
     }
     public static void prizmod(S2CPrizmodSnapshot packet){
         ClientPrizmodState.setSnapshot(packet.box().stream().map(ClientPayloadHandlers::client).toList(),
-                packet.team().stream().map(ClientPayloadHandlers::client).toList(),client(packet.baby()));
+                packet.team().stream().map(ClientPayloadHandlers::client).toList(),client(packet.baby()),packet.layout());
     }
     public static void definitions(S2CGameData packet){
         SyncedGameData.apply(packet.snapshot());

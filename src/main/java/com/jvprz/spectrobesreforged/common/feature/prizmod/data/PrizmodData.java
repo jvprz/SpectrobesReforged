@@ -10,6 +10,7 @@ public class PrizmodData {
     private final List<SpectrobeEntry> box = new ArrayList<>();
     private final List<SpectrobeEntry> team = new ArrayList<>(Collections.nCopies(6, null));
     private SpectrobeEntry babySlot;
+    private PrizmodLayout layout = new PrizmodLayout();
 
     public record TeamSlot(int slot, SpectrobeEntry entry) {
         public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst -> inst.group(
@@ -35,11 +36,14 @@ public class PrizmodData {
                     }),
 
             SpectrobeEntry.CODEC.optionalFieldOf("babySlot")
-                    .forGetter(d -> Optional.ofNullable(d.babySlot))
-    ).apply(inst, (boxList, teamSlots, babyOpt) -> {
+                    .forGetter(d -> Optional.ofNullable(d.babySlot)),
+            PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout()))
+    ).apply(inst, (boxList, teamSlots, babyOpt, savedLayout) -> {
 
         PrizmodData d = new PrizmodData();
         d.box.addAll(boxList);
+        d.layout = savedLayout.orElseGet(PrizmodLayout::new);
+        d.layout.synchronize(d.box);
 
         d.team.clear();
         d.team.addAll(Collections.nCopies(6, null));
@@ -54,6 +58,11 @@ public class PrizmodData {
         d.babySlot = babyOpt.orElse(null);
         return d;
     }));
+
+    public PrizmodLayout layout() {
+        layout.synchronize(box);
+        return layout;
+    }
 
     // ===== BOX =====
 
@@ -95,8 +104,14 @@ public class PrizmodData {
 
     public boolean rearrangeBox(int from,int to) {
         if(from<0||from>=box.size()||to<0||from==to)return false;
-        if(to>=box.size()){var entry=box.remove(from);box.add(entry);}
-        else Collections.swap(box,from,to);
+        var layout = layout();
+        var moving = box.get(from).id();
+        var displaced = box.get(Math.min(to, box.size() - 1)).id();
+        layout.move(List.of(moving), layout.positions().get(displaced), displaced);
+        if (to >= box.size()) {
+            var entry = box.remove(from);
+            box.add(entry);
+        } else Collections.swap(box,from,to);
         return true;
     }
 

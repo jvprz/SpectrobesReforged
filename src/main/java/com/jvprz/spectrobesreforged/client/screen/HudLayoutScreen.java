@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.client.hud.SpectrobeHudOverlay;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +17,8 @@ public final class HudLayoutScreen extends Screen {
     public HudLayoutScreen(Screen parent) { super(ModSettingsScreen.label("hud")); this.parent=parent; }
     private float scale() { return ClientConfig.hudScale(); }
     private float panelWidth() { return 166*scale(); }
-    private float panelHeight() { return ClientConfig.hudHeight()*scale(); }
+    private int hudHeight() { return SpectrobeHudOverlay.showsTeam() ? ClientConfig.hudHeight() : 62; }
+    private float panelHeight() { return hudHeight()*scale(); }
     private float x() { return 8+Math.max(0,width-16-panelWidth())*ClientConfig.hudX()/100f; }
     private float y() { return 8+Math.max(0,height-16-panelHeight())*ClientConfig.hudY()/100f; }
     @Override protected void init() {
@@ -64,7 +66,7 @@ public final class HudLayoutScreen extends Screen {
         g.renderOutline(px-2,py-2,pw+4,ph+4,edge);
         for(int dx:new int[]{0,pw-4})for(int dy:new int[]{0,ph-4})g.fill(px+dx,py+dy,px+dx+4,py+dy+4,edge);
         g.pose().pushPose(); g.pose().translate(x(),y(),0);g.pose().scale(scale(),scale(),1);
-        int h=ClientConfig.hudHeight();
+        int h=hudHeight();
         g.fill(0,0,166,h,0xe0111b24);g.renderOutline(0,0,166,h,0xff80bde8);
         g.fill(1,1,165,18,highlighted?0xff2a556b:0xff203d50);
         g.drawString(font,"PRIZMOD",9,5,0xffe6eff5,false);
@@ -72,9 +74,7 @@ public final class HudLayoutScreen extends Screen {
         g.fill(8,22,42,56,0xff283b47);
         g.blit(com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.icon("komainu",0),10,24,0,0,30,30,30,30);
         g.drawString(font,"Komainu",49,24,0xffe6eff5,false);
-        g.drawString(font,"Lv. 1",49,37,0xff92a6b5,false);
-        g.fill(49,50,156,53,0xff80bde8);
-        if(ClientConfig.hudTeam()) for(int i=0;i<6;i++)
+        if(SpectrobeHudOverlay.showsTeam()) for(int i=0;i<6;i++)
             g.renderOutline(ClientConfig.hudVertical()?9:9+i*25,ClientConfig.hudVertical()?70+i*24:70,ClientConfig.hudVertical()?148:22,19,0xff4b6475);
         g.pose().popPose();
         // Keep controls opposite the preview; hide them while dragging to expose the whole screen.

@@ -6,9 +6,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DSExcavationTest {
-    private boolean[] mask() { boolean[] m=new boolean[1024];for(int y=10;y<22;y++)for(int x=10;x<22;x++)m[y*32+x]=true;return m; }
+    private boolean[] mask() { boolean[] m=new boolean[ExcavationPuzzle.CELLS];for(int y=10;y<22;y++)for(int x=10;x<22;x++)m[y*ExcavationPuzzle.WIDTH+x]=true;return m; }
     private ExcavationPuzzle exposed(int health, boolean damaged) {
-        byte[] cells=new byte[1024];cells[16*32+16]=ExcavationPuzzle.FOSSIL;
+        byte[] cells=new byte[ExcavationPuzzle.CELLS];cells[16*ExcavationPuzzle.WIDTH+16]=ExcavationPuzzle.FOSSIL;
         return ExcavationPuzzle.restore(cells,health,0,damaged);
     }
     @Test void openingRequiresDistinctTapsAndCannotBeBypassedByTools() {
@@ -22,8 +22,8 @@ class DSExcavationTest {
         int[] terrains={1,2,3,4,5},tools={ExcavationPuzzle.BLOWER,ExcavationPuzzle.FIRE,ExcavationPuzzle.WATER,ExcavationPuzzle.VACUUM,ExcavationPuzzle.VACUUM};
         for(int i=0;i<terrains.length;i++){
             var p=new ExcavationPuzzle(mask(),8,terrains[i],0);
-            int before=p.cell(16*32+16);assertFalse(p.work(16,16,ExcavationPuzzle.DRILL));assertEquals(before,p.cell(16*32+16));
-            assertTrue(p.work(16,16,tools[i]));assertEquals(0,p.cell(16*32+16)&ExcavationPuzzle.COVER);
+            int before=p.cell(16*ExcavationPuzzle.WIDTH+16);assertFalse(p.work(16,16,ExcavationPuzzle.DRILL));assertEquals(before,p.cell(16*ExcavationPuzzle.WIDTH+16));
+            assertTrue(p.work(16,16,tools[i]));assertEquals(0,p.cell(16*ExcavationPuzzle.WIDTH+16)&ExcavationPuzzle.COVER);
             assertTrue(p.work(16,16,ExcavationPuzzle.DRILL));
         }
     }
@@ -89,33 +89,40 @@ class DSExcavationTest {
         q.complete("power_c",1000000);assertEquals(10,q.level());assertEquals(250,q.progress());
     }
     @Test void superBlowerClearsTheWholeBoardEvenWhenAimedAtACorner() {
-        byte[] cells=new byte[1024];for(int i=0;i<cells.length;i++)cells[i]=(byte)(ExcavationPuzzle.FOSSIL|1|ExcavationPuzzle.DUST);
+        byte[] cells=new byte[ExcavationPuzzle.CELLS];for(int i=0;i<cells.length;i++)cells[i]=(byte)(ExcavationPuzzle.FOSSIL|1|ExcavationPuzzle.DUST);
         var p=ExcavationPuzzle.restore(cells,100,0,false);
         p.work(0,0,ExcavationPuzzle.BLOWER_S);assertEquals(100,p.percent());assertEquals(100,p.integrity());
     }
     @Test void fineHeavySolventAndSonicHaveDifferentSpeedAndSafety() {
-        byte[] cells=new byte[1024];cells[16*32+16]=(byte)(ExcavationPuzzle.FOSSIL|4);
-        var fine=ExcavationPuzzle.restore(cells,100,0,false);fine.work(16,16,ExcavationPuzzle.FINE);assertEquals(3,fine.cell(16*32+16)&7);
-        var heavy=ExcavationPuzzle.restore(cells,100,0,false);heavy.work(16,16,ExcavationPuzzle.HEAVY);assertEquals(2,heavy.cell(16*32+16)&7);
-        var solvent=ExcavationPuzzle.restore(cells,100,0,false);solvent.work(16,16,ExcavationPuzzle.SOLVENT);assertEquals(4,solvent.cell(16*32+16)&7);
-        solvent.work(16,16,ExcavationPuzzle.SOLVENT);assertEquals(3,solvent.cell(16*32+16)&7);
+        byte[] cells=new byte[ExcavationPuzzle.CELLS];cells[16*ExcavationPuzzle.WIDTH+16]=(byte)(ExcavationPuzzle.FOSSIL|4);
+        var fine=ExcavationPuzzle.restore(cells,100,0,false);fine.work(16,16,ExcavationPuzzle.FINE);assertEquals(3,fine.cell(16*ExcavationPuzzle.WIDTH+16)&7);
+        var heavy=ExcavationPuzzle.restore(cells,100,0,false);heavy.work(16,16,ExcavationPuzzle.HEAVY);assertEquals(2,heavy.cell(16*ExcavationPuzzle.WIDTH+16)&7);
+        var solvent=ExcavationPuzzle.restore(cells,100,0,false);solvent.work(16,16,ExcavationPuzzle.SOLVENT);assertEquals(4,solvent.cell(16*ExcavationPuzzle.WIDTH+16)&7);
+        solvent.work(16,16,ExcavationPuzzle.SOLVENT);assertEquals(3,solvent.cell(16*ExcavationPuzzle.WIDTH+16)&7);
         var sonic=ExcavationPuzzle.restore(cells,100,0,false);
-        for(int i=0;i<2;i++)sonic.work(16,16,ExcavationPuzzle.SONIC);assertEquals(4,sonic.cell(16*32+16)&7);
-        sonic.work(16,16,ExcavationPuzzle.SONIC);assertEquals(3,sonic.cell(16*32+16)&7);
+        for(int i=0;i<2;i++)sonic.work(16,16,ExcavationPuzzle.SONIC);assertEquals(4,sonic.cell(16*ExcavationPuzzle.WIDTH+16)&7);
+        sonic.work(16,16,ExcavationPuzzle.SONIC);assertEquals(3,sonic.cell(16*ExcavationPuzzle.WIDTH+16)&7);
         for(int i=0;i<300;i++)sonic.work(16,16,ExcavationPuzzle.SONIC);assertEquals(100,sonic.integrity());
     }
     @Test void accumulatedGasStopsDrillingUntilItIsCleared() {
         var p=new ExcavationPuzzle(mask(),32);
         for(int y=0;y<32;y+=3)for(int x=0;x<32;x+=3)p.work(x,y,ExcavationPuzzle.DRILL);
-        assertTrue(p.gas()>=85);int before=p.cell(31*32+31)&7;
-        p.work(31,31,ExcavationPuzzle.DRILL);assertEquals(before,p.cell(31*32+31)&7);
-        p.work(31,31,ExcavationPuzzle.BLOWER);assertTrue(p.gas()<85);
-        p.work(31,31,ExcavationPuzzle.DRILL);assertTrue((p.cell(31*32+31)&7)<before);
+        int right = ExcavationPuzzle.WIDTH - 1;
+        int bottom = ExcavationPuzzle.HEIGHT - 1;
+        int corner = bottom * ExcavationPuzzle.WIDTH + right;
+        assertTrue(p.gas() >= 85);
+        int before = p.cell(corner) & 7;
+        p.work(right, bottom, ExcavationPuzzle.DRILL);
+        assertEquals(before, p.cell(corner) & 7);
+        p.work(right, bottom, ExcavationPuzzle.BLOWER);
+        assertTrue(p.gas() < 85);
+        p.work(right, bottom, ExcavationPuzzle.DRILL);
+        assertTrue((p.cell(corner) & 7) < before);
     }
     @Test void higherSkillReducesDamageOverTheSameSavedRandomStreams() {
         int beginners=0,experts=0;
         for(int seed=0;seed<100;seed++){
-            byte[] cells=new byte[1024];cells[16*32+16]=ExcavationPuzzle.FOSSIL;
+            byte[] cells=new byte[ExcavationPuzzle.CELLS];cells[16*ExcavationPuzzle.WIDTH+16]=ExcavationPuzzle.FOSSIL;
             var state=new ExcavationPuzzle.State(cells,100,0,false,0,0,0,0,0,0,false,seed,0);
             var low=ExcavationPuzzle.restore(state);var high=ExcavationPuzzle.restore(state);
             for(int i=0;i<60;i++){low.work(16,16,ExcavationPuzzle.DRILL,1,false);high.work(16,16,ExcavationPuzzle.DRILL,10,false);}
@@ -134,7 +141,7 @@ class DSExcavationTest {
     }
     @Test void malformedCoverFlagsAndOldSavesAreHandledWithoutLosingProgress() {
         byte[] old=new byte[1024];old[0]=ExcavationPuzzle.FOSSIL;
-        var p=ExcavationPuzzle.restore(old,80,1400,true);assertTrue(p.canExtract());assertEquals(0,p.overburden());assertEquals(4,p.repairsLeft());
+        var p=ExcavationPuzzle.restore(old,80,1400,true);assertTrue(p.canExtract());assertEquals(ExcavationPuzzle.FOSSIL, p.cell(ExcavationPuzzle.LEGACY_OFFSET_X));assertEquals(0,p.overburden());assertEquals(4,p.repairsLeft());
         old[1]=64;assertThrows(IllegalArgumentException.class,()->ExcavationPuzzle.restore(old,100,0,false));
     }
 }

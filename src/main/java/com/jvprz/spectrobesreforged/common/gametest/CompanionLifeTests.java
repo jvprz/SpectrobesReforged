@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.gametest;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionLifeGoals;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import com.mojang.authlib.GameProfile;
@@ -20,6 +21,57 @@ import java.util.UUID;
 @GameTestHolder(SpectrobesReforged.MODID)
 @PrefixGameTestTemplate(false)
 public final class CompanionLifeTests {
+    @GameTest(template="raid_arena",timeoutTicks=100)
+    public static void microphoneAwakeningRejectsOtherPlayersAndStaleInput(GameTestHelper h) {
+        var level=h.getLevel();
+        var pos=h.absolutePos(new BlockPos(11,2,12));
+        level.setBlockAndUpdate(pos,com.jvprz.spectrobesreforged.common.registry.ModBlocks.INCUBATOR.get().defaultBlockState());
+        var incubator=(com.jvprz.spectrobesreforged.common.content.block.entity.IncubatorBlockEntity)level.getBlockEntity(pos);
+        var player=owner(h);
+        var other=owner(h);
+        incubator.setItem(0,new ItemStack(ModItems.KOMAINU_FOSSIL.get()));
+        h.assertTrue(incubator.startAwakening(player),"Fossil starts awakening");
+        h.assertFalse(incubator.receiveMicrophone(player,16),"Game sound mode ignores microphone");
+        incubator.enableMicrophone();
+        h.assertFalse(incubator.receiveMicrophone(other,16),"Other viewers cannot drive the signal");
+        h.assertTrue(incubator.receiveMicrophone(player,16),"Owner microphone accepted");
+        h.assertFalse(incubator.receiveMicrophone(player,0),"Updates in same tick are throttled");
+        incubator.cancelAwakening();
+        h.assertFalse(incubator.receiveMicrophone(player,16),"Cancelled awakening rejects late packets");
+        h.assertTrue(incubator.startAwakening(player),"Fossil can restart");
+        h.assertFalse(incubator.receiveMicrophone(player,16),"Restart defaults to game sound mode");
+        incubator.cancelAwakening();
+        h.succeed();
+    }
+    @GameTest(template="raid_arena", timeoutTicks=100)
+    public static void scanMarkersFollowPartialBlockSurfaces(GameTestHelper h) {
+        var level = h.getLevel();
+        var floor = h.absolutePos(new BlockPos(8, 2, 8));
+        var cover = floor.above();
+        for (int y = 0; y < 5; y++) level.setBlockAndUpdate(cover.above(y), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var snow = net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState();
+        for (int layers : new int[]{1, 4, 8}) {
+            level.setBlockAndUpdate(cover,snow.setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS,layers));
+            var point = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+                    level,cover.getX()+.5,cover.getZ()+.5,cover.getY()).orElseThrow();
+            h.assertTrue(Math.abs(point.y-(cover.getY()+layers/8.0+.018))<.001,
+                    "The signal sits on the actual snow height, never the top of its block space");
+        }
+        level.setBlockAndUpdate(cover,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(floor,net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
+        var slab = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+                level,floor.getX()+.5,floor.getZ()+.5,floor.getY()+1).orElseThrow();
+        h.assertTrue(Math.abs(slab.y-(floor.getY()+.5+.018))<.001,"Bottom slabs use half-block height");
+        level.setBlockAndUpdate(floor,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        level.setBlockAndUpdate(cover,net.minecraft.world.level.block.Blocks.WHITE_CARPET.defaultBlockState());
+        var carpet = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+                level,cover.getX()+.5,cover.getZ()+.5,cover.getY()).orElseThrow();
+        h.assertTrue(Math.abs(carpet.y-(cover.getY()+.0625+.018))<.001,"Carpets keep the signal close to the ground");
+        level.setBlockAndUpdate(cover,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        h.succeed();
+    }
+
     private static ServerPlayer owner(GameTestHelper h) {
         var p=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"LifeOwner"));
         p.setGameMode(GameType.SURVIVAL);p.setHealth(20);var pos=h.absolutePos(new BlockPos(12,2,12));
@@ -90,6 +142,63 @@ public final class CompanionLifeTests {
         h.assertTrue(com.jvprz.spectrobesreforged.common.config.Config.fetchMinerals(),"Fetch config must be enabled");
         return mob;
     }
+    @GameTest(template="raid_arena", timeoutTicks=100)
+    public static void distantCompanionIsRemovedAndOldCopyCannotBecomeActive(GameTestHelper h) {
+        var player = owner(h);
+        var original = linked(h, player, 10);
+        var tag = original.getPersistentData();
+        tag.putBoolean("PrizmodBaby", true);
+        tag.putUUID("PrizmodOwner", player.getUUID());
+        h.assertTrue(SpectrobeManager.hasBabyNearby(h.getLevel(), player), "The linked companion is adopted");
+
+        var origin = player.position();
+        player.setPos(origin.x + 1024, origin.y, origin.z);
+        SpectrobeManager.despawnBabyEverywhere(h.getLevel().getServer(), player);
+        h.assertTrue(original.isRemoved(), "The original must be removed even far from the teleport destination");
+
+        player.setPos(origin);
+        var entry = player.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+                .getBabySlot().orElseThrow();
+        h.assertTrue(SpectrobeManager.spawnBaby(h.getLevel(), player, entry), "A replacement can appear");
+        var replacement = SpectrobeManager.findActiveBaby(h.getLevel(), player);
+        h.assertTrue(replacement != null, "The replacement is registered as active");
+
+        var oldCopy = companion(h, player, 12);
+        oldCopy.getPersistentData().merge(tag);
+        h.assertTrue(SpectrobeManager.findActiveBaby(h.getLevel(), player) == replacement,
+                "A returning copy of the same collection entry cannot replace the active entity");
+        oldCopy.discard();
+        replacement.discard();
+        h.succeed();
+    }
+
+    @GameTest(template="raid_arena", timeoutTicks=100)
+    public static void recoveredCompanionKeepsItsMineral(GameTestHelper h) {
+        var player = owner(h);
+        var original = linked(h, player, 10);
+        original.getPersistentData().putBoolean("PrizmodBaby", true);
+        original.getPersistentData().putUUID("PrizmodOwner", player.getUUID());
+        h.assertTrue(SpectrobeManager.hasBabyNearby(h.getLevel(), player), "The original is active");
+        var mineral = new ItemStack(ModItems.POWER_C.get());
+        original.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, mineral);
+        original.triggerRangePause(30);
+        var entry = player.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+                .getBabySlot().orElseThrow();
+
+        player.setPos(player.getX() + 1024, player.getY(), player.getZ());
+        SpectrobeManager.recoverBaby(player, entry);
+
+        h.assertFalse(original.isRemoved(),
+                "Same-dimension recovery must move the existing companion");
+        h.assertTrue(original.distanceToSqr(player) < 25 && !original.isRangePaused(),
+                "The original arrives near the player and leaves its old scan");
+        h.assertTrue(original.getMainHandItem().is(ModItems.POWER_C.get())
+                && original.getMainHandItem().getCount() == 1, "Exactly one held mineral survives");
+        original.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        original.discard();
+        h.succeed();
+    }
+
     private static net.minecraft.world.entity.item.ItemEntity dropped(GameTestHelper h,SpectrobeEntity mob,int count) {
         var item=new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),mob.getX()+.5,mob.getY()+.2,mob.getZ(),new ItemStack(ModItems.POWER_C.get(),count));
         item.setPickUpDelay(0);h.getLevel().addFreshEntity(item);return item;

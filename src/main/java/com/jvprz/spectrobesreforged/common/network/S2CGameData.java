@@ -19,11 +19,24 @@ public record S2CGameData(String json) implements CustomPacketPayload {
     public static final StreamCodec<FriendlyByteBuf,S2CGameData> STREAM_CODEC=StreamCodec.of(
             (buf,packet)->buf.writeUtf(packet.json,MAX_JSON),buf->new S2CGameData(buf.readUtf(MAX_JSON)));
     public S2CGameData { if(json==null||json.length()>MAX_JSON)throw new IllegalArgumentException("Game data exceeds network limit"); }
-    public record Snapshot(Map<String,Integer> ranges,List<KrawlDefinition> krawl) {
+    public record EvolutionRequirements(int minerals, int level, int battles) {
+        public EvolutionRequirements {
+            if (minerals < 0 || level < 0 || level > 100 || battles < 0) {
+                throw new IllegalArgumentException("Invalid evolution requirements");
+            }
+        }
+    }
+    public record Snapshot(Map<String,Integer> ranges,List<KrawlDefinition> krawl,
+                           Map<String,EvolutionRequirements> evolution) {
+        public Snapshot(Map<String,Integer> ranges, List<KrawlDefinition> krawl) {
+            this(ranges, krawl, Map.of());
+        }
         public Snapshot {
             if(ranges==null||krawl==null||ranges.size()>1024||krawl.size()>128)throw new IllegalArgumentException("Invalid definition counts");
             ranges=Map.copyOf(ranges);krawl=List.copyOf(krawl);
             ranges.forEach((key,range)->{if(!key.matches("[a-z0-9_]{1,64}")||range<1||range>10)throw new IllegalArgumentException("Invalid scan definition");});
+            evolution = evolution == null ? Map.of() : Map.copyOf(evolution);
+            if (!ranges.keySet().containsAll(evolution.keySet())) throw new IllegalArgumentException("Unknown evolution species");
             var keys=new HashSet<String>();
             for(var def:krawl)if(def==null||def.key()==null||!def.key().matches("[a-z0-9_]{1,64}")
                     ||!keys.add(def.key())||def.entity()==null||def.stats()==null||def.ai()==null||def.combat()==null)
@@ -34,7 +47,13 @@ public record S2CGameData(String json) implements CustomPacketPayload {
     public Snapshot snapshot(){return GSON.fromJson(json,Snapshot.class);}
     public static S2CGameData capture(){
         Map<String,Integer> ranges=new TreeMap<>();
-        SpectrobeSpeciesRegistry.all().forEach(s->ranges.put(s.key(),s.range()));
-        return new S2CGameData(GSON.toJson(new Snapshot(ranges,List.copyOf(KrawlRegistry.all()))));
+        Map<String,EvolutionRequirements> evolution = new TreeMap<>();
+        SpectrobeSpeciesRegistry.all().forEach(species -> {
+            ranges.put(species.key(), species.range());
+            var rules = species.evolution();
+            if (rules.canEvolve()) evolution.put(species.key(), new EvolutionRequirements(
+                    rules.mineralsRequired(), rules.levelRequired(), rules.battlesRequired()));
+        });
+        return new S2CGameData(GSON.toJson(new Snapshot(ranges,List.copyOf(KrawlRegistry.all()),evolution)));
     }
 }

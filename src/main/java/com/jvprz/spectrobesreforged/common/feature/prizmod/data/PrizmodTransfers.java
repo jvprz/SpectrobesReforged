@@ -14,8 +14,18 @@ public final class PrizmodTransfers {
         if(moving==null||expected==null||!expected.equals(moving.id())||!accepts(to,moving))return false;
         if(from==0&&to==0)return data.rearrangeBox(fromIndex,toIndex);
         var displaced=get(data,to,toIndex);if(!accepts(from,displaced))return false;
-        take(data,from,fromIndex);if(displaced!=null)take(data,to,toIndex);
-        if(displaced!=null)put(data,from,fromIndex,displaced);put(data,to,toIndex,moving);return true;
+        var layout = data.layout();
+        Integer origin = from == 0 ? layout.positions().get(moving.id()) : null;
+        take(data,from,fromIndex);
+        if (displaced != null) {
+            take(data,to,toIndex);
+            put(data,from,fromIndex,displaced);
+        }
+        put(data,to,toIndex,moving);
+        if (origin != null && displaced != null) {
+            layout.replaceOccupant(moving.id(), displaced.id(), origin);
+        }
+        return true;
     }
     private static void take(PrizmodData data,int type,int index){switch(type){case 0->data.removeBoxAt(index);case 1->data.setTeamSlot(index,null);case 2->data.setBabySlot(null);}}
     private static void put(PrizmodData data,int type,int index,SpectrobeEntry entry){switch(type){case 0->data.insertBoxAt(Math.min(index,data.getBox().size()),entry);case 1->data.setTeamSlot(index,entry);case 2->data.setBabySlot(entry);}}

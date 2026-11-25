@@ -57,7 +57,7 @@ public final class PrizmodSync {
                 new S2CPrizmodSnapshot(
                         box,
                         team,
-                        baby
+                        baby, data.layout().copy()
                 )
         );
     }

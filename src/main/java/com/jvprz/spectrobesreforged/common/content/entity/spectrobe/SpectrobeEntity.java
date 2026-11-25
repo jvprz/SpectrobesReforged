@@ -20,6 +20,8 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.server.level.ServerLevel;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -102,7 +104,8 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    private UUID ownerUUID;
+    private static final EntityDataAccessor<Optional<UUID>> OWNER =
+            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private int carriedWait;
     private int nextAffectionTick;
 
@@ -154,6 +157,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(OWNER, Optional.empty());
         builder.define(SPECIES_KEY, safeKey(getDefaultSpeciesKey()));
         builder.define(TEXTURE_VARIANT, 0);
         builder.define(STAGE, getDefaultStage().name());
@@ -240,12 +244,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void setOwner(Player player) {
-        this.ownerUUID = player == null ? null : player.getUUID();
+        entityData.set(OWNER, Optional.ofNullable(player).map(Player::getUUID));
     }
 
     public Optional<Player> getOwner() {
-        if (ownerUUID == null) return Optional.empty();
-        return Optional.ofNullable(level().getPlayerByUUID(ownerUUID));
+        return entityData.get(OWNER).map(level()::getPlayerByUUID);
     }
 
     public void setClientScanHasTarget(boolean hasTarget) {
@@ -358,6 +361,10 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void tick() {
+        if (level() instanceof ServerLevel serverLevel && SpectrobeManager.isStaleBaby(this, serverLevel)) {
+            discard();
+            return;
+        }
         if (getStage() == SpectrobeStage.CHILD) { clearFire(); setAirSupply(getMaxAirSupply()); }
         super.tick();
         if(!level().isClientSide){if(reactionTicks>0 && --reactionTicks==0)entityData.set(REACTION,0);tickCarriedMineral();}
@@ -407,7 +414,10 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
             return false;
         }
         setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,net.minecraft.world.item.ItemStack.EMPTY);carriedWait=0;
-        player.getInventory().setChanged();com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.react(this,true);return true;
+        player.getInventory().setChanged();
+        playSound(com.jvprz.spectrobesreforged.common.registry.ModSounds.MINERAL_DELIVERY.get(), .34F, 1F);
+        com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.react(this,true);
+        return true;
     }
     @Override protected net.minecraft.world.InteractionResult mobInteract(Player player,net.minecraft.world.InteractionHand hand) {
         if(hasCarriedMineral()) {
@@ -425,10 +435,26 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         if(!level().isClientSide && reason.shouldDestroy() && hasCarriedMineral()) {
             var stack=getMainHandItem().copy();setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,net.minecraft.world.item.ItemStack.EMPTY);
             var dropped=new net.minecraft.world.entity.item.ItemEntity(level(),getX(),getY()+.2,getZ(),stack);
-            dropped.setTarget(ownerUUID);dropped.setPickUpDelay(10);level().addFreshEntity(dropped);
+            dropped.setTarget(entityData.get(OWNER).orElse(null));dropped.setPickUpDelay(10);level().addFreshEntity(dropped);
         }
         super.remove(reason);
     }
+
+    private boolean prizmodPreview;
+    private long previewStartMillis;
+    public boolean isPrizmodPreview() { return prizmodPreview; }
+    public void markPrizmodPreview() {
+        prizmodPreview = true;
+        previewStartMillis = net.minecraft.Util.getMillis();
+    }
+
+    @Override
+    public double getTick(Object entity) {
+        return prizmodPreview ? (net.minecraft.Util.getMillis() - previewStartMillis) / 50.0 : tickCount;
+    }
+
+    @Override
+    public boolean shouldPlayAnimsWhileGamePaused() { return prizmodPreview; }
 
     private boolean previewAnimationFrozen;
     public boolean isPreviewAnimationFrozen() { return previewAnimationFrozen; }
@@ -438,6 +464,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "main", 5, state -> {
             if(previewAnimationFrozen)return PlayState.STOP;
+            if (prizmodPreview) return state.setAndContinue(IDLE);
             if(hasDetailedCompanionRig())return animateDetailedCompanion(state);
             boolean sniffing = isSniffingNow();
 
@@ -468,7 +495,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         }));
         controllers.add(new AnimationController<>(this,"blink",0,state->{
             if(!hasDetailedCompanionRig() || previewAnimationFrozen)return PlayState.STOP;
-            double now=level().getGameTime()+state.getPartialTick();
+            double now=(prizmodPreview ? getTick(this) : level().getGameTime())+state.getPartialTick();
             if(getReaction()==1){blinkPlaying=false;nextBlinkAt=now+60;return PlayState.STOP;}
             if(Double.isNaN(nextBlinkAt))nextBlinkAt=now+40+random.nextInt(80);
             if(!blinkPlaying && now>=nextBlinkAt){blinkPlaying=true;blinkUntil=now+4;state.getController().forceAnimationReset();}
@@ -511,9 +538,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
 
-        if (ownerUUID != null) {
-            tag.putUUID("Owner", ownerUUID);
-        }
+        entityData.get(OWNER).ifPresent(owner -> tag.putUUID("Owner", owner));
 
         tag.putInt("CarriedMineralWait",carriedWait);
         tag.putString("SpeciesKey", getSpeciesKey());
@@ -533,9 +558,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         carriedWait=Math.clamp(tag.getInt("CarriedMineralWait"),-1,6000);
         setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND,0);
 
-        if (tag.hasUUID("Owner")) {
-            ownerUUID = tag.getUUID("Owner");
-        }
+        entityData.set(OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
 
         if (tag.contains("SpeciesKey")) {
             setSpeciesKey(tag.getString("SpeciesKey"));
@@ -589,7 +612,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
                 setTextureVariant(this.random.nextInt(count));
             }
 
-            if (ownerUUID == null && (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND)) {
+            if (entityData.get(OWNER).isEmpty() && (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND)) {
                 Player nearest = this.level().getNearestPlayer(this, 6.0);
                 if (nearest != null) {
                     setOwner(nearest);

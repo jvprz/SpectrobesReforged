@@ -27,7 +27,7 @@ public final class ExcavationCoop {
     }
     public void touch(UUID id,int x,int y,int tool,boolean using,long now){
         var old=cursors.get(id);if(old==null||!validTool(tool))return;
-        boolean inside=x>=0&&x<160&&y>=0&&y<160;
+        boolean inside=x>=0&&x<ExcavationPuzzle.WIDTH*ExcavationPuzzle.CELL_PIXELS&&y>=0&&y<ExcavationPuzzle.HEIGHT*ExcavationPuzzle.CELL_PIXELS;
         boolean active=inside&&using&&acquire(id,tool,now);
         if(!inside||!using)releaseTools(id);
         cursors.put(id,new Cursor(id,old.name(),inside?x:-1,inside?y:-1,tool,active));

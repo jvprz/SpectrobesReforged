@@ -76,6 +76,11 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
     private int dissolveTicks;
     private int contactCooldown;
     private ServerPlayer chaseTarget;
+    private static final EntityDataAccessor<String> TRAIL_ELEMENT = SynchedEntityData.defineId(
+            KrawlVortexEntity.class, EntityDataSerializers.STRING);
+    private static final DustParticleOptions CORONA_TRAIL = new DustParticleOptions(new Vector3f(.96F,.36F,.18F), .8F);
+    private static final DustParticleOptions AURORA_TRAIL = new DustParticleOptions(new Vector3f(.29F,.85F,.47F), .8F);
+    private static final DustParticleOptions FLASH_TRAIL = new DustParticleOptions(new Vector3f(.32F,.69F,1F), .8F);
     private String krawlKey = "";
     private int warningCooldown;
     private int interpolationSteps;
@@ -99,7 +104,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 net.minecraft.world.BossEvent.BossBarColor.RED,net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(ACTIVE, false); builder.define(CHASING, false); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { builder.define(ACTIVE, false); builder.define(CHASING, false); builder.define(TRAIL_ELEMENT, ""); }
     @Override public boolean isPickable() { return false; }
     @Override public boolean canBeHitByProjectile() { return isAlive() && !entityData.get(ACTIVE); }
     @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
@@ -151,6 +156,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 return;
             }
         }
+        markWave(level, wave);
         SpectrobeManager.despawnBabyEverywhere(player.server, player);
         moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
         setDeltaMovement(Vec3.ZERO);
@@ -215,6 +221,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         var added=new ArrayList<KrawlEntity>();
         for(var mob:wave){if(!level.addFreshEntity(mob))break;added.add(mob);}
         if(added.size()!=3||!progress.join(candidate.getUUID(),wave.stream().map(Entity::getUUID).toList())){added.forEach(Entity::discard);return false;}
+        markWave(level, added);
         SpectrobeManager.despawnBabyEverywhere(candidate.server,candidate);
         candidate.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.joined"),false);
         VortexEncounters.get(level).setDirty();return true;
@@ -249,6 +256,10 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             if(progress.status()==VortexProgress.Status.COMPLETED)VortexEncounters.payPending(player);
             else player.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.cancelled"),false);
         }
+        if (progress.status() == VortexProgress.Status.COMPLETED) {
+            level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + .55, getZ(), 22, .65, .45, .65, .04);
+            level.sendParticles(trailColor(), getX(), getY() + .3, getZ(), 18, .52, .25, .52, .025);
+        }
         cleanup(level,progress);discard();
     }
 
@@ -275,11 +286,19 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             if (!entityData.get(ACTIVE) || dissolveTicks < 16) {
                 spawnSurfaceMotes();
             }
-            if (!entityData.get(ACTIVE)) spawnGroundDust();
+            if (!entityData.get(ACTIVE)) {
+                spawnGroundDust();
+                if (tickCount % 2 == 0) {
+                    double angle = tickCount * .35;
+                    level().addParticle(trailColor(), getX()+Math.cos(angle)*.66, getY()+.28,
+                            getZ()+Math.sin(angle)*.66, 0, .025, 0);
+                }
+            }
             return;
         }
         if (!(level() instanceof ServerLevel level)) return;
         if (krawlKey.isEmpty()) krawlKey = VortexClimate.krawl(level.getBiome(blockPosition()));
+        entityData.set(TRAIL_ELEMENT, VortexRules.element(krawlKey));
         var ledger = VortexEncounters.get(level);
         var progress = ledger.find(getUUID());
         if (progress == null) {
@@ -295,6 +314,25 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         }
         entityData.set(ACTIVE, true);
         updateRaid(level,progress);
+    }
+
+    private DustParticleOptions trailColor() {
+        return switch (entityData.get(TRAIL_ELEMENT)) {
+            case "corona" -> CORONA_TRAIL;
+            case "aurora" -> AURORA_TRAIL;
+            case "flash" -> FLASH_TRAIL;
+            default -> VIOLET_MOTE;
+        };
+    }
+
+    private void markWave(ServerLevel level, java.util.List<KrawlEntity> wave) {
+        for (var mob : wave) {
+            for (int i = 0; i < 10; i++) {
+                double angle = i * Math.PI / 5;
+                level.sendParticles(trailColor(), mob.getX() + .62 * Math.cos(angle), mob.getY() + .09,
+                        mob.getZ() + .62 * Math.sin(angle), 1, 0, 0, 0, 0);
+            }
+        }
     }
 
     private void spawnSurfaceMotes() {

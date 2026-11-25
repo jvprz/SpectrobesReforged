@@ -9,7 +9,7 @@ public final class ModNetwork {
 
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar =
-                event.registrar(SpectrobesReforged.MODID).versioned("13");
+                event.registrar(SpectrobesReforged.MODID).versioned("18");
 
         registrar.playToClient(S2CExcavationCoop.TYPE,S2CExcavationCoop.STREAM_CODEC,
                 (packet,ctx)->ctx.enqueueWork(()->com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet)));
@@ -36,6 +36,10 @@ public final class ModNetwork {
                 S2CPrizmodSnapshot.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(payload))
         );
+
+        registrar.playToServer(C2SOrganizePrizmod.TYPE,C2SOrganizePrizmod.STREAM_CODEC,(payload,ctx)->{
+            if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer player) C2SOrganizePrizmod.handle(payload,player);
+        });
 
         // C2S move spectrobe
         registrar.playToServer(

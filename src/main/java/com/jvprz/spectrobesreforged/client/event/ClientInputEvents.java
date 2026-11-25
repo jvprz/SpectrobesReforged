@@ -28,8 +28,9 @@ public final class ClientInputEvents {
         }
         while (ModKeybinds.OPEN_PRIZMOD.consumeClick()) {
             if(mc.screen!=null)continue;
-            if(com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasCurios()
-                    &&com.jvprz.spectrobesreforged.client.compat.CuriosKeys.routeToEquipment(mc.player,ModKeybinds.OPEN_PRIZMOD))continue;
+            if (com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasCurios()) {
+                com.jvprz.spectrobesreforged.client.compat.CuriosKeys.consumeSharedShortcut(ModKeybinds.OPEN_PRIZMOD);
+            }
             PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2SOpenPrizmod());
         }
     }
