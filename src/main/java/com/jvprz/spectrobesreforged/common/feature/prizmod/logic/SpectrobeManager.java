@@ -168,7 +168,7 @@ public final class SpectrobeManager {
 
         try {
             return SpectrobeStage.valueOf(raw.trim().toUpperCase(java.util.Locale.ROOT));
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException unknownStage) {
             return SpectrobeStage.CHILD;
         }
     }

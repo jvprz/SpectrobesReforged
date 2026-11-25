@@ -1,68 +1,70 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+/**
+ * Registers every payload of the mod.
+ *
+ * <p>NeoForge runs payload handlers on the main thread by default. Serverbound handlers only
+ * accept packets from a {@link ServerPlayer} and validate everything themselves. Clientbound
+ * handlers are queued with {@code enqueueWork} so they run between client ticks.
+ *
+ * <p>Clientbound handlers must stay lambdas (not method references): the lambda body is only
+ * linked when a packet arrives, so client-only classes are never loaded on a dedicated server.
+ */
 public final class ModNetwork {
+    /** Bump whenever any payload's wire format changes. */
+    private static final String PROTOCOL_VERSION = "18";
+
     private ModNetwork() {}
 
     public static void register(final RegisterPayloadHandlersEvent event) {
-        final PayloadRegistrar registrar =
-                event.registrar(SpectrobesReforged.MODID).versioned("18");
+        final PayloadRegistrar registrar = event.registrar(SpectrobesReforged.MODID).versioned(PROTOCOL_VERSION);
 
-        registrar.playToClient(S2CExcavationCoop.TYPE,S2CExcavationCoop.STREAM_CODEC,
-                (packet,ctx)->ctx.enqueueWork(()->com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet)));
-        registrar.playToServer(C2SExcavationCursor.TYPE,C2SExcavationCursor.STREAM_CODEC,(packet,ctx)->{
-            if(ctx.player() instanceof net.minecraft.server.level.ServerPlayer player)C2SExcavationCursor.handle(packet,player);
+        // Server -> client
+        toClient(registrar, S2CExcavationCoop.TYPE, S2CExcavationCoop.STREAM_CODEC,
+                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet));
+        toClient(registrar, S2CGameData.TYPE, S2CGameData.STREAM_CODEC,
+                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet));
+        toClient(registrar, S2CPrizmodSnapshot.TYPE, S2CPrizmodSnapshot.STREAM_CODEC,
+                packet -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(packet));
+
+        // Client -> server
+        toServer(registrar, C2SExcavationCursor.TYPE, C2SExcavationCursor.STREAM_CODEC, C2SExcavationCursor::handle);
+        toServer(registrar, C2SOpenPrizmod.TYPE, C2SOpenPrizmod.STREAM_CODEC, C2SOpenPrizmod::handle);
+        toServer(registrar, C2SExcavate.TYPE, C2SExcavate.STREAM_CODEC, C2SExcavate::handle);
+        toServer(registrar, C2SFeedSpectrobe.TYPE, C2SFeedSpectrobe.STREAM_CODEC, C2SFeedSpectrobe::handle);
+        toServer(registrar, C2SOrganizePrizmod.TYPE, C2SOrganizePrizmod.STREAM_CODEC, C2SOrganizePrizmod::handle);
+        toServer(registrar, C2SMoveSpectrobe.TYPE, C2SMoveSpectrobe.STREAM_CODEC, C2SMoveSpectrobe::handle);
+        toServer(registrar, C2STriggerSpectrobeRangeScan.TYPE, C2STriggerSpectrobeRangeScan.STREAM_CODEC,
+                C2STriggerSpectrobeRangeScan::handle);
+    }
+
+    private static <T extends CustomPacketPayload> void toClient(
+            PayloadRegistrar registrar,
+            CustomPacketPayload.Type<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+            Consumer<T> handler) {
+        registrar.playToClient(type, codec, (packet, context) -> context.enqueueWork(() -> handler.accept(packet)));
+    }
+
+    private static <T extends CustomPacketPayload> void toServer(
+            PayloadRegistrar registrar,
+            CustomPacketPayload.Type<T> type,
+            StreamCodec<? super RegistryFriendlyByteBuf, T> codec,
+            BiConsumer<T, ServerPlayer> handler) {
+        registrar.playToServer(type, codec, (packet, context) -> {
+            if (context.player() instanceof ServerPlayer player) {
+                handler.accept(packet, player);
+            }
         });
-        registrar.playToClient(S2CGameData.TYPE,S2CGameData.STREAM_CODEC,
-                (packet,ctx)->ctx.enqueueWork(()->com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet)));
-        registrar.playToServer(C2SOpenPrizmod.TYPE,C2SOpenPrizmod.STREAM_CODEC,(packet,ctx)->{
-            if(ctx.player() instanceof net.minecraft.server.level.ServerPlayer player)C2SOpenPrizmod.handle(packet,player);
-        });
-
-        registrar.playToServer(C2SExcavate.TYPE, C2SExcavate.STREAM_CODEC, (payload, ctx) -> {
-            if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer player) C2SExcavate.handle(payload, player);
-        });
-
-        registrar.playToServer(C2SFeedSpectrobe.TYPE,C2SFeedSpectrobe.STREAM_CODEC,(payload,ctx)->{
-            if(ctx.player() instanceof net.minecraft.server.level.ServerPlayer player)C2SFeedSpectrobe.handle(payload,player);
-        });
-
-        // S2C snapshot (server -> client)
-        registrar.playToClient(
-                S2CPrizmodSnapshot.TYPE,
-                S2CPrizmodSnapshot.STREAM_CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(payload))
-        );
-
-        registrar.playToServer(C2SOrganizePrizmod.TYPE,C2SOrganizePrizmod.STREAM_CODEC,(payload,ctx)->{
-            if (ctx.player() instanceof net.minecraft.server.level.ServerPlayer player) C2SOrganizePrizmod.handle(payload,player);
-        });
-
-        // C2S move spectrobe
-        registrar.playToServer(
-                C2SMoveSpectrobe.TYPE,
-                C2SMoveSpectrobe.STREAM_CODEC,
-                (payload, ctx) -> {
-                    var p = ctx.player();
-                    if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        C2SMoveSpectrobe.handle(payload, sp);
-                    }
-                }
-        );
-
-        // C2S trigger temporary range scan
-        registrar.playToServer(
-                C2STriggerSpectrobeRangeScan.TYPE,
-                C2STriggerSpectrobeRangeScan.STREAM_CODEC,
-                (payload, ctx) -> {
-                    var p = ctx.player();
-                    if (p instanceof net.minecraft.server.level.ServerPlayer sp) {
-                        C2STriggerSpectrobeRangeScan.handle(payload, sp);
-                    }
-                }
-        );
     }
 }

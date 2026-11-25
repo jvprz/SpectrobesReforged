@@ -188,7 +188,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         String raw = this.entityData.get(STAGE);
         try {
             return SpectrobeStage.valueOf(raw);
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException unknownStage) {
             return SpectrobeStage.CHILD;
         }
     }
@@ -571,7 +571,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         if (tag.contains("Stage")) {
             try {
                 setStage(SpectrobeStage.valueOf(tag.getString("Stage")));
-            } catch (Exception ignored) {
+            } catch (IllegalArgumentException unknownStage) {
                 setStage(SpectrobeStage.CHILD);
             }
         }

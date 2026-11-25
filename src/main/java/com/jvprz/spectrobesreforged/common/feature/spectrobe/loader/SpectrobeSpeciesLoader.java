@@ -120,7 +120,7 @@ public class SpectrobeSpeciesLoader extends SimpleJsonResourceReloadListener {
                 SpectrobesReforged.LOGGER.info("Loaded spectrobe: {}", key);
 
             } catch (Exception e) {
-                SpectrobesReforged.LOGGER.error("Failed loading spectrobe: " + id, e);
+                SpectrobesReforged.LOGGER.error("Failed loading spectrobe: {}", id, e);
             }
         }
 
