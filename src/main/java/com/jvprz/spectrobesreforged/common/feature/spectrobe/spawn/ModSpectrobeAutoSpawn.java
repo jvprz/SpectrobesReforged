@@ -3,16 +3,15 @@ package com.jvprz.spectrobesreforged.common.feature.spectrobe.spawn;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
-
 import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
 
-import net.minecraft.server.level.ServerPlayer;
-
 public final class ModSpectrobeAutoSpawn {
+
     private ModSpectrobeAutoSpawn() {}
 
     public static void onPlayerLoggedIn(PlayerLoggedInEvent event) {
@@ -44,7 +43,6 @@ public final class ModSpectrobeAutoSpawn {
         if (baby == null) return;
 
         // Limpia el bebé en cualquier dimensión y spawnea en la actual
-        SpectrobeManager.despawnBabyEverywhere(player.server, player);
-        SpectrobeManager.spawnBaby(player.serverLevel(), player, baby);
+        SpectrobeManager.recoverBaby(player, baby);
     }
 }

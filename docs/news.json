@@ -1,85 +1,88 @@
 {
-  "date": "2026-10-28",
+  "date": "2026-12-23",
   "items": [
     {
-      "href": "settings.html",
+      "href": "upcoming.html#trading",
+      "visual": "hud",
       "en": [
-        "HUD layout and beta feedback",
-        "Open Mods → Spectrobes Reforged → Config → Configure HUD."
+        "Coming soon: trading",
+        "Swap Spectrobes with nearby players from the Prizmod."
       ],
       "es": [
-        "Posición del HUD y feedback de la beta",
-        "Abre Mods → Spectrobes Reforged → Configurar → Colocar HUD."
+        "Próximamente: intercambios",
+        "Intercambia Spectrobes con jugadores cercanos desde el Prizmod."
       ],
       "fr": [
-        "Position du HUD et avis sur la bêta",
-        "Ouvrez Mods → Spectrobes Reforged → Config → Placer le HUD."
+        "Bientôt : échanges",
+        "Échangez des Spectrobes avec les joueurs proches depuis le Prizmod."
       ],
       "de": [
-        "HUD und Beta-Feedback",
-        "Öffne Mods → Spectrobes Reforged → Config → HUD anpassen."
+        "Demnächst: Tauschen",
+        "Tausche Spectrobes über das Prizmod mit Spielern in der Nähe."
       ],
       "it": [
-        "Posizione HUD e feedback beta",
-        "Apri Mods → Spectrobes Reforged → Config → Posiziona HUD."
+        "In arrivo: scambi",
+        "Scambia Spectrobe con i giocatori vicini dal Prizmod."
       ],
       "pt-BR": [
-        "Posição do HUD e feedback da beta",
-        "Abra Mods → Spectrobes Reforged → Config → Posicionar HUD."
+        "Em breve: trocas",
+        "Troque Spectrobes com jogadores próximos pelo Prizmod."
       ]
     },
     {
-      "href": "vortices.html#encounter-rules",
+      "href": "upcoming.html#vortices",
+      "visual": "raid",
       "en": [
-        "Cooperative raids",
-        "Three enemies per participant, a shared raid bar and personal end rewards."
+        "Coming soon: safe home",
+        "No vortex appears near your bed, and days are calmer."
       ],
       "es": [
-        "Incursiones cooperativas",
-        "Tres enemigos por participante, barra compartida y premios personales al terminar."
+        "Próximamente: hogar seguro",
+        "Ningún vórtice aparece cerca de tu cama y los días son más tranquilos."
       ],
       "fr": [
-        "Raids coopératifs",
-        "Trois ennemis par participant, barre commune et récompenses personnelles finales."
+        "Bientôt : foyer sûr",
+        "Aucun vortex près de votre lit, et des journées plus calmes."
       ],
       "de": [
-        "Kooperative Überfälle",
-        "Drei Gegner je Teilnehmer, gemeinsame Leiste und persönliche Endbelohnung."
+        "Demnächst: sicheres Zuhause",
+        "Kein Vortex nahe deinem Bett und ruhigere Tage."
       ],
       "it": [
-        "Incursioni cooperative",
-        "Tre nemici a partecipante, barra condivisa e premi personali finali."
+        "In arrivo: casa sicura",
+        "Nessun vortice vicino al tuo letto e giornate più tranquille."
       ],
       "pt-BR": [
-        "Incursões cooperativas",
-        "Três inimigos por participante, barra compartilhada e prêmios pessoais finais."
+        "Em breve: lar seguro",
+        "Nenhum vórtice perto da sua cama e dias mais calmos."
       ]
     },
     {
-      "href": "getting-started.html#cooperative-excavation",
+      "href": "upcoming.html#excavation-tables",
+      "visual": "excavation",
       "en": [
-        "Cooperative excavation",
-        "Share a specimen, see other cursors and reserve tools while using them."
+        "Coming soon: protected tables",
+        "Private or shared excavation, and your specimen stays yours."
       ],
       "es": [
-        "Excavación cooperativa",
-        "Compartid pieza, ved los cursores y reservad herramientas mientras las usáis."
+        "Próximamente: mesas protegidas",
+        "Excavación privada o compartida, y tu pieza sigue siendo tuya."
       ],
       "fr": [
-        "Excavation coopérative",
-        "Partagez un spécimen, voyez les curseurs et réservez les outils utilisés."
+        "Bientôt : tables protégées",
+        "Excavation privée ou partagée, et votre spécimen reste à vous."
       ],
       "de": [
-        "Kooperative Ausgrabung",
-        "Fundstück teilen, Zeiger sehen und benutzte Werkzeuge reservieren."
+        "Demnächst: geschützte Tische",
+        "Privat oder geteilt ausgraben, dein Fund bleibt deiner."
       ],
       "it": [
-        "Scavo cooperativo",
-        "Reperto condiviso, cursori visibili e strumenti riservati durante l’uso."
+        "In arrivo: tavoli protetti",
+        "Scavo privato o condiviso, e il tuo reperto resta tuo."
       ],
       "pt-BR": [
-        "Escavação cooperativa",
-        "Peça compartilhada, cursores visíveis e ferramentas reservadas durante o uso."
+        "Em breve: mesas protegidas",
+        "Escavação privada ou compartilhada, e sua peça continua sua."
       ]
     }
   ]

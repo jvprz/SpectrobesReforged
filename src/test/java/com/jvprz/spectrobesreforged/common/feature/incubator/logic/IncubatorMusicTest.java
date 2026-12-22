@@ -1,9 +1,11 @@
 package com.jvprz.spectrobesreforged.common.feature.incubator.logic;
 
-import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.Test;
+
 class IncubatorMusicTest {
+
     @Test
     void musicRemainsWithinDesignedBandsAndWeakensWithDistance() {
         for (long tick = 0; tick < 24000; tick += 17) {

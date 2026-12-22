@@ -7,15 +7,10 @@ import net.minecraft.server.level.ServerLevel;
 
 public final class KrawlFactory {
 
-    private KrawlFactory() {
-    }
+    private KrawlFactory() {}
 
     public static KrawlEntity create(ServerLevel level, KrawlDefinition definition) {
-
-        KrawlEntity entity = new KrawlEntity(
-                ModEntities.KRAWL.get(),
-                level
-        );
+        KrawlEntity entity = new KrawlEntity(ModEntities.KRAWL.get(), level);
 
         entity.setDefinition(definition);
 

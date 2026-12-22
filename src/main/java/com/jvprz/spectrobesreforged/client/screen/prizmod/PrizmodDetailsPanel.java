@@ -1,0 +1,149 @@
+package com.jvprz.spectrobesreforged.client.screen.prizmod;
+
+import static com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodUi.text;
+
+import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
+import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
+import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+
+/**
+ * Left panel of the Prizmod: name, stage and element, 3D preview, level and XP, quality, medals,
+ * stats and evolution progress of the selected Spectrobe. All coordinates are screen-absolute.
+ */
+public final class PrizmodDetailsPanel {
+
+    public static final int WIDTH = 156;
+    private static final ResourceLocation CROWN = medal("crown"), COOP = medal("coop");
+
+    private final Font font;
+    private final PrizmodPreview preview = new PrizmodPreview();
+
+    public PrizmodDetailsPanel(Font font) {
+        this.font = font;
+    }
+
+    private static ResourceLocation medal(String name) {
+        return ResourceLocation.fromNamespaceAndPath("spectrobesreforged", "textures/gui/medals/" + name + ".png");
+    }
+
+    public void clear() {
+        preview.clear();
+    }
+
+    /**
+     * @param left x of the panel's inner content
+     * @param top y of the screen's top edge (the panel's rows are laid out from it)
+     */
+    public void render(GuiGraphics g, ClientPrizmodState.Entry e, int left, int top, int mouseX, int mouseY,
+            boolean feeding, boolean noMinerals) {
+        int x = left, y = top;
+        String title = font.plainSubstrByWidth(SpectrobeNames.name(e.species(), false).getString(), WIDTH - 27);
+        g.drawString(font, title, x, y + 29, 0xffe1f0f5, false);
+        if (feeding) {
+            g.drawString(font, text("choose_mineral"), x, y + 42, 0xffa3c8da, false);
+            if (noMinerals) g.drawWordWrap(font, text("no_minerals"), x, y + 73, 145, 0xffb5c8d4);
+            return;
+        }
+        g.drawString(
+            font,
+            Component.empty()
+                .append(Component.translatable("spectrobe.stage." + e.stage().toLowerCase(Locale.ROOT)))
+                .append(" · ")
+                .append(
+                    e.element().equals("unknown")
+                        ? Component.literal("?")
+                        : Component.translatable("tooltip.spectrobesreforged.type." + e.element())
+                ),
+            x,
+            y + 43,
+            0xff9eb6c5,
+            false
+        );
+        preview.render(g, e, x, y + 52, mouseX, mouseY);
+        int dataX = x + 90;
+        g.drawString(font, text("level", e.level()), dataX, y + 55, 0xff9cdbf7, false);
+        int needed = SpectrobeLevels.required(e.level());
+        var xp = needed == 0 ? text("max_level") : text("xp", e.xp(), needed);
+        scaled(g, xp, dataX, y + 68, 55F, 0xffa8cfe4);
+        g.fill(dataX, y + 79, dataX + 54, y + 82, 0xff0e1b24);
+        g.fill(dataX, y + 79, dataX + (needed == 0 ? 54 : (int) Math.min(54, (54L * e.xp()) / needed)), y + 82, DeviceUi.ACCENT);
+        if (e.quality() >= 0) g.drawString(
+            font,
+            font.plainSubstrByWidth(text("quality", SpectrobeLevels.qualityPercent(e.quality())).getString(), 55),
+            dataX,
+            y + 88,
+            0xffdfcf8e,
+            false
+        );
+        if (!e.progress().awakenedByName().isBlank())
+            scaled(g, text("awakened_by", e.progress().awakenedByName()), x, y + 159, WIDTH - 10F, 0xffa4bdc8);
+        if (e.crowned()) medalSlot(g, CROWN, dataX, y + 103);
+        if (e.cooperative()) medalSlot(g, COOP, dataX + 16, y + 103);
+        g.drawString(font, text("health", e.hpCur(), e.hp()), x, y + 124, 0xff9fd8b9, false);
+        g.drawString(font, text("stats", e.atk(), e.def()), x, y + 135, 0xffd1dce4, false);
+        var rules = SyncedGameData.evolution(e.species());
+        Component progress =
+            rules == null || rules.minerals() == 0
+                ? text("counters", e.mineralsFed(), e.battles())
+                : text("evolution_minerals", Math.min(e.mineralsFed(), rules.minerals()), rules.minerals());
+        g.drawString(font, font.plainSubstrByWidth(progress.getString(), WIDTH - 10), x, y + 146, 0xff93a9b7, false);
+    }
+
+    /** Draws text shrunk to fit {@code maxWidth}. */
+    private void scaled(GuiGraphics g, Component text, int x, int y, float maxWidth, int color) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        float scale = Math.min(1F, maxWidth / Math.max(1, font.width(text)));
+        g.pose().scale(scale, scale, 1);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
+    }
+
+    private static void medalSlot(GuiGraphics g, ResourceLocation texture, int x, int y) {
+        g.fill(x, y, x + 13, y + 11, 0xff14232e);
+        g.blit(texture, x + 2, y + 1, 0, 0, 9, 9, 9, 9);
+    }
+
+    /** Medal tooltips; {@code x} and {@code y} are the top-left of the first medal slot. */
+    public boolean medalTooltip(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int mouseX, int mouseY) {
+        if (entry.crowned() && mouseX >= x && mouseX < x + 13 && mouseY >= y && mouseY < y + 11) {
+            g.renderTooltip(font, List.of(
+                Component.translatable("tooltip.spectrobesreforged.excavation_crown"),
+                Component.translatable("tooltip.spectrobesreforged.medal_perfect_obtained")
+            ), Optional.empty(), mouseX, mouseY);
+            return true;
+        }
+        x += 16;
+        if (entry.cooperative() && mouseX >= x && mouseX < x + 13 && mouseY >= y && mouseY < y + 11) {
+            g.renderTooltip(font, List.of(
+                Component.translatable("tooltip.spectrobesreforged.excavation_cooperative"),
+                Component.translatable("tooltip.spectrobesreforged.medal_cooperative_obtained")
+            ), Optional.empty(), mouseX, mouseY);
+            return true;
+        }
+        return false;
+    }
+
+    /** Every evolution requirement with its progress, for the progress line's tooltip. */
+    public static void addEvolutionProgress(List<Component> lines, ClientPrizmodState.Entry entry) {
+        var rules = SyncedGameData.evolution(entry.species());
+        if (rules == null) return;
+        if (rules.minerals() > 0) lines.add(
+            text("evolution_minerals", Math.min(entry.mineralsFed(), rules.minerals()), rules.minerals())
+        );
+        if (rules.level() > 0) lines.add(text("evolution_level", Math.min(entry.level(), rules.level()), rules.level()));
+        if (rules.battles() > 0) lines.add(
+            text("evolution_battles", Math.min(entry.battles(), rules.battles()), rules.battles())
+        );
+        lines.add(text("evolution_pending"));
+    }
+}

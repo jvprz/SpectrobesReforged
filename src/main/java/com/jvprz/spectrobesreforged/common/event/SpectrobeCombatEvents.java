@@ -6,21 +6,23 @@ import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEnt
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 
-import java.util.UUID;
-
 @EventBusSubscriber(modid = SpectrobesReforged.MODID)
 public final class SpectrobeCombatEvents {
+
     private SpectrobeCombatEvents() {}
 
     @SubscribeEvent
     public static void onSpectrobeDamagePost(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof SpectrobeEntity spectrobe)) return;
-        if (spectrobe.getStage() == com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD) return;
+        if (
+            spectrobe.getStage() == com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD
+        ) return;
         if (spectrobe.level().isClientSide) return;
 
         // Solo spectrobes “del Prizmod”

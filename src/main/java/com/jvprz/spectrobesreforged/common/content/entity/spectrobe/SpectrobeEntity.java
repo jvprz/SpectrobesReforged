@@ -1,10 +1,19 @@
 package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
+import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionBaseGoals;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionLifeGoals;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
@@ -14,9 +23,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -24,63 +30,175 @@ import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
 
 public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
-    private static final EntityDataAccessor<String> SPECIES_KEY =
-            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> SPECIES_KEY = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.STRING
+    );
 
-    private static final EntityDataAccessor<Integer> TEXTURE_VARIANT =
-            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> TEXTURE_VARIANT = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.INT
+    );
 
-    private static final EntityDataAccessor<String> STAGE =
-            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> STAGE = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.STRING
+    );
 
-    private static final EntityDataAccessor<Boolean> RANGE_PAUSED =
-            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RANGE_PAUSED = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.BOOLEAN
+    );
 
-    private static final EntityDataAccessor<Integer> RANGE_PAUSE_TICKS =
-            SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.INT);
+    // Behavior split out of this class; each part keeps a reference back to the entity.
+    // They are created after Mob's constructor has registered goals, which only store the entity.
+    private final SpectrobeAnimator animator = new SpectrobeAnimator(this);
+    private final CompanionVoice voice = new CompanionVoice(this);
+    private final CompanionCarry carry = new CompanionCarry(this);
+    /** Remaining pause ticks live only on the server; clients read {@link #RANGE_PAUSED}. */
+    private final RangePauseState rangePause = new RangePauseState(this);
 
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
-    private static final RawAnimation SNIFF = RawAnimation.begin().thenLoop("sniff");
+    private static final EntityDataAccessor<Integer> LIFE_GESTURE = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.INT
+    );
+
+    public int getLifeGesture() {
+        return entityData.get(LIFE_GESTURE);
+    }
+
+    public void setLifeGesture(int gesture) {
+        int old = getLifeGesture();
+        entityData.set(LIFE_GESTURE, Math.clamp(gesture, 0, 3));
+        if (gesture == 2 && old != 2) companionCry(1.02F);
+    }
+
+    private static final EntityDataAccessor<Integer> REACTION = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.INT
+    );
+    private int reactionTicks;
+
+    /**
+     * Species companion data from the {@code companion} block of its JSON: the server reads the
+     * loaded registry, clients the copy the server synchronized.
+     */
+    public CompanionProfile companionProfile() {
+        String key = getSpeciesKey();
+        if (level().isClientSide) return com.jvprz.spectrobesreforged.common.network.SyncedGameData.companion(key);
+        var species = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(key);
+        return species == null ? CompanionProfile.DEFAULT : species.companion();
+    }
+
+    public boolean hasDetailedCompanionRig() {
+        return companionProfile().rig().detailed();
+    }
+
+    public boolean hasExtendedMovement() {
+        return companionProfile().rig().extendedMovement();
+    }
+
+
+    public int getReaction() {
+        return entityData.get(REACTION);
+    }
+
+    public void reactToCare(boolean eating) {
+        reactToCare(eating,true);
+    }
+    public void reactToCare(boolean eating,boolean vocal) {
+        entityData.set(REACTION, eating ? 2 : 1);
+        if (eating && hasDetailedCompanionRig() && !level().isClientSide) stopTriggeredAnim("voice", "cry");
+        // Include the main controller's five-tick transition before the clip plays.
+        reactionTicks = companionProfile().reactionTicks(eating);
+        if(vocal)companionCry(eating ? 1.04F : 1.14F);
+    }
+
+    public void companionCry(float pitch) {
+        companionCry(pitch, .32F);
+    }
+
+    private void companionCry(float pitch, float volume) {
+        voice.cry(pitch, volume);
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (!hasDetailedCompanionRig()) {
+            super.playAmbientSound();
+            return;
+        }
+        if (!isRangePaused() && getReaction() == 0) companionCry(.96F, .22F);
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        if (!hasDetailedCompanionRig()) return super.getAmbientSound();
+        return voice.ambientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return hasDetailedCompanionRig() ? 600 : super.getAmbientSoundInterval();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return hasDetailedCompanionRig() ? .24F : super.getSoundVolume();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return hasDetailedCompanionRig() ? .94F + random.nextFloat() * .12F : super.getVoicePitch();
+    }
+
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
-    private UUID ownerUUID;
-
-    private double pausedX;
-    private double pausedY;
-    private double pausedZ;
+    private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(
+        SpectrobeEntity.class,
+        EntityDataSerializers.OPTIONAL_UUID
+    );
 
     public static final int DEFAULT_RANGE_PAUSE_TICKS = 66;
 
     private boolean clientScanHasTarget = false;
-    private boolean lastSniffingState = false;
 
     public SpectrobeEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
     }
 
     /** Children are exploration companions; only combat forms can take damage. */
-    @Override public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+    @Override
+    public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         return getStage() != SpectrobeStage.CHILD && super.hurt(source, amount);
     }
-    @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
+
+    @Override
+    public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) {
         return getStage() == SpectrobeStage.CHILD || super.isInvulnerableTo(source);
     }
-    @Override public boolean fireImmune() { return getStage() == SpectrobeStage.CHILD || super.fireImmune(); }
-    @Override public boolean isOnFire() { return getStage() != SpectrobeStage.CHILD && super.isOnFire(); }
-    @Override public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) {
+
+    @Override
+    public boolean fireImmune() {
+        return getStage() == SpectrobeStage.CHILD || super.fireImmune();
+    }
+
+    @Override
+    public boolean isOnFire() {
+        return getStage() != SpectrobeStage.CHILD && super.isOnFire();
+    }
+
+    @Override
+    public boolean causeFallDamage(
+        float distance,
+        float multiplier,
+        net.minecraft.world.damagesource.DamageSource source
+    ) {
         return getStage() != SpectrobeStage.CHILD && super.causeFallDamage(distance, multiplier, source);
     }
 
@@ -98,19 +216,21 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0)
-                .add(Attributes.MOVEMENT_SPEED, 0.28)
-                .add(Attributes.FOLLOW_RANGE, 32.0);
+            .add(Attributes.MAX_HEALTH, 20.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.28)
+            .add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(OWNER, Optional.empty());
         builder.define(SPECIES_KEY, safeKey(getDefaultSpeciesKey()));
         builder.define(TEXTURE_VARIANT, 0);
         builder.define(STAGE, getDefaultStage().name());
         builder.define(RANGE_PAUSED, false);
-        builder.define(RANGE_PAUSE_TICKS, 0);
+        builder.define(LIFE_GESTURE, 0);
+        builder.define(REACTION, 0);
     }
 
     public String getSpeciesKey() {
@@ -134,7 +254,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         String raw = this.entityData.get(STAGE);
         try {
             return SpectrobeStage.valueOf(raw);
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException unknownStage) {
             return SpectrobeStage.CHILD;
         }
     }
@@ -151,12 +271,14 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(RANGE_PAUSED, paused);
     }
 
+    /** Server: remaining pause ticks. Client: 1 while paused, otherwise 0. */
     public int getRangePauseTicks() {
-        return this.entityData.get(RANGE_PAUSE_TICKS);
+        if (level().isClientSide) return isRangePaused() ? 1 : 0;
+        return rangePause.ticks();
     }
 
     public void setRangePauseTicks(int ticks) {
-        this.entityData.set(RANGE_PAUSE_TICKS, Math.max(0, ticks));
+        rangePause.setTicks(ticks);
     }
 
     public boolean shouldRenderRangeCircle() {
@@ -164,7 +286,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public Vec3 getPausedCenter() {
-        return new Vec3(pausedX, pausedY, pausedZ);
+        return rangePause.center();
     }
 
     public void triggerRangePause() {
@@ -172,12 +294,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void triggerRangePause(int ticks) {
-        this.pausedX = getX();
-        this.pausedY = getY();
-        this.pausedZ = getZ();
-
+        rangePause.start(ticks);
+        setLifeGesture(0);
         setRangePaused(true);
-        setRangePauseTicks(ticks);
 
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
@@ -189,12 +308,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void setOwner(Player player) {
-        this.ownerUUID = player == null ? null : player.getUUID();
+        entityData.set(OWNER, Optional.ofNullable(player).map(Player::getUUID));
     }
 
     public Optional<Player> getOwner() {
-        if (ownerUUID == null) return Optional.empty();
-        return Optional.ofNullable(level().getPlayerByUUID(ownerUUID));
+        return entityData.get(OWNER).map(level()::getPlayerByUUID);
     }
 
     public void setClientScanHasTarget(boolean hasTarget) {
@@ -206,10 +324,6 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     public boolean isClientScanDetecting() {
         return level().isClientSide && clientScanHasTarget;
-    }
-
-    private boolean isSniffingNow() {
-        return this.isRangePaused() && this.isClientScanDetecting();
     }
 
     private static String safeKey(String key) {
@@ -234,11 +348,25 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+    private com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal socialGoal;
+    public com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal socialGoal() {return socialGoal;}
+
     protected void configureChildGoals() {
-        this.goalSelector.addGoal(2, new HoldRangePauseGoal(this));
-        this.goalSelector.addGoal(3, new FollowOwnerSideGoal(this, 1.2));
-        this.goalSelector.addGoal(4, new SpectrobeLookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(5, new SpectrobeRandomLookAroundGoal(this));
+        this.goalSelector.addGoal(2, new CompanionBaseGoals.HoldRangePause(this));
+        this.goalSelector.addGoal(2, new CompanionLifeGoals.KomainuEatingPause(this));
+        this.goalSelector.addGoal(
+            2,
+            new com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.FetchGoal(this)
+        );
+        this.goalSelector.addGoal(3, new CompanionLifeGoals.WatchMineral(this));
+        this.goalSelector.addGoal(3, new CompanionBaseGoals.FollowOwnerSide(this, 1.2));
+        socialGoal=new com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal(this);
+        this.goalSelector.addGoal(4,socialGoal);
+        this.goalSelector.addGoal(4, new CompanionLifeGoals.KomainuPlayfulJump(this));
+        this.goalSelector.addGoal(4, new CompanionLifeGoals.CuriousPause(this));
+        this.goalSelector.addGoal(5, new CompanionLifeGoals.NearbyStroll(this));
+        this.goalSelector.addGoal(4, new CompanionBaseGoals.LookAtPlayer(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(5, new CompanionBaseGoals.RandomLookAround(this));
     }
 
     protected void configureAdultGoals() {
@@ -249,107 +377,119 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         configureAdultGoals();
     }
 
-    private static class SpectrobeLookAtPlayerGoal extends LookAtPlayerGoal {
-        private final SpectrobeEntity spectrobe;
-
-        public SpectrobeLookAtPlayerGoal(SpectrobeEntity spectrobe, Class<? extends Player> lookAtType, float lookDistance) {
-            super(spectrobe, lookAtType, lookDistance);
-            this.spectrobe = spectrobe;
-        }
-
-        @Override
-        public boolean canUse() {
-            return !spectrobe.isRangePaused() && super.canUse();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !spectrobe.isRangePaused() && super.canContinueToUse();
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
-            spectrobe.setXRot(0.0F);
-        }
-    }
-
-    private static class SpectrobeRandomLookAroundGoal extends RandomLookAroundGoal {
-        private final SpectrobeEntity spectrobe;
-
-        public SpectrobeRandomLookAroundGoal(SpectrobeEntity spectrobe) {
-            super(spectrobe);
-            this.spectrobe = spectrobe;
-        }
-
-        @Override
-        public boolean canUse() {
-            return !spectrobe.isRangePaused() && super.canUse();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !spectrobe.isRangePaused() && super.canContinueToUse();
-        }
-    }
-
     public void refreshGoalsForCurrentStage() {
-        this.goalSelector.getAvailableGoals().clear();
-        this.targetSelector.getAvailableGoals().clear();
+        // removeAllGoals stops running goals and releases their flags; clearing the set would not.
+        this.goalSelector.removeAllGoals(goal -> true);
+        this.targetSelector.removeAllGoals(goal -> true);
         registerGoals();
     }
 
     @Override
     public void tick() {
-        if (getStage() == SpectrobeStage.CHILD) { clearFire(); setAirSupply(getMaxAirSupply()); }
+        if (level() instanceof ServerLevel serverLevel && SpectrobeManager.isStaleBaby(this, serverLevel)) {
+            discard();
+            return;
+        }
+        if (getStage() == SpectrobeStage.CHILD) {
+            clearFire();
+            setAirSupply(getMaxAirSupply());
+        }
         super.tick();
+        if (!level().isClientSide) {
+            if (reactionTicks > 0 && --reactionTicks == 0) entityData.set(REACTION, 0);
+            carry.tick();
+        }
 
         if (level().isClientSide && !isRangePaused()) {
             clientScanHasTarget = false;
         }
 
-        if (!level().isClientSide && isRangePaused()) {
-            int ticks = getRangePauseTicks();
+        if (!level().isClientSide && isRangePaused() && rangePause.tick()) stopRangePause();
+    }
 
-            if (ticks > 0) {
-                setRangePauseTicks(ticks - 1);
-                getNavigation().stop();
-                setDeltaMovement(Vec3.ZERO);
-            }
+    public boolean hasCarriedMineral() {
+        return (
+            !getMainHandItem().isEmpty() &&
+            getMainHandItem().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MineralItem
+        );
+    }
 
-            if (getRangePauseTicks() <= 0) {
-                stopRangePause();
-            }
+    public void resetCarriedWait() {
+        carry.resetWait();
+    }
+
+    public boolean claimCarriedMineral(net.minecraft.server.level.ServerPlayer player) {
+        return carry.claim(player);
+    }
+
+    @Override
+    protected net.minecraft.world.InteractionResult mobInteract(
+        Player player,
+        net.minecraft.world.InteractionHand hand
+    ) {
+        if (hasCarriedMineral()) {
+            if (
+                !level().isClientSide && player instanceof net.minecraft.server.level.ServerPlayer server
+            ) claimCarriedMineral(server);
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
+        if (
+            Config.livingCompanions() &&
+            hand == net.minecraft.world.InteractionHand.MAIN_HAND &&
+            player.getItemInHand(hand).isEmpty() &&
+            getOwner()
+                .map(p -> p.getUUID().equals(player.getUUID()))
+                .orElse(false)
+        ) {
+            if (!level().isClientSide && carry.affectionReady()) {
+                com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.react(this, true);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        if (!level().isClientSide && reason.shouldDestroy()) carry.dropForOwner(entityData.get(OWNER).orElse(null));
+        super.remove(reason);
+    }
+
+    private boolean prizmodPreview;
+    private long previewStartMillis;
+
+    public boolean isPrizmodPreview() {
+        return prizmodPreview;
+    }
+
+    public void markPrizmodPreview() {
+        prizmodPreview = true;
+        previewStartMillis = net.minecraft.Util.getMillis();
+    }
+
+    @Override
+    public double getTick(Object entity) {
+        return prizmodPreview ? (net.minecraft.Util.getMillis() - previewStartMillis) / 50.0 : tickCount;
+    }
+
+    @Override
+    public boolean shouldPlayAnimsWhileGamePaused() {
+        return prizmodPreview;
     }
 
     private boolean previewAnimationFrozen;
-    public void setPreviewAnimationFrozen(boolean frozen) { previewAnimationFrozen=frozen; }
+
+    public boolean isPreviewAnimationFrozen() {
+        return previewAnimationFrozen;
+    }
+
+    public void setPreviewAnimationFrozen(boolean frozen) {
+        previewAnimationFrozen = frozen;
+    }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 0, state -> {
-            if(previewAnimationFrozen)return PlayState.STOP;
-            boolean sniffing = isSniffingNow();
-
-            if (sniffing != lastSniffingState) {
-                state.getController().forceAnimationReset();
-                lastSniffingState = sniffing;
-            }
-
-            if (isRangePaused()) {
-                state.setAnimation(sniffing ? SNIFF : IDLE);
-                return PlayState.CONTINUE;
-            }
-
-            if (state.isMoving()) {
-                state.setAnimation(WALK);
-            } else {
-                state.setAnimation(IDLE);
-            }
-
-            return PlayState.CONTINUE;
-        }));
+        animator.register(controllers);
     }
 
     @Override
@@ -361,28 +501,24 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
 
-        if (ownerUUID != null) {
-            tag.putUUID("Owner", ownerUUID);
-        }
+        entityData.get(OWNER).ifPresent(owner -> tag.putUUID("Owner", owner));
 
+        carry.save(tag);
         tag.putString("SpeciesKey", getSpeciesKey());
         tag.putInt("TextureVariant", getTextureVariant());
         tag.putString("Stage", getStage().name());
 
         tag.putBoolean("RangePaused", isRangePaused());
-        tag.putInt("RangePauseTicks", getRangePauseTicks());
-        tag.putDouble("PausedX", pausedX);
-        tag.putDouble("PausedY", pausedY);
-        tag.putDouble("PausedZ", pausedZ);
+        rangePause.save(tag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        carry.load(tag);
+        setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0);
 
-        if (tag.hasUUID("Owner")) {
-            ownerUUID = tag.getUUID("Owner");
-        }
+        entityData.set(OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
 
         if (tag.contains("SpeciesKey")) {
             setSpeciesKey(tag.getString("SpeciesKey"));
@@ -395,7 +531,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         if (tag.contains("Stage")) {
             try {
                 setStage(SpectrobeStage.valueOf(tag.getString("Stage")));
-            } catch (Exception ignored) {
+            } catch (IllegalArgumentException unknownStage) {
                 setStage(SpectrobeStage.CHILD);
             }
         }
@@ -404,21 +540,27 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
             setRangePaused(tag.getBoolean("RangePaused"));
         }
 
-        if (tag.contains("RangePauseTicks")) {
-            setRangePauseTicks(tag.getInt("RangePauseTicks"));
+        rangePause.load(tag);
+        var oldName = getCustomName();
+        if (oldName != null && getPersistentData().getBoolean("PrizmodBaby")) {
+            var text = oldName.getString();
+            if (text.contains("♛") || text.contains("⚒")) setCustomName(
+                com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(
+                    getSpeciesKey(),
+                    text.contains("♛"),
+                    text.contains("⚒")
+                )
+            );
         }
-
-        if (tag.contains("PausedX")) pausedX = tag.getDouble("PausedX");
-        if (tag.contains("PausedY")) pausedY = tag.getDouble("PausedY");
-        if (tag.contains("PausedZ")) pausedZ = tag.getDouble("PausedZ");
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level,
-                                        DifficultyInstance difficulty,
-                                        MobSpawnType reason,
-                                        SpawnGroupData spawnData) {
-
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor level,
+        DifficultyInstance difficulty,
+        MobSpawnType reason,
+        SpawnGroupData spawnData
+    ) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData);
 
         if (!this.level().isClientSide) {
@@ -431,7 +573,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
                 setTextureVariant(this.random.nextInt(count));
             }
 
-            if (ownerUUID == null && (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND)) {
+            if (
+                entityData.get(OWNER).isEmpty() && (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND)
+            ) {
                 Player nearest = this.level().getNearestPlayer(this, 6.0);
                 if (nearest != null) {
                     setOwner(nearest);
@@ -440,97 +584,5 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         }
 
         return data;
-    }
-
-    private static class HoldRangePauseGoal extends Goal {
-        private final SpectrobeEntity mob;
-
-        public HoldRangePauseGoal(SpectrobeEntity mob) {
-            this.mob = mob;
-        }
-
-        @Override
-        public boolean canUse() {
-            return mob.isRangePaused();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return mob.isRangePaused() && mob.getRangePauseTicks() > 0;
-        }
-
-        @Override
-        public void start() {
-            mob.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            mob.getNavigation().stop();
-            mob.setDeltaMovement(Vec3.ZERO);
-
-            Vec3 center = mob.getPausedCenter();
-            if (mob.distanceToSqr(center.x, center.y, center.z) > 0.09D) {
-                mob.teleportTo(center.x, center.y, center.z);
-            }
-        }
-
-        @Override
-        public void stop() {
-            mob.getNavigation().stop();
-        }
-    }
-
-    private static class FollowOwnerSideGoal extends Goal {
-        private final SpectrobeEntity mob;
-        private final double speed;
-        private Player owner;
-        private int recalcTime;
-
-        public FollowOwnerSideGoal(SpectrobeEntity mob, double speed) {
-            this.mob = mob;
-            this.speed = speed;
-        }
-
-        @Override
-        public boolean canUse() {
-            if (mob.isRangePaused()) return false;
-
-            this.owner = mob.getOwner().orElse(null);
-            if (owner == null) return false;
-            return mob.distanceTo(owner) > 3.0F;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            if (mob.isRangePaused()) return false;
-            if (owner == null || !owner.isAlive()) return false;
-            return mob.distanceTo(owner) > 2.0F;
-        }
-
-        @Override
-        public void tick() {
-            if (owner == null || mob.isRangePaused()) return;
-
-            if (mob.distanceTo(owner) > 20.0F) {
-                mob.teleportTo(owner.getX(), owner.getY(), owner.getZ());
-                return;
-            }
-
-            if (--recalcTime <= 0) {
-                recalcTime = 10;
-
-                Vec3 look = owner.getLookAngle().normalize();
-                Vec3 side = new Vec3(-look.z, 0, look.x);
-                Vec3 targetPos = owner.position().add(side.scale(1.5));
-
-                mob.getNavigation().moveTo(
-                        targetPos.x,
-                        targetPos.y,
-                        targetPos.z,
-                        speed
-                );
-            }
-        }
     }
 }

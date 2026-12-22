@@ -5,6 +5,11 @@
     "label": "Início"
   },
   {
+    "slug": "upcoming",
+    "title": "Próximas novidades",
+    "label": "Em breve"
+  },
+  {
     "slug": "getting-started",
     "title": "Primeiros passos",
     "label": "Primeiros passos"

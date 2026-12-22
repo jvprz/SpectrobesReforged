@@ -1,20 +1,26 @@
 package com.jvprz.spectrobesreforged.common.feature.vortex;
 
-import net.minecraft.nbt.CompoundTag;
-import org.junit.jupiter.api.Test;
-import java.util.List;
-import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.nbt.CompoundTag;
+import org.junit.jupiter.api.Test;
+
 class VortexProgressTest {
+
     private final UUID owner = UUID.randomUUID();
     private final List<UUID> mobs = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
 
-    @Test void onlyThreeDistinctMembersAreAccepted() {
-        assertThrows(IllegalArgumentException.class, () -> new VortexProgress(owner, List.of(mobs.get(0), mobs.get(0))));
+    @Test
+    void onlyThreeDistinctMembersAreAccepted() {
+        assertThrows(IllegalArgumentException.class, () ->
+            new VortexProgress(owner, List.of(mobs.get(0), mobs.get(0)))
+        );
     }
 
-    @Test void missingOrDuplicateDeathsCannotFinishTheWave() {
+    @Test
+    void missingOrDuplicateDeathsCannotFinishTheWave() {
         var progress = new VortexProgress(owner, mobs);
         assertFalse(progress.defeated(UUID.randomUUID()));
         assertTrue(progress.defeated(mobs.get(0)));
@@ -24,7 +30,8 @@ class VortexProgressTest {
         assertEquals(VortexProgress.Status.ACTIVE, progress.status());
     }
 
-    @Test void victoryRequiresAllDeathsAndNearbyOwnerAndCannotBeRestarted() {
+    @Test
+    void victoryRequiresAllDeathsAndNearbyOwnerAndCannotBeRestarted() {
         var progress = new VortexProgress(owner, mobs);
         mobs.forEach(progress::defeated);
         progress.advance(20, false);
@@ -37,7 +44,8 @@ class VortexProgressTest {
         assertFalse(progress.defeated(mobs.get(0)));
     }
 
-    @Test void absenceCancelsWithoutVictoryAndBriefReturnResetsTheGracePeriod() {
+    @Test
+    void absenceCancelsWithoutVictoryAndBriefReturnResetsTheGracePeriod() {
         var progress = new VortexProgress(owner, mobs);
         progress.advance(380, false);
         progress.advance(20, true);
@@ -49,13 +57,15 @@ class VortexProgressTest {
         assertEquals(3, progress.remaining());
     }
 
-    @Test void encounterHasFiniteDurationEvenWithOwnerPresent() {
+    @Test
+    void encounterHasFiniteDurationEvenWithOwnerPresent() {
         var progress = new VortexProgress(owner, mobs);
         progress.advance(12000, true);
         assertEquals(VortexProgress.Status.CANCELLED, progress.status());
     }
 
-    @Test void worldLedgerRoundTripPreservesPartialAndCompletedEncounters() {
+    @Test
+    void worldLedgerRoundTripPreservesPartialAndCompletedEncounters() {
         var id = UUID.randomUUID();
         var ledger = new VortexEncounters();
         var progress = new VortexProgress(owner, mobs);
@@ -74,7 +84,9 @@ class VortexProgressTest {
         assertEquals(VortexProgress.Status.COMPLETED, finished.find(id).status());
         assertFalse(finished.begin(id, new VortexProgress(owner, mobs)));
     }
-    @Test void companionStaysHiddenOnlyForItsOwnersRemainingEncounterEnemies() {
+
+    @Test
+    void companionStaysHiddenOnlyForItsOwnersRemainingEncounterEnemies() {
         var ledger = new VortexEncounters();
         var id = UUID.randomUUID();
         ledger.begin(id, new VortexProgress(owner, mobs));
@@ -88,7 +100,8 @@ class VortexProgressTest {
         assertFalse(restored.hasActiveEnemies(owner), "Companion can return after the final enemy dies");
     }
 
-    @Test void cancellationReleasesCompanionButAnotherActiveWaveStillSuppressesIt() {
+    @Test
+    void cancellationReleasesCompanionButAnotherActiveWaveStillSuppressesIt() {
         var ledger = new VortexEncounters();
         var first = new VortexProgress(owner, mobs);
         var second = new VortexProgress(owner, List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()));
@@ -99,5 +112,4 @@ class VortexProgressTest {
         second.cancel();
         assertFalse(ledger.hasActiveEnemies(owner));
     }
-
 }

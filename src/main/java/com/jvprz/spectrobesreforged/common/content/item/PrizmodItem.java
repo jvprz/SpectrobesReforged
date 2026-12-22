@@ -15,24 +15,13 @@ public class PrizmodItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(
-            Level level,
-            Player player,
-            InteractionHand hand
-    ) {
-        ItemStack stack =
-                player.getItemInHand(hand);
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
 
-        if (!level.isClientSide
-                && player instanceof ServerPlayer serverPlayer) {
-
+        if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.open(serverPlayer);
-
         }
 
-        return InteractionResultHolder.sidedSuccess(
-                stack,
-                level.isClientSide
-        );
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 }

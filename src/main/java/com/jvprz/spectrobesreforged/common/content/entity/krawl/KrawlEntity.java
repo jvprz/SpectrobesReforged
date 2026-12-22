@@ -5,13 +5,14 @@ import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlMeleeAttackGoal
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlStats;
 import com.jvprz.spectrobesreforged.common.feature.krawl.sound.KrawlSoundHelper;
+import java.util.Objects;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,8 +35,6 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.Objects;
-
 public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
     public static final int ATTACK_ANIMATION_TICKS = 20;
@@ -43,19 +42,32 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
     private static final byte DEATH_PARTICLES_EVENT = 60;
 
-    private static final EntityDataAccessor<Integer> ATTACK_TICKS =
-            SynchedEntityData.defineId(KrawlEntity.class, EntityDataSerializers.INT);
+    /**
+     * Clients only need to know whether the attack animation plays. The countdown itself stays on
+     * the server, so it no longer sends an entity-data packet to every tracking player each tick.
+     */
+    private static final EntityDataAccessor<Boolean> ATTACKING = SynchedEntityData.defineId(
+        KrawlEntity.class,
+        EntityDataSerializers.BOOLEAN
+    );
 
-    private static final EntityDataAccessor<Float> VOICE_PITCH =
-            SynchedEntityData.defineId(KrawlEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> VOICE_PITCH = SynchedEntityData.defineId(
+        KrawlEntity.class,
+        EntityDataSerializers.FLOAT
+    );
 
-    private static final EntityDataAccessor<String> KRAWL_KEY =
-            SynchedEntityData.defineId(KrawlEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> KRAWL_KEY = SynchedEntityData.defineId(
+        KrawlEntity.class,
+        EntityDataSerializers.STRING
+    );
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private String krawlKey;
     private KrawlDefinition definition;
+    /** True when this Krawl came from a save, so joining the level must not refill its health. */
+    private boolean loadedFromSave;
+    private int attackTicks;
 
     private int delayedAttackTicks = 0;
     private boolean delayedAttackDamageDone = false;
@@ -69,13 +81,15 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ATTACK_TICKS, 0);
+        builder.define(ATTACKING, false);
         builder.define(VOICE_PITCH, 1.0F);
         builder.define(KRAWL_KEY, "");
     }
 
+    /** Server: remaining attack ticks. Client: 1 while the attack animation plays, otherwise 0. */
     public int getAttackTicks() {
-        return this.entityData.get(ATTACK_TICKS);
+        if (level().isClientSide) return this.entityData.get(ATTACKING) ? 1 : 0;
+        return attackTicks;
     }
 
     public float getVoicePitch() {
@@ -92,7 +106,8 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     }
 
     private void setAttackTicks(int ticks) {
-        this.entityData.set(ATTACK_TICKS, ticks);
+        attackTicks = Math.max(0, ticks);
+        this.entityData.set(ATTACKING, attackTicks > 0);
     }
 
     public boolean isAttackingAnimation() {
@@ -115,16 +130,18 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 20.0D)
-                .add(Attributes.ATTACK_DAMAGE, 1.0D)
-                .add(Attributes.ARMOR, 0.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.20D)
-                .add(Attributes.FOLLOW_RANGE, 16.0D)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 0.0D);
+            .add(Attributes.MAX_HEALTH, 20.0D)
+            .add(Attributes.ATTACK_DAMAGE, 1.0D)
+            .add(Attributes.ARMOR, 0.0D)
+            .add(Attributes.MOVEMENT_SPEED, 0.20D)
+            .add(Attributes.FOLLOW_RANGE, 16.0D)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 0.0D);
     }
 
     public KrawlDefinition getDefinition() {
-        if(level().isClientSide)return com.jvprz.spectrobesreforged.common.network.SyncedGameData.krawl(this.entityData.get(KRAWL_KEY));
+        if (level().isClientSide) return com.jvprz.spectrobesreforged.common.network.SyncedGameData.krawl(
+            this.entityData.get(KRAWL_KEY)
+        );
 
         String syncedKey = this.entityData.get(KRAWL_KEY);
 
@@ -148,13 +165,16 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         return definition;
     }
 
-    private RawAnimation animation(String name, boolean loop) {
-        var current=getDefinition();
-        String id = "animation." + (current==null?"blova":current.key()) + "." + name;
+    /** idle, walk and attack per Krawl species, built once instead of on every animation frame. */
+    private static final java.util.Map<String, RawAnimation[]> ANIMATIONS = new java.util.concurrent.ConcurrentHashMap<>();
 
-        return loop
-                ? RawAnimation.begin().thenLoop(id)
-                : RawAnimation.begin().thenPlay(id);
+    private RawAnimation[] animations() {
+        var current = getDefinition();
+        return ANIMATIONS.computeIfAbsent(current == null ? "blova" : current.key(), key -> new RawAnimation[] {
+            RawAnimation.begin().thenLoop("animation." + key + ".idle"),
+            RawAnimation.begin().thenLoop("animation." + key + ".walk"),
+            RawAnimation.begin().thenPlay("animation." + key + ".attack"),
+        });
     }
 
     public String getKrawlKey() {
@@ -170,22 +190,26 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         this.krawlKey = definition.key();
         this.entityData.set(KRAWL_KEY, definition.key());
 
-        applyDefinitionStats();
+        applyDefinitionStats(true);
         refreshDimensions();
     }
 
     public void refreshDefinitionFromRegistry() {
-        if(level().isClientSide)return;
-        var updated=KrawlRegistry.getByKey(this.entityData.get(KRAWL_KEY));
-        if(updated!=null){
-            float previousHealth=getHealth();
+        if (level().isClientSide) return;
+        var updated = KrawlRegistry.getByKey(this.entityData.get(KRAWL_KEY));
+        if (updated != null) {
+            float previousHealth = getHealth();
             setDefinition(updated);
-            setHealth(Math.min(previousHealth,getMaxHealth()));
+            setHealth(Math.min(previousHealth, getMaxHealth()));
         }
     }
 
-    private void applyDefinitionStats() {
-        if(level().isClientSide)return;
+    /**
+     * Applies the definition's attributes. Fresh Krawls start at full health; Krawls loaded from a
+     * save keep their stored health (clamped to the new maximum) instead of healing on every chunk load.
+     */
+    private void applyDefinitionStats(boolean fillHealth) {
+        if (level().isClientSide) return;
         KrawlDefinition currentDefinition = getDefinition();
 
         if (currentDefinition == null) {
@@ -201,7 +225,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(stats.followRange());
         Objects.requireNonNull(getAttribute(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(stats.knockbackResistance());
 
-        setHealth(getMaxHealth());
+        setHealth(fillHealth ? getMaxHealth() : Math.min(getHealth(), getMaxHealth()));
     }
 
     @Override
@@ -212,8 +236,18 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             setVoicePitch(generateVoicePitch());
         }
 
-        applyDefinitionStats();
+        applyDefinitionStats(!loadedFromSave);
         refreshDimensions();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+
+        // Clients only learn the species through KRAWL_KEY; resize the hitbox when it arrives.
+        if (KRAWL_KEY.equals(key)) {
+            refreshDimensions();
+        }
     }
 
     @Override
@@ -255,15 +289,9 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         double width = Math.max(0.6D, getBbWidth());
         double height = Math.max(1.0D, getBbHeight());
 
-        DustParticleOptions blackDust = new DustParticleOptions(
-                new Vector3f(0.02F, 0.0F, 0.03F),
-                1.8F
-        );
+        DustParticleOptions blackDust = new DustParticleOptions(new Vector3f(0.02F, 0.0F, 0.03F), 1.8F);
 
-        DustParticleOptions purpleDust = new DustParticleOptions(
-                new Vector3f(0.45F, 0.05F, 0.85F),
-                1.5F
-        );
+        DustParticleOptions purpleDust = new DustParticleOptions(new Vector3f(0.45F, 0.05F, 0.85F), 1.5F);
 
         for (int i = 0; i < 80; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0D;
@@ -277,11 +305,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             double dy = 0.035D + random.nextDouble() * 0.08D;
             double dz = Math.sin(angle) * (0.025D + random.nextDouble() * 0.045D);
 
-            level().addParticle(
-                    random.nextBoolean() ? blackDust : purpleDust,
-                    x, y, z,
-                    dx, dy, dz
-            );
+            level().addParticle(random.nextBoolean() ? blackDust : purpleDust, x, y, z, dx, dy, dz);
         }
 
         for (int i = 0; i < 45; i++) {
@@ -296,11 +320,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             double dy = 0.06D + random.nextDouble() * 0.10D;
             double dz = Math.sin(angle) * 0.035D;
 
-            level().addParticle(
-                    ParticleTypes.PORTAL,
-                    x, y, z,
-                    dx, dy, dz
-            );
+            level().addParticle(ParticleTypes.PORTAL, x, y, z, dx, dy, dz);
         }
 
         for (int i = 0; i < 25; i++) {
@@ -312,11 +332,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             double dy = 0.04D + random.nextDouble() * 0.08D;
             double dz = (random.nextDouble() - 0.5D) * 0.08D;
 
-            level().addParticle(
-                    ParticleTypes.LARGE_SMOKE,
-                    x, y, z,
-                    dx, dy, dz
-            );
+            level().addParticle(ParticleTypes.LARGE_SMOKE, x, y, z, dx, dy, dz);
         }
     }
 
@@ -335,16 +351,20 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
 
+        loadedFromSave = true;
+
         if (tag.contains("KrawlKey")) {
             this.krawlKey = tag.getString("KrawlKey");
             this.definition = KrawlRegistry.getByKey(krawlKey);
+            // Restore the synced key too, otherwise clients fall back to the default species after a reload.
+            this.entityData.set(KRAWL_KEY, krawlKey);
         }
 
         if (tag.contains("VoicePitch")) {
             setVoicePitch(tag.getFloat("VoicePitch"));
         }
 
-        applyDefinitionStats();
+        applyDefinitionStats(false);
         refreshDimensions();
     }
 
@@ -375,10 +395,10 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
                 if (!delayedAttackDamageDone && delayedAttackTicks == ATTACK_DAMAGE_TICK) {
                     if (
-                            delayedAttackTarget != null
-                                    && delayedAttackTarget.isAlive()
-                                    && this.isWithinMeleeAttackRange(delayedAttackTarget)
-                                    && this.getSensing().hasLineOfSight(delayedAttackTarget)
+                        delayedAttackTarget != null &&
+                        delayedAttackTarget.isAlive() &&
+                        this.isWithinMeleeAttackRange(delayedAttackTarget) &&
+                        this.getSensing().hasLineOfSight(delayedAttackTarget)
                     ) {
                         super.doHurtTarget(delayedAttackTarget);
                     }
@@ -413,25 +433,22 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(
-                this,
-                "main_controller",
-                5,
-                state -> {
-                    if (isAttackingAnimation()) {
-                        state.setAnimation(animation("attack", false));
-                        return PlayState.CONTINUE;
-                    }
-
-                    if (state.isMoving()) {
-                        state.setAnimation(animation("walk", true));
-                    } else {
-                        state.setAnimation(animation("idle", true));
-                    }
-
+        controllers.add(
+            new AnimationController<>(this, "main_controller", 5, state -> {
+                if (isAttackingAnimation()) {
+                    state.setAnimation(animations()[2]);
                     return PlayState.CONTINUE;
                 }
-        ));
+
+                if (state.isMoving()) {
+                    state.setAnimation(animations()[1]);
+                } else {
+                    state.setAnimation(animations()[0]);
+                }
+
+                return PlayState.CONTINUE;
+            })
+        );
     }
 
     @Override

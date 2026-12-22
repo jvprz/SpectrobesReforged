@@ -37,5 +37,25 @@
     "entity/spectrobe/segu/segu_color_0",
     "entity/spectrobe/segu/segu_color_1",
     "entity/spectrobe/segu/segu_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "extended",
+    "temperament": {
+      "pace": 0.82,
+      "curiosity_interval": 290,
+      "stroll_interval": 250
+    },
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "body",
+      "point": [
+        0,
+        6,
+        -5.4
+      ]
+    }
+  }
 }

@@ -1,7 +1,7 @@
 {
   "size": 1,
   "order": 30,
-  "icon": "curios:slot/empty_curio_slot",
+  "icon": "spectrobesreforged:slot/white_prizmod",
   "add_cosmetic": false,
   "use_native_gui": true,
   "render_toggle": false,

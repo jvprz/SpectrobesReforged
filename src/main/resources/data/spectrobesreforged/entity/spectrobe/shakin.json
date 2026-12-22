@@ -37,5 +37,25 @@
     "entity/spectrobe/shakin/shakin_color_0",
     "entity/spectrobe/shakin/shakin_color_1",
     "entity/spectrobe/shakin/shakin_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "extended",
+    "temperament": {
+      "pace": 1.04,
+      "curiosity_interval": 180,
+      "stroll_interval": 140
+    },
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "body",
+      "point": [
+        6,
+        9.5,
+        -1.5
+      ]
+    }
+  }
 }

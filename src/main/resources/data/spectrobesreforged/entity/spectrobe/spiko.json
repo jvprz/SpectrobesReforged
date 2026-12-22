@@ -37,5 +37,30 @@
     "entity/spectrobe/komainu/spiko_color_0",
     "entity/spectrobe/komainu/spiko_color_1",
     "entity/spectrobe/komainu/spiko_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 0.9,
+      "curiosity_interval": 250,
+      "stroll_interval": 200
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "cry": "spiko",
+    "voice_speed": 0.84,
+    "carry": {
+      "bone": "item",
+      "point": "pivot",
+      "lift": 1,
+      "mouth_angle": -11.25
+    },
+    "head_anchor": [
+      0,
+      5,
+      -4
+    ]
+  }
 }

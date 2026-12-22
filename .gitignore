@@ -31,3 +31,11 @@ repo
 # Python wiki tooling caches
 __pycache__/
 *.py[cod]
+
+# Local helpers and generated listings (kept on disk, not versioned)
+/estructura.txt
+/directory.bat
+/libs/
+
+# Assets extracted from the original games: never distribute them
+*.original.*

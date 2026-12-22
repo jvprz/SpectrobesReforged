@@ -14,16 +14,31 @@ public final class SpectrobeSpecies {
     private final SpectrobeStats stats;
     private final EvolutionData evolution;
     private final List<String> textures;
+    private final CompanionProfile companion;
 
     public SpectrobeSpecies(
-            int id,
-            String key,
-            SpectrobeType type,
-            SpectrobeStage initialStage,
-            int range,
-            SpectrobeStats stats,
-            EvolutionData evolution,
-            List<String> textures
+        int id,
+        String key,
+        SpectrobeType type,
+        SpectrobeStage initialStage,
+        int range,
+        SpectrobeStats stats,
+        EvolutionData evolution,
+        List<String> textures
+    ) {
+        this(id, key, type, initialStage, range, stats, evolution, textures, CompanionProfile.DEFAULT);
+    }
+
+    public SpectrobeSpecies(
+        int id,
+        String key,
+        SpectrobeType type,
+        SpectrobeStage initialStage,
+        int range,
+        SpectrobeStats stats,
+        EvolutionData evolution,
+        List<String> textures,
+        CompanionProfile companion
     ) {
         this.id = id;
         this.key = normalizeKey(key);
@@ -33,16 +48,45 @@ public final class SpectrobeSpecies {
         this.stats = stats != null ? stats : SpectrobeStats.empty();
         this.evolution = evolution != null ? evolution : EvolutionData.none();
         this.textures = normalizeTextures(this.key, textures);
+        this.companion = companion != null ? companion : CompanionProfile.DEFAULT;
     }
 
-    public int id() { return id; }
-    public String key() { return key; }
-    public SpectrobeType type() { return type; }
-    public SpectrobeStage initialStage() { return initialStage; }
-    public int range() { return range; }
-    public SpectrobeStats stats() { return stats; }
-    public EvolutionData evolution() { return evolution; }
-    public List<String> textures() { return textures; }
+    /** Companion behavior and rendering hints from the species JSON's {@code companion} block. */
+    public CompanionProfile companion() {
+        return companion;
+    }
+
+    public int id() {
+        return id;
+    }
+
+    public String key() {
+        return key;
+    }
+
+    public SpectrobeType type() {
+        return type;
+    }
+
+    public SpectrobeStage initialStage() {
+        return initialStage;
+    }
+
+    public int range() {
+        return range;
+    }
+
+    public SpectrobeStats stats() {
+        return stats;
+    }
+
+    public EvolutionData evolution() {
+        return evolution;
+    }
+
+    public List<String> textures() {
+        return textures;
+    }
 
     public String textureForVariant(int variant) {
         if (textures.isEmpty()) {
@@ -93,16 +137,37 @@ public final class SpectrobeSpecies {
     }
 
     public static final class EvolutionData {
+
         private final String to;
         private final int mineralsRequired;
+        private final int levelRequired, battlesRequired;
 
         public EvolutionData(String to, int mineralsRequired) {
-            this.to = normalizeKey(to);
-            this.mineralsRequired = Math.max(0, mineralsRequired);
+            this(to, mineralsRequired, 0, 0);
         }
 
-        public String to() { return to; }
-        public int mineralsRequired() { return mineralsRequired; }
+        public EvolutionData(String to, int mineralsRequired, int levelRequired, int battlesRequired) {
+            this.to = normalizeKey(to);
+            this.mineralsRequired = Math.max(0, mineralsRequired);
+            this.levelRequired = Math.clamp(levelRequired, 0, 100);
+            this.battlesRequired = Math.max(0, battlesRequired);
+        }
+
+        public int levelRequired() {
+            return levelRequired;
+        }
+
+        public int battlesRequired() {
+            return battlesRequired;
+        }
+
+        public String to() {
+            return to;
+        }
+
+        public int mineralsRequired() {
+            return mineralsRequired;
+        }
 
         public boolean canEvolve() {
             return !to.isBlank();

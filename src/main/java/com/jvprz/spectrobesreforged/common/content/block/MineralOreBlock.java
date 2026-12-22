@@ -19,10 +19,13 @@ public class MineralOreBlock extends Block {
     }
 
     @Override
-    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos,
-                                net.minecraft.world.item.ItemStack stack,
-                                boolean dropExperience) {
-
+    public void spawnAfterBreak(
+        BlockState state,
+        ServerLevel level,
+        BlockPos pos,
+        net.minecraft.world.item.ItemStack stack,
+        boolean dropExperience
+    ) {
         super.spawnAfterBreak(state, level, pos, stack, dropExperience);
 
         spawnParticles(level, pos);
@@ -30,9 +33,9 @@ public class MineralOreBlock extends Block {
 
     private void spawnParticles(ServerLevel level, BlockPos pos) {
         Vector3f color = switch (tier) {
-            case C -> new Vector3f(1.0f, 0.9f, 0.1f);     // amarillo
-            case B -> new Vector3f(0.2f, 1.0f, 0.3f);     // verde
-            case A -> new Vector3f(1.0f, 0.2f, 0.7f);     // rosa
+            case C -> new Vector3f(1.0f, 0.9f, 0.1f); // amarillo
+            case B -> new Vector3f(0.2f, 1.0f, 0.3f); // verde
+            case A -> new Vector3f(1.0f, 0.2f, 0.7f); // rosa
             case A_PLUS -> new Vector3f(0.7f, 0.2f, 1.0f); // morado
         };
 
@@ -47,13 +50,15 @@ public class MineralOreBlock extends Block {
 
         for (int i = 0; i < count; i++) {
             level.sendParticles(
-                    new DustParticleOptions(color, 1.0f),
-                    pos.getX() + random.nextDouble(),
-                    pos.getY() + random.nextDouble(),
-                    pos.getZ() + random.nextDouble(),
-                    1,
-                    0, 0, 0,
-                    0
+                new DustParticleOptions(color, 1.0f),
+                pos.getX() + random.nextDouble(),
+                pos.getY() + random.nextDouble(),
+                pos.getZ() + random.nextDouble(),
+                1,
+                0,
+                0,
+                0,
+                0
             );
         }
     }

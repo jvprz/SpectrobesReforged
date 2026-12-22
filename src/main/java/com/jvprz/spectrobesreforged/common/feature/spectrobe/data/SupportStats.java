@@ -14,12 +14,23 @@ public final class SupportStats {
         this.charge = charge;
     }
 
-    public int attack() { return attack; }
-    public int defense() { return defense; }
-    public int speed() { return speed; }
-    public int charge() { return charge; }
+    public int attack() {
+        return attack;
+    }
+
+    public int defense() {
+        return defense;
+    }
+
+    public int speed() {
+        return speed;
+    }
+
+    public int charge() {
+        return charge;
+    }
 
     public static SupportStats zero() {
-        return new SupportStats(0,0,0,0);
+        return new SupportStats(0, 0, 0, 0);
     }
 }

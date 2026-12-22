@@ -1,6 +1,6 @@
 # Spectrobe-Arten
 
-Alle **22 Child-Arten der vorhandenen Fossilien** sind enthalten. Die sechs ursprünglichen Modelle bleiben erhalten; die anderen sechzehn verwenden das bereitgestellte Platzhaltermodell mit Animation und Textur in getrennten Dateien.
+Alle **22 Child-Arten der vorhandenen Fossilien** sind enthalten. **Fünfzehn Arten haben ein eigenes Design**: Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, [Nagu](spectrobe-nagu.html), [Dongor](spectrobe-dongor.html), [Aoi](spectrobe-aoi.html), [Bartor](spectrobe-bartor.html), [Tenkro](spectrobe-tenkro.html), [Kubaku](spectrobe-kubaku.html), [Grilda](spectrobe-grilda.html) und [Masetto](spectrobe-masetto.html). Die übrigen sieben verwenden vorläufige Ressourcen in getrennten Dateien.
 
 Basiswerte, Grenzen und Zuwächse folgen den bisher verwendeten Spectrobes-Tabellen. Mineralanforderungen stammen aus Beyond the Portals. Suchreichweite gemäß Artquelle; die bisherigen sechs bleiben unverändert. Qualität und Levelwachstum sind Mod-Anpassungen. Tabelle ohne Qualitätsbonus.
 

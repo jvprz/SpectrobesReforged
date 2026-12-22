@@ -37,5 +37,30 @@
     "entity/spectrobe/vilar/vilar_color_0",
     "entity/spectrobe/vilar/vilar_color_1",
     "entity/spectrobe/vilar/vilar_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "expressive",
+    "temperament": {
+      "pace": 1.0,
+      "curiosity_interval": 190,
+      "stroll_interval": 150
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "head",
+      "point": [
+        0,
+        16,
+        -10.2
+      ]
+    },
+    "head_anchor": [
+      0,
+      15,
+      -7
+    ]
+  }
 }

@@ -4,5 +4,5 @@ public enum KrawlTier {
     BASIC,
     ELITE,
     MINI_BOSS,
-    BOSS
+    BOSS,
 }

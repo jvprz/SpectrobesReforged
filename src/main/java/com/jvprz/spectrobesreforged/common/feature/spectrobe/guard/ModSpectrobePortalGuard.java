@@ -1,10 +1,11 @@
 package com.jvprz.spectrobesreforged.common.feature.spectrobe.guard;
 
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
-import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 
 public final class ModSpectrobePortalGuard {
+
     private ModSpectrobePortalGuard() {}
 
     public static void onEntityTravelToDimension(EntityTravelToDimensionEvent event) {

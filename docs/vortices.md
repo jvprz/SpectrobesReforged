@@ -14,6 +14,17 @@ The position must be loaded, dry, open for three blocks above suitable natural g
 
 After a successful discovery, and again after finishing or cancelling your encounter while online, natural discovery pauses for **60 seconds** for that player. An active encounter also blocks their discovery checks. Nearby-vortex limits still apply to other players. Idle vortices expire after 20 minutes of loaded ticking.
 
+## Safe home and calmer days {#safe-home}
+
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
+
+Until Spectrobes can fight, vortices keep away from where you live:
+
+- **Safe home:** no natural vortex appears within **48 blocks** of a player's respawn point (bed or respawn anchor), and a vortex stops chasing a player who is inside their own safe zone. It resumes if they come back out. Players without a respawn point have no safe zone.
+- **Calmer days:** during the day the discovery chance is **halved**. Nights and thunderstorms keep the full chance.
+
+Server owners can change both in the vortex settings: `safeRadius` (0 disables it) and `dayDiscoveryMultiplier` (1 restores the previous behavior).
+
 ## Krawl by biome {#krawl-by-biome}
 
 The **biome at the vortex’s origin** fixes its wave, including summoned vortices. Crossing a biome boundary later does not reroll the Krawl. The selected type is saved with the vortex.
@@ -59,3 +70,6 @@ Use an open surface in Easy, Normal or Hard, summon the vortex below, then switc
 
 
 An idle vortex blocks arrows with the vanilla shield-style rebound and sound, including Piercing arrows. A shot neither destroys it nor starts a raid. The invisible controller stops intercepting projectiles after the encounter begins.
+
+
+Power/Defense/Health come from completed vortices, not fresh excavations. Existing C/B quantities and death penalties remain; a death-free raid can additionally grant A/A+ food. With n participants (1–16), A+ chance is (5+n)/1000 and A chance is (30+3n)/1000. Separate death-free chances: 10% for one random seed and 1% for Evolve M. Extras are granted only with the final personal reward and are never rerolled by re-entry.

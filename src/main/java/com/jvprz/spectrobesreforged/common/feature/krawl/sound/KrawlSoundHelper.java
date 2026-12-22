@@ -2,9 +2,8 @@ package com.jvprz.spectrobesreforged.common.feature.krawl.sound;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
-import net.minecraft.sounds.SoundEvent;
-
 import java.util.function.Supplier;
+import net.minecraft.sounds.SoundEvent;
 
 public final class KrawlSoundHelper {
 
@@ -13,8 +12,7 @@ public final class KrawlSoundHelper {
     private static final float HURT_VOLUME = 0.45F;
     private static final float DEATH_VOLUME = 0.55F;
 
-    private KrawlSoundHelper() {
-    }
+    private KrawlSoundHelper() {}
 
     public static void playIdle(KrawlEntity krawl) {
         play(krawl, ModSounds.KRAWL_IDLE, DEFAULT_VOLUME, 0.04F);
@@ -32,12 +30,7 @@ public final class KrawlSoundHelper {
         play(krawl, ModSounds.KRAWL_DEATH, DEATH_VOLUME, 0.025F);
     }
 
-    private static void play(
-            KrawlEntity krawl,
-            Supplier<SoundEvent> sound,
-            float volume,
-            float pitchVariation
-    ) {
+    private static void play(KrawlEntity krawl, Supplier<SoundEvent> sound, float volume, float pitchVariation) {
         float pitch = krawl.getVoicePitch() * randomPitch(krawl, pitchVariation);
         krawl.playSound(sound.get(), volume, pitch);
     }

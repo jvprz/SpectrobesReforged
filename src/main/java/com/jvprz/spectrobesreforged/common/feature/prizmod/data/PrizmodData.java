@@ -2,7 +2,6 @@ package com.jvprz.spectrobesreforged.common.feature.prizmod.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
 import java.util.*;
 
 public class PrizmodData {
@@ -10,20 +9,32 @@ public class PrizmodData {
     private final List<SpectrobeEntry> box = new ArrayList<>();
     private final List<SpectrobeEntry> team = new ArrayList<>(Collections.nCopies(6, null));
     private SpectrobeEntry babySlot;
+    private PrizmodLayout layout = new PrizmodLayout();
+    /**
+     * Species index: every species this player has owned, with a bit per color variant seen
+     * (bit 0 = color 0 …). It is a history, so trading a Spectrobe away keeps its entry.
+     */
+    private final Map<String, Integer> discovered = new TreeMap<>();
 
     public record TeamSlot(int slot, SpectrobeEntry entry) {
-        public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                Codec.INT.fieldOf("slot").forGetter(TeamSlot::slot),
-                SpectrobeEntry.CODEC.fieldOf("entry").forGetter(TeamSlot::entry)
-        ).apply(inst, TeamSlot::new));
+        public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst ->
+            inst
+                .group(
+                    Codec.INT.fieldOf("slot").forGetter(TeamSlot::slot),
+                    SpectrobeEntry.CODEC.fieldOf("entry").forGetter(TeamSlot::entry)
+                )
+                .apply(inst, TeamSlot::new)
+        );
     }
 
-    public static final Codec<PrizmodData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-            SpectrobeEntry.CODEC.listOf()
+    public static final Codec<PrizmodData> CODEC = RecordCodecBuilder.create(inst ->
+        inst
+            .group(
+                SpectrobeEntry.CODEC.listOf()
                     .optionalFieldOf("box", List.of())
                     .forGetter(d -> d.box),
 
-            TeamSlot.CODEC.listOf()
+                TeamSlot.CODEC.listOf()
                     .optionalFieldOf("team", List.of())
                     .forGetter(d -> {
                         List<TeamSlot> out = new ArrayList<>();
@@ -34,26 +45,66 @@ public class PrizmodData {
                         return out;
                     }),
 
-            SpectrobeEntry.CODEC.optionalFieldOf("babySlot")
-                    .forGetter(d -> Optional.ofNullable(d.babySlot))
-    ).apply(inst, (boxList, teamSlots, babyOpt) -> {
+                SpectrobeEntry.CODEC.optionalFieldOf("babySlot").forGetter(d -> Optional.ofNullable(d.babySlot)),
+                PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout())),
+                Codec.unboundedMap(Codec.STRING, Codec.INT)
+                    .optionalFieldOf("discovered", Map.of())
+                    .forGetter(d -> d.discovered)
+            )
+            .apply(inst, (boxList, teamSlots, babyOpt, savedLayout, savedIndex) -> {
+                PrizmodData d = new PrizmodData();
+                d.discovered.putAll(savedIndex);
+                d.box.addAll(boxList);
+                d.layout = savedLayout.orElseGet(PrizmodLayout::new);
+                d.layout.synchronize(d.box);
 
-        PrizmodData d = new PrizmodData();
-        d.box.addAll(boxList);
+                d.team.clear();
+                d.team.addAll(Collections.nCopies(6, null));
 
-        d.team.clear();
-        d.team.addAll(Collections.nCopies(6, null));
+                for (TeamSlot ts : teamSlots) {
+                    int i = ts.slot();
+                    if (i >= 0 && i < 6) {
+                        d.team.set(i, ts.entry());
+                    }
+                }
 
-        for (TeamSlot ts : teamSlots) {
-            int i = ts.slot();
-            if (i >= 0 && i < 6) {
-                d.team.set(i, ts.entry());
+                d.babySlot = babyOpt.orElse(null);
+                return d;
+            })
+    );
+
+    /** Species index: species key to a bit mask of the color variants seen. */
+    public Map<String, Integer> discovered() {
+        return Collections.unmodifiableMap(discovered);
+    }
+
+    /**
+     * Adds every species and color currently in the box, team and companion slot to the index.
+     * Older saves fill their index from what they own the first time this runs.
+     *
+     * @return whether anything new was recorded
+     */
+    public boolean recordDiscoveries() {
+        boolean changed = false;
+        var owned = new ArrayList<SpectrobeEntry>(box);
+        team.stream().filter(Objects::nonNull).forEach(owned::add);
+        if (babySlot != null) owned.add(babySlot);
+        for (var entry : owned) {
+            if (entry.species() == null || entry.species().isBlank()) continue;
+            int bit = 1 << Math.clamp(entry.color(), 0, 2);
+            int before = discovered.getOrDefault(entry.species(), 0);
+            if ((before & bit) == 0) {
+                discovered.put(entry.species(), before | bit);
+                changed = true;
             }
         }
+        return changed;
+    }
 
-        d.babySlot = babyOpt.orElse(null);
-        return d;
-    }));
+    public PrizmodLayout layout() {
+        layout.synchronize(box);
+        return layout;
+    }
 
     // ===== BOX =====
 
@@ -62,7 +113,10 @@ public class PrizmodData {
     }
 
     public Optional<SpectrobeEntry> findInBox(UUID id) {
-        return box.stream().filter(e -> e.id().equals(id)).findFirst();
+        return box
+            .stream()
+            .filter(e -> e.id().equals(id))
+            .findFirst();
     }
 
     public void addToBox(SpectrobeEntry entry) {
@@ -93,10 +147,16 @@ public class PrizmodData {
         else box.add(index, entry);
     }
 
-    public boolean rearrangeBox(int from,int to) {
-        if(from<0||from>=box.size()||to<0||from==to)return false;
-        if(to>=box.size()){var entry=box.remove(from);box.add(entry);}
-        else Collections.swap(box,from,to);
+    public boolean rearrangeBox(int from, int to) {
+        if (from < 0 || from >= box.size() || to < 0 || from == to) return false;
+        var layout = layout();
+        var moving = box.get(from).id();
+        var displaced = box.get(Math.min(to, box.size() - 1)).id();
+        layout.move(List.of(moving), layout.positions().get(displaced), displaced);
+        if (to >= box.size()) {
+            var entry = box.remove(from);
+            box.add(entry);
+        } else Collections.swap(box, from, to);
         return true;
     }
 
@@ -186,8 +246,8 @@ public class PrizmodData {
         var entries = new java.util.ArrayList<SpectrobeEntry>(getBox());
         getTeamView().stream().filter(java.util.Objects::nonNull).forEach(entries::add);
         getBabySlot().ifPresent(entries::add);
-        for (var entry : entries) if (entry.isChild() && entry.hpCur() != entry.hp())
-            replaceEntry(entry.id(), entry.healFull());
+        for (var entry : entries)
+            if (entry.isChild() && entry.hpCur() != entry.hp()) replaceEntry(entry.id(), entry.healFull());
     }
 
     public boolean applyDamage(UUID spectrobeId, int dmg) {

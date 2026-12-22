@@ -108,3 +108,17 @@ type="optional"
 versionRange="[9.5.1,10)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="jei"
+type="optional"
+versionRange="[19,20)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15,16)"
+ordering="NONE"
+side="BOTH"

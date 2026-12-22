@@ -11,22 +11,37 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 /** Loaded only when Curios is installed. The plain Prizmod item remains library-independent. */
 public final class CuriosIntegration {
+
     private CuriosIntegration() {}
-    public static void setup(FMLCommonSetupEvent event){
-        event.enqueueWork(()->{
-            ICurioItem behavior=new ICurioItem(){
-                @Override public boolean canEquip(SlotContext context,ItemStack stack){return context.identifier().equals("prizmod");}
-                @Override public boolean canEquipFromUse(SlotContext context,ItemStack stack){return false;}
+
+    public static void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            ICurioItem behavior = new ICurioItem() {
+                @Override
+                public boolean canEquip(SlotContext context, ItemStack stack) {
+                    return context.identifier().equals("prizmod");
+                }
+
+                @Override
+                public boolean canEquipFromUse(SlotContext context, ItemStack stack) {
+                    return false;
+                }
             };
-            for(var item:BuiltInRegistries.ITEM)if(item instanceof PrizmodItem)CuriosApi.registerCurio(item,behavior);
+            for (var item : BuiltInRegistries.ITEM)
+                if (item instanceof PrizmodItem) CuriosApi.registerCurio(item, behavior);
         });
     }
-    public static boolean hasEquipped(Player player){
-        return CuriosApi.getCuriosInventory(player).flatMap(inventory->inventory.getStacksHandler("prizmod"))
-                .map(handler->{
-                    var stacks=handler.getStacks();
-                    for(int slot=0;slot<stacks.getSlots();slot++)if(stacks.getStackInSlot(slot).getItem() instanceof PrizmodItem)return true;
-                    return false;
-                }).orElse(false);
+
+    public static boolean hasEquipped(Player player) {
+        return CuriosApi.getCuriosInventory(player)
+            .flatMap(inventory -> inventory.getStacksHandler("prizmod"))
+            .map(handler -> {
+                var stacks = handler.getStacks();
+                for (int slot = 0; slot < stacks.getSlots(); slot++) if (
+                    stacks.getStackInSlot(slot).getItem() instanceof PrizmodItem
+                ) return true;
+                return false;
+            })
+            .orElse(false);
     }
 }

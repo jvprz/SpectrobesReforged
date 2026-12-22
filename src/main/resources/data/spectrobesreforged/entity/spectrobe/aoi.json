@@ -38,10 +38,26 @@
     "entity/spectrobe/aoi/aoi_color_1",
     "entity/spectrobe/aoi/aoi_color_2"
   ],
-  "model_status": "temporary_individual",
+
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Aoi",
     "evolution": "https://spectrobes.fandom.com/wiki/Aoi",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "rig": "extended",
+    "temperament": {
+      "pace": 1.12,
+      "curiosity_interval": 150,
+      "stroll_interval": 115
+    },
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    }
   }
 }

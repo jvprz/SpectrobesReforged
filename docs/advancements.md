@@ -55,3 +55,21 @@ Everyone who successfully used a tool on the specimen and is alive, online and w
 
 
 Raw specimens of every material unlock the same existing obtaining milestones: fossil raws count for the first fossil, and all raw minerals/fossils unlock the mod tree. Cleaning is credited only after a successful manual extraction. The 28 creative material/content combinations do not require separate advancements. For All Terrains, sand and red sand share one criterion; the six required environments remain rock, sand, ice, lava, water and mud. Existing advancement IDs and earned progress are preserved; eligible collaborators still share excavation credit.
+
+## Multiplayer branch {#multiplayer-branch}
+
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
+
+**Better together** stays hidden until two real players are connected at the same time. Opening LAN without a guest does not unlock it. This works in LAN and dedicated servers.
+
+The unlock is saved with the world and awarded to connected players. It stays available after the guest leaves, LAN closes, the server restarts or the world returns to solo play. Future visitors also receive access; individual objectives remain personal.
+
+| Advancement | Requirement |
+| --- | --- |
+| Many hands | Finish a manual specimen worked on by two players, both nearby at extraction. |
+| Team precision | Recover a perfect-medal fossil together. |
+| A new companion | Complete a Spectrobe trade. |
+| United front | Complete a vortex raid with at least two participants. |
+| Expedition team | Earn the cooperative excavation, trade and group vortex advancements. |
+
+Merely watching, cancelling trades and losing raids do not grant the corresponding objectives. The branch adds no extra items or XP.

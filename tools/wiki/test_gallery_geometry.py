@@ -20,6 +20,14 @@ class GalleryGeometryTest(unittest.TestCase):
             if sum(x*x for x in cross)>1e-8:visible.append(quad)
         self.assertEqual(1,len(visible))
         self.assertEqual([2,0,0,2],visible[0]['uv'])
+    def test_single_sided_crest_is_visible_from_behind(self):
+        uv={'east':{'uv':[0,0],'uv_size':[8,8]}}
+        cube={'origin':[0,0,0],'size':[0,8,8],'uv':uv}
+        self.assertEqual(1,len(self.fixture(cube)['quads']))
+        self.assertEqual(0,len(self.fixture(dict(cube,size=[1,8,8]))['quads']))
+        uv['west']={'uv':[8,0],'uv_size':[8,8]}
+        self.assertEqual(1,len(self.fixture(cube)['quads']))
+
     def test_fractional_box_uvs_use_geckolib_floor_dimensions(self):
         model=self.fixture({'origin':[2,0,0],'size':[3.8,4.7,2.3],'uv':[0,0]},[0,-90,0])
         for quad in model['quads']:
@@ -27,3 +35,16 @@ class GalleryGeometryTest(unittest.TestCase):
         points=[p for q in model['quads'] for p in q['points']]
         self.assertAlmostEqual(-5.8,min(p[2] for p in points))
         self.assertAlmostEqual(-2,max(p[2] for p in points))
+
+class AnimatedTextureTest(unittest.TestCase):
+    def test_animated_texture_renders_its_first_frame_only(self):
+        from PIL import Image
+        from block_icons import BlockIcons
+        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);root=Path(tmp.name)
+        folder=root/'src/main/resources/assets/spectrobesreforged/textures/entity/test';folder.mkdir(parents=True)
+        strip=Image.new('RGBA',(64,64*4),(255,0,0,255));strip.paste((0,0,255,255),(0,64,64,256))
+        strip.save(folder/'animated.png')
+        (folder/'animated.png.mcmeta').write_text('{"animation":{"width":64,"height":64}}')
+        texture=BlockIcons(root).texture('spectrobesreforged:entity/test/animated')
+        self.assertEqual((64,64),texture.size)
+        self.assertEqual((255,0,0,255),texture.getpixel((10,60)))

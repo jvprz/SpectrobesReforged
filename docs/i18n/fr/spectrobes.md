@@ -1,6 +1,6 @@
 # Espèces de Spectrobes
 
-Les **22 espèces Child des fossiles existants** sont incluses. Les six modèles originaux restent inchangés ; les seize autres utilisent le modèle, l’animation et la texture temporaires fournis, dans des fichiers séparés.
+Les **22 espèces Child des fossiles existants** sont incluses. **Quinze espèces ont leur propre design** : Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, [Nagu](spectrobe-nagu.html), [Dongor](spectrobe-dongor.html), [Aoi](spectrobe-aoi.html), [Bartor](spectrobe-bartor.html), [Tenkro](spectrobe-tenkro.html), [Kubaku](spectrobe-kubaku.html), [Grilda](spectrobe-grilda.html) et [Masetto](spectrobe-masetto.html). Les sept autres utilisent des ressources provisoires dans des fichiers séparés.
 
 Les statistiques de base, plafonds et incréments suivent les tableaux Spectrobes déjà utilisés. Les seuils de minéraux suivent Beyond the Portals. Portées selon chaque référence ; les six espèces existantes restent inchangées. Qualité et croissance par niveau sont des adaptations du mod. Tableau avant bonus de qualité.
 

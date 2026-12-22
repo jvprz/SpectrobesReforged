@@ -1,11 +1,11 @@
 package com.jvprz.spectrobesreforged.client.hud;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
-import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.client.input.ModKeybinds;
 import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
-import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
+import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -19,15 +19,46 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 /** Exploration companion and six future combat slots, using the server's existing snapshot. */
 @EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT)
 public final class SpectrobeHudOverlay {
-    private static final int WIDTH = 166, HEIGHT = 94;
-    private static final int TEXT = 0xffe6eff5, MUTED = 0xff92a6b5, EDGE = 0xb34b6475;
+
+    private static final int WIDTH = 166;
+    private static final int TEXT = 0xffe6eff5,
+        MUTED = 0xff92a6b5,
+        EDGE = 0xb34b6475;
+
     private SpectrobeHudOverlay() {}
+
+    private static SpectrobeEntity cachedCompanion;
+    private static long cachedAt = Long.MIN_VALUE;
+    private static Object cachedLevel;
+
+    /** The player's companion within 32 blocks, searched at most once per game tick instead of every frame. */
+    private static SpectrobeEntity companion(Minecraft mc) {
+        long now = mc.level.getGameTime();
+        if (now != cachedAt || cachedLevel != mc.level || (cachedCompanion != null && cachedCompanion.isRemoved())) {
+            var carriers = mc.level.getEntitiesOfClass(
+                SpectrobeEntity.class,
+                mc.player.getBoundingBox().inflate(32),
+                companion -> companion.getOwner().orElse(null) == mc.player
+            );
+            cachedCompanion = carriers.isEmpty() ? null : carriers.getFirst();
+            cachedAt = now;
+            cachedLevel = mc.level;
+        }
+        return cachedCompanion;
+    }
 
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
-        if (!ClientConfig.hudEnabled() || mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
-                || mc.screen != null || mc.getDebugOverlay().showDebugScreen()) return;
+        if (
+            !ClientConfig.hudEnabled() ||
+            mc.player == null ||
+            mc.level == null ||
+            mc.options.hideGui ||
+            mc.player.isSpectator() ||
+            mc.screen != null ||
+            mc.getDebugOverlay().showDebugScreen()
+        ) return;
         var child = ClientPrizmodState.BABY;
         if (child != null && !"CHILD".equalsIgnoreCase(child.stage())) child = null;
         int occupied = 0;
@@ -37,13 +68,18 @@ public final class SpectrobeHudOverlay {
         var g = event.getGuiGraphics();
         // A dedicated corner avoids vanilla health, hunger, hotbar, chat and the raid bar.
         float scale = ClientConfig.hudScale();
-        int panelHeight = ClientConfig.hudHeight();
-        float px = 8 + Math.max(0, mc.getWindow().getGuiScaledWidth() - 16 - WIDTH * scale) * ClientConfig.hudX() / 100f;
-        float py = 8 + Math.max(0, mc.getWindow().getGuiScaledHeight() - 16 - panelHeight * scale) * ClientConfig.hudY() / 100f;
+        boolean showTeam = ClientConfig.hudTeam() && occupied > 0;
+        int panelHeight = showTeam ? ClientConfig.hudHeight() : 62;
+        float px =
+            8 + (Math.max(0, mc.getWindow().getGuiScaledWidth() - 16 - WIDTH * scale) * ClientConfig.hudX()) / 100f;
+        float py =
+            8 +
+            (Math.max(0, mc.getWindow().getGuiScaledHeight() - 16 - panelHeight * scale) * ClientConfig.hudY()) / 100f;
         g.pose().pushPose();
         g.pose().translate(px, py, 0);
         g.pose().scale(scale, scale, 1);
-        int x = 0, y = 0;
+        int x = 0,
+            y = 0;
         g.fill(x + 2, y + 2, x + WIDTH + 2, y + panelHeight + 2, 0x50000000);
         g.fill(x, y, x + WIDTH, y + panelHeight, 0xd0111b24);
         g.renderOutline(x, y, WIDTH, panelHeight, EDGE);
@@ -59,51 +95,150 @@ public final class SpectrobeHudOverlay {
         g.fill(x + 8, y + 54, x + 42, y + 56, accent);
         if (child != null) {
             portrait(g, child, x + 10, y + 24, 30);
-            String name = mc.font.plainSubstrByWidth(SpectrobeNames.name(child.species(), false).getString(), 83);
+            String name = mc.font.plainSubstrByWidth(SpectrobeNames.name(child.species(), false).getString(), 107);
             g.drawString(mc.font, name, x + 49, y + 24, TEXT, false);
-            int badgeX = x + 52 + mc.font.width(name);
-            if (child.crowned()) { g.drawString(mc.font, "♛", badgeX, y + 24, 0xffffd16d, false); badgeX += 10; }
-            if (child.cooperative()) g.drawString(mc.font, "⚒", badgeX, y + 24, 0xff7ee8e3, false);
-            g.drawString(mc.font, mc.font.plainSubstrByWidth(Component.translatable("gui.spectrobesreforged.hud.child_level", child.level()).getString(), 107), x + 49, y + 37, MUTED, false);
-            int required = SpectrobeLevels.required(child.level());
-            float progress = required == 0 ? 1 : Mth.clamp(child.xp() / (float) required, 0, 1);
-            g.fill(x + 49, y + 50, x + WIDTH - 10, y + 53, 0xff283b47);
-            g.fill(x + 49, y + 50, x + 49 + Math.round(107 * progress), y + 53, accent);
+            int badgeX = x + 65;
+            if (child.crowned()) {
+                g.drawString(
+                    mc.font,
+                    com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.perfect(),
+                    badgeX,
+                    y + 5,
+                    0xffffffff,
+                    false
+                );
+                badgeX += 10;
+            }
+            if (child.cooperative()) g.drawString(
+                mc.font,
+                com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.cooperative(),
+                badgeX,
+                y + 5,
+                0xffffffff,
+                false
+            );
+            var companion=companion(mc);
+            boolean carrying=companion!=null &&companion.hasCarriedMineral();
+            boolean scanning=companion!=null &&companion.isRangePaused();
+            boolean busy=companion==null ||companion.hasCarriedMineral() ||companion.getReaction()==2;
+            if (carrying) {
+                var mineral = companion.getMainHandItem();
+                g.renderItem(mineral, x + 49, y + 37);
+                g.drawString(
+                    mc.font,
+                    mc.font.plainSubstrByWidth(mineral.getHoverName().getString(), 66),
+                    x + 69,
+                    y + 41,
+                    MUTED,
+                    false
+                );
+            }
+            else {
+                int remaining=com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining();
+                var label=scanning?Component.translatable("gui.spectrobesreforged.hud.scanning"):
+                        busy?Component.translatable("gui.spectrobesreforged.hud.scan_busy"):
+                        remaining>0?Component.translatable("gui.spectrobesreforged.hud.scan_recharge",(remaining+19)/20):
+                        Component.translatable("gui.spectrobesreforged.hud.scan_ready",ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
+                g.drawString(mc.font,mc.font.plainSubstrByWidth(label.getString(),87),x+49,y+41,
+                        scanning?0xffe7bd75:busy?MUTED:remaining>0?MUTED:0xff83d7d4,false);
+            }
+            float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
+            drawScanIcon(g,x+143,y+38,
+                    com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.ready(partial),scanning,busy);
         } else {
             g.drawString(mc.font, "—", x + 21, y + 34, MUTED, false);
-            g.drawString(mc.font, Component.translatable("gui.spectrobesreforged.hud.no_child"), x + 49, y + 30, MUTED, false);
+            g.drawString(
+                mc.font,
+                Component.translatable("gui.spectrobesreforged.hud.no_child"),
+                x + 49,
+                y + 30,
+                MUTED,
+                false
+            );
         }
 
-        if (ClientConfig.hudTeam()) {
-        g.drawString(mc.font, Component.translatable("gui.spectrobesreforged.hud.team", occupied), x + 9, y + 59, MUTED, false);
-        for (int i = 0; i < 6; i++) {
-            int sx = x + 9 + (ClientConfig.hudVertical() ? 0 : i * 25), sy = y + 70 + (ClientConfig.hudVertical() ? i * 24 : 0);
-            int slotWidth = ClientConfig.hudVertical() ? 148 : 22;
-            var member = team(i);
-            g.fill(sx, sy, sx + slotWidth, sy + 19, member == null ? 0x70303d48 : 0xd0203442);
-            g.renderOutline(sx, sy, slotWidth, 19, member == null ? 0x60465b69 : elementColor(member.element()));
-            if (member == null) {
-                g.drawString(mc.font, Integer.toString(i + 1), sx + 8, sy + 5, 0xff697e8d, false);
-            } else {
-                portrait(g, member, sx + 3, sy + 1, 16);
-                if (ClientConfig.hudVertical()) g.drawString(mc.font, mc.font.plainSubstrByWidth(SpectrobeNames.name(member.species(), false).getString(), 116), sx + 25, sy + 5, TEXT, false);
-                float health = member.hp() <= 0 ? 0 : Mth.clamp(member.hpCur() / (float) member.hp(), 0, 1);
-                g.fill(sx + 2, sy + 16, sx + slotWidth - 2, sy + 18, 0xff122029);
-                g.fill(sx + 2, sy + 16, sx + 2 + Math.round((slotWidth - 4) * health), sy + 18, health > .25F ? 0xff75cbb3 : 0xffe78e85);
+        if (showTeam) {
+            g.drawString(
+                mc.font,
+                Component.translatable("gui.spectrobesreforged.hud.team", occupied),
+                x + 9,
+                y + 59,
+                MUTED,
+                false
+            );
+            for (int i = 0; i < 6; i++) {
+                int sx = x + 9 + (ClientConfig.hudVertical() ? 0 : i * 25),
+                    sy = y + 70 + (ClientConfig.hudVertical() ? i * 24 : 0);
+                int slotWidth = ClientConfig.hudVertical() ? 148 : 22;
+                var member = team(i);
+                g.fill(sx, sy, sx + slotWidth, sy + 19, member == null ? 0x70303d48 : 0xd0203442);
+                g.renderOutline(sx, sy, slotWidth, 19, member == null ? 0x60465b69 : elementColor(member.element()));
+                if (member == null) {
+                    g.drawString(mc.font, Integer.toString(i + 1), sx + 8, sy + 5, 0xff697e8d, false);
+                } else {
+                    portrait(g, member, sx + 3, sy + 1, 16);
+                    if (ClientConfig.hudVertical()) g.drawString(
+                        mc.font,
+                        mc.font.plainSubstrByWidth(SpectrobeNames.name(member.species(), false).getString(), 116),
+                        sx + 25,
+                        sy + 5,
+                        TEXT,
+                        false
+                    );
+                    float health = member.hp() <= 0 ? 0 : Mth.clamp(member.hpCur() / (float) member.hp(), 0, 1);
+                    g.fill(sx + 2, sy + 16, sx + slotWidth - 2, sy + 18, 0xff122029);
+                    g.fill(
+                        sx + 2,
+                        sy + 16,
+                        sx + 2 + Math.round((slotWidth - 4) * health),
+                        sy + 18,
+                        health > .25F ? 0xff75cbb3 : 0xffe78e85
+                    );
+                }
             }
         }
-        }
         g.pose().popPose();
+    }
+
+    private static final int[][] SCAN_PIXELS={{4,2},{5,2},{6,2},{7,2},{3,3},{8,3},{2,4},{9,4},
+            {2,5},{9,5},{2,6},{9,6},{2,7},{9,7},{3,8},{8,8},{4,9},{5,9},{6,9},{7,9}};
+    public static void drawScanIcon(GuiGraphics g,int x,int y,float ready,boolean scanning,boolean busy) {
+        int color=scanning?0xffe7bd75:busy?0xff687d8c:ready>=1?0xff83d7d4:0xff9bb7c9;
+        g.fill(x,y,x+14,y+16,0xff152732);
+        g.renderOutline(x,y,14,16,0xff405966);
+        for(var pixel:SCAN_PIXELS)g.fill(x+1+pixel[0],y+1+pixel[1],x+2+pixel[0],y+2+pixel[1],color);
+        g.fill(x+6,y+5,x+8,y+8,color);
+        if(!scanning &&!busy &&ready<1) {
+            int cover=(int)Math.ceil(12*(1-ready));
+            g.fill(x+1,y+1,x+13,y+1+cover,0xb00a1119);
+        }
+        g.fill(x+2,y+13,x+12,y+15,0xff0b1720);
+        if(!busy)g.fill(x+2,y+13,x+2+Math.round(10*ready),y+15,color);
+    }
+
+    public static boolean showsTeam() {
+        if (!ClientConfig.hudTeam()) return false;
+        for (int i = 0; i < 6; i++) if (team(i) != null) return true;
+        return false;
     }
 
     private static ClientPrizmodState.Entry team(int index) {
         if (index >= ClientPrizmodState.TEAM.size()) return null;
         var entry = ClientPrizmodState.TEAM.get(index);
-        return entry != null && ("ADULT".equalsIgnoreCase(entry.stage()) || "EVOLVED".equalsIgnoreCase(entry.stage())) ? entry : null;
+        return entry != null && ("ADULT".equalsIgnoreCase(entry.stage()) || "EVOLVED".equalsIgnoreCase(entry.stage()))
+            ? entry
+            : null;
     }
+
     private static int elementColor(String element) {
-        return switch (element) { case "corona" -> 0xffe7a16e; case "aurora" -> 0xff83c9a5; case "flash" -> 0xff80bde8; default -> 0xff9bb3c6; };
+        return switch (element) {
+            case "corona" -> 0xffe7a16e;
+            case "aurora" -> 0xff83c9a5;
+            case "flash" -> 0xff80bde8;
+            default -> 0xff9bb3c6;
+        };
     }
+
     private static void portrait(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int size) {
         var mc = Minecraft.getInstance();
         var icon = SpectrobeIcons.icon(entry.species(), entry.color());

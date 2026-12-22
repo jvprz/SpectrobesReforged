@@ -28,8 +28,8 @@ public class TypeTooltipRenderer implements ClientTooltipComponent {
     @Override
     public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics) {
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-                "spectrobesreforged",
-                "textures/gui/type/" + type.name().toLowerCase() + ".png"
+            "spectrobesreforged",
+            "textures/gui/type/" + type.name().toLowerCase() + ".png"
         );
 
         // 16x16 exacto

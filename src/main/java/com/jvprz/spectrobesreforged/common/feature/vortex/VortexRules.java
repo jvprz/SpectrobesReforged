@@ -2,7 +2,9 @@ package com.jvprz.spectrobesreforged.common.feature.vortex;
 
 /** Shared encounter balance and climate fallback, independent of rendering and world loading. */
 public final class VortexRules {
+
     private VortexRules() {}
+
     public static final int DISCOVERY_INTERVAL = 400;
     public static final int DISCOVERY_CHANCE = 2;
     public static final int SITE_ATTEMPTS = 6;

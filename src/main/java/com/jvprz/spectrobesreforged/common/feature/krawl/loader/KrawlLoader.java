@@ -6,12 +6,11 @@ import com.google.gson.JsonObject;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
+import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-
-import java.util.Map;
 
 public class KrawlLoader extends SimpleJsonResourceReloadListener {
 
@@ -24,9 +23,9 @@ public class KrawlLoader extends SimpleJsonResourceReloadListener {
 
     @Override
     protected void apply(
-            Map<ResourceLocation, JsonElement> jsonMap,
-            ResourceManager resourceManager,
-            ProfilerFiller profiler
+        Map<ResourceLocation, JsonElement> jsonMap,
+        ResourceManager resourceManager,
+        ProfilerFiller profiler
     ) {
         SpectrobesReforged.LOGGER.info("Loading Krawls...");
 
@@ -42,7 +41,6 @@ public class KrawlLoader extends SimpleJsonResourceReloadListener {
                 KrawlRegistry.register(krawl);
 
                 SpectrobesReforged.LOGGER.info("Loaded krawl: {}", krawl.key());
-
             } catch (Exception e) {
                 SpectrobesReforged.LOGGER.error("Failed loading krawl: {}", id, e);
             }

@@ -8,14 +8,21 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public final class KrawlVortexRenderer extends GeoEntityRenderer<KrawlVortexEntity> {
+
     public KrawlVortexRenderer(EntityRendererProvider.Context context) {
         super(context, new KrawlVortexModel());
         shadowRadius = 0;
     }
 
     @Override
-    public void render(KrawlVortexEntity entity, float yaw, float partialTick, PoseStack poses,
-                       MultiBufferSource buffers, int packedLight) {
+    public void render(
+        KrawlVortexEntity entity,
+        float yaw,
+        float partialTick,
+        PoseStack poses,
+        MultiBufferSource buffers,
+        int packedLight
+    ) {
         // The entity remains as an invisible encounter controller after the catch animation.
         if (entity.dissolveProgress(partialTick) >= 1) return;
         poses.pushPose();

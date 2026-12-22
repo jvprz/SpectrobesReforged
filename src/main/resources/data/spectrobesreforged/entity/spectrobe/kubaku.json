@@ -38,10 +38,21 @@
     "entity/spectrobe/kubaku/kubaku_color_1",
     "entity/spectrobe/kubaku/kubaku_color_2"
   ],
-  "model_status": "temporary_individual",
+
   "sources": {
     "stats": "User supplied Spectrobes Wiki table, 2026-10-28; https://spectrobes.fandom.com/wiki/Kubaku",
     "evolution": "https://spectrobes.fandom.com/wiki/Evolution",
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
+  },
+  "companion": {
+    "rig": "extended",
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    }
   }
 }

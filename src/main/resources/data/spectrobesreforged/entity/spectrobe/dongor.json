@@ -38,10 +38,21 @@
     "entity/spectrobe/dongor/dongor_color_1",
     "entity/spectrobe/dongor/dongor_color_2"
   ],
-  "model_status": "temporary_individual",
   "sources": {
     "stats": "User supplied Spectrobes Wiki table, 2026-10-28; https://spectrobes.fandom.com/wiki/Dongor",
     "evolution": "https://spectrobes.fandom.com/wiki/Evolution",
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
+  },
+  "companion": {
+    "rig": "detailed",
+    "hold_interest": false,
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    }
   }
 }
