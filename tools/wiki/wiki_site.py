@@ -88,6 +88,14 @@ def render(root, docs, output, references, validate):
     copy_icons(root, shared / 'items')
     from design_gallery import copy_gallery
     copy_gallery(root, shared / 'gallery')
+    # Archived editions may show icons the mod no longer ships; current assets win on a name clash.
+    retired = docs / 'versions' / 'assets'
+    if retired.is_dir():
+        for file in retired.rglob('*'):
+            target = shared / file.relative_to(retired)
+            if file.is_file() and not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(file, target)
 
     replacements = {lang: references(root, lang) | {'VERSION':version} for lang in LANGUAGE_NAMES}
     news = json.loads((docs / 'news.json').read_text(encoding='utf-8'))

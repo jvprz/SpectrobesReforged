@@ -1,6 +1,6 @@
 # Upcoming features
 
-> **Not released yet.** Everything on this page is finished in development but is **not in the version on CurseForge (0.7.0-beta)**. It arrives with the next update, and details may still change before then. Sections elsewhere in this wiki that describe these features carry a **Coming in the next update** note.
+> **Not released yet.** Everything on this page is finished in development but is **not in the version on CurseForge (0.7.0-beta)**. It arrives with **0.9.0-beta**, the last big step before 1.0, and details may still change before then. Sections elsewhere in this wiki that describe these features carry a **Coming in 0.9.0-beta** note.
 
 ## Playing together {#multiplayer}
 

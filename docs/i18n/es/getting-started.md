@@ -6,7 +6,7 @@ Descarga el mod desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/
 
 ## Integraciones opcionales {#integrations}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Spectrobes Reforged funciona por sí solo; estos mods añaden ayuda extra si están instalados:
 
@@ -89,7 +89,7 @@ Abre el inventario y pulsa el **botón de equipo de Curios**. Coloca cualquiera 
 
 ## Excavación cooperativa {#cooperative-excavation}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 La primera persona que abre la mesa la reserva inmediatamente. En multijugador debe elegir **Privada** o **Compartir (+3)** antes de trabajar; jugando a solas es privada automáticamente. Compartir admite hasta tres colaboradores más que abran la mesa a 8 bloques o menos. La sesión sigue compartida al terminar una pieza: otro participante puede depositar la suya sin que todos tengan que salir.
 
@@ -133,6 +133,6 @@ Los diez objetos ya tienen crafteos y funciones fuera de la mesa. La mesa sigue 
 | {{TOOL_GIGA}} | Clic derecho sobre una mena: extrae una pieza limpia que ya hayas excavado a mano. Integridad 85 %; 32 usos; sin medallas ni XP de excavación. |
 | {{TOOL_BLAST}} | Clic derecho sobre un bloque: coloca una carga con mecha de 3 s. Radio de bloques: 2,5. Cada depósito tiene 50 % de salir limpio o perderse. 16 cargas; sin medallas. |
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Las tolvas no pueden introducir ni extraer objetos de la mesa de excavación ni de la incubadora, aunque estén libres. La incubadora se reserva al abrirla: otro jugador no puede abrirla ni romper ninguna de sus dos mitades mientras esté ocupada. Cerrar la interfaz libera una incubadora inactiva; un despertar o una entrega en curso sigue reservado a su dueño, incluso si se desconecta o se guarda el mundo.

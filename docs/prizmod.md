@@ -25,7 +25,7 @@ The companion slot accepts one living Child. Six team slots accept Adult/Evolved
 
 ## Species index {#species-index}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 Press **Index** at the top of the Prizmod to see every species, in number order. Species you have owned show their portrait, name and the three color variants, filled in for each color you have seen. Species you have not discovered yet appear as a silhouette named **???**. The header counts species and colors discovered.
 
@@ -90,7 +90,7 @@ Seeds: ATK +1, DEF +1, HP +10; shared lifetime allowance of one seed per level, 
 
 ## Trading between players {#trading}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 Stay within 8 blocks with your Prizmods. Select **Trade**, choose a nearby player and send a request. The recipient opens their Prizmod, selects **Trade** and accepts. Requests expire after 30 seconds.
 
@@ -104,7 +104,7 @@ While selecting a Spectrobe, **Back to offers** or **Esc** returns to the review
 
 ## Child greetings {#child-greetings}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 With living companion behavior enabled, two idle children near their owners may gently approach and look at each other for at most three seconds. They reuse available interest and happy animations, with sparse particles and no greeting sounds. Companions belonging to different players can also greet.
 

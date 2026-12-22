@@ -25,7 +25,7 @@ El compañero admite un Child vivo. Los seis huecos del equipo aceptan Adult/Evo
 
 ## Índice de especies {#species-index}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Pulsa **Índice** en la parte superior del Prizmod para ver todas las especies por orden de número. Las que has tenido muestran su retrato, su nombre y las tres variantes de color, rellenas según los colores que hayas visto. Las que aún no has descubierto aparecen como una silueta llamada **???**. La cabecera cuenta las especies y los colores descubiertos.
 
@@ -90,7 +90,7 @@ Semillas: ATQ +1, DEF +1 y PS +10. Límite compartido acumulable de una semilla 
 
 ## Intercambios entre jugadores {#trading}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Acercaos a 8 bloques o menos con vuestros Prizmods. Desde **Intercambiar**, elige a un jugador cercano para enviar una solicitud. Esa persona abre su Prizmod, pulsa **Intercambiar** y acepta. Las solicitudes caducan a los 30 segundos.
 
@@ -104,7 +104,7 @@ Durante la selección de un ejemplar, **Volver a las ofertas** o **Esc** regresa
 
 ## Saludos entre child {#child-greetings}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Con el comportamiento vivo activado, dos child que estén libres y cerca de sus dueños pueden acercarse despacio y mirarse durante un máximo de tres segundos. Utilizan las animaciones de interés y alegría disponibles, con unas pocas partículas y sin sonidos de saludo. También funciona entre compañeros de jugadores distintos.
 

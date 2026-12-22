@@ -60,7 +60,7 @@ Continue with [awakening](awakening.md) for color control and [Prizmod managemen
 
 ## Optional integrations {#integrations}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 Spectrobes Reforged works on its own; these mods add extra help when installed:
 
@@ -137,7 +137,7 @@ Open your inventory and use the **Curios equipment button**. Place any of the si
 
 ## Cooperative excavation {#cooperative-excavation}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 The first player to open a table reserves it immediately. With multiple players online, choose **Private** or **Share (+3)** before working; solo sessions are private automatically. Sharing admits three additional players opening the table within 8 blocks. The shared session continues between specimens, so the next participant can deposit their own piece without everyone closing the interface.
 
@@ -181,6 +181,6 @@ These ten items now have crafting recipes and real uses outside the excavation t
 | {{TOOL_GIGA}} | Right-click an ore: retrieves a clean specimen already excavated manually. 85% integrity; 32 uses; no medals or excavation XP. |
 | {{TOOL_BLAST}} | Right-click a block: places a charge with a 3 s fuse. Block radius: 2.5. Each deposit has a 50% chance to emerge clean or be lost. 16 charges; no medals. |
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 Hoppers cannot insert or extract items from either the excavation table or the incubator, even when idle. Opening an incubator reserves it: another player cannot open it or break either half while it is occupied. Closing an idle menu releases it; an awakening or transfer in progress remains reserved to its owner, including after disconnecting or saving the world.

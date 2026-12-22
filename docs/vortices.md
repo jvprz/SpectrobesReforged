@@ -16,7 +16,7 @@ After a successful discovery, and again after finishing or cancelling your encou
 
 ## Safe home and calmer days {#safe-home}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 Until Spectrobes can fight, vortices keep away from where you live:
 

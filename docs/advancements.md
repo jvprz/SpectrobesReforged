@@ -58,7 +58,7 @@ Raw specimens of every material unlock the same existing obtaining milestones: f
 
 ## Multiplayer branch {#multiplayer-branch}
 
-> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+> **Coming in 0.9.0-beta:** what follows has been built but is not on CurseForge yet (the current download is 0.7.0-beta). See all [upcoming features](upcoming.md).
 
 **Better together** stays hidden until two real players are connected at the same time. Opening LAN without a guest does not unlock it. This works in LAN and dedicated servers.
 

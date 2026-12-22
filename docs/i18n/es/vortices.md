@@ -16,7 +16,7 @@ Tras generar uno, y de nuevo tras terminar o cancelar tu encuentro mientras est�
 
 ## Hogar seguro y días más tranquilos {#safe-home}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 Mientras los Spectrobes no puedan luchar, los vórtices se mantienen lejos de donde vives:
 

@@ -39,7 +39,7 @@ Las piezas en bruto de todos los materiales activan los mismos logros de obtenci
 
 ## Rama multijugador {#multiplayer-branch}
 
-> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
 
 La rama **Mejor en compañía** permanece oculta mientras el mundo solo haya tenido un jugador conectado desde que se añadió este sistema. Abrir en LAN sin que entre nadie no basta: se desbloquea cuando coinciden al menos dos jugadores reales, tanto en LAN como en servidor dedicado.
 

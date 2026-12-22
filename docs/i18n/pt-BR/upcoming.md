@@ -1,6 +1,6 @@
 # Próximas novidades
 
-> **Ainda não publicado.** Tudo nesta página está pronto no desenvolvimento, mas **não está na versão do CurseForge (0.7.0-beta)**. Chega com a próxima atualização, e alguns detalhes ainda podem mudar.
+> **Ainda não publicado.** Tudo nesta página está pronto no desenvolvimento, mas **não está na versão do CurseForge (0.7.0-beta)**. Chega com a **0.9.0-beta**, o último grande passo antes da 1.0, e alguns detalhes ainda podem mudar.
 
 ## Jogar junto {#multiplayer}
 
