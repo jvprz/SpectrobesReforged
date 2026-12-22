@@ -84,6 +84,8 @@ public final class MineralFetch {
         var taken = remainder.split(1);
         if (remainder.isEmpty()) item.discard();
         else item.setItem(remainder);
+        mob.setLifeGesture(0);
+        if(mob.hasDetailedCompanionRig())mob.stopTriggeredAnim("voice","cry");
         mob.setItemSlot(EquipmentSlot.MAINHAND, taken);
         mob.setDropChance(EquipmentSlot.MAINHAND, 0);
         mob.resetCarriedWait();

@@ -49,4 +49,13 @@ class ExcavationCoopTest {
         assertNull(c.owner(0, 0));
         assertFalse(c.snapshot(0).getFirst().using());
     }
+    @Test
+    void workingDoesNotSnapTheRealPointerToTheCellCenter() {
+        var c=new ExcavationCoop();var a=UUID.randomUUID();c.add(a,"A");
+        c.touch(a,51,54,ExcavationPuzzle.DRILL,false,0);
+        assertTrue(c.stroke(a,ExcavationPuzzle.DRILL,1));c.touchStroke(a,10,10,ExcavationPuzzle.DRILL,1);
+        var pointer=c.snapshot(1).getFirst();assertEquals(51,pointer.x());assertEquals(54,pointer.y());
+        assertTrue(pointer.using());assertFalse(c.stroke(a,ExcavationPuzzle.DRILL,2));
+    }
+
 }

@@ -24,7 +24,9 @@ public class SpectrobeRenderer extends GeoEntityRenderer<SpectrobeEntity> {
         this.context = context;
         this.previewOnly = previewOnly;
         this.shadowRadius = previewOnly ? 0F : .25F;
-        if (!previewOnly) addRenderLayer(new CarriedMineralLayer(this));
+        if (!previewOnly) {
+            addRenderLayer(new CarriedMineralLayer(this));
+        }
     }
 
     @Override

@@ -4,7 +4,10 @@ package com.jvprz.spectrobesreforged.common.registry;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.*;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -151,96 +154,66 @@ public final class ModItems {
         new RawMineralItem("a_plus")
     );
 
-    // CORONA
-    public static final DeferredItem<Item> VILAR_FOSSIL = ITEMS.register("vilar_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
+    /** Clean fossils by species, in registration order, with the element each one awakens as. */
+    private static final List<Map.Entry<String, SpectrobeType>> FOSSIL_TABLE = List.of(
+        Map.entry("vilar", SpectrobeType.CORONA),
+        Map.entry("inkana", SpectrobeType.CORONA),
+        Map.entry("dongor", SpectrobeType.CORONA),
+        Map.entry("komainu", SpectrobeType.CORONA),
+        Map.entry("zoza", SpectrobeType.CORONA),
+        Map.entry("danawa", SpectrobeType.CORONA),
+        Map.entry("tenkro", SpectrobeType.CORONA),
+        Map.entry("mesa", SpectrobeType.CORONA),
+        Map.entry("segu", SpectrobeType.AURORA),
+        Map.entry("spiko", SpectrobeType.AURORA),
+        Map.entry("bartor", SpectrobeType.AURORA),
+        Map.entry("grilda", SpectrobeType.AURORA),
+        Map.entry("gejio", SpectrobeType.AURORA),
+        Map.entry("kubaku", SpectrobeType.AURORA),
+        Map.entry("masetto", SpectrobeType.AURORA),
+        Map.entry("harumi", SpectrobeType.FLASH),
+        Map.entry("nagu", SpectrobeType.FLASH),
+        Map.entry("aoi", SpectrobeType.FLASH),
+        Map.entry("shakin", SpectrobeType.FLASH),
+        Map.entry("kasumi", SpectrobeType.FLASH),
+        Map.entry("samukabu", SpectrobeType.FLASH),
+        Map.entry("mossari", SpectrobeType.FLASH)
     );
 
-    public static final DeferredItem<Item> INKANA_FOSSIL = ITEMS.register("inkana_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
+    /** Clean fossil items by species key, e.g. {@code FOSSILS.get("komainu")}. */
+    public static final Map<String, DeferredItem<Item>> FOSSILS = fossils();
 
-    public static final DeferredItem<Item> DONGOR_FOSSIL = ITEMS.register("dongor_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
+    private static Map<String, DeferredItem<Item>> fossils() {
+        var result = new LinkedHashMap<String, DeferredItem<Item>>();
+        for (var fossil : FOSSIL_TABLE) result.put(
+            fossil.getKey(),
+            ITEMS.register(fossil.getKey() + "_fossil", () -> new FossilItem(fossil.getValue(), new Item.Properties()))
+        );
+        return Collections.unmodifiableMap(result);
+    }
 
-    public static final DeferredItem<Item> KOMAINU_FOSSIL = ITEMS.register("komainu_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> ZOZA_FOSSIL = ITEMS.register("zoza_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> DANAWA_FOSSIL = ITEMS.register("danawa_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> TENKRO_FOSSIL = ITEMS.register("tenkro_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> MESA_FOSSIL = ITEMS.register("mesa_fossil", () ->
-        new FossilItem(SpectrobeType.CORONA, new Item.Properties())
-    );
-
-    // AURORA
-    public static final DeferredItem<Item> SEGU_FOSSIL = ITEMS.register("segu_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> SPIKO_FOSSIL = ITEMS.register("spiko_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> BARTOR_FOSSIL = ITEMS.register("bartor_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> GRILDA_FOSSIL = ITEMS.register("grilda_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> GEJIO_FOSSIL = ITEMS.register("gejio_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> KUBAkU_FOSSIL = ITEMS.register("kubaku_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> MASETTO_FOSSIL = ITEMS.register("masetto_fossil", () ->
-        new FossilItem(SpectrobeType.AURORA, new Item.Properties())
-    );
-
-    // FLASH
-    public static final DeferredItem<Item> HARUMI_FOSSIL = ITEMS.register("harumi_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> NAGU_FOSSIL = ITEMS.register("nagu_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> AOI_FOSSIL = ITEMS.register("aoi_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> SHAKIN_FOSSIL = ITEMS.register("shakin_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> KASUMI_FOSSIL = ITEMS.register("kasumi_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> SAMUKABU_FOSSIL = ITEMS.register("samukabu_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
-
-    public static final DeferredItem<Item> MOSSARI_FOSSIL = ITEMS.register("mossari_fossil", () ->
-        new FossilItem(SpectrobeType.FLASH, new Item.Properties())
-    );
+    public static final DeferredItem<Item> VILAR_FOSSIL = FOSSILS.get("vilar");
+    public static final DeferredItem<Item> INKANA_FOSSIL = FOSSILS.get("inkana");
+    public static final DeferredItem<Item> DONGOR_FOSSIL = FOSSILS.get("dongor");
+    public static final DeferredItem<Item> KOMAINU_FOSSIL = FOSSILS.get("komainu");
+    public static final DeferredItem<Item> ZOZA_FOSSIL = FOSSILS.get("zoza");
+    public static final DeferredItem<Item> DANAWA_FOSSIL = FOSSILS.get("danawa");
+    public static final DeferredItem<Item> TENKRO_FOSSIL = FOSSILS.get("tenkro");
+    public static final DeferredItem<Item> MESA_FOSSIL = FOSSILS.get("mesa");
+    public static final DeferredItem<Item> SEGU_FOSSIL = FOSSILS.get("segu");
+    public static final DeferredItem<Item> SPIKO_FOSSIL = FOSSILS.get("spiko");
+    public static final DeferredItem<Item> BARTOR_FOSSIL = FOSSILS.get("bartor");
+    public static final DeferredItem<Item> GRILDA_FOSSIL = FOSSILS.get("grilda");
+    public static final DeferredItem<Item> GEJIO_FOSSIL = FOSSILS.get("gejio");
+    public static final DeferredItem<Item> KUBAKU_FOSSIL = FOSSILS.get("kubaku");
+    public static final DeferredItem<Item> MASETTO_FOSSIL = FOSSILS.get("masetto");
+    public static final DeferredItem<Item> HARUMI_FOSSIL = FOSSILS.get("harumi");
+    public static final DeferredItem<Item> NAGU_FOSSIL = FOSSILS.get("nagu");
+    public static final DeferredItem<Item> AOI_FOSSIL = FOSSILS.get("aoi");
+    public static final DeferredItem<Item> SHAKIN_FOSSIL = FOSSILS.get("shakin");
+    public static final DeferredItem<Item> KASUMI_FOSSIL = FOSSILS.get("kasumi");
+    public static final DeferredItem<Item> SAMUKABU_FOSSIL = FOSSILS.get("samukabu");
+    public static final DeferredItem<Item> MOSSARI_FOSSIL = FOSSILS.get("mossari");
 
     // Block items
     public static final DeferredItem<BlockItem> CORONA_FOSSIL_ORE_ITEM = ITEMS.registerSimpleBlockItem(
@@ -311,493 +284,111 @@ public final class ModItems {
         ModBlocks.INCUBATOR
     );
 
-    // Minerals
-    private static final boolean MAX = true;
-    private static final boolean VAL = false;
+    /**
+     * A classic feeding mineral: its rarity and the health, attack and defense it adds (negative
+     * values lower the stat). The tooltip key is {@code tooltip.spectrobesreforged.mineral.<id>}.
+     */
+    private record MineralSpec(String id, Rarity rarity, int health, int attack, int defense) {}
 
-    // Minerals common tier
-    public static final DeferredItem<Item> POWER_C = ITEMS.register("power_c", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            0,
-            VAL,
-            8,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.power_c"
-        )
+    /** Classic minerals in registration order. */
+    private static final List<MineralSpec> MINERAL_TABLE = List.of(
+        new MineralSpec("power_c", Rarity.COMMON, 0, 8, 0),
+        new MineralSpec("power_b", Rarity.COMMON, 0, 16, 0),
+        new MineralSpec("defense_c", Rarity.COMMON, 0, 0, 8),
+        new MineralSpec("defense_b", Rarity.COMMON, 0, 0, 16),
+        new MineralSpec("health_c", Rarity.COMMON, 8, 0, 0),
+        new MineralSpec("health_b", Rarity.COMMON, 16, 0, 0),
+        new MineralSpec("power_a", Rarity.UNCOMMON, 0, 24, 0),
+        new MineralSpec("power_a_plus", Rarity.UNCOMMON, 0, 32, 0),
+        new MineralSpec("defense_a", Rarity.UNCOMMON, 0, 0, 24),
+        new MineralSpec("defense_a_plus", Rarity.UNCOMMON, 0, 0, 32),
+        new MineralSpec("health_a", Rarity.UNCOMMON, 24, 0, 0),
+        new MineralSpec("health_a_plus", Rarity.UNCOMMON, 32, 0, 0),
+        new MineralSpec("agate", Rarity.UNCOMMON, 0, 8, 8),
+        new MineralSpec("lazuli", Rarity.UNCOMMON, 0, 16, 16),
+        new MineralSpec("jade", Rarity.UNCOMMON, 8, 8, 0),
+        new MineralSpec("amber", Rarity.UNCOMMON, 16, 16, 0),
+        new MineralSpec("fluorite", Rarity.UNCOMMON, 8, 0, 8),
+        new MineralSpec("coral", Rarity.UNCOMMON, 16, 0, 16),
+        new MineralSpec("graphite", Rarity.RARE, 0, 30, -8),
+        new MineralSpec("garnet", Rarity.RARE, 0, -8, 30),
+        new MineralSpec("onyx", Rarity.RARE, 0, 40, -16),
+        new MineralSpec("topaz", Rarity.RARE, 0, -16, 40),
+        new MineralSpec("zircon", Rarity.RARE, -8, 30, 0),
+        new MineralSpec("opal", Rarity.RARE, 30, -8, 0),
+        new MineralSpec("cobalt", Rarity.RARE, -16, 40, 0),
+        new MineralSpec("citrine", Rarity.RARE, 40, -16, 0),
+        new MineralSpec("sylvite", Rarity.RARE, -8, 0, 30),
+        new MineralSpec("spinal", Rarity.RARE, 30, 0, -8),
+        new MineralSpec("azurite", Rarity.RARE, -16, 0, 40),
+        new MineralSpec("quartz", Rarity.RARE, 40, 0, -16),
+        new MineralSpec("platinum", Rarity.RARE, 5, 5, 5),
+        new MineralSpec("pearl", Rarity.RARE, 12, 12, 12),
+        new MineralSpec("sapphire", Rarity.RARE, 24, 24, 24),
+        new MineralSpec("emerald", Rarity.RARE, 36, 36, 36),
+        new MineralSpec("ruby", Rarity.EPIC, 50, 50, 50),
+        new MineralSpec("diamond", Rarity.EPIC, 0, 0, 0),
+        new MineralSpec("gold", Rarity.RARE, -15, -15, -15)
     );
 
-    public static final DeferredItem<Item> POWER_B = ITEMS.register("power_b", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            0,
-            VAL,
-            16,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.power_b"
-        )
-    );
+    /** Classic mineral items by id, e.g. {@code MINERALS.get("power_c")}. Chroma minerals are separate. */
+    public static final Map<String, DeferredItem<Item>> MINERALS = minerals();
 
-    public static final DeferredItem<Item> DEFENSE_C = ITEMS.register("defense_c", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            0,
-            VAL,
-            0,
-            VAL,
-            8,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.defense_c"
-        )
-    );
+    private static Map<String, DeferredItem<Item>> minerals() {
+        var result = new LinkedHashMap<String, DeferredItem<Item>>();
+        for (var mineral : MINERAL_TABLE) result.put(
+            mineral.id(),
+            ITEMS.register(mineral.id(), () -> new MineralItem(
+                new Item.Properties().rarity(mineral.rarity()),
+                mineral.health(),
+                false,
+                mineral.attack(),
+                false,
+                mineral.defense(),
+                false,
+                "tooltip.spectrobesreforged.mineral." + mineral.id()
+            ))
+        );
+        return Collections.unmodifiableMap(result);
+    }
 
-    public static final DeferredItem<Item> DEFENSE_B = ITEMS.register("defense_b", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            0,
-            VAL,
-            0,
-            VAL,
-            16,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.defense_b"
-        )
-    );
-
-    public static final DeferredItem<Item> HEALTH_C = ITEMS.register("health_c", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            8,
-            VAL,
-            0,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.health_c"
-        )
-    );
-
-    public static final DeferredItem<Item> HEALTH_B = ITEMS.register("health_b", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.COMMON),
-            16,
-            VAL,
-            0,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.health_b"
-        )
-    );
-
-    // Minerals tier uncommon
-    public static final DeferredItem<Item> POWER_A = ITEMS.register("power_a", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            24,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.power_a"
-        )
-    );
-
-    public static final DeferredItem<Item> POWER_A_PLUS = ITEMS.register("power_a_plus", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            32,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.power_a_plus"
-        )
-    );
-
-    public static final DeferredItem<Item> DEFENSE_A = ITEMS.register("defense_a", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            0,
-            VAL,
-            24,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.defense_a"
-        )
-    );
-
-    public static final DeferredItem<Item> DEFENSE_A_PLUS = ITEMS.register("defense_a_plus", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            0,
-            VAL,
-            32,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.defense_a_plus"
-        )
-    );
-
-    public static final DeferredItem<Item> HEALTH_A = ITEMS.register("health_a", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            24,
-            VAL,
-            0,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.health_a"
-        )
-    );
-
-    public static final DeferredItem<Item> HEALTH_A_PLUS = ITEMS.register("health_a_plus", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            32,
-            VAL,
-            0,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.health_a_plus"
-        )
-    );
-
-    public static final DeferredItem<Item> AGATE = ITEMS.register("agate", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            8,
-            VAL,
-            8,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.agate"
-        )
-    );
-
-    public static final DeferredItem<Item> LAZULI = ITEMS.register("lazuli", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            0,
-            VAL,
-            16,
-            VAL,
-            16,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.lazuli"
-        )
-    );
-
-    public static final DeferredItem<Item> JADE = ITEMS.register("jade", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            8,
-            VAL,
-            8,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.jade"
-        )
-    );
-
-    public static final DeferredItem<Item> AMBER = ITEMS.register("amber", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            16,
-            VAL,
-            16,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.amber"
-        )
-    );
-
-    public static final DeferredItem<Item> FLUORITE = ITEMS.register("fluorite", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            8,
-            VAL,
-            0,
-            VAL,
-            8,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.fluorite"
-        )
-    );
-
-    public static final DeferredItem<Item> CORAL = ITEMS.register("coral", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.UNCOMMON),
-            16,
-            VAL,
-            0,
-            VAL,
-            16,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.coral"
-        )
-    );
-
-    // Minerals tier rare
-    public static final DeferredItem<Item> GRAPHITE = ITEMS.register("graphite", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            0,
-            VAL,
-            30,
-            VAL,
-            -8,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.graphite"
-        )
-    );
-
-    public static final DeferredItem<Item> GARNET = ITEMS.register("garnet", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            0,
-            VAL,
-            -8,
-            VAL,
-            30,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.garnet"
-        )
-    );
-
-    public static final DeferredItem<Item> ONYX = ITEMS.register("onyx", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            0,
-            VAL,
-            40,
-            VAL,
-            -16,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.onyx"
-        )
-    );
-
-    public static final DeferredItem<Item> TOPAZ = ITEMS.register("topaz", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            0,
-            VAL,
-            -16,
-            VAL,
-            40,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.topaz"
-        )
-    );
-
-    public static final DeferredItem<Item> ZIRCON = ITEMS.register("zircon", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            -8,
-            VAL,
-            30,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.zircon"
-        )
-    );
-
-    public static final DeferredItem<Item> OPAL = ITEMS.register("opal", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            30,
-            VAL,
-            -8,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.opal"
-        )
-    );
-
-    public static final DeferredItem<Item> COBALT = ITEMS.register("cobalt", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            -16,
-            VAL,
-            40,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.cobalt"
-        )
-    );
-
-    public static final DeferredItem<Item> CITRINE = ITEMS.register("citrine", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            40,
-            VAL,
-            -16,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.citrine"
-        )
-    );
-
-    public static final DeferredItem<Item> SYLVITE = ITEMS.register("sylvite", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            -8,
-            VAL,
-            0,
-            VAL,
-            30,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.sylvite"
-        )
-    );
-
-    public static final DeferredItem<Item> SPINAL = ITEMS.register("spinal", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            30,
-            VAL,
-            0,
-            VAL,
-            -8,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.spinal"
-        )
-    );
-
-    public static final DeferredItem<Item> AZURITE = ITEMS.register("azurite", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            -16,
-            VAL,
-            0,
-            VAL,
-            40,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.azurite"
-        )
-    );
-
-    public static final DeferredItem<Item> QUARTZ = ITEMS.register("quartz", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            40,
-            VAL,
-            0,
-            VAL,
-            -16,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.quartz"
-        )
-    );
-
-    public static final DeferredItem<Item> PLATINUM = ITEMS.register("platinum", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            5,
-            VAL,
-            5,
-            VAL,
-            5,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.platinum"
-        )
-    );
-
-    public static final DeferredItem<Item> PEARL = ITEMS.register("pearl", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            12,
-            VAL,
-            12,
-            VAL,
-            12,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.pearl"
-        )
-    );
-
-    public static final DeferredItem<Item> SAPPHIRE = ITEMS.register("sapphire", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            24,
-            VAL,
-            24,
-            VAL,
-            24,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.sapphire"
-        )
-    );
-
-    public static final DeferredItem<Item> EMERALD = ITEMS.register("emerald", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            36,
-            VAL,
-            36,
-            VAL,
-            36,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.emerald"
-        )
-    );
-
-    public static final DeferredItem<Item> RUBY = ITEMS.register("ruby", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.EPIC),
-            50,
-            VAL,
-            50,
-            VAL,
-            50,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.ruby"
-        )
-    );
-
-    public static final DeferredItem<Item> DIAMOND = ITEMS.register("diamond", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.EPIC),
-            0,
-            VAL,
-            0,
-            VAL,
-            0,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.diamond"
-        )
-    );
-
-    public static final DeferredItem<Item> GOLD = ITEMS.register("gold", () ->
-        new MineralItem(
-            new Item.Properties().rarity(Rarity.RARE),
-            -15,
-            VAL,
-            -15,
-            VAL,
-            -15,
-            VAL,
-            "tooltip.spectrobesreforged.mineral.gold"
-        )
-    );
+    public static final DeferredItem<Item> POWER_C = MINERALS.get("power_c");
+    public static final DeferredItem<Item> POWER_B = MINERALS.get("power_b");
+    public static final DeferredItem<Item> DEFENSE_C = MINERALS.get("defense_c");
+    public static final DeferredItem<Item> DEFENSE_B = MINERALS.get("defense_b");
+    public static final DeferredItem<Item> HEALTH_C = MINERALS.get("health_c");
+    public static final DeferredItem<Item> HEALTH_B = MINERALS.get("health_b");
+    public static final DeferredItem<Item> POWER_A = MINERALS.get("power_a");
+    public static final DeferredItem<Item> POWER_A_PLUS = MINERALS.get("power_a_plus");
+    public static final DeferredItem<Item> DEFENSE_A = MINERALS.get("defense_a");
+    public static final DeferredItem<Item> DEFENSE_A_PLUS = MINERALS.get("defense_a_plus");
+    public static final DeferredItem<Item> HEALTH_A = MINERALS.get("health_a");
+    public static final DeferredItem<Item> HEALTH_A_PLUS = MINERALS.get("health_a_plus");
+    public static final DeferredItem<Item> AGATE = MINERALS.get("agate");
+    public static final DeferredItem<Item> LAZULI = MINERALS.get("lazuli");
+    public static final DeferredItem<Item> JADE = MINERALS.get("jade");
+    public static final DeferredItem<Item> AMBER = MINERALS.get("amber");
+    public static final DeferredItem<Item> FLUORITE = MINERALS.get("fluorite");
+    public static final DeferredItem<Item> CORAL = MINERALS.get("coral");
+    public static final DeferredItem<Item> GRAPHITE = MINERALS.get("graphite");
+    public static final DeferredItem<Item> GARNET = MINERALS.get("garnet");
+    public static final DeferredItem<Item> ONYX = MINERALS.get("onyx");
+    public static final DeferredItem<Item> TOPAZ = MINERALS.get("topaz");
+    public static final DeferredItem<Item> ZIRCON = MINERALS.get("zircon");
+    public static final DeferredItem<Item> OPAL = MINERALS.get("opal");
+    public static final DeferredItem<Item> COBALT = MINERALS.get("cobalt");
+    public static final DeferredItem<Item> CITRINE = MINERALS.get("citrine");
+    public static final DeferredItem<Item> SYLVITE = MINERALS.get("sylvite");
+    public static final DeferredItem<Item> SPINAL = MINERALS.get("spinal");
+    public static final DeferredItem<Item> AZURITE = MINERALS.get("azurite");
+    public static final DeferredItem<Item> QUARTZ = MINERALS.get("quartz");
+    public static final DeferredItem<Item> PLATINUM = MINERALS.get("platinum");
+    public static final DeferredItem<Item> PEARL = MINERALS.get("pearl");
+    public static final DeferredItem<Item> SAPPHIRE = MINERALS.get("sapphire");
+    public static final DeferredItem<Item> EMERALD = MINERALS.get("emerald");
+    public static final DeferredItem<Item> RUBY = MINERALS.get("ruby");
+    public static final DeferredItem<Item> DIAMOND = MINERALS.get("diamond");
+    public static final DeferredItem<Item> GOLD = MINERALS.get("gold");
 
     public static final DeferredItem<Item> CHROMA_0 = ITEMS.register("chroma_0", () ->
         new ChromaMineralItem(
@@ -870,69 +461,39 @@ public final class ModItems {
     );
 
     // Tools
-    public static final DeferredItem<Item> WHITE_PRIZMOD = ITEMS.register("white_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
+    /** Prizmod device colors in registration order. */
+    private static final List<String> PRIZMOD_COLORS = List.of(
+        "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
     );
 
-    public static final DeferredItem<Item> LIGHT_GRAY_PRIZMOD = ITEMS.register("light_gray_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
+    /** Prizmod items by color, e.g. {@code PRIZMODS.get("white")}. */
+    public static final Map<String, DeferredItem<Item>> PRIZMODS = prizmods();
 
-    public static final DeferredItem<Item> GRAY_PRIZMOD = ITEMS.register("gray_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
+    private static Map<String, DeferredItem<Item>> prizmods() {
+        var result = new LinkedHashMap<String, DeferredItem<Item>>();
+        for (var color : PRIZMOD_COLORS) result.put(
+            color,
+            ITEMS.register(color + "_prizmod", () -> new PrizmodItem(new Item.Properties().stacksTo(1)))
+        );
+        return Collections.unmodifiableMap(result);
+    }
 
-    public static final DeferredItem<Item> BLACK_PRIZMOD = ITEMS.register("black_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> BROWN_PRIZMOD = ITEMS.register("brown_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> RED_PRIZMOD = ITEMS.register("red_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> ORANGE_PRIZMOD = ITEMS.register("orange_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> YELLOW_PRIZMOD = ITEMS.register("yellow_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> LIME_PRIZMOD = ITEMS.register("lime_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> GREEN_PRIZMOD = ITEMS.register("green_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> CYAN_PRIZMOD = ITEMS.register("cyan_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> LIGHT_BLUE_PRIZMOD = ITEMS.register("light_blue_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> BLUE_PRIZMOD = ITEMS.register("blue_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> PURPLE_PRIZMOD = ITEMS.register("purple_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> MAGENTA_PRIZMOD = ITEMS.register("magenta_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
-
-    public static final DeferredItem<Item> PINK_PRIZMOD = ITEMS.register("pink_prizmod", () ->
-        new PrizmodItem(new Item.Properties().stacksTo(1))
-    );
+    public static final DeferredItem<Item> WHITE_PRIZMOD = PRIZMODS.get("white");
+    public static final DeferredItem<Item> LIGHT_GRAY_PRIZMOD = PRIZMODS.get("light_gray");
+    public static final DeferredItem<Item> GRAY_PRIZMOD = PRIZMODS.get("gray");
+    public static final DeferredItem<Item> BLACK_PRIZMOD = PRIZMODS.get("black");
+    public static final DeferredItem<Item> BROWN_PRIZMOD = PRIZMODS.get("brown");
+    public static final DeferredItem<Item> RED_PRIZMOD = PRIZMODS.get("red");
+    public static final DeferredItem<Item> ORANGE_PRIZMOD = PRIZMODS.get("orange");
+    public static final DeferredItem<Item> YELLOW_PRIZMOD = PRIZMODS.get("yellow");
+    public static final DeferredItem<Item> LIME_PRIZMOD = PRIZMODS.get("lime");
+    public static final DeferredItem<Item> GREEN_PRIZMOD = PRIZMODS.get("green");
+    public static final DeferredItem<Item> CYAN_PRIZMOD = PRIZMODS.get("cyan");
+    public static final DeferredItem<Item> LIGHT_BLUE_PRIZMOD = PRIZMODS.get("light_blue");
+    public static final DeferredItem<Item> BLUE_PRIZMOD = PRIZMODS.get("blue");
+    public static final DeferredItem<Item> PURPLE_PRIZMOD = PRIZMODS.get("purple");
+    public static final DeferredItem<Item> MAGENTA_PRIZMOD = PRIZMODS.get("magenta");
+    public static final DeferredItem<Item> PINK_PRIZMOD = PRIZMODS.get("pink");
 
     public static final DeferredItem<Item> BLOVA_SPAWN_EGG = ITEMS.register("blova_spawn_egg", () ->
         new KrawlSpawnEggItem("blova", new Item.Properties().stacksTo(64))

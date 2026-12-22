@@ -21,7 +21,7 @@ public final class ClientInputEvents {
         if (mc.player == null) return;
 
         while (ModKeybinds.RANGE_SCAN.consumeClick()) {
-            if (mc.screen == null) PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan());
+            if (mc.screen == null &&com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining()==0) PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan());
         }
         while (ModKeybinds.OPEN_PRIZMOD.consumeClick()) {
             if (mc.screen != null) continue;

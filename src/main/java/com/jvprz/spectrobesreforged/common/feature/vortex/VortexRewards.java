@@ -98,6 +98,7 @@ public final class VortexRewards {
         );
         player.giveExperiencePoints(reward.xp());
         ModProgression.award(player, "seal_vortex");
+        if(raid.playerCount()>=2)com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.action(player,"vortex");
         SpectrobeTraining.victory(player, reward.trainingXp());
         player.displayClientMessage(
             Component.translatable(

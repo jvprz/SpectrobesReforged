@@ -270,7 +270,8 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
         BlockEntity blockEntity = level.getBlockEntity(footPos);
 
         if (blockEntity instanceof IncubatorBlockEntity incubator && player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.openMenu(incubator);
+            if(incubator.claim(serverPlayer))serverPlayer.openMenu(incubator);
+            else serverPlayer.displayClientMessage(Component.translatable("message.spectrobesreforged.incubator.busy"),true);
             return InteractionResult.CONSUME;
         }
 

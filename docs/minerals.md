@@ -92,7 +92,7 @@ Use an iron pickaxe or better. Mineral features are added to the Overworld biome
 
 <!-- END AUTO:MINERAL_ORES -->
 
-The default biome modifier adds the four named mineral features above. Deepslate mineral blocks are registered, but no separate deepslate mineral placed features are bundled. Silk Touch gives the ore block; otherwise the loot table chooses an item from the tier’s drop pool.
+The default biome modifier adds the four named mineral features above. Each feature also places the deepslate variant of its ore when it replaces deepslate. Silk Touch gives the ore block; otherwise the loot table chooses an item from the tier’s drop pool.
 
 ## Crafting recipes
 

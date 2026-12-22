@@ -16,8 +16,8 @@ class CompanionAnimationResourcesTest {
     }
 
     @Test
-    void sevenSpeciesContextualClipsBakeAndOnlyReferenceRealBones() throws Exception {
-        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza" }) {
+    void contextualClipsBakeAndOnlyReferenceRealBones() throws Exception {
+        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto" }) {
             var geometry = json(ASSETS.resolve("geo/entity/spectrobe/" + species + ".geo.json"))
                 .getAsJsonArray("minecraft:geometry")
                 .get(0)
@@ -55,6 +55,42 @@ class CompanionAnimationResourcesTest {
                     ),
                 species
             );
+            if ("grilda".equals(species)) {
+                assertTrue(names.containsAll(Set.of("headL", "headC", "headR", "tail", "tip", "item")));
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("jawL", "jawC", "jawR")));
+                assertTrue(clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet().containsAll(Set.of("eyesL", "eyes", "eyesR")));
+            }
+            if ("masetto".equals(species)) {
+                // No mouth: the shoulders carry the crystals and the eyes sit on the shell.
+                assertTrue(names.containsAll(Set.of("body", "eyes", "shoulderL", "shoulderR", "armL", "armR", "legL", "legR")));
+                assertFalse(names.contains("mouth"));
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("carry").getAsJsonObject("bones").keySet().containsAll(Set.of("armL", "armR")));
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("body", "armL", "armR")));
+            }
+            if ("kubaku".equals(species)) {
+                assertTrue(names.containsAll(Set.of("orbit", "brush", "tuft", "disc", "seal", "item")));
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump")));
+            }
+            if ("tenkro".equals(species)) {
+                assertTrue(names.containsAll(Set.of("crown", "wingL", "wingR", "mouth", "eyes", "item")));
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
+            }
+            if ("bartor".equals(species)) {
+                assertTrue(names.containsAll(Set.of("rotor", "mouth", "eyes", "item")));
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
+                for (var entry : clips.entrySet()) {
+                    if ("blink".equals(entry.getKey())) continue;
+                    assertTrue(entry.getValue().getAsJsonObject().getAsJsonObject("bones").has("rotor"));
+                }
+            }
+            if ("aoi".equals(species)) {
+                assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
+                assertTrue(names.contains("item"));
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("upper_bill", "mouth")));
+            }
             for (var clip : clips.entrySet())
                 assertTrue(
                     names.containsAll(clip.getValue().getAsJsonObject().getAsJsonObject("bones").keySet()),
@@ -75,18 +111,45 @@ class CompanionAnimationResourcesTest {
             .get(0)
             .getAsJsonObject()
             .getAsJsonArray("bones");
-        for (var current : now) {
-            var bone = current.getAsJsonObject();
+        for (var original : before) {
+            var bone = original.getAsJsonObject();
             String name = bone.get("name").getAsString();
-            var old = before
+            var updated = now
                 .asList()
                 .stream()
                 .map(JsonElement::getAsJsonObject)
                 .filter(b -> b.get("name").getAsString().equals(name))
                 .findFirst()
                 .orElseThrow();
-            assertEquals(old.get("cubes"), bone.get("cubes"), "Geometry and UVs must stay unchanged");
-            if (name.startsWith("leg_")) assertEquals("body", bone.get("parent").getAsString());
+            assertEquals(updated.get("cubes"), bone.get("cubes"), "Geometry and UVs must stay unchanged");
+            if (name.startsWith("leg_")) assertEquals("body", updated.get("parent").getAsString());
         }
+    }
+
+    @Test
+    void aoiHoverAndFeatherPlanesMatchTheEditor() throws Exception {
+        var clips = json(ASSETS.resolve("animations/entity/spectrobe/aoi.animation.json")).getAsJsonObject("animations");
+        var baked = software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter.GEO_GSON.fromJson(
+            clips, software.bernie.geckolib.loading.object.BakedAnimations.class
+        );
+        var chest = Arrays.stream(baked.animations().get("idle").boneAnimations())
+            .filter(bone -> bone.boneName().equals("chest")).findFirst().orElseThrow();
+        for (var frame : chest.rotationKeyFrames().xKeyframes()) {
+            double pitch = Math.toDegrees(frame.endValue().get());
+            assertTrue(pitch > 45 && pitch < 70, "Hover pitch " + pitch);
+        }
+        var bones = json(ASSETS.resolve("geo/entity/spectrobe/aoi.geo.json"))
+            .getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones");
+        var planes = new HashSet<String>();
+        for (var entry : bones) {
+            var bone = entry.getAsJsonObject();
+            for (var part : bone.getAsJsonArray("cubes")) {
+                var cube = part.getAsJsonObject();
+                if (cube.getAsJsonArray("size").get(1).getAsDouble() != 0) continue;
+                assertEquals(Set.of("up"), cube.getAsJsonObject("uv").keySet());
+                planes.add(bone.get("name").getAsString());
+            }
+        }
+        assertEquals(Set.of("wingL", "wingR", "feathers"), planes);
     }
 }

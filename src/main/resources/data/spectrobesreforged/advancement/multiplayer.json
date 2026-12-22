@@ -1,0 +1,28 @@
+{
+  "parent": "spectrobesreforged:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:player_head"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.multiplayer.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.multiplayer.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ]
+}

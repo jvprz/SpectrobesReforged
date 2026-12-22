@@ -119,4 +119,19 @@ class ProgressionResourcesTest {
             advancement.getAsJsonObject("criteria").getAsJsonObject("completed").get("trigger").getAsString()
         );
     }
+    @Test
+    void multiplayerBranchHasAHiddenPermanentGateAndNoInventoryShortcuts() throws Exception {
+        var root=load(DATA+"advancement/multiplayer.json");
+        assertEquals("spectrobesreforged:root",root.get("parent").getAsString());
+        assertTrue(root.getAsJsonObject("display").get("hidden").getAsBoolean());
+        for(String key:new String[]{"multiplayer","multiplayer_excavation","multiplayer_perfect","multiplayer_trade","multiplayer_vortex","multiplayer_expedition"}) {
+            var milestone=load(DATA+"advancement/"+key+".json");
+            for(var criterion:milestone.getAsJsonObject("criteria").entrySet())
+                assertEquals("minecraft:impossible",criterion.getValue().getAsJsonObject().get("trigger").getAsString());
+        }
+        var challenge=load(DATA+"advancement/multiplayer_expedition.json");
+        assertEquals(Set.of("excavation","trade","vortex"),challenge.getAsJsonObject("criteria").keySet());
+        assertEquals(3,challenge.getAsJsonArray("requirements").size());
+    }
+
 }

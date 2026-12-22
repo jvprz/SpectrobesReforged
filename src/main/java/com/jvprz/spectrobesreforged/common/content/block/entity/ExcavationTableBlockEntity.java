@@ -24,17 +24,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class ExcavationTableBlockEntity extends BlockEntity implements Container, MenuProvider {
+public final class ExcavationTableBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
 
     public static final int ROTATION_DATA = 19,
         HEADERS = 20,
-        DATA_COUNT = HEADERS + ExcavationPuzzle.CELLS;
+        /** Container data carries only the headers; board cells travel in S2CExcavationBoard packets. */
+        DATA_COUNT = HEADERS;
     private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
     private ExcavationPuzzle puzzle;
     private int specimenRotation;
     private String specimenKey = "",
         resultPath = "";
-    private UUID viewer;
+    private UUID viewer, inputOwner, outputOwner;
+    private final ExcavationAccess access=new ExcavationAccess();
     private int status, lastReward, feedback;
     private final ExcavationCoop coop = new ExcavationCoop();
     private final ExcavationCursorSync cursorSync = new ExcavationCursorSync();
@@ -43,7 +45,6 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         @Override
         public int get(int i) {
             ensurePuzzle();
-            if (i >= HEADERS) return status != 1 || puzzle == null ? 0 : puzzle.cell(i - HEADERS);
             return switch (i) {
                 case 0 -> status == 2 || puzzle == null ? 0 : puzzle.percent();
                 case 1 -> puzzle == null ? 0 : puzzle.integrity();
@@ -78,6 +79,13 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         }
     };
     private ItemStack displayStack = ItemStack.EMPTY;
+
+    /** Copies the board as shown to viewers; {@link ExcavationMenu} diffs it and sends board packets. */
+    public void copyBoard(byte[] out) {
+        ensurePuzzle();
+        boolean visible = status == 1 && puzzle != null;
+        for (int i = 0; i < ExcavationPuzzle.CELLS; i++) out[i] = visible ? (byte) puzzle.cell(i) : 0;
+    }
 
     /** Only the visible single item is synchronized to chunk watchers, never the excavation board. */
     private ItemStack visibleStack() {
@@ -151,7 +159,14 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
 
     public boolean claim(Player player) {
         if (level == null || !player.isAlive() || player.isSpectator() || !stillValid(player)) return false;
-        if (!coop.add(player.getUUID(), player.getGameProfile().getName())) return false;
+        UUID id=player.getUUID();
+        if(coop.isEmpty()) {
+            if((inputOwner!=null ||outputOwner!=null) &&!id.equals(inputOwner) &&!id.equals(outputOwner))return false;
+            access.begin(id,level.getServer()!=null &&level.getServer().getPlayerList().getPlayerCount()>1);
+            if(!items.get(0).isEmpty() &&inputOwner==null)inputOwner=id;
+            if(!items.get(1).isEmpty() &&outputOwner==null)outputOwner=id;
+        } else if(!access.join(id))return false;
+        if (!coop.add(id, player.getGameProfile().getName())) return false;
         if (viewer == null) viewer = player.getUUID();
         return true;
     }
@@ -161,10 +176,36 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         coop.leave(player.getUUID());
         cursorSync.forget(player.getUUID());
         if (player.getUUID().equals(viewer)) viewer = coop.viewers().stream().findFirst().orElse(null);
+        access.leave(player.getUUID(),viewer);
     }
 
+    public boolean chooseAccess(Player player,boolean shared) {
+        return coop.contains(player.getUUID()) &&stillValid(player) &&access.choose(player.getUUID(),shared);
+    }
+    public boolean canWork(Player player) {return !access.pending() &&coop.contains(player.getUUID());}
+    public boolean canTake(Player player,int slot) {
+        UUID owner=slot==0?inputOwner:outputOwner;
+        return canWork(player) &&(owner==null ||owner.equals(player.getUUID()));
+    }
+    public boolean canInsert(Player player) {
+        return canWork(player) &&(items.get(0).isEmpty() ||canTake(player,0));
+    }
+    public void insertedBy(Player player) {
+        if(!items.get(0).isEmpty()) {inputOwner=player.getUUID();setChanged();}
+    }
+    public int accessFlags(Player player) {
+        return (access.pending()?1:0) |(access.leader(player.getUUID())?2:0) |(access.shared()?4:0)
+            |(level!=null &&level.getServer()!=null &&level.getServer().getPlayerList().getPlayerCount()>1?128:0)
+            |(canInsert(player)?8:0) |(canTake(player,0)?16:0) |(canTake(player,1)?32:0);
+    }
+    public boolean hasProtectedItems() {return inputOwner!=null ||outputOwner!=null;}
+    public boolean canBreak(Player player) {
+        return (inputOwner==null ||inputOwner.equals(player.getUUID()))
+            &&(outputOwner==null ||outputOwner.equals(player.getUUID()))
+            &&(coop.isEmpty() ||access.leader(player.getUUID()));
+    }
     public void cursor(ServerPlayer player, int x, int y, int tool, boolean using) {
-        if (level == null || !coop.contains(player.getUUID()) || !stillValid(player)) return;
+        if (level == null || !canWork(player) || !stillValid(player)) return;
         if (
             status != 1 ||
             !items.get(1).isEmpty() ||
@@ -231,18 +272,22 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
                 table.coop.leave(id);
                 table.cursorSync.forget(id);
                 if (id.equals(table.viewer)) table.viewer = table.coop.viewers().stream().findFirst().orElse(null);
+                table.access.leave(id,table.viewer);
             }
         }
         if (table.coop.isEmpty()) {
+            table.access.clear();
             table.flush();
             return;
         }
         table.ensurePuzzle();
-        if (table.status == 1 && table.puzzle != null && table.items.get(1).isEmpty()) {
+        if (table.status == 1 && table.puzzle != null && table.items.get(1).isEmpty() &&!table.access.pending()) {
             table.puzzle.tick();
-            if (level.getGameTime() % 20 == 0) table.flush();
+            // Keep the chunk marked for saving; the board is written into the item only when it leaves
+            // the table, a viewer closes it or the world saves, so viewers are not resent the item every second.
+            if (level.getGameTime() % 20 == 0) table.setChanged();
         }
-        if (level.getGameTime() % 4 == 0) {
+        { // Cursor changes are delivered every tick; unchanged snapshots are still suppressed.
             var snapshot = table.coop.snapshot(level.getGameTime());
             for (var id : table.coop.viewers())
                 if (
@@ -344,7 +389,12 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
     }
 
     public void flush() {
-        if (puzzle == null || items.getFirst().isEmpty()) return;
+        if (writeBoardToItem()) setChanged();
+    }
+
+    /** Writes the board into the specimen item without marking the table dirty (safe during saves). */
+    private boolean writeBoardToItem() {
+        if (puzzle == null || items.getFirst().isEmpty()) return false;
         var state = puzzle.state();
         var saved = new CompoundTag();
         saved.putByteArray("Cells", state.cells());
@@ -374,12 +424,12 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
             tag.putString(key, specimenKey);
             tag.put("Excavation", saved);
         });
-        setChanged();
+        return true;
     }
 
     public void work(ServerPlayer player, int x, int y, int tool) {
         if (
-            !coop.contains(player.getUUID()) ||
+            !canWork(player) ||
             !player.isAlive() ||
             player.isSpectator() ||
             !stillValid(player) ||
@@ -401,15 +451,16 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
             return;
         }
         if (!coop.stroke(player.getUUID(), tool, level.getGameTime())) return;
-        coop.touch(player.getUUID(), x * 5 + 2, y * 5 + 2, tool, true, level.getGameTime());
+        coop.touchStroke(player.getUUID(), x, y, tool, level.getGameTime());
         feedback = 0;
         int before = puzzle.integrity(),
             beforeOpening = puzzle.overburden();
         if (!puzzle.work(x, y, tool, skill.level(), skill.knows(resultPath))) return;
         if (contributors.size() < 64) contributors.add(player.getUUID());
-        flush();
+        setChanged();
         if (puzzle.integrity() == 0) {
             items.set(0, ItemStack.EMPTY);
+            inputOwner=null;
             status = 2;
             setChanged();
             level.playSound(null, worldPosition, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, .5F, .6F);
@@ -452,11 +503,12 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         if (
             !player.isAlive() ||
             player.isSpectator() ||
-            !coop.contains(player.getUUID()) ||
+            !canWork(player) ||
             !stillValid(player) ||
             status != 1 ||
             puzzle == null ||
             !puzzle.canExtract() ||
+            !canTake(player,0) ||
             !items.get(1).isEmpty() ||
             items.getFirst().isEmpty()
         ) return false;
@@ -471,24 +523,26 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
             tag.putBoolean("ExcavationAutomatic", puzzle.automatic());
         });
         // All rewards and catalogue updates occur only after extraction succeeds, never per click.
+        outputOwner=inputOwner;
+        inputOwner=null;
         items.set(0, ItemStack.EMPTY);
         items.set(1, reward);
         status = 3;
         lastReward = puzzle.experience();
         if (player instanceof ServerPlayer extractor) {
             var recipients = new java.util.LinkedHashMap<UUID, ServerPlayer>();
-            recipients.put(extractor.getUUID(), extractor);
+            if(contributors.contains(extractor.getUUID()))recipients.put(extractor.getUUID(), extractor);
             for (UUID id : contributors) {
                 var helper = extractor.server.getPlayerList().getPlayer(id);
                 if (helper != null && helper.level() == level && stillValid(helper)) recipients.put(id, helper);
             }
-            com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.completedExcavation(
-                recipients.values(),
-                resultPath,
-                lastReward,
-                crown,
-                puzzle.terrain()
-            );
+            if(!puzzle.automatic())com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.excavation(
+                    recipients.values(),crown);
+            for(var worker:recipients.values())
+                com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.completedExcavation(
+                    java.util.List.of(worker),resultPath,
+                    worker.getUUID().equals(outputOwner)?lastReward:(lastReward==0?0:Math.max(1,lastReward/2)),
+                    crown,puzzle.terrain());
         }
         setChanged();
         if (level != null) level.playSound(
@@ -549,6 +603,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
     public ItemStack removeItem(int slot, int amount) {
         if (slot == 0) flush();
         var stack = ContainerHelper.removeItem(items, slot, amount);
+        if(items.get(slot).isEmpty()) {if(slot==0)inputOwner=null;else outputOwner=null;}
         if (
             (slot == 0 && items.getFirst().isEmpty()) || (items.getFirst().isEmpty() && items.get(1).isEmpty())
         ) reset();
@@ -564,15 +619,26 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
     @Override
     public void setItem(int slot, ItemStack stack) {
         items.set(slot, stack);
+        if(stack.isEmpty()) {if(slot==0)inputOwner=null;else outputOwner=null;}
+        else if(slot==0 &&inputOwner==null)inputOwner=viewer;
         if (slot == 0 || (items.getFirst().isEmpty() && items.get(1).isEmpty())) reset();
         setChanged();
     }
 
+    private static final int[] NO_AUTOMATION_SLOTS=new int[0];
+    @Override public int[] getSlotsForFace(Direction side) {return NO_AUTOMATION_SLOTS;}
+    @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}
+    @Override public boolean canTakeItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}
+
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return slot == 0 && ExcavationSpecimen.accepts(stack);
+        return false;
     }
 
+    @Override
+    public boolean canTakeItem(Container target,int slot,ItemStack stack) {
+        return false;
+    }
     @Override
     public boolean stillValid(Player player) {
         return (
@@ -585,17 +651,20 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
     @Override
     public void clearContent() {
         items.clear();
+        inputOwner=null;outputOwner=null;
         reset();
         setChanged();
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        flush();
+        writeBoardToItem();
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, items, registries);
         tag.putInt("ExcavationOutcome", status == 2 || status == 3 ? status : 0);
         tag.putInt("ExcavationReward", lastReward);
+        if(inputOwner!=null)tag.putUUID("InputOwner",inputOwner);
+        if(outputOwner!=null)tag.putUUID("OutputOwner",outputOwner);
     }
 
     @Override
@@ -604,6 +673,9 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements Con
         ContainerHelper.loadAllItems(tag, items, registries);
         reset();
         viewer = null;
+        access.clear();
+        inputOwner=tag.hasUUID("InputOwner") &&!items.get(0).isEmpty()?tag.getUUID("InputOwner"):null;
+        outputOwner=tag.hasUUID("OutputOwner") &&!items.get(1).isEmpty()?tag.getUUID("OutputOwner"):null;
         coop.clear();
         cursorSync.clear();
         if (items.getFirst().isEmpty()) {

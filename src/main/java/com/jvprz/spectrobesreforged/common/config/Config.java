@@ -43,6 +43,18 @@ public final class Config {
             "Loaded vortices per dimension before natural discovery stops; includes active encounters. Does not remove existing entities."
         )
         .defineInRange("maxVortices", 32, 1, 256);
+    public static final ModConfigSpec.IntValue SAFE_RADIUS = B.translation(
+        "spectrobesreforged.configuration.safeRadius"
+    )
+        .comment(
+            "Blocks around a player's respawn point (bed or anchor) where natural vortices never appear and vortices stop chasing that player. 0 disables it."
+        )
+        .defineInRange("safeRadius", 48, 0, 256);
+    public static final ModConfigSpec.DoubleValue DAY_DISCOVERY_MULTIPLIER = B.translation(
+        "spectrobesreforged.configuration.dayDiscoveryMultiplier"
+    )
+        .comment("Multiplies the attempt chance during the day; night and thunderstorms keep the full chance.")
+        .defineInRange("dayDiscoveryMultiplier", 0.5, 0, 1);
 
     static {
         B.pop();
@@ -56,7 +68,7 @@ public final class Config {
         "spectrobesreforged.configuration.livingCompanions"
     )
         .comment(
-            "Experimental companion behavior: curiosity, nearby strolls, mineral attention and smoother following."
+            "Experimental companion behavior: curiosity, nearby strolls, brief child greetings, mineral attention and smoother following."
         )
         .define("livingCompanions", true);
     public static final ModConfigSpec.BooleanValue FETCH_MINERALS = B.translation(
@@ -69,6 +81,12 @@ public final class Config {
     )
         .comment("Seconds spent waiting near a living owner before eating a fetched mineral.")
         .defineInRange("mineralPatienceSeconds", 30, 10, 300);
+
+    public static final ModConfigSpec.IntValue SCAN_COOLDOWN_SECONDS=B
+        .translation("spectrobesreforged.configuration.scanCooldownSeconds")
+        .comment("Seconds between successful child scans, including the scan animation.")
+        .defineInRange("scanCooldownSeconds",8,0,60);
+    public static int scanCooldownTicks() { return get(SCAN_COOLDOWN_SECONDS)*20; }
 
     public static boolean fetchMinerals() {
         return get(FETCH_MINERALS);
@@ -114,5 +132,13 @@ public final class Config {
 
     public static int maxVortices() {
         return get(MAX_VORTICES);
+    }
+
+    public static int safeRadius() {
+        return get(SAFE_RADIUS);
+    }
+
+    public static double dayDiscoveryMultiplier() {
+        return get(DAY_DISCOVERY_MULTIPLIER);
     }
 }

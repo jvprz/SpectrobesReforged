@@ -1,0 +1,28 @@
+{
+  "parent": "spectrobesreforged:multiplayer",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.multiplayer_vortex.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.multiplayer_vortex.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "completed"
+    ]
+  ]
+}

@@ -1,0 +1,156 @@
+package com.jvprz.spectrobesreforged.common.feature.spectrobe.data;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonParser;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile.Rig;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.loader.SpectrobeSpeciesLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The companion rules used to be hard-coded per species in Java. These tests pin the shipped JSON
+ * to exactly those old values, so moving them into data changed no behavior.
+ */
+class CompanionProfileTest {
+
+    private static final Path SPECIES = Path.of("src/main/resources/data/spectrobesreforged/entity/spectrobe");
+
+    static Map<String, CompanionProfile> shipped() throws Exception {
+        var result = new TreeMap<String, CompanionProfile>();
+        try (var files = Files.list(SPECIES)) {
+            for (var file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                var species = SpectrobeSpeciesLoader.parse(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+                result.put(species.key(), species.companion());
+            }
+        }
+        return result;
+    }
+
+    // --- The previous hard-coded tables, kept here as the reference. ---
+
+    private static Rig legacyRig(String k) {
+        if (Set.of("komainu", "spiko", "nagu", "dongor").contains(k)) return Rig.DETAILED;
+        if (Set.of("shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto").contains(k))
+            return Rig.EXTENDED;
+        if (Set.of("vilar", "zoza").contains(k)) return Rig.EXPRESSIVE; // only non-extended members of EXPRESSIVE matter
+        return Rig.BASIC;
+    }
+
+    private static int legacyReaction(String k, boolean eating) {
+        return switch (k) {
+            case "nagu", "zoza" -> eating ? 29 : 33;
+            case "shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto" -> 29;
+            case "komainu", "spiko", "dongor", "vilar" -> eating ? 29 : 25;
+            default -> eating ? 24 : 20;
+        };
+    }
+
+    private static double[] legacyTemperament(String k) {
+        return switch (k) {
+            case "aoi" -> new double[] { 1.12, 150, 115 };
+            case "komainu" -> new double[] { 1.08, 150, 110 };
+            case "spiko" -> new double[] { .90, 250, 200 };
+            case "segu" -> new double[] { .82, 290, 250 };
+            case "vilar" -> new double[] { 1.0, 190, 150 };
+            case "inkana" -> new double[] { .94, 230, 190 };
+            case "shakin", "zoza" -> new double[] { 1.04, 180, 140 };
+            default -> new double[] { 1.0, 220, 170 };
+        };
+    }
+
+    private static String legacyBone(String k) {
+        return switch (k) {
+            case "komainu", "spiko", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda" -> "item";
+            case "vilar", "zoza" -> "head";
+            default -> "body";
+        };
+    }
+
+    /** {@code null} means the carry bone's pivot. */
+    private static float[] legacyPoint(String k) {
+        return switch (k) {
+            case "komainu", "spiko", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda" -> null;
+            case "vilar" -> new float[] { 0, 16, -10.2F };
+            case "zoza" -> new float[] { 0, 4.5F, -7.6F };
+            case "segu" -> new float[] { 0, 6, -5.4F };
+            case "inkana" -> new float[] { 0, 15, -5.8F };
+            case "shakin" -> new float[] { 6, 9.5F, -1.5F };
+            case "masetto" -> new float[] { 0, 5, -6.5F };
+            default -> new float[] { 0, 6, -4 };
+        };
+    }
+
+    private static float[] legacyHeadAnchor(String k) {
+        return switch (k) {
+            case "komainu" -> new float[] { 0, 10, -3 };
+            case "spiko" -> new float[] { 0, 5, -4 };
+            case "vilar" -> new float[] { 0, 15, -7 };
+            default -> null;
+        };
+    }
+
+    @Test
+    void shippedProfilesReproduceTheFormerHardCodedRules() throws Exception {
+        var profiles = shipped();
+        assertEquals(22, profiles.size());
+        profiles.forEach((k, p) -> {
+            assertEquals(legacyRig(k), p.rig(), k);
+            assertEquals(legacyReaction(k, false), p.reactionTicks(false), k + " happy");
+            assertEquals(legacyReaction(k, true), p.reactionTicks(true), k + " eat");
+            var t = legacyTemperament(k);
+            assertEquals(t[0], p.temperament().pace(), 1e-9, k);
+            assertEquals((int) t[1], p.temperament().curiosityInterval(), k);
+            assertEquals((int) t[2], p.temperament().strollInterval(), k);
+            assertEquals("spiko".equals(k) ? "spiko" : "komainu", p.cry(), k);
+            assertEquals("spiko".equals(k) ? .84 : 1, p.voiceSpeed(), 1e-9, k);
+            assertEquals(p.rig().detailed() && !"dongor".equals(k), p.holdInterest(), k);
+            assertEquals(legacyBone(k), p.carryBone(), k);
+            assertArrayEquals(legacyPoint(k), p.carryPoint(), k);
+            assertEquals("spiko".equals(k) ? 1 : 0, p.carryLift(), 1e-6, k);
+            assertEquals("spiko".equals(k) ? Float.valueOf(-11.25F) : null, p.carryMouthAngle(), k);
+            assertArrayEquals(legacyHeadAnchor(k), p.headAnchor(), k);
+        });
+    }
+
+    @Test
+    void speciesWithoutACompanionBlockUseTheDefaults() {
+        var profile = CompanionProfile.parse(null);
+        assertSame(CompanionProfile.DEFAULT, profile);
+        assertEquals(Rig.BASIC, profile.rig());
+        assertEquals("body", profile.carryBone());
+        assertArrayEquals(new float[] { 0, 6, -4 }, profile.carryPoint());
+        var partial = CompanionProfile.parse(JsonParser.parseString("{\"rig\":\"detailed\"}").getAsJsonObject());
+        assertTrue(partial.holdInterest(), "Detailed rigs hold interest unless told otherwise");
+        assertEquals(20, partial.reactionTicks(false));
+    }
+
+    @Test
+    void invalidDataIsRejectedOrClamped() {
+        assertThrows(IllegalArgumentException.class, () -> CompanionProfile.parse(
+            JsonParser.parseString("{\"carry\":{\"point\":\"mouth\"}}").getAsJsonObject()));
+        assertThrows(IllegalArgumentException.class, () -> CompanionProfile.parse(
+            JsonParser.parseString("{\"rig\":\"giant\"}").getAsJsonObject()));
+        var clamped = CompanionProfile.parse(JsonParser.parseString(
+            "{\"voice_speed\":99,\"cry\":\"../evil\",\"temperament\":{\"pace\":50}}").getAsJsonObject());
+        assertEquals(4, clamped.voiceSpeed());
+        assertEquals("komainu", clamped.cry());
+        assertEquals(2, clamped.temperament().pace());
+    }
+
+    @Test
+    void profilesSurviveTheGameDataJsonSync() throws Exception {
+        var gson = new Gson();
+        for (var profile : shipped().values()) {
+            var copy = gson.fromJson(gson.toJson(profile), CompanionProfile.class);
+            assertEquals(profile.rig(), copy.rig());
+            assertEquals(profile.temperament(), copy.temperament());
+            assertArrayEquals(profile.carryPoint(), copy.carryPoint());
+            assertArrayEquals(profile.headAnchor(), copy.headAnchor());
+            assertEquals(profile.carryMouthAngle(), copy.carryMouthAngle());
+        }
+    }
+}

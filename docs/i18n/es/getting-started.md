@@ -4,6 +4,15 @@ Necesitas **Minecraft 1.21.1**, **NeoForge 21.1.219 o posterior**, **GeckoLib 4.
 
 Descarga el mod desde [CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged). Coloca el JAR y GeckoLib en la carpeta `mods` de tu instancia NeoForge. Mantén una sola versión del mod y realiza una copia del mundo.
 
+## Integraciones opcionales {#integrations}
+
+> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+
+Spectrobes Reforged funciona por sí solo; estos mods añaden ayuda extra si están instalados:
+
+- **JEI** (Just Enough Items, 19.39 o una 19.x compatible con tu NeoForge): la página **Excavación** muestra qué puede revelar cada espécimen en bruto y la página **Despertar** muestra la especie de cada fósil. Los minerales y los Prizmod tienen páginas de información sobre cómo usarlos.
+- **Jade:** al mirar una incubadora ves el fósil que contiene, el progreso del despertar, la señal captada y el color que daría. Al mirar un Spectrobe ves su etapa, su elemento y su dueño, y además su nivel y sus PS si el dueño está conectado. Instala Jade también en el servidor para ver los datos del servidor.
+
 ## Fabrica tu equipo {#craft-your-equipment}
 
 ### Prizmod blanco {#white-prizmod}
@@ -80,7 +89,13 @@ Abre el inventario y pulsa el **botón de equipo de Curios**. Coloca cualquiera 
 
 ## Excavación cooperativa {#cooperative-excavation}
 
-Abrid la misma mesa: hasta **16 operadores** comparten pieza, capas, polvo, calor, integridad y resultado. Los cursores de colores muestran dónde apuntan los demás y un icono indica la herramienta activa. Cada herramienta queda reservada mientras alguien la utiliza; se pueden utilizar herramientas distintas a la vez. Soltar, cambiar de herramienta, cerrar o desconectarse libera la reserva; si se interrumpe la conexión caduca en aproximadamente medio segundo.
+> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+
+La primera persona que abre la mesa la reserva inmediatamente. En multijugador debe elegir **Privada** o **Compartir (+3)** antes de trabajar; jugando a solas es privada automáticamente. Compartir admite hasta tres colaboradores más que abran la mesa a 8 bloques o menos. La sesión sigue compartida al terminar una pieza: otro participante puede depositar la suya sin que todos tengan que salir.
+
+Cada pieza pertenece a quien la deposita: solo esa persona puede retirar el bruto, extraer el resultado y recogerlo. La propiedad se guarda si cierra, se desconecta o se reinicia el servidor. Las tolvas y la rotura por otros jugadores no permiten saltarse esta protección. Los cursores de colores y las reservas de herramientas siguen permitiendo trabajar con herramientas diferentes a la vez. Si quien gestiona la sesión sale, otro participante que permanece en ella pasa a gestionarla; la propiedad de las piezas no cambia.
+
+**E** cierra la interfaz como en Minecraft. Cambia de pestaña con sus botones o con **I**.
 
 Hay **un único resultado**, que se extrae una sola vez. Cada colaborador elegible recibe una vez la XP de excavación y el registro del descubrimiento; mirar no cuenta. Cerrar conserva el progreso de la pieza. El servidor comprueba reservas, distancia y acciones. [Reglas y premios de incursión](vortices.md#encounter-rules).
 
@@ -88,7 +103,7 @@ Hay **un único resultado**, que se extrae una sola vez. Cada colaborador elegib
 Dos jugadores distintos deben utilizar herramientas con éxito en la misma pieza para obtener el recuerdo cooperativo <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="Medalla cooperativa" width="16" height="16">. Abrir la mesa sin trabajar no cuenta. Se conserva en el fósil o mineral limpio y en el Spectrobe despierto, junto a la corona si corresponde. No modifica estadísticas, XP ni recompensas.
 
 
-[Reconocimiento de excavación compartida](advancements.md): Quienes hayan utilizado una herramienta con éxito en la pieza y estén vivos, conectados y a 8 bloques o menos al extraerla reciben los logros existentes de excavación manual, hallazgo perfecto y terreno que correspondan. Cada colaborador elegible obtiene un descubrimiento, su registro y la XP normal de habilidad; los logros de 10/100 hallazgos y nivel 5 se calculan con su progreso personal. Quien extrae también recibe crédito. Mirar no cuenta. Reparar corresponde a quien utiliza Recuperación; despertar y entrenar siguen siendo personales. La extracción automática no concede progreso manual. Sigue habiendo un solo objeto de salida y ningún logro cooperativo nuevo.
+[Reconocimiento de excavación compartida](advancements.md): solo reciben progreso quienes hayan usado herramientas con éxito en esa pieza y estén vivos, conectados y a 8 bloques o menos al extraerla. El propietario que haya trabajado obtiene la XP normal; los colaboradores reciben la mitad, con un mínimo de 1 cuando hay recompensa. Quien solo mira, deposita o extrae sin trabajar no recibe XP ni descubrimiento. La extracción automática no concede progreso manual. Se mantiene una única pieza de salida.
 
 
 La mesa nueva se orienta hacia quien la coloca. El objeto limpio tiene prioridad visual en la bandeja. Puede esperar una pieza en bruto en la entrada, pero no se puede trabajar hasta recoger la salida; la mesa vacía no muestra nada.
@@ -117,3 +132,7 @@ Los diez objetos ya tienen crafteos y funciones fuera de la mesa. La mesa sigue 
 | {{TOOL_VACUUM}} | Mantén clic derecho: absorbe bloques fuente de agua y agua de bloques anegados. Agáchate + clic derecho para vaciar. Depósito: 16 cubos. |
 | {{TOOL_GIGA}} | Clic derecho sobre una mena: extrae una pieza limpia que ya hayas excavado a mano. Integridad 85 %; 32 usos; sin medallas ni XP de excavación. |
 | {{TOOL_BLAST}} | Clic derecho sobre un bloque: coloca una carga con mecha de 3 s. Radio de bloques: 2,5. Cada depósito tiene 50 % de salir limpio o perderse. 16 cargas; sin medallas. |
+
+> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+
+Las tolvas no pueden introducir ni extraer objetos de la mesa de excavación ni de la incubadora, aunque estén libres. La incubadora se reserva al abrirla: otro jugador no puede abrirla ni romper ninguna de sus dos mitades mientras esté ocupada. Cerrar la interfaz libera una incubadora inactiva; un despertar o una entrega en curso sigue reservado a su dueño, incluso si se desconecta o se guarda el mundo.

@@ -59,7 +59,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Sound rules live in {@link IncubatorAcoustics} / {@link IncubatorMusic} / {@link AwakeningSignal},
  * particles in {@link IncubatorEffects} and the reward in {@link AwakenedSpectrobes}.
  */
-public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, Container {
+public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, net.minecraft.world.WorldlyContainer {
 
     private static final int FOSSIL_SLOT = 0;
     private static final int INVENTORY_SIZE = 1;
@@ -103,6 +103,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
 
     @Nullable
     private UUID deliveryPlayerUuid;
+    private UUID viewerUuid;
 
     // Temporary sound state (recalculated after loading)
     private final AwakeningSignal signal = new AwakeningSignal();
@@ -185,6 +186,12 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         if (level.isClientSide) {
             return;
         }
+        if(incubator.viewerUuid!=null) {
+            var viewer=level.getPlayerByUUID(incubator.viewerUuid);
+            if(viewer==null ||!viewer.isAlive() ||viewer.isSpectator() ||!incubator.stillValid(viewer)
+                    ||!(viewer.containerMenu instanceof IncubatorMenu menu) ||menu.incubator()!=incubator)
+                incubator.viewerUuid=null;
+        }
         // The transfer animation runs on its own, independently of awakening and power.
         if (incubator.deliveringSpectrobe) {
             incubator.tickSpectrobeDelivery(level);
@@ -200,7 +207,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         }
 
         incubator.awakeningProgress++;
-        incubator.updateActiveJukebox(level);
+        if(!incubator.microphoneMode)incubator.updateActiveJukebox(level);
         incubator.setCapturedFrequency(incubator.currentSoundFrequency(level));
 
         if (
@@ -220,15 +227,13 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
 
     /** Frequency heard this tick: game sounds and jukebox, or only the microphone in microphone mode. */
     private int currentSoundFrequency(Level level) {
-        int frequency = this.signal.tick(this.calculateJukeboxFrequency(level));
-        this.signalSource = this.signal.source();
-        if (this.microphoneMode) {
-            boolean recent =
-                this.microphoneTick != Long.MIN_VALUE &&
-                level.getGameTime() - this.microphoneTick <= MICROPHONE_TIMEOUT;
-            frequency = recent ? this.microphoneLevel : 0;
-            this.signalSource = MICROPHONE_SOURCE;
+        if(this.microphoneMode) {
+            this.signalSource=MICROPHONE_SOURCE;
+            return this.microphoneTick!=Long.MIN_VALUE &&level.getGameTime()-this.microphoneTick<=MICROPHONE_TIMEOUT
+                    ?this.microphoneLevel:0;
         }
+        int frequency=this.signal.tick(this.calculateJukeboxFrequency(level));
+        this.signalSource=this.signal.source();
         return frequency;
     }
 
@@ -263,6 +268,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         }
 
         SpectrobeEntry newEntry = AwakenedSpectrobes.create(species, this.selectedColor, fossilStack);
+        newEntry=newEntry.withProgress(newEntry.progress().withAwakener(player.getUUID(),player.getGameProfile().getName()));
 
         // A new Child goes to the baby slot first, or to storage if that slot is taken.
         PrizmodData prizmodData = player.getData(ModAttachments.PRIZMOD.get());
@@ -336,7 +342,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
             this.deliveryPlayerUuid == null
                 ? null
                 : serverLevel.getServer().getPlayerList().getPlayer(this.deliveryPlayerUuid);
-        if (player == null) {
+        if (player == null || player.serverLevel() != serverLevel) {
             this.resetToIdle();
             return;
         }
@@ -522,6 +528,11 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         return this.awakeningProgress;
     }
 
+    /** Awakening progress from 0 to 100. */
+    public int getAwakeningPercent() {
+        return Math.clamp(this.awakeningProgress * 100 / MAX_PROGRESS, 0, 100);
+    }
+
     public int getCapturedFrequency() {
         return this.capturedFrequency;
     }
@@ -535,10 +546,34 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         return this.awakeningPlayerUuid;
     }
 
+    public boolean claim(Player player) {
+        if(level==null ||level.isClientSide ||!player.isAlive() ||player.isSpectator() ||!stillValid(player))return false;
+        UUID id=player.getUUID();
+        if(viewerUuid!=null &&!viewerUuid.equals(id))return false;
+        if(awakening &&!id.equals(awakeningPlayerUuid))return false;
+        if(deliveringSpectrobe &&!id.equals(deliveryPlayerUuid))return false;
+        viewerUuid=id;return true;
+    }
+    public void release(Player player) {
+        if(player.getUUID().equals(viewerUuid))viewerUuid=null;
+    }
+    public boolean canUse(Player player) {
+        UUID id=player.getUUID();
+        return player.isAlive() &&!player.isSpectator() &&stillValid(player) &&id.equals(viewerUuid)
+                &&(!awakening ||id.equals(awakeningPlayerUuid))
+                &&(!deliveringSpectrobe ||id.equals(deliveryPlayerUuid));
+    }
+    public boolean reserved() {return viewerUuid!=null ||awakening ||deliveringSpectrobe;}
+    public boolean canBreak(Player player) {
+        UUID owner=awakening?awakeningPlayerUuid:deliveringSpectrobe?deliveryPlayerUuid:viewerUuid;
+        return owner==null ||owner.equals(player.getUUID());
+    }
+
     public boolean startAwakening(Player player) {
         if (this.awakening || this.deliveringSpectrobe || this.getItem(FOSSIL_SLOT).isEmpty()) {
             return false;
         }
+        if(!claim(player))return false;
         this.resetToIdle();
         this.awakening = true;
         this.awakeningPlayerUuid = player.getUUID();
@@ -565,7 +600,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
 
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return new IncubatorMenu(containerId, inventory, this, this.data);
+        return claim(player)?new IncubatorMenu(containerId, inventory, this, this.data):null;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -619,6 +654,13 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, C
         this.items.set(slot, stack);
         this.setChanged();
     }
+
+    private static final int[] NO_AUTOMATION_SLOTS=new int[0];
+    @Override public int[] getSlotsForFace(net.minecraft.core.Direction side) {return NO_AUTOMATION_SLOTS;}
+    @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,net.minecraft.core.Direction side) {return false;}
+    @Override public boolean canTakeItemThroughFace(int slot,ItemStack stack,net.minecraft.core.Direction side) {return false;}
+    @Override public boolean canPlaceItem(int slot,ItemStack stack) {return false;}
+    @Override public boolean canTakeItem(Container target,int slot,ItemStack stack) {return false;}
 
     @Override
     public boolean stillValid(Player player) {

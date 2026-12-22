@@ -37,5 +37,25 @@
     "entity/spectrobe/inkana/inkana_color_0",
     "entity/spectrobe/inkana/inkana_color_1",
     "entity/spectrobe/inkana/inkana_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "extended",
+    "temperament": {
+      "pace": 0.94,
+      "curiosity_interval": 230,
+      "stroll_interval": 190
+    },
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "body",
+      "point": [
+        0,
+        15,
+        -5.8
+      ]
+    }
+  }
 }

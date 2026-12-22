@@ -122,7 +122,8 @@ public final class VortexEvents {
             level.getGameTime() < player.getPersistentData().getLong(VortexRules.NEXT_DISCOVERY) ||
             VortexEncounters.companionSuppressed(player) ||
             !level.canSeeSky(player.blockPosition()) ||
-            level.random.nextDouble() >= Config.discoveryChance()
+            VortexSafety.inSafeZone(player, player.blockPosition()) ||
+            level.random.nextDouble() >= VortexSafety.discoveryChance(level)
         ) return;
         if (
             !level
@@ -151,7 +152,8 @@ public final class VortexEvents {
             if (
                 !level.getBlockState(pos.below()).is(NATURAL_GROUND) ||
                 !level.getFluidState(pos).isEmpty() ||
-                !level.canSeeSky(pos)
+                !level.canSeeSky(pos) ||
+                VortexSafety.inAnySafeZone(level, pos)
             ) continue;
             boolean clear = true;
             for (int y = 0; y < 3; y++) if (!level.getBlockState(pos.above(y)).isAir()) clear = false;

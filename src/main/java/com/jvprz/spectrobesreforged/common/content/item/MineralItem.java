@@ -103,6 +103,7 @@ public class MineralItem extends Item {
     }
 
     public boolean feedTo(ServerPlayer sp, UUID spectrobeId, ItemStack stack, SpectrobeEntity spectrobe) {
+        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(sp))return false;
         if (stack.isEmpty() || stack.getItem() != this) return false;
         PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
         var found = data.findAnywhere(spectrobeId);
@@ -227,6 +228,7 @@ public class MineralItem extends Item {
         ItemStack stack,
         SpectrobeEntity spectrobe
     ) {
+        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(sp))return false;
         var data = sp.getData(ModAttachments.PRIZMOD.get());
         data.replaceEntry(entry.id(), updated);
         if (spectrobe != null && com.jvprz.spectrobesreforged.common.config.Config.livingCompanions()) {

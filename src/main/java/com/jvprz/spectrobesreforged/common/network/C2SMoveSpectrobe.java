@@ -52,6 +52,7 @@ public record C2SMoveSpectrobe(
     }
 
     public static void handle(C2SMoveSpectrobe message, ServerPlayer player) {
+        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
             !(player.containerMenu instanceof PrizmodMenu menu) ||
             !menu.stillValid(player) ||

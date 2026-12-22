@@ -39,9 +39,18 @@ class BlockIcons:
 
     @lru_cache(maxsize=None)
     def texture(self, identifier):
-        image = Image.open(self.resource(identifier, 'textures', '.png')).convert('RGBA')
+        path = self.resource(identifier, 'textures', '.png')
+        image = Image.open(path).convert('RGBA')
+        # Animated textures (a .mcmeta beside the PNG) are a vertical strip of frames:
+        # a still render uses the first frame, like vanilla's first animation tick.
+        meta = path.with_name(path.name + '.mcmeta')
+        animation = json.loads(meta.read_text(encoding='utf-8-sig')).get('animation') if meta.is_file() else None
+        if animation is not None:
+            width = animation.get('width', image.width)
+            height = animation.get('height', width if 'width' in animation else image.width)
+            image = image.crop((0, 0, min(width, image.width), min(height, image.height)))
         # Animated block textures use their first square frame in an inventory icon.
-        if image.height > image.width and identifier.split(':')[-1].startswith('block/'): image = image.crop((0, 0, image.width, image.width))
+        elif image.height > image.width and identifier.split(':')[-1].startswith('block/'): image = image.crop((0, 0, image.width, image.width))
         return image
 
     @staticmethod

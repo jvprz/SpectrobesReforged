@@ -70,6 +70,7 @@ public record C2SOrganizePrizmod(
     }
 
     public static void handle(C2SOrganizePrizmod packet, ServerPlayer player) {
+        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
             !(player.containerMenu instanceof PrizmodMenu menu) ||
             !menu.stillValid(player) ||

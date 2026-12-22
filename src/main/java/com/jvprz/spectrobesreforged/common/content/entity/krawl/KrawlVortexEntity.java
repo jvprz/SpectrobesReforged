@@ -446,6 +446,12 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         var ledger = VortexEncounters.get(level);
         var progress = ledger.find(getUUID());
         if (progress == null) {
+            // A vortex saved mid-encounter whose ledger entry is gone would otherwise stay invisible
+            // (fully dissolved on clients) yet keep pursuing and triggering new encounters.
+            if (entityData.get(ACTIVE)) {
+                discard();
+                return;
+            }
             idleTicks++;
             if (idleTicks >= 24000) {
                 discard();
@@ -636,7 +642,8 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                         p.isAlive() &&
                         !p.isCreative() &&
                         !p.isSpectator() &&
-                        p.distanceToSqr(this) <= VortexRules.DETECTION_RADIUS * VortexRules.DETECTION_RADIUS
+                        p.distanceToSqr(this) <= VortexRules.DETECTION_RADIUS * VortexRules.DETECTION_RADIUS &&
+                        !com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.inSafeZone(p, p.blockPosition())
                 )
                 .min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(this)))
                 .orElse(null);
@@ -649,6 +656,11 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 chaseTarget.distanceToSqr(this) > VortexRules.RETENTION_RADIUS * VortexRules.RETENTION_RADIUS
             ) chaseTarget = null;
         }
+        // A player who reaches home (their safe zone) is left alone until they come back out.
+        if (
+            chaseTarget != null &&
+            com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.inSafeZone(chaseTarget, chaseTarget.blockPosition())
+        ) chaseTarget = null;
         if (
             chaseTarget == null ||
             chaseTarget.distanceToSqr(this) > VortexRules.RETENTION_RADIUS * VortexRules.RETENTION_RADIUS

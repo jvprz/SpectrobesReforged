@@ -2,9 +2,24 @@ name: Build
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run still in progress.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build and test (Curios ${{ matrix.curios && 'installed' || 'absent' }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The mod must work with and without the optional Curios dependency.
+        curios: [true, false]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,5 +36,42 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build with Gradle
-        run: bash ./gradlew build --console=plain
+      - name: Build and run unit tests
+        run: bash ./gradlew build -PwithCurios=${{ matrix.curios }} --console=plain
+
+      - name: Run GameTests
+        # Also check the log: a failed required test must fail the job even if the server exits cleanly.
+        run: |
+          set -o pipefail
+          bash ./gradlew runGameTestServer -PwithCurios=${{ matrix.curios }} --console=plain | tee gametest.log
+          grep -Eq "All [0-9]+ required tests passed" gametest.log
+
+      - name: Check the jar contents
+        # GameTests and their structures are development-only, and archives, .env files or
+        # node_modules under the resources must never ship to players.
+        run: |
+          jar=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n 1)
+          forbidden='(common/gametest/|CuriosEquipmentTests|structure/(raid_arena|server_smoke)\.nbt|\.zip$|(^|/)\.env|node_modules/)'
+          if unzip -Z1 "$jar" | grep -E "$forbidden"; then
+            echo "::error::$jar contains files that must not be released"
+            exit 1
+          fi
+          echo "$jar is clean"
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-curios-${{ matrix.curios }}
+          path: |
+            build/reports/tests/
+            gametest.log
+          if-no-files-found: ignore
+
+      - name: Upload jar
+        if: matrix.curios
+        uses: actions/upload-artifact@v4
+        with:
+          name: spectrobesreforged-jar
+          path: build/libs/*.jar
+          if-no-files-found: error

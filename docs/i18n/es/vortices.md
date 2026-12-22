@@ -14,6 +14,17 @@ El lugar debe estar cargado, seco, dentro del borde del mundo y con tres bloques
 
 Tras generar uno, y de nuevo tras terminar o cancelar tu encuentro mientras estás conectado, tienes una pausa de **60 segundos** antes de nuevas apariciones naturales para ti. Durante tu combate tampoco se hacen intentos. El límite de vórtices cercanos sigue aplicándose a otros jugadores. Los inactivos desaparecen tras 20 minutos de ticks cargados.
 
+## Hogar seguro y días más tranquilos {#safe-home}
+
+> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+
+Mientras los Spectrobes no puedan luchar, los vórtices se mantienen lejos de donde vives:
+
+- **Hogar seguro:** no aparece ningún vórtice natural a menos de **48 bloques** del punto de reaparición de un jugador (cama o ancla de reaparición), y un vórtice deja de perseguir a quien esté dentro de su propia zona segura. Vuelve a hacerlo si sale. Quien no tiene punto de reaparición no tiene zona segura.
+- **Días más tranquilos:** de día la probabilidad de aparición se **reduce a la mitad**. De noche y con tormenta se mantiene completa.
+
+Quien administre el servidor puede cambiar ambas cosas en los ajustes de vórtices: `safeRadius` (0 lo desactiva) y `dayDiscoveryMultiplier` (1 recupera el comportamiento anterior).
+
 ## Krawl por bioma {#krawl-by-biome}
 
 El **bioma de origen del vórtice** fija su oleada, también al invocarlo con comandos. Llevarlo después a otro bioma no cambia los Krawl. El tipo elegido se conserva al guardar.

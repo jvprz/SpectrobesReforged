@@ -23,6 +23,14 @@ The detail panel shows stage, element, HP, attack, defense, level, XP, quality b
 
 The companion slot accepts one living Child. Six team slots accept Adult/Evolved entries; the bundled roster currently contains Children. Stage rules are checked before any swap. Evolution is not available yet.
 
+## Species index {#species-index}
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+Press **Index** at the top of the Prizmod to see every species, in number order. Species you have owned show their portrait, name and the three color variants, filled in for each color you have seen. Species you have not discovered yet appear as a silhouette named **???**. The header counts species and colors discovered.
+
+The index is a history: trading a Spectrobe away keeps its entry. Awakening, receiving a trade and changing a color with Chroma all record new entries. Existing worlds fill the index from the Spectrobes you already own the first time the Prizmod updates.
+
 ## Quality and training
 
 Excavation integrity gives **+1% at 70–84, +2% at 85–94, +3% at 95–100**, rounded down per base stat. A perfect excavation adds a permanent gold crown after the fossil and awakened Spectrobe name. Quality is saved separately from the crown; old entries without quality retain their existing stats.
@@ -79,3 +87,25 @@ Medals have separate slots beside the 3D preview. Hover each icon to see how it 
 Elemental minerals C/B/A/A+/S provide **10/20/40/60/100% base level progress** with matching affinity, half otherwise, before the level-efficiency curve. Power/Defense/Health now train stats only and no longer grant XP. Other existing mixed/stat minerals retain their existing behavior.
 
 Seeds: ATK +1, DEF +1, HP +10; shared lifetime allowance of one seed per level, maximum 100, with species stat caps. Seeds give no XP and unused allowances accumulate. Evolve M satisfies minerals fed; Evolve L reaches the configured level; Evolve B satisfies battles. Missing or already-satisfied requirements consume nothing. Current Child definitions only have mineral requirements; L/B remain ready for future definitions. None initiates evolution.
+
+## Trading between players {#trading}
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+Stay within 8 blocks with your Prizmods. Select **Trade**, choose a nearby player and send a request. The recipient opens their Prizmod, selects **Trade** and accepts. Requests expire after 30 seconds.
+
+Each player chooses one Spectrobe from storage. Store an active companion or team member first if you want to trade it. Both players review species, variant, level, stats, quality and origin, select **Ready**, then **Confirm trade**. Changing either offer clears both readiness and confirmation states. Neither record moves until both players confirm.
+
+Closing the Prizmod, moving out of range, dying, disconnecting or losing device access cancels the exchange without transferring anything. Accepted sessions expire after two minutes without actions. New awakenings record **Awakened by**, preserving the original player's name and identity through training and trading. Older specimens without this information show an unknown origin when traded.
+
+After both players confirm, the Prizmod closes to show two energy trails travelling between them, using the incubator transfer particles. Nearby observers can also see the effect. The animation is cosmetic: both records have already exchanged before it begins.
+
+While selecting a Spectrobe, **Back to offers** or **Esc** returns to the review without cancelling the trade or changing the existing offer. Selecting a specimen also returns to the offers. **Cancel trade** is a separate action.
+
+## Child greetings {#child-greetings}
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+With living companion behavior enabled, two idle children near their owners may gently approach and look at each other for at most three seconds. They reuse available interest and happy animations, with sparse particles and no greeting sounds. Companions belonging to different players can also greet.
+
+Each child waits 30–50 seconds before another encounter. Greetings yield to scanning, carried minerals, feeding, offered minerals and following either owner. They change no stats and consume no items; approaching uses safe routes.

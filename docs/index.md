@@ -6,6 +6,8 @@ Explore the world, uncover ancient fossils, and awaken a companion of your own. 
 
 > **A growing exploration and encounter experience.** This guide describes the bundled code and data. Custom modpacks and datapacks can change the experience. Planned features are marked explicitly.
 
+> **Coming soon:** trading, a species index, protected excavation tables, nine new designs, safe homes from vortices and more are finished but not on CurseForge yet. See the [upcoming features](upcoming.md).
+
 ## Begin your journey
 
 1. [Install the mod and its dependencies](getting-started.md).

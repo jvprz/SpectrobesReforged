@@ -176,6 +176,11 @@ public final class SpectrobeManager {
     }
 
     public static SpectrobeEntity findActiveBaby(ServerLevel level, ServerPlayer owner) {
+        var saved=owner.getPersistentData();
+        if(saved.hasUUID(ACTIVE_COMPANION)
+                &&level.getEntity(saved.getUUID(ACTIVE_COMPANION)) instanceof SpectrobeEntity companion
+                &&!companion.isRemoved() &&isBabyOf(companion,owner.getUUID()) &&matchesActiveSlot(companion,owner)
+                &&companion.getBoundingBox().intersects(owner.getBoundingBox().inflate(64)))return companion;
         return level
             .getEntitiesOfClass(
                 SpectrobeEntity.class,

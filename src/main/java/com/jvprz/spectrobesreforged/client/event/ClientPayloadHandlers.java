@@ -42,6 +42,16 @@ public final class ClientPayloadHandlers {
         );
     }
 
+    public static void prizmodDelta(com.jvprz.spectrobesreforged.common.network.S2CPrizmodDelta packet) {
+        ClientPrizmodState.applyDelta(
+            packet.boxOrder(),
+            packet.upserts().stream().map(ClientPayloadHandlers::client).toList(),
+            packet.team().stream().map(ClientPayloadHandlers::client).toList(),
+            client(packet.baby()),
+            packet.layout()
+        );
+    }
+
     public static void definitions(S2CGameData packet) {
         SyncedGameData.apply(packet.snapshot());
         var level = Minecraft.getInstance().level;
@@ -57,5 +67,15 @@ public final class ClientPayloadHandlers {
                 com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu menu &&
             menu.containerId == packet.container()
         ) menu.setCoop(packet.cursors());
+    }
+
+    public static void excavationBoard(com.jvprz.spectrobesreforged.common.network.S2CExcavationBoard packet) {
+        var player = Minecraft.getInstance().player;
+        if (
+            player != null &&
+            player.containerMenu instanceof
+                com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu menu &&
+            menu.containerId == packet.container()
+        ) menu.applyBoard(packet);
     }
 }

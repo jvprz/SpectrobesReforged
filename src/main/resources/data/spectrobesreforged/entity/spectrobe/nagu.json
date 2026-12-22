@@ -38,10 +38,20 @@
     "entity/spectrobe/nagu/nagu_color_1",
     "entity/spectrobe/nagu/nagu_color_2"
   ],
-  "model_status": "temporary_individual",
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Nagu",
     "evolution": "https://spectrobes.fandom.com/wiki/Nagu",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "rig": "detailed",
+    "reaction_ticks": {
+      "happy": 33,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    }
   }
 }

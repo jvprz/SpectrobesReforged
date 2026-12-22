@@ -30,7 +30,7 @@ public record C2SExcavationCursor(int container, int x, int y, int tool, boolean
 
     public static void handle(C2SExcavationCursor packet, ServerPlayer player) {
         if (
-            !player.isAlive() || player.isSpectator() || !PlayerRequestLimits.allow(player, "excavation_cursor", 2)
+            !player.isAlive() || player.isSpectator() || !PlayerRequestLimits.allow(player, "excavation_cursor", 1)
         ) return;
         if (
             player.containerMenu instanceof ExcavationMenu menu &&

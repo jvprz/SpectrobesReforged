@@ -11,7 +11,7 @@ class SpectrobeIconsTest {
 
     @Test
     void knownSpeciesResolveDistinctValid16PixelVariants() throws Exception {
-        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza" }) {
+        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda" }) {
             var paths = new HashSet<String>();
             int[] baseAlpha = null;
             var palettes = new HashSet<Integer>();

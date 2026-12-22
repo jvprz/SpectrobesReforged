@@ -58,6 +58,15 @@ If your child slot was empty, the awakened entry goes there; otherwise it goes i
 
 Continue with [awakening](awakening.md) for color control and [Prizmod management](prizmod.md).
 
+## Optional integrations {#integrations}
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+Spectrobes Reforged works on its own; these mods add extra help when installed:
+
+- **JEI** (Just Enough Items, 19.39 or a compatible 19.x for your NeoForge): an **Excavation** page shows what each raw specimen can reveal, and an **Awakening** page shows the species each fossil becomes. Minerals and Prizmods have information pages on how to use them.
+- **Jade:** looking at an incubator shows the fossil inside, the awakening progress, the captured signal and the color it would give. Looking at a Spectrobe shows its stage, element and owner, plus its level and HP when the owner is online. Install Jade on the server as well to see the server-side details.
+
 ## Language and controls
 
 Change the language in Minecraft’s language settings. Available translations are English, Spanish, French, German, Italian, and Brazilian Portuguese.
@@ -128,7 +137,13 @@ Open your inventory and use the **Curios equipment button**. Place any of the si
 
 ## Cooperative excavation {#cooperative-excavation}
 
-Open the same excavation table together: up to **16 operators** share one specimen, layers, dust, heat, integrity and result. Colored cursors show where others point, with an icon while they work. A tool is reserved while a player uses it; other players may use different tools at the same time. Releasing, switching tools, closing or disconnecting frees the reservation; an interrupted reservation expires after about half a second.
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+The first player to open a table reserves it immediately. With multiple players online, choose **Private** or **Share (+3)** before working; solo sessions are private automatically. Sharing admits three additional players opening the table within 8 blocks. The shared session continues between specimens, so the next participant can deposit their own piece without everyone closing the interface.
+
+Each specimen belongs to its depositor. Only that player can remove the raw specimen, extract the result and collect it. Ownership survives closing, disconnecting and server restarts. Hoppers and other players breaking the table cannot bypass it. Colored cursors and tool reservations still allow working with different tools simultaneously. Session management passes to another remaining participant when its leader leaves, without changing specimen ownership.
+
+**E** closes the interface as in vanilla Minecraft. Use the tab buttons or **I** to change views.
 
 There is **one output**, consumed/extracted once. Every eligible worker receives excavation skill XP and the catalogue entry once. Closing the interface preserves specimen progress. The server validates tool ownership, distance and actions. [Raid rules and rewards](vortices.md#encounter-rules).
 
@@ -136,7 +151,7 @@ There is **one output**, consumed/extracted once. Every eligible worker receives
 Two different players must successfully use tools on the same specimen to earn the <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="Cooperative medal" width="16" height="16"> cooperative keepsake. Merely opening the table does not count. It persists on the clean fossil or mineral and on the awakened Spectrobe, alongside a possible crown. It changes no stats, XP or rewards.
 
 
-[Shared excavation credit](advancements.md): Everyone who successfully used a tool on the specimen and is alive, online and within 8 blocks when it is extracted receives the existing manual excavation, perfect finding and terrain milestones where applicable. Each eligible worker gets one discovery, its catalogue entry and the normal excavation skill XP; counters for 10/100 discoveries and skill level 5 use personal progress. The extractor also receives credit. Merely watching does not count. Repair milestones belong to the player using Recovery; awakening and training milestones remain personal. Automatic extraction gives no manual excavation credit. There is still only one output item and no new cooperative advancement.
+[Shared excavation credit](advancements.md): only players who successfully worked on that specimen and are alive, online and within 8 blocks at extraction receive progress. A participating depositor receives normal XP; helpers receive half, with a minimum of 1 when there is a reward. Merely watching, depositing or extracting without working gives no XP or discovery credit. Automatic extraction grants no manual progress. There is still a single output item.
 
 
 The updated table faces the placing player. A clean output item has priority on its recessed surface. A raw piece can wait in the input, but cannot be worked on until the clean output is collected; an empty table shows nothing.
@@ -165,3 +180,7 @@ These ten items now have crafting recipes and real uses outside the excavation t
 | {{TOOL_VACUUM}} | Hold right-click: absorbs water sources and waterlogged blocks. Sneak + right-click to empty. Tank: 16 buckets. |
 | {{TOOL_GIGA}} | Right-click an ore: retrieves a clean specimen already excavated manually. 85% integrity; 32 uses; no medals or excavation XP. |
 | {{TOOL_BLAST}} | Right-click a block: places a charge with a 3 s fuse. Block radius: 2.5. Each deposit has a 50% chance to emerge clean or be lost. 16 charges; no medals. |
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+Hoppers cannot insert or extract items from either the excavation table or the incubator, even when idle. Opening an incubator reserves it: another player cannot open it or break either half while it is occupied. Closing an idle menu releases it; an awakening or transfer in progress remains reserved to its owner, including after disconnecting or saving the world.

@@ -36,10 +36,15 @@ public record C2STriggerSpectrobeRangeScan() implements CustomPacketPayload {
             VortexEncounters.companionSuppressed(player)
         ) return;
 
+        if(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(player)>0) {
+            com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.sync(player);return;
+        }
         ServerLevel level = player.serverLevel();
 
         SpectrobeEntity spectrobe = SpectrobeManager.findActiveBaby(level, player);
-        if (spectrobe == null || spectrobe.isRangePaused()) return;
+        if(!com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.canScan(spectrobe))return;
+        if(!com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.begin(player))return;
+        com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.sync(player);
 
         spectrobe.triggerRangePause();
         ModProgression.award(player, "scan");

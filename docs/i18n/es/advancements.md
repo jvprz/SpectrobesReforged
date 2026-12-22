@@ -36,3 +36,21 @@ Quienes hayan utilizado una herramienta con éxito en la pieza y estén vivos, c
 
 
 Las piezas en bruto de todos los materiales activan los mismos logros de obtención: los fósiles en bruto cuentan para el primer fósil y todas las piezas abren el árbol del mod. Limpiar solo cuenta tras una extracción manual completada. Las 28 combinaciones de material y contenido de Creativo no exigen logros distintos. En Todos los terrenos, arena y arena roja comparten criterio; los seis entornos siguen siendo roca, arena, hielo, lava, agua y barro. Se conservan los IDs y el progreso conseguido; los colaboradores elegibles siguen recibiendo crédito de excavación.
+
+## Rama multijugador {#multiplayer-branch}
+
+> **Llegará en la próxima actualización:** lo siguiente ya está hecho, pero aún no está en la 0.7.0-beta de CurseForge. Mira todas las [próximas novedades](upcoming.md).
+
+La rama **Mejor en compañía** permanece oculta mientras el mundo solo haya tenido un jugador conectado desde que se añadió este sistema. Abrir en LAN sin que entre nadie no basta: se desbloquea cuando coinciden al menos dos jugadores reales, tanto en LAN como en servidor dedicado.
+
+El desbloqueo se guarda en el mundo y se concede a los jugadores conectados. No desaparece al desconectarse el invitado, cerrar LAN, reiniciar o volver a jugar a solas. Los jugadores que entren después también reciben acceso a la rama; los logros concretos siguen siendo personales.
+
+| Logro | Requisito |
+| --- | --- |
+| Manos a la obra | Terminar una pieza manual en la que dos jugadores hayan trabajado y estén cerca al extraerla. |
+| Pulso de equipo | Recuperar juntos un fósil con medalla perfecta. |
+| Cambio de compañero | Completar un intercambio de Spectrobes. |
+| Frente unido | Completar una incursión de vórtice con al menos dos participantes. |
+| Equipo de expedición | Conseguir los logros de excavación cooperativa, intercambio y vórtice en grupo. |
+
+Mirar sin trabajar, cancelar un intercambio o perder una incursión no concede sus logros. Esta rama no añade objetos ni XP extra.

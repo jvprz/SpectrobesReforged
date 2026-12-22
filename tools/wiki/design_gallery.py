@@ -25,6 +25,10 @@ ZOZA_ANIMATIONS = {
 'it':'Include animazioni di riposo, camminata e scansione. La galleria mostra una posa statica.',
 'pt-BR':'Inclui animações de repouso, movimento e busca. A galeria mostra uma pose estática.'}
 
+NAGU_ANIMATIONS = {'en': 'Nagu has its own model, three color variants and Prizmod portraits. Includes walking, running, curiosity, happiness, eating, jumping, blinking and cry animations; carried minerals attach to its mouth. Static preview.', 'es': 'Nagu tiene modelo propio, tres variantes de color y retratos para el Prizmod. Incluye animaciones de caminar, correr, curiosidad, alegría, comer, saltar, parpadear y gritar; lleva los minerales en la boca. Vista estática.', 'fr': 'Nagu possède son propre modèle, trois variantes de couleur et des portraits Prizmod. Animations de marche, course, curiosité, joie, repas, saut, clignement et cri ; minerais portés dans la bouche. Aperçu statique.', 'de': 'Nagu hat ein eigenes Modell, drei Farbvarianten und Prizmod-Porträts. Animationen für Gehen, Rennen, Neugier, Freude, Fressen, Springen, Blinzeln und Rufen; Mineralien werden im Maul getragen. Statische Vorschau.', 'it': 'Nagu ha un modello proprio, tre varianti di colore e ritratti Prizmod. Animazioni di camminata, corsa, curiosità, felicità, pasto, salto, battito delle palpebre e verso; trasporta minerali in bocca. Anteprima statica.', 'pt-BR': 'Nagu tem modelo próprio, três variantes de cor e retratos Prizmod. Animações de caminhada, corrida, curiosidade, alegria, refeição, salto, piscar e grito; carrega minerais na boca. Prévia estática.'}
+
+AOI_ANIMATIONS = {'en': 'Aoi has its own model, three color variants and Prizmod portraits. Includes idle, walking, running, scanning, curiosity, happiness, eating, carrying, jumping and blinking animations. Static preview.', 'es': 'Aoi tiene modelo propio, tres variantes de color y retratos para el Prizmod. Incluye animaciones de reposo, caminar, correr, escanear, curiosidad, alegría, comer, transportar, saltar y parpadear. Vista estática.', 'fr': 'Aoi possède son propre modèle, trois variantes de couleur et des portraits Prizmod. Animations de repos, marche, course, détection, curiosité, joie, repas, transport, saut et clignement. Aperçu statique.', 'de': 'Aoi hat ein eigenes Modell, drei Farbvarianten und Prizmod-Porträts. Animationen für Ruhe, Gehen, Rennen, Suchen, Neugier, Freude, Fressen, Tragen, Springen und Blinzeln. Statische Vorschau.', 'it': 'Aoi ha un modello proprio, tre varianti di colore e ritratti Prizmod. Animazioni di riposo, camminata, corsa, scansione, curiosità, felicità, pasto, trasporto, salto e battito delle palpebre. Anteprima statica.', 'pt-BR': 'Aoi tem modelo próprio, três variantes de cor e retratos Prizmod. Animações de repouso, caminhada, corrida, busca, curiosidade, alegria, refeição, transporte, salto e piscar. Prévia estática.'}
+
 def load(path): return json.loads(path.read_text(encoding='utf-8-sig'))
 
 def geometry(root, key, texture, family="spectrobe"):
@@ -67,7 +71,15 @@ def geometry(root, key, texture, family="spectrobe"):
                 normal=[n-o for n,o in zip(BlockIcons.rotate(normal,transforms),zero)]
                 # Coplanar front/back faces (Shakin's fins) must never overdraw
                 # each other with conflicting UVs. Match runtime face culling.
-                if normal[0]*.612372+normal[1]*.5+normal[2]*.612372<=1e-8:continue
+                facing=normal[0]*.612372+normal[1]*.5+normal[2]*.612372
+                if facing<=1e-8:
+                    # A zero-thickness sheet with only one mapped face uses that
+                    # same texture from behind (e.g. Grilda's crest and claws).
+                    opposite,depth={'east':('west',dx),'west':('east',dx),
+                                    'north':('south',dz),'south':('north',dz),
+                                    'up':('down',dy),'down':('up',dy)}[face]
+                    if facing>=-1e-8 or depth+2*inflate!=0 or opposite in rect:continue
+                    normal=[-v for v in normal]
                 u,v,uw,vh=r
                 if not mirror:u,uw=u+uw,-uw
                 points=[BlockIcons.rotate(p,transforms) for p in vertices[actual]]
@@ -121,6 +133,8 @@ def gallery(root, language):
                     portraits.append(f'<img src="{url}" alt="{escape(key.capitalize())} · {color}" width="32" height="32" loading="lazy">')
             if portraits:card+='<p class="design-status">'+PORTRAITS[language]+'</p><div class="design-portraits">'+''.join(portraits)+'</div>'
             if key in {'komainu','spiko'}:card+='<p class="design-status">'+KOMAINU_ANIMATIONS[language].replace('Komainu',key.title())+' '+KOMAINU_NEW_EXPRESSIONS[language]+'</p>'
+            if key in {'nagu','dongor'}:card+='<p class="design-status">'+NAGU_ANIMATIONS[language].replace('Nagu',key.capitalize())+'</p>'
+            if key in {'aoi','bartor','tenkro','kubaku','grilda'}:card+='<p class="design-status">'+AOI_ANIMATIONS[language].replace('Aoi',key.capitalize())+'</p>'
             if key=='zoza':card+='<p class="design-status">'+ZOZA_ANIMATIONS[language]+'</p>'
         card+='</article>'
         (temporary if pending else finished).append(card)

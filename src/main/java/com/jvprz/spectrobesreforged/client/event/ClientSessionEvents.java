@@ -46,7 +46,10 @@ public final class ClientSessionEvents {
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.clear();
+        com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.clear();
         SyncedGameData.clear();
         ClientPrizmodState.setSnapshot(List.of(), List.of(), null);
+        ClientPrizmodState.setIndex(java.util.Map.of());
     }
 }

@@ -55,8 +55,9 @@ public final class CompanionLifeGoals {
         public boolean canUse() {
             return (
                 Config.livingCompanions() &&
-                mob.hasDetailedCompanionRig() &&
+                mob.hasExtendedMovement() &&
                 mob.getReaction() == 2 &&
+                !mob.hasCarriedMineral() &&
                 !mob.isRangePaused()
             );
         }
@@ -90,12 +91,12 @@ public final class CompanionLifeGoals {
         @Override
         public boolean canUse() {
             owner = nearbyOwner(mob, 8);
-            return offeredMineral(owner);
+            return !mob.hasCarriedMineral() &&offeredMineral(owner);
         }
 
         @Override
         public boolean canContinueToUse() {
-            return nearbyOwner(mob, 8) == owner && offeredMineral(owner);
+            return !mob.hasCarriedMineral() &&nearbyOwner(mob, 8) == owner && offeredMineral(owner);
         }
 
         @Override
@@ -130,7 +131,7 @@ public final class CompanionLifeGoals {
         private boolean safeToPlay() {
             var owner = nearbyOwner(mob, 4);
             return (
-                mob.hasDetailedCompanionRig() &&
+                mob.hasExtendedMovement() &&
                 resting(owner) &&
                 !offeredMineral(owner) &&
                 mob.onGround() &&
@@ -198,6 +199,7 @@ public final class CompanionLifeGoals {
             Player owner = nearbyOwner(mob, 4.5);
             return (
                 mob.tickCount >= nextAllowed &&
+                !mob.hasCarriedMineral() &&mob.getReaction()==0 &&
                 resting(owner) &&
                 !offeredMineral(owner) &&
                 mob.getNavigation().isDone() &&
@@ -209,7 +211,7 @@ public final class CompanionLifeGoals {
         @Override
         public boolean canContinueToUse() {
             Player owner = nearbyOwner(mob, 5);
-            return remaining > 0 && resting(owner) && !offeredMineral(owner);
+            return remaining > 0 &&!mob.hasCarriedMineral() &&mob.getReaction()==0 && resting(owner) && !offeredMineral(owner);
         }
 
         @Override
@@ -220,7 +222,7 @@ public final class CompanionLifeGoals {
         @Override
         public void start() {
             remaining = mob.hasDetailedCompanionRig() ? 50 : 24 + mob.getRandom().nextInt(20);
-            if (mob.hasDetailedCompanionRig() && mob.getRandom().nextInt(3) == 0) mob.companionCry(.98F);
+            if (mob.hasExtendedMovement() && mob.getRandom().nextInt(3) == 0) mob.companionCry(.98F);
             mob.getNavigation().stop();
             mob.setLifeGesture(1);
             target = mob
@@ -239,7 +241,7 @@ public final class CompanionLifeGoals {
             if (mob.getLifeGesture() == 1) mob.setLifeGesture(0);
             nextAllowed =
                 mob.tickCount +
-                CompanionTemperament.of(mob.getSpeciesKey()).curiosityInterval() +
+                mob.companionProfile().temperament().curiosityInterval() +
                 mob.getRandom().nextInt(80);
         }
     }
@@ -248,31 +250,44 @@ public final class CompanionLifeGoals {
 
         private final SpectrobeEntity mob;
         private Vec3 target;
+        private net.minecraft.world.level.pathfinder.Path path;
         private int remaining, nextAllowed;
 
         public NearbyStroll(SpectrobeEntity mob) {
             this.mob = mob;
+            nextAllowed=ChildRoaming.enabled(mob)?20+mob.getRandom().nextInt(41):0;
             setFlags(EnumSet.of(Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
             Player owner = nearbyOwner(mob, 4);
-            if (
-                mob.tickCount < nextAllowed ||
-                !resting(owner) ||
-                offeredMineral(owner) ||
-                mob.isInWater() ||
-                !mob.getNavigation().isDone() ||
-                mob.getRandom().nextInt(45) != 0
-            ) return false;
+            boolean roaming=ChildRoaming.enabled(mob);
+            if(mob.tickCount<nextAllowed ||owner==null ||offeredMineral(owner)
+                    ||mob.isInWater() ||!mob.getNavigation().isDone())return false;
+            if(roaming) {
+                if(!ChildRoaming.available(mob))return false;
+                nextAllowed=mob.tickCount+30+mob.getRandom().nextInt(51);
+                // Independent short destinations, not a constant orbit around the player.
+                for(int attempt=0;attempt<6;attempt++) {
+                    double angle=mob.getRandom().nextDouble()*Math.PI*2;
+                    double radius=1.4+mob.getRandom().nextDouble()*1.8;
+                    var candidate=net.minecraft.core.BlockPos.containing(owner.position().add(Math.cos(angle)*radius,0,Math.sin(angle)*radius));
+                    for(int dy:new int[]{0,1,-1}) {
+                        target=Vec3.atBottomCenterOf(candidate.offset(0,dy,0));
+                        if(target.distanceToSqr(owner.position())>16 ||target.distanceToSqr(mob.position())<=.8)continue;
+                        path=ChildRoaming.safePath(mob,target);
+                        if(path!=null)return true;
+                    }
+                }
+                return false;
+            }
+            if(!resting(owner) ||mob.getRandom().nextInt(45)!=0)return false;
+            path=null;
             target = LandRandomPos.getPos(mob, 3, 2);
-            return (
-                target != null &&
-                target.distanceToSqr(owner.position()) <= 16 &&
-                target.distanceToSqr(mob.position()) > .8 &&
-                mob.level().getFluidState(net.minecraft.core.BlockPos.containing(target)).isEmpty()
-            );
+            return target!=null &&target.distanceToSqr(owner.position())<=16
+                    &&target.distanceToSqr(mob.position())>.8
+                    &&mob.level().getFluidState(net.minecraft.core.BlockPos.containing(target)).isEmpty();
         }
 
         @Override
@@ -283,18 +298,24 @@ public final class CompanionLifeGoals {
         @Override
         public void start() {
             remaining = 70;
+            if(ChildRoaming.enabled(mob) &&path!=null) {
+                mob.getNavigation().moveTo(path,.72*mob.companionProfile().temperament().pace());
+                return;
+            }
             mob.getNavigation().moveTo(
                 target.x,
                 target.y,
                 target.z,
-                .65 * CompanionTemperament.of(mob.getSpeciesKey()).pace()
+                .65 * mob.companionProfile().temperament().pace()
             );
         }
 
         @Override
         public boolean canContinueToUse() {
             Player owner = nearbyOwner(mob, 5);
-            return remaining > 0 && resting(owner) && !offeredMineral(owner) && !mob.getNavigation().isDone();
+            return remaining>0 &&owner!=null &&!offeredMineral(owner) &&!mob.getNavigation().isDone()
+                    &&(ChildRoaming.enabled(mob)?ChildRoaming.available(mob)
+                        &&target.distanceToSqr(owner.position())<=25:resting(owner));
         }
 
         @Override
@@ -305,10 +326,10 @@ public final class CompanionLifeGoals {
         @Override
         public void stop() {
             mob.getNavigation().stop();
-            nextAllowed =
-                mob.tickCount +
-                CompanionTemperament.of(mob.getSpeciesKey()).strollInterval() +
-                mob.getRandom().nextInt(80);
+            path=null;
+            nextAllowed=mob.tickCount+(ChildRoaming.enabled(mob)
+                    ?Math.max(35,mob.companionProfile().temperament().strollInterval()/2)
+                    :mob.companionProfile().temperament().strollInterval())+mob.getRandom().nextInt(80);
         }
     }
 }

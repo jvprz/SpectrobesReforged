@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
 
     /** Bump whenever any payload's wire format changes. */
-    private static final String PROTOCOL_VERSION = "18";
+    private static final String PROTOCOL_VERSION = "22";
 
     private ModNetwork() {}
 
@@ -34,13 +34,28 @@ public final class ModNetwork {
         toClient(registrar, S2CExcavationCoop.TYPE, S2CExcavationCoop.STREAM_CODEC, packet ->
             com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet)
         );
+        toClient(registrar, S2CExcavationBoard.TYPE, S2CExcavationBoard.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavationBoard(packet)
+        );
         toClient(registrar, S2CGameData.TYPE, S2CGameData.STREAM_CODEC, packet ->
             com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet)
         );
         toClient(registrar, S2CPrizmodSnapshot.TYPE, S2CPrizmodSnapshot.STREAM_CODEC, packet ->
             com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(packet)
         );
+        toClient(registrar, S2CPrizmodIndex.TYPE, S2CPrizmodIndex.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState.setIndex(packet.discovered())
+        );
+        toClient(registrar, S2CPrizmodDelta.TYPE, S2CPrizmodDelta.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmodDelta(packet)
+        );
 
+        toClient(registrar,S2CScanCooldown.TYPE,S2CScanCooldown.STREAM_CODEC,packet->
+                com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.apply(packet.remaining(),packet.duration()));
+
+        toClient(registrar,S2CPrizmodTrade.TYPE,S2CPrizmodTrade.STREAM_CODEC,packet->
+            com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.apply(packet));
+        toServer(registrar,C2SPrizmodTrade.TYPE,C2SPrizmodTrade.STREAM_CODEC,C2SPrizmodTrade::handle);
         // Client -> server
         toServer(registrar, C2SExcavationCursor.TYPE, C2SExcavationCursor.STREAM_CODEC, C2SExcavationCursor::handle);
         toServer(registrar, C2SOpenPrizmod.TYPE, C2SOpenPrizmod.STREAM_CODEC, C2SOpenPrizmod::handle);

@@ -43,5 +43,25 @@
     "stats": "https://spectrobes.fandom.com/wiki/Zoza",
     "evolution": "https://spectrobes.fandom.com/wiki/Zoza",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "rig": "expressive",
+    "temperament": {
+      "pace": 1.04,
+      "curiosity_interval": 180,
+      "stroll_interval": 140
+    },
+    "reaction_ticks": {
+      "happy": 33,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "head",
+      "point": [
+        0,
+        4.5,
+        -7.6
+      ]
+    }
   }
 }

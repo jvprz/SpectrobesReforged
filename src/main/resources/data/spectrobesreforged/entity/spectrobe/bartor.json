@@ -38,10 +38,21 @@
     "entity/spectrobe/bartor/bartor_color_1",
     "entity/spectrobe/bartor/bartor_color_2"
   ],
-  "model_status": "temporary_individual",
+
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Bartor",
     "evolution": "https://spectrobes.fandom.com/wiki/Bartor",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "rig": "extended",
+    "reaction_ticks": {
+      "happy": 29,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    }
   }
 }

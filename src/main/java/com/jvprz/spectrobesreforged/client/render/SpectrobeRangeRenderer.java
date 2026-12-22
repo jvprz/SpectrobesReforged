@@ -10,12 +10,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,6 +24,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -31,7 +32,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -48,8 +48,8 @@ public final class SpectrobeRangeRenderer {
     private static final int FOSSIL_SCAN_DEPTH = 64;
     private static final int MAX_FOSSIL_HINT_POSITIONS = 12;
 
-    private static final float SWEEP_SPEED = 0.115f;
-    private static final float SWEEP_WIDTH = 0.16f;
+    /** How often the 64-block search for nearby companions runs. */
+    private static final int NEARBY_REFRESH_TICKS = 10;
 
     private static final int FOSSIL_TRIGGER_COOLDOWN_TICKS = 100;
     private static final int ACTIVE_HINT_HOLD_TICKS = 90;
@@ -101,7 +101,7 @@ public final class SpectrobeRangeRenderer {
                         float progress = waveAge / WAVE_TRAVEL_TICKS;
                         // A bright leading edge with a short amber afterglow.
                         // Ease slightly as the pulse approaches its maximum range.
-                        double front = radius * (1 - Math.pow(1 - progress, 1.35));
+                        double front = snapToPixel(radius * (1 - Math.pow(1 - progress, 1.35)));
                         float appear = Mth.clamp(waveAge / 3F, 0, 1);
                         for (int trail = 3; trail >= 1; trail--) {
                             double trailing = front - trail * .0625;
@@ -158,25 +158,43 @@ public final class SpectrobeRangeRenderer {
         pose.popPose();
     }
 
-    private static final Map<UUID, Map<BlockPos, Vec3>> SURFACES = new HashMap<>();
-    private static final Map<UUID, Integer> SURFACE_TICKS = new HashMap<>();
+    private static final Map<UUID,it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap> SURFACES=new HashMap<>();
+    private static final com.jvprz.spectrobesreforged.client.feature.scanner.PixelRingOutline OUTLINES=
+            new com.jvprz.spectrobesreforged.client.feature.scanner.PixelRingOutline();
+    /** Surface heights are kept for this many ticks, or until the companion changes block. */
+    private static final int SURFACE_REFRESH_TICKS = 20;
+    private static final Map<UUID, Long> SURFACE_TICKS = new HashMap<>();
 
-    private static java.util.Optional<Vec3> surface(ClientLevel level, SpectrobeEntity companion, double x, double z) {
-        var id = companion.getUUID();
-        if (!java.util.Objects.equals(SURFACE_TICKS.get(id), companion.tickCount)) {
-            SURFACE_TICKS.put(id, companion.tickCount);
-            SURFACES.computeIfAbsent(id, key -> new HashMap<>()).clear();
-        }
-        // Quantize within a block so slabs, stairs and snow follow their actual face.
-        var key = new BlockPos((int) Math.floor(x * 8), 0, (int) Math.floor(z * 8));
-        var cache = SURFACES.get(id);
-        if (cache.containsKey(key)) {
-            var cached = cache.get(key);
-            return cached == null ? java.util.Optional.empty() : java.util.Optional.of(new Vec3(x, cached.y, z));
-        }
-        var hit = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(level, x, z, companion.getY());
-        cache.put(key, hit.orElse(null));
-        return hit;
+    private static double surfaceHeight(ClientLevel level,SpectrobeEntity companion,double x,double z) {
+        var id=companion.getUUID();
+        var cache=SURFACES.computeIfAbsent(id,key->{
+            var map=new it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap();
+            map.defaultReturnValue(Double.NEGATIVE_INFINITY);return map;
+        });
+        // Terrain under a paused companion rarely changes; rebuilding every tick re-sampled up to
+        // nine block states per ring cell. Refresh once a second or when the companion moves.
+        long stamp=companion.blockPosition().asLong()*31+companion.tickCount/SURFACE_REFRESH_TICKS;
+        Long previous=SURFACE_TICKS.put(id,stamp);
+        if(previous==null ||previous!=stamp)cache.clear();
+        long key=((long)(int)Math.floor(x*8)<<32)^((int)Math.floor(z*8)&0xffffffffL);
+        double height=cache.get(key);
+        if(height!=Double.NEGATIVE_INFINITY)return height;
+        height=com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(level,x,z,companion.getY())
+                .map(point->point.y).orElse(Double.NaN);
+        cache.put(key,height);return height;
+    }
+    private static java.util.Optional<Vec3> surface(ClientLevel level,SpectrobeEntity companion,double x,double z) {
+        double height=surfaceHeight(level,companion,x,z);
+        return Double.isNaN(height)?java.util.Optional.empty():java.util.Optional.of(new Vec3(x,height,z));
+    }
+
+    /**
+     * Snaps an animated wave radius to the 1/16-block pixel grid. The outline is drawn in whole
+     * pixels anyway, and snapped radii let the expanding waves reuse cached outlines across frames
+     * and cycles instead of resampling thousands of points every frame.
+     */
+    private static double snapToPixel(double radius) {
+        return Math.round(radius / .0625) * .0625;
     }
 
     private static void drawGroundRing(
@@ -216,29 +234,26 @@ public final class SpectrobeRangeRenderer {
         Vector3f color,
         float alpha
     ) {
-        int samples = Math.max(24, (int) Math.ceil(((Math.PI * 2 * radius) / pixel) * 2));
-        var drawn = new java.util.HashSet<Long>();
-        for (int i = 0; i < samples; i++) {
-            double angle = (i * Math.PI * 2) / samples;
-            int gx = Mth.floor((x + Math.cos(angle) * radius) / pixel);
-            int gz = Mth.floor((z + Math.sin(angle) * radius) / pixel);
-            if (!drawn.add(((long) gx << 32) ^ (gz & 0xffffffffL))) continue;
-            double px = (gx + .5) * pixel,
-                pz = (gz + .5) * pixel;
-            var ground = surface(level, companion, px, pz).orElse(null);
-            if (ground == null) continue;
-            double h = pixel * .5;
-            quad(
-                out,
-                pose,
-                ground.add(-h, 0, -h),
-                ground.add(-h, 0, h),
-                ground.add(h, 0, h),
-                ground.add(h, 0, -h),
-                color,
-                alpha
-            );
+        float opacity=Mth.clamp(alpha,0,1);
+        double h=pixel*.5;
+        for(long position:OUTLINES.points(x,z,radius,pixel)) {
+            double px=((int)(position>>32)+.5)*pixel,pz=((int)position+.5)*pixel;
+            double height=surfaceHeight(level,companion,px,pz);
+            if(Double.isNaN(height))continue;
+            var matrix=pose.last().pose();
+            // Preserve the same eight vertices and winding, without temporary vectors/lists.
+            ringVertex(out,matrix,px-h,height,pz-h,color,opacity);
+            ringVertex(out,matrix,px-h,height,pz+h,color,opacity);
+            ringVertex(out,matrix,px+h,height,pz+h,color,opacity);
+            ringVertex(out,matrix,px+h,height,pz-h,color,opacity);
+            ringVertex(out,matrix,px+h,height,pz-h,color,opacity);
+            ringVertex(out,matrix,px+h,height,pz+h,color,opacity);
+            ringVertex(out,matrix,px-h,height,pz+h,color,opacity);
+            ringVertex(out,matrix,px-h,height,pz-h,color,opacity);
         }
+    }
+    private static void ringVertex(VertexConsumer out,Matrix4f matrix,double x,double y,double z,Vector3f color,float alpha) {
+        out.addVertex(matrix,(float)x,(float)y,(float)z).setColor(color.x,color.y,color.z,alpha);
     }
 
     private static void drawSignals(
@@ -273,25 +288,6 @@ public final class SpectrobeRangeRenderer {
         }
     }
 
-    private static void quad(
-        VertexConsumer out,
-        PoseStack pose,
-        Vec3 a,
-        Vec3 b,
-        Vec3 c,
-        Vec3 d,
-        Vector3f color,
-        float alpha
-    ) {
-        for (var point : List.of(a, b, c, d, d, c, b, a))
-            out.addVertex(pose.last().pose(), (float) point.x, (float) point.y, (float) point.z).setColor(
-                color.x,
-                color.y,
-                color.z,
-                Mth.clamp(alpha, 0, 1)
-            );
-    }
-
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -301,13 +297,13 @@ public final class SpectrobeRangeRenderer {
         }
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
 
-        nearbySpectrobes = mc.level.getEntitiesOfClass(SpectrobeEntity.class, mc.player.getBoundingBox().inflate(64.0));
-        Set<UUID> active = nearbySpectrobes
-            .stream()
-            .filter(e -> e.shouldRenderRangeCircle() && !e.isRemoved())
-            .filter(e -> SyncedGameData.range(e.getSpeciesKey()) > 0)
-            .map(SpectrobeEntity::getUUID)
-            .collect(Collectors.toSet());
+        // A 64-block entity search is not needed every tick; a new companion appears within half a second.
+        if (mc.player.tickCount % NEARBY_REFRESH_TICKS == 0 || nearbySpectrobes.stream().anyMatch(Entity::isRemoved))
+            nearbySpectrobes = mc.level.getEntitiesOfClass(SpectrobeEntity.class, mc.player.getBoundingBox().inflate(64.0));
+        Set<UUID> active = new HashSet<>();
+        for (var e : nearbySpectrobes)
+            if (e.shouldRenderRangeCircle() && !e.isRemoved() && SyncedGameData.range(e.getSpeciesKey()) > 0)
+                active.add(e.getUUID());
         cleanupOldEntries(active);
 
         for (SpectrobeEntity spectrobe : nearbySpectrobes) {
@@ -346,6 +342,7 @@ public final class SpectrobeRangeRenderer {
     private static void clearState() {
         nearbySpectrobes.forEach(e -> e.setClientScanHasTarget(false));
         nearbySpectrobes = List.of();
+        OUTLINES.clear();
         SURFACES.clear();
         SURFACE_TICKS.clear();
         RANGE_START_TICK.clear();
@@ -407,7 +404,10 @@ public final class SpectrobeRangeRenderer {
             if (type != null) types.put(pos, type);
         }
         boolean firstResult = !DETECTED_FOSSILS.containsKey(uuid);
-        DETECTED_FOSSILS.put(uuid, new ArrayList<>(types.keySet()));
+        // Sorted once per scan result (highest first) instead of on every tick of the sweep.
+        var sorted = new ArrayList<>(types.keySet());
+        sorted.sort(java.util.Comparator.<BlockPos>comparingInt(BlockPos::getY).reversed());
+        DETECTED_FOSSILS.put(uuid, sorted);
         if (firstResult && types.isEmpty()) {
             level.playLocalSound(
                 spectrobe.getX(),
@@ -449,15 +449,11 @@ public final class SpectrobeRangeRenderer {
         var cooldowns = LAST_FOSSIL_TRIGGER_TICK.computeIfAbsent(companion.getUUID(), id -> new HashMap<>());
         var active = ACTIVE_FOSSIL_HINT_TICKS.computeIfAbsent(companion.getUUID(), id -> new HashMap<>());
         var columns = new java.util.HashSet<Long>();
-        var ordered = targets
-            .stream()
-            .sorted(java.util.Comparator.<BlockPos>comparingInt(BlockPos::getY).reversed())
-            .toList();
-        for (BlockPos target : ordered) {
+        double scanRadius = SyncedGameData.range(companion.getSpeciesKey()) * 2.0;
+        for (BlockPos target : targets) {
             if (getTrackedTargetType(level.getBlockState(target)) == null) continue;
             double dx = target.getX() + .5 - companion.getX(),
                 dz = target.getZ() + .5 - companion.getZ();
-            double scanRadius = SyncedGameData.range(companion.getSpeciesKey()) * 2.0;
             double distanceFraction = Math.min(1, Math.sqrt(dx * dx + dz * dz) / scanRadius);
             double arrival = (1 - Math.pow(1 - distanceFraction, 1 / 1.35)) * WAVE_TRAVEL_TICKS;
             boolean reached = false;
@@ -531,36 +527,5 @@ public final class SpectrobeRangeRenderer {
                 }
             }
         }
-    }
-
-    private static void putLineVertex(
-        VertexConsumer consumer,
-        Matrix4f pose,
-        Matrix3f normal,
-        float x,
-        float y,
-        float z,
-        int r,
-        int g,
-        int b,
-        int a
-    ) {
-        consumer.addVertex(pose, x, y, z).setColor(r, g, b, a).setNormal(0.0F, 1.0F, 0.0F);
-    }
-
-    private static float angleDifference(float a, float b) {
-        float diff = a - b;
-        while (diff > Math.PI) diff -= (float) (Math.PI * 2.0);
-        while (diff < -Math.PI) diff += (float) (Math.PI * 2.0);
-        return diff;
-    }
-
-    private static float positiveAngle(float angle) {
-        float twoPi = (float) (Math.PI * 2.0);
-        angle %= twoPi;
-        if (angle < 0.0f) {
-            angle += twoPi;
-        }
-        return angle;
     }
 }

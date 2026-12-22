@@ -98,7 +98,7 @@ public final class ModTabs {
                         ModItems.BARTOR_FOSSIL,
                         ModItems.GEJIO_FOSSIL,
                         ModItems.GRILDA_FOSSIL,
-                        ModItems.KUBAkU_FOSSIL,
+                        ModItems.KUBAKU_FOSSIL,
                         ModItems.MASETTO_FOSSIL,
                         ModItems.SEGU_FOSSIL,
                         ModItems.SPIKO_FOSSIL,

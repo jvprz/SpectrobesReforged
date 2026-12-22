@@ -10,7 +10,7 @@ public final class SpectrobeIcons {
 
     private SpectrobeIcons() {}
 
-    private static final Set<String> VARIANTS = Set.of("komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza");
+    private static final Set<String> VARIANTS = Set.of("komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda");
 
     public static ResourceLocation icon(String species, int color) {
         String key = species == null ? "unknown" : species.trim().toLowerCase(Locale.ROOT);

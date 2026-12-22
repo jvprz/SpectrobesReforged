@@ -29,7 +29,7 @@ public final class KrawlEntitySizeEvents {
 
         KrawlEntityData entityData = definition.entity();
 
-        SpectrobesReforged.LOGGER.info(
+        SpectrobesReforged.LOGGER.debug(
             "Applying Krawl hitbox: key={}, width={}, height={}",
             definition.key(),
             entityData.width(),

@@ -14,21 +14,28 @@ public final class IncubatorMusic {
     public static BlockPos findNearestPlayingJukebox(Level level, BlockPos origin, int radius) {
         BlockPos nearest = null;
         double nearestDistance = Double.MAX_VALUE;
-        for (BlockPos candidate : BlockPos.betweenClosed(
-            origin.offset(-radius, -radius, -radius),
-            origin.offset(radius, radius, radius)
-        )) {
-            double distance = candidate.distSqr(origin);
-            if (distance > radius * radius || distance >= nearestDistance || !level.hasChunkAt(candidate)) continue;
-            if (
-                level.getBlockEntity(candidate) instanceof JukeboxBlockEntity jukebox &&
-                jukebox.getSongPlayer().isPlaying()
-            ) {
-                nearestDistance = distance;
-                nearest = candidate.immutable();
+        for(int cx=(origin.getX()-radius)>>4;cx<=(origin.getX()+radius)>>4;cx++)
+            for(int cz=(origin.getZ()-radius)>>4;cz<=(origin.getZ()+radius)>>4;cz++) {
+                var chunk=level.getChunkSource().getChunk(cx,cz,net.minecraft.world.level.chunk.status.ChunkStatus.FULL,false);
+                if(chunk==null)continue;
+                for(BlockPos candidate:chunk.getBlockEntitiesPos()) {
+                    double distance=candidate.distSqr(origin);
+                    if(distance>radius*radius || distance>nearestDistance)continue;
+                    if(distance==nearestDistance && !before(candidate,nearest))continue;
+                    if(level.getBlockEntity(candidate) instanceof JukeboxBlockEntity jukebox
+                            &&jukebox.getSongPlayer().isPlaying()) {
+                        nearestDistance=distance;nearest=candidate.immutable();
+                    }
+                }
             }
-        }
         return nearest;
+    }
+
+    private static boolean before(BlockPos candidate,BlockPos other) {
+        if(other==null)return true;
+        if(candidate.getZ()!=other.getZ())return candidate.getZ()<other.getZ();
+        if(candidate.getY()!=other.getY())return candidate.getY()<other.getY();
+        return candidate.getX()<other.getX();
     }
 
     public static int frequency(long songTicks, double distance, int radius, int maxFrequency) {

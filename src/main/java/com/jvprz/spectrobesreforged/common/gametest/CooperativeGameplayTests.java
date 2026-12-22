@@ -143,7 +143,7 @@ public final class CooperativeGameplayTests {
         var pos = h.absolutePos(new BlockPos(2, 1, 3));
         a.moveTo(pos.getX(), pos.getY(), pos.getZ());
         b.moveTo(pos.getX(), pos.getY(), pos.getZ());
-        h.assertTrue(table.claim(a) && table.claim(b), "Both operators must open the same table");
+        h.assertTrue(table.claim(a) &&table.chooseAccess(a,true) && table.claim(b), "Both operators must open the same table");
         a.containerMenu = new ExcavationMenu(1, a.getInventory(), table, table.dataFor(a));
         b.containerMenu = new ExcavationMenu(2, b.getInventory(), table, table.dataFor(b));
         table.setItem(0, new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
@@ -309,9 +309,11 @@ public final class CooperativeGameplayTests {
         a.moveTo(pos.getX(), pos.getY(), pos.getZ() + 1);
         b.moveTo(pos.getX(), pos.getY(), pos.getZ() + 1);
         table.claim(a);
+        table.chooseAccess(a,true);
         table.claim(b);
         table.setItem(0, new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
         table.work(a, 15, 15, ExcavationPuzzle.TAP);
+        table.flush(); // Strokes no longer rewrite the item; persist explicitly before inspecting it.
         var saved = com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(table.getItem(0)).getCompound(
             "Excavation"
         );

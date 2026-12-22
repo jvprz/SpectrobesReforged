@@ -69,7 +69,7 @@ class PrizmodSnapshotTest {
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             buf.writeVarInt(4);
-            buf.writeVarInt(16385);
+            buf.writeVarInt(S2CPrizmodSnapshot.MAX_ENTRIES + 1);
             assertThrows(IllegalArgumentException.class, () -> S2CPrizmodSnapshot.STREAM_CODEC.decode(buf));
         } finally {
             buf.release();

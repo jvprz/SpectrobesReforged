@@ -1,6 +1,5 @@
 package com.jvprz.spectrobesreforged.client.model;
 
-import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -38,39 +37,18 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
 
     @Override
     public ResourceLocation getModelResource(SpectrobeEntity entity) {
-        String key = entity.getSpeciesKey();
-        return ResourceLocation.fromNamespaceAndPath(
-            SpectrobesReforged.MODID,
-            "geo/entity/spectrobe/" + key + ".geo.json"
-        );
+        return ModelResources.spectrobeModel(entity.getSpeciesKey());
     }
 
     @Override
     public ResourceLocation getTextureResource(SpectrobeEntity entity) {
-        String key = entity.getSpeciesKey();
-        int v = entity.getTextureVariant();
-
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(
-            SpectrobesReforged.MODID,
-            "textures/entity/spectrobe/" + key + "/" + key + "_color_" + v + ".png"
-        );
-        // Some bundled species only have their base color painted so far.
-        if (v > 0 && net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(texture).isEmpty()) {
-            return ResourceLocation.fromNamespaceAndPath(
-                SpectrobesReforged.MODID,
-                "textures/entity/spectrobe/" + key + "/" + key + "_color_0.png"
-            );
-        }
-        return texture;
+        // Some bundled species only have their base color painted so far; ModelResources falls back.
+        return ModelResources.spectrobeTexture(entity.getSpeciesKey(), entity.getTextureVariant());
     }
 
     @Override
     public ResourceLocation getAnimationResource(SpectrobeEntity entity) {
-        String key = entity.getSpeciesKey();
-        return ResourceLocation.fromNamespaceAndPath(
-            SpectrobesReforged.MODID,
-            "animations/entity/spectrobe/" + key + ".animation.json"
-        );
+        return ModelResources.spectrobeAnimation(entity.getSpeciesKey());
     }
 
     @Override
@@ -82,14 +60,15 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         super.setCustomAnimations(animatable, instanceId, animationState);
         if (animatable.isPrizmodPreview()) return;
 
-        // Hold half of Spiko's 22.5-degree cry opening while carrying a mineral.
+        // Species with companion.carry.mouth_angle hold their mouth open while carrying (Spiko: half its cry).
         // Apply after animation sampling, then restore after rendering to avoid pose accumulation.
-        if ("spiko".equals(animatable.getSpeciesKey()) && animatable.hasCarriedMineral()) {
+        Float carryMouthAngle = animatable.companionProfile().carryMouthAngle();
+        if (carryMouthAngle != null && animatable.hasCarriedMineral()) {
             GeoBone mouth = getAnimationProcessor().getBone("mouth");
             if (mouth != null) {
                 carryingMouth = mouth;
                 originalMouthRotation = mouth.getRotX();
-                mouth.setRotX(Math.min(originalMouthRotation, -11.25F * Mth.DEG_TO_RAD));
+                mouth.setRotX(Math.min(originalMouthRotation, carryMouthAngle * Mth.DEG_TO_RAD));
             }
         }
 
@@ -135,12 +114,10 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         );
         // Legacy rigs pivot at the origin rather than the neck. Compensate in model space,
         // without modifying the artist's geometry, pivots, keyframes or child bones.
-        org.joml.Vector3f anchor = switch (animatable.getSpeciesKey()) {
-            case "komainu" -> new org.joml.Vector3f(0, 10, -3);
-            case "spiko" -> new org.joml.Vector3f(0, 5, -4);
-            case "vilar" -> new org.joml.Vector3f(0, 15, -7);
-            default -> new org.joml.Vector3f(head.getPivotX(), head.getPivotY(), head.getPivotZ());
-        };
+        float[] headAnchor = animatable.companionProfile().headAnchor();
+        org.joml.Vector3f anchor = headAnchor == null
+            ? new org.joml.Vector3f(head.getPivotX(), head.getPivotY(), head.getPivotZ())
+            : new org.joml.Vector3f(headAnchor[0], headAnchor[1], headAnchor[2]);
         anchor.sub(head.getPivotX(), head.getPivotY(), head.getPivotZ());
         if (animatable.hasDetailedCompanionRig()) {
             correctedHead = head;

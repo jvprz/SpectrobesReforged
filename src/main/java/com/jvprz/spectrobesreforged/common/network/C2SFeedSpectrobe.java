@@ -31,6 +31,7 @@ public record C2SFeedSpectrobe(UUID spectrobe, int slot, int expectedItem) imple
     }
 
     public static void handle(C2SFeedSpectrobe message, ServerPlayer player) {
+        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
             !(player.containerMenu instanceof PrizmodMenu menu) ||
             !menu.stillValid(player) ||
@@ -43,10 +44,8 @@ public record C2SFeedSpectrobe(UUID spectrobe, int slot, int expectedItem) imple
             BuiltInRegistries.ITEM.getId(stack.getItem()) != message.expectedItem ||
             !(stack.getItem() instanceof MineralItem mineral)
         ) return;
-        long now = player.serverLevel().getGameTime();
-        var tag = player.getPersistentData();
-        if (tag.contains("PrizmodFeedTick") && now - tag.getLong("PrizmodFeedTick") < 2) return;
-        tag.putLong("PrizmodFeedTick", now);
+        player.getPersistentData().remove("PrizmodFeedTick");
+        if (!PlayerRequestLimits.allow(player, "prizmod_feed", 2)) return;
         mineral.feedTo(player, message.spectrobe, stack, null);
         player.getInventory().setChanged();
         player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, message.slot, stack.copy()));

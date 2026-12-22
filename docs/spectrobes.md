@@ -1,6 +1,6 @@
 # Spectrobe roster
 
-The **22 Child species corresponding to the existing fossils** are now included. The original six retain their own models; the other sixteen use the supplied temporary default model, animation and texture. Each species has separate files ready to replace with final art.
+The **22 Child species corresponding to the existing fossils** are included. **Fifteen species have their own designs**: Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, [Nagu](spectrobe-nagu.html), [Dongor](spectrobe-dongor.html), [Aoi](spectrobe-aoi.html), [Bartor](spectrobe-bartor.html), [Tenkro](spectrobe-tenkro.html), [Kubaku](spectrobe-kubaku.html), [Grilda](spectrobe-grilda.html) and [Masetto](spectrobe-masetto.html). The other seven use temporary artwork in separate files, ready to be replaced with their final designs.
 
 The following base stats, caps and increments follow the Spectrobes tables used by the existing data. Evolution mineral thresholds follow Beyond the Portals. Scan ranges follow the per-species reference; the existing six are unchanged. Quality and level growth remain the mod’s adaptations. The table shows base → cap before the integrity bonus.
 

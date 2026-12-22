@@ -10,6 +10,11 @@ public class PrizmodData {
     private final List<SpectrobeEntry> team = new ArrayList<>(Collections.nCopies(6, null));
     private SpectrobeEntry babySlot;
     private PrizmodLayout layout = new PrizmodLayout();
+    /**
+     * Species index: every species this player has owned, with a bit per color variant seen
+     * (bit 0 = color 0 …). It is a history, so trading a Spectrobe away keeps its entry.
+     */
+    private final Map<String, Integer> discovered = new TreeMap<>();
 
     public record TeamSlot(int slot, SpectrobeEntry entry) {
         public static final Codec<TeamSlot> CODEC = RecordCodecBuilder.create(inst ->
@@ -41,10 +46,14 @@ public class PrizmodData {
                     }),
 
                 SpectrobeEntry.CODEC.optionalFieldOf("babySlot").forGetter(d -> Optional.ofNullable(d.babySlot)),
-                PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout()))
+                PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout())),
+                Codec.unboundedMap(Codec.STRING, Codec.INT)
+                    .optionalFieldOf("discovered", Map.of())
+                    .forGetter(d -> d.discovered)
             )
-            .apply(inst, (boxList, teamSlots, babyOpt, savedLayout) -> {
+            .apply(inst, (boxList, teamSlots, babyOpt, savedLayout, savedIndex) -> {
                 PrizmodData d = new PrizmodData();
+                d.discovered.putAll(savedIndex);
                 d.box.addAll(boxList);
                 d.layout = savedLayout.orElseGet(PrizmodLayout::new);
                 d.layout.synchronize(d.box);
@@ -63,6 +72,34 @@ public class PrizmodData {
                 return d;
             })
     );
+
+    /** Species index: species key to a bit mask of the color variants seen. */
+    public Map<String, Integer> discovered() {
+        return Collections.unmodifiableMap(discovered);
+    }
+
+    /**
+     * Adds every species and color currently in the box, team and companion slot to the index.
+     * Older saves fill their index from what they own the first time this runs.
+     *
+     * @return whether anything new was recorded
+     */
+    public boolean recordDiscoveries() {
+        boolean changed = false;
+        var owned = new ArrayList<SpectrobeEntry>(box);
+        team.stream().filter(Objects::nonNull).forEach(owned::add);
+        if (babySlot != null) owned.add(babySlot);
+        for (var entry : owned) {
+            if (entry.species() == null || entry.species().isBlank()) continue;
+            int bit = 1 << Math.clamp(entry.color(), 0, 2);
+            int before = discovered.getOrDefault(entry.species(), 0);
+            if ((before & bit) == 0) {
+                discovered.put(entry.species(), before | bit);
+                changed = true;
+            }
+        }
+        return changed;
+    }
 
     public PrizmodLayout layout() {
         layout.synchronize(box);

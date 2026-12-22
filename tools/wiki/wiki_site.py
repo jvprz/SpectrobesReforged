@@ -22,7 +22,7 @@ NAV_LABELS = {
 'it': ['Per iniziare','Esplorazione','Collezione','Aiuto e impostazioni','Guide della wiki','Lingua ed edizione'],
 'pt-BR': ['Comece aqui','Exploração','Coleção','Ajuda e configurações','Guias da wiki','Idioma e edição']}
 NAV_SECTIONS = [
-['index','getting-started'],
+['index','upcoming','getting-started'],
 ['fossils','scanning','vortices','krawl'],
 ['awakening','prizmod','spectrobes','gallery','minerals','advancements'],
 ['settings','troubleshooting','commands','about']]

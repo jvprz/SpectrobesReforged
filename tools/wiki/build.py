@@ -74,12 +74,10 @@ def references(root, language="en"):
 
     java = (root / 'src/main/java/com/jvprz/spectrobesreforged/common/registry/ModItems.java').read_text(encoding='utf-8')
     mineral_rows = []
-    for match in re.finditer(r'ITEMS\.register\("([a-z_]+)",\s*\(\) -> new MineralItem\((.*?)"([^"\n]+)"\)\);', java, re.S):
-        identifier, params, _ = match.groups()
-        values = re.findall(r'(-?\d+|null),\s*(VAL|MAX)', params)
-        assert len(values) == 3, identifier
-        cells = ['MAX' if mode == 'MAX' else ('—' if value == 'null' else f'{int(value):+d}')
-                 for value, mode in values]
+    # Classic minerals are one MineralSpec row each: id, rarity, health, attack, defense.
+    for match in re.finditer(r'new MineralSpec\("([a-z_]+)",\s*Rarity\.\w+,\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)\)', java):
+        identifier, *values = match.groups()
+        cells = [f'{int(value):+d}' for value in values]
         mineral_rows.append([cards.icon('spectrobesreforged:'+identifier), '`' + identifier + '`', *cells])
     assert mineral_rows, 'No mineral registrations found'
 

@@ -27,6 +27,26 @@ public final class SpectrobeHudOverlay {
 
     private SpectrobeHudOverlay() {}
 
+    private static SpectrobeEntity cachedCompanion;
+    private static long cachedAt = Long.MIN_VALUE;
+    private static Object cachedLevel;
+
+    /** The player's companion within 32 blocks, searched at most once per game tick instead of every frame. */
+    private static SpectrobeEntity companion(Minecraft mc) {
+        long now = mc.level.getGameTime();
+        if (now != cachedAt || cachedLevel != mc.level || (cachedCompanion != null && cachedCompanion.isRemoved())) {
+            var carriers = mc.level.getEntitiesOfClass(
+                SpectrobeEntity.class,
+                mc.player.getBoundingBox().inflate(32),
+                companion -> companion.getOwner().orElse(null) == mc.player
+            );
+            cachedCompanion = carriers.isEmpty() ? null : carriers.getFirst();
+            cachedAt = now;
+            cachedLevel = mc.level;
+        }
+        return cachedCompanion;
+    }
+
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
@@ -97,23 +117,34 @@ public final class SpectrobeHudOverlay {
                 0xffffffff,
                 false
             );
-            var carriers = mc.level.getEntitiesOfClass(
-                SpectrobeEntity.class,
-                mc.player.getBoundingBox().inflate(32),
-                companion -> companion.hasCarriedMineral() && companion.getOwner().orElse(null) == mc.player
-            );
-            if (!carriers.isEmpty()) {
-                var mineral = carriers.getFirst().getMainHandItem();
+            var companion=companion(mc);
+            boolean carrying=companion!=null &&companion.hasCarriedMineral();
+            boolean scanning=companion!=null &&companion.isRangePaused();
+            boolean busy=companion==null ||companion.hasCarriedMineral() ||companion.getReaction()==2;
+            if (carrying) {
+                var mineral = companion.getMainHandItem();
                 g.renderItem(mineral, x + 49, y + 37);
                 g.drawString(
                     mc.font,
-                    mc.font.plainSubstrByWidth(mineral.getHoverName().getString(), 87),
+                    mc.font.plainSubstrByWidth(mineral.getHoverName().getString(), 66),
                     x + 69,
                     y + 41,
                     MUTED,
                     false
                 );
             }
+            else {
+                int remaining=com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining();
+                var label=scanning?Component.translatable("gui.spectrobesreforged.hud.scanning"):
+                        busy?Component.translatable("gui.spectrobesreforged.hud.scan_busy"):
+                        remaining>0?Component.translatable("gui.spectrobesreforged.hud.scan_recharge",(remaining+19)/20):
+                        Component.translatable("gui.spectrobesreforged.hud.scan_ready",ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
+                g.drawString(mc.font,mc.font.plainSubstrByWidth(label.getString(),87),x+49,y+41,
+                        scanning?0xffe7bd75:busy?MUTED:remaining>0?MUTED:0xff83d7d4,false);
+            }
+            float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
+            drawScanIcon(g,x+143,y+38,
+                    com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.ready(partial),scanning,busy);
         } else {
             g.drawString(mc.font, "—", x + 21, y + 34, MUTED, false);
             g.drawString(
@@ -167,6 +198,22 @@ public final class SpectrobeHudOverlay {
             }
         }
         g.pose().popPose();
+    }
+
+    private static final int[][] SCAN_PIXELS={{4,2},{5,2},{6,2},{7,2},{3,3},{8,3},{2,4},{9,4},
+            {2,5},{9,5},{2,6},{9,6},{2,7},{9,7},{3,8},{8,8},{4,9},{5,9},{6,9},{7,9}};
+    public static void drawScanIcon(GuiGraphics g,int x,int y,float ready,boolean scanning,boolean busy) {
+        int color=scanning?0xffe7bd75:busy?0xff687d8c:ready>=1?0xff83d7d4:0xff9bb7c9;
+        g.fill(x,y,x+14,y+16,0xff152732);
+        g.renderOutline(x,y,14,16,0xff405966);
+        for(var pixel:SCAN_PIXELS)g.fill(x+1+pixel[0],y+1+pixel[1],x+2+pixel[0],y+2+pixel[1],color);
+        g.fill(x+6,y+5,x+8,y+8,color);
+        if(!scanning &&!busy &&ready<1) {
+            int cover=(int)Math.ceil(12*(1-ready));
+            g.fill(x+1,y+1,x+13,y+1+cover,0xb00a1119);
+        }
+        g.fill(x+2,y+13,x+12,y+15,0xff0b1720);
+        if(!busy)g.fill(x+2,y+13,x+2+Math.round(10*ready),y+15,color);
     }
 
     public static boolean showsTeam() {

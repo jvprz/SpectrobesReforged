@@ -17,7 +17,7 @@ Uses local HTTP and headless Edge by default. Set `WIKI_BROWSER_CHANNEL` for ano
 
 Historical snapshots are immutable. Use `freeze_version.py` after committing a release; local development builds are not automatically archived as published releases.
 
-`design_gallery.py` generates static previews from the actual Child geometry, bone hierarchy and color textures. The six existing designs and sixteen temporary models are labeled separately; gallery previews do not imply that an unfinished design is final.
+`design_gallery.py` generates static previews from the actual Child geometry, bone hierarchy and color textures. The fourteen current designs (including Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku and Grilda) and eight temporary models are labeled separately; gallery previews do not imply that an unfinished design is final.
 
 Creature previews follow GeckoLib 4 cube/bone handedness and pivot order, floor box-UV dimensions and cull back-facing coplanar planes. Block rendering remains independent. Desktop navigation is permanently grouped into four sections; mobile uses a labeled native details menu with the current guide, and edition controls remain separate.
 

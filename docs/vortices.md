@@ -14,6 +14,17 @@ The position must be loaded, dry, open for three blocks above suitable natural g
 
 After a successful discovery, and again after finishing or cancelling your encounter while online, natural discovery pauses for **60 seconds** for that player. An active encounter also blocks their discovery checks. Nearby-vortex limits still apply to other players. Idle vortices expire after 20 minutes of loaded ticking.
 
+## Safe home and calmer days {#safe-home}
+
+> **Coming in the next update:** what follows has been built but is not in 0.7.0-beta on CurseForge yet. See all [upcoming features](upcoming.md).
+
+Until Spectrobes can fight, vortices keep away from where you live:
+
+- **Safe home:** no natural vortex appears within **48 blocks** of a player's respawn point (bed or respawn anchor), and a vortex stops chasing a player who is inside their own safe zone. It resumes if they come back out. Players without a respawn point have no safe zone.
+- **Calmer days:** during the day the discovery chance is **halved**. Nights and thunderstorms keep the full chance.
+
+Server owners can change both in the vortex settings: `safeRadius` (0 disables it) and `dayDiscoveryMultiplier` (1 restores the previous behavior).
+
 ## Krawl by biome {#krawl-by-biome}
 
 The **biome at the vortex’s origin** fixes its wave, including summoned vortices. Crossing a biome boundary later does not reroll the Krawl. The selected type is saved with the vortex.

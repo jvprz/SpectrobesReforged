@@ -21,6 +21,12 @@ repositories {
     mavenCentral()
     maven { url = "https://maven.theillusivec4.top/"; content { includeGroup "top.theillusivec4.curios" } }
     maven { url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" }
+    // Optional recipe viewer (JEI) and look-at tooltip (Jade) integrations.
+    maven { url = "https://maven.blamejared.com/"; content { includeGroup "mezz.jei"; includeGroup "net.mezzdev.config" } }
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 base {
@@ -122,6 +128,15 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
     implementation "software.bernie.geckolib:geckolib-neoforge-1.21.1:4.8.3"
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    // JEI and Jade are optional: the plugins are only loaded when those mods are installed.
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    // -PwithIntegrations=true adds both to the development runs (runClient) to try them in game.
+    if (providers.gradleProperty('withIntegrations').getOrElse('false').toBoolean()) {
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+        runtimeOnly "maven.modrinth:jade:${jade_version}"
+    }
     // Exercise both real runtime classpaths: -PwithCurios=false excludes Curios entirely.
     if (providers.gradleProperty('withCurios').getOrElse('true').toBoolean()) {
         runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}"

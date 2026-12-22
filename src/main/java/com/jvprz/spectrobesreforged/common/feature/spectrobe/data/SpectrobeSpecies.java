@@ -14,6 +14,7 @@ public final class SpectrobeSpecies {
     private final SpectrobeStats stats;
     private final EvolutionData evolution;
     private final List<String> textures;
+    private final CompanionProfile companion;
 
     public SpectrobeSpecies(
         int id,
@@ -25,6 +26,20 @@ public final class SpectrobeSpecies {
         EvolutionData evolution,
         List<String> textures
     ) {
+        this(id, key, type, initialStage, range, stats, evolution, textures, CompanionProfile.DEFAULT);
+    }
+
+    public SpectrobeSpecies(
+        int id,
+        String key,
+        SpectrobeType type,
+        SpectrobeStage initialStage,
+        int range,
+        SpectrobeStats stats,
+        EvolutionData evolution,
+        List<String> textures,
+        CompanionProfile companion
+    ) {
         this.id = id;
         this.key = normalizeKey(key);
         this.type = type;
@@ -33,6 +48,12 @@ public final class SpectrobeSpecies {
         this.stats = stats != null ? stats : SpectrobeStats.empty();
         this.evolution = evolution != null ? evolution : EvolutionData.none();
         this.textures = normalizeTextures(this.key, textures);
+        this.companion = companion != null ? companion : CompanionProfile.DEFAULT;
+    }
+
+    /** Companion behavior and rendering hints from the species JSON's {@code companion} block. */
+    public CompanionProfile companion() {
+        return companion;
     }
 
     public int id() {

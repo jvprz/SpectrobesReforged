@@ -28,137 +28,51 @@ public final class ModBlocks {
             )
         );
 
+    /** Fossil ore properties: deepslate variants are darker, harder and sound like deepslate. */
+    private static BlockBehaviour.Properties fossilOre(boolean deepslate) {
+        return BlockBehaviour.Properties.of()
+            .mapColor(deepslate ? MapColor.DEEPSLATE : MapColor.STONE)
+            .strength(deepslate ? 3.0f : 1.5f, 6.0f)
+            .sound(deepslate ? SoundType.DEEPSLATE : SoundType.STONE)
+            .requiresCorrectToolForDrops();
+    }
+
+    private static DeferredBlock<Block> fossilOre(String id, SpectrobeType type, boolean deepslate) {
+        return BLOCKS.register(id, () -> new FossilOreBlock(type, fossilOre(deepslate)));
+    }
+
+    /**
+     * Mineral ores break like the rock they are embedded in, exactly like fossil and elemental ores:
+     * stone 1.5, deepslate 3.0, both with blast resistance 6. Their sound and map color stay unchanged.
+     */
+    private static DeferredBlock<Block> mineralOre(String id, MineralTier tier, boolean deepslate) {
+        return BLOCKS.register(id, () -> new MineralOreBlock(
+            tier,
+            BlockBehaviour.Properties.of().strength(deepslate ? 3.0F : 1.5F, 6.0F).requiresCorrectToolForDrops()
+        ));
+    }
+
     // Fossil ores
-    public static final DeferredBlock<Block> CORONA_FOSSIL_ORE = BLOCKS.register("corona_fossil_ore", () ->
-        new FossilOreBlock(
-            SpectrobeType.CORONA,
-            BlockBehaviour.Properties.of()
-                .mapColor(MapColor.STONE)
-                .strength(1.5f, 6.0f)
-                .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops()
-        )
-    );
+    public static final DeferredBlock<Block> CORONA_FOSSIL_ORE = fossilOre("corona_fossil_ore", SpectrobeType.CORONA, false);
+    public static final DeferredBlock<Block> AURORA_FOSSIL_ORE = fossilOre("aurora_fossil_ore", SpectrobeType.AURORA, false);
+    public static final DeferredBlock<Block> FLASH_FOSSIL_ORE = fossilOre("flash_fossil_ore", SpectrobeType.FLASH, false);
+    public static final DeferredBlock<Block> DEEPSLATE_CORONA_FOSSIL_ORE =
+        fossilOre("deepslate_corona_fossil_ore", SpectrobeType.CORONA, true);
+    public static final DeferredBlock<Block> DEEPSLATE_AURORA_FOSSIL_ORE =
+        fossilOre("deepslate_aurora_fossil_ore", SpectrobeType.AURORA, true);
+    public static final DeferredBlock<Block> DEEPSLATE_FLASH_FOSSIL_ORE =
+        fossilOre("deepslate_flash_fossil_ore", SpectrobeType.FLASH, true);
 
-    public static final DeferredBlock<Block> AURORA_FOSSIL_ORE = BLOCKS.register("aurora_fossil_ore", () ->
-        new FossilOreBlock(
-            SpectrobeType.AURORA,
-            BlockBehaviour.Properties.of()
-                .mapColor(MapColor.STONE)
-                .strength(1.5f, 6.0f)
-                .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> FLASH_FOSSIL_ORE = BLOCKS.register("flash_fossil_ore", () ->
-        new FossilOreBlock(
-            SpectrobeType.FLASH,
-            BlockBehaviour.Properties.of()
-                .mapColor(MapColor.STONE)
-                .strength(1.5f, 6.0f)
-                .sound(SoundType.STONE)
-                .requiresCorrectToolForDrops()
-        )
-    );
-
-    // Deepslate fossil ores
-    public static final DeferredBlock<Block> DEEPSLATE_CORONA_FOSSIL_ORE = BLOCKS.register(
-        "deepslate_corona_fossil_ore",
-        () ->
-            new FossilOreBlock(
-                SpectrobeType.CORONA,
-                BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.DEEPSLATE)
-                    .strength(3.0f, 6.0f) // deepslate suele ser más duro
-                    .sound(SoundType.DEEPSLATE)
-                    .requiresCorrectToolForDrops()
-            )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_AURORA_FOSSIL_ORE = BLOCKS.register(
-        "deepslate_aurora_fossil_ore",
-        () ->
-            new FossilOreBlock(
-                SpectrobeType.AURORA,
-                BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.DEEPSLATE)
-                    .strength(3.0f, 6.0f)
-                    .sound(SoundType.DEEPSLATE)
-                    .requiresCorrectToolForDrops()
-            )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_FLASH_FOSSIL_ORE = BLOCKS.register(
-        "deepslate_flash_fossil_ore",
-        () ->
-            new FossilOreBlock(
-                SpectrobeType.FLASH,
-                BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.DEEPSLATE)
-                    .strength(3.0f, 6.0f)
-                    .sound(SoundType.DEEPSLATE)
-                    .requiresCorrectToolForDrops()
-            )
-    );
-
-    public static final DeferredBlock<Block> C_MINERAL_ORE = BLOCKS.register("c_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.C,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> B_MINERAL_ORE = BLOCKS.register("b_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.B,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> A_MINERAL_ORE = BLOCKS.register("a_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.A,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> A_PLUS_MINERAL_ORE = BLOCKS.register("a_plus_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.A_PLUS,
-            BlockBehaviour.Properties.of().strength(3.5F, 4.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_C_MINERAL_ORE = BLOCKS.register("deepslate_c_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.C,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_B_MINERAL_ORE = BLOCKS.register("deepslate_b_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.B,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_A_MINERAL_ORE = BLOCKS.register("deepslate_a_mineral_ore", () ->
-        new MineralOreBlock(
-            MineralTier.A,
-            BlockBehaviour.Properties.of().strength(3.0F, 3.0F).requiresCorrectToolForDrops()
-        )
-    );
-
-    public static final DeferredBlock<Block> DEEPSLATE_A_PLUS_MINERAL_ORE = BLOCKS.register(
-        "deepslate_a_plus_mineral_ore",
-        () ->
-            new MineralOreBlock(
-                MineralTier.A_PLUS,
-                BlockBehaviour.Properties.of().strength(3.5F, 4.0F).requiresCorrectToolForDrops()
-            )
-    );
+    // Mineral ores
+    public static final DeferredBlock<Block> C_MINERAL_ORE = mineralOre("c_mineral_ore", MineralTier.C, false);
+    public static final DeferredBlock<Block> B_MINERAL_ORE = mineralOre("b_mineral_ore", MineralTier.B, false);
+    public static final DeferredBlock<Block> A_MINERAL_ORE = mineralOre("a_mineral_ore", MineralTier.A, false);
+    public static final DeferredBlock<Block> A_PLUS_MINERAL_ORE = mineralOre("a_plus_mineral_ore", MineralTier.A_PLUS, false);
+    public static final DeferredBlock<Block> DEEPSLATE_C_MINERAL_ORE = mineralOre("deepslate_c_mineral_ore", MineralTier.C, true);
+    public static final DeferredBlock<Block> DEEPSLATE_B_MINERAL_ORE = mineralOre("deepslate_b_mineral_ore", MineralTier.B, true);
+    public static final DeferredBlock<Block> DEEPSLATE_A_MINERAL_ORE = mineralOre("deepslate_a_mineral_ore", MineralTier.A, true);
+    public static final DeferredBlock<Block> DEEPSLATE_A_PLUS_MINERAL_ORE =
+        mineralOre("deepslate_a_plus_mineral_ore", MineralTier.A_PLUS, true);
 
     public static final DeferredBlock<Block> INCUBATOR = BLOCKS.register("incubator", () ->
         new IncubatorBlock(

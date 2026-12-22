@@ -158,6 +158,9 @@ public final class HudLayoutScreen extends Screen {
             30
         );
         g.drawString(font, "Komainu", 49, 24, 0xffe6eff5, false);
+        g.drawString(font,Component.translatable("gui.spectrobesreforged.hud.scan_ready",
+                com.jvprz.spectrobesreforged.client.input.ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage()),49,41,0xff83d7d4,false);
+        SpectrobeHudOverlay.drawScanIcon(g,143,38,1,false,false);
         if (SpectrobeHudOverlay.showsTeam()) for (int i = 0; i < 6; i++) g.renderOutline(
             ClientConfig.hudVertical() ? 9 : 9 + i * 25,
             ClientConfig.hudVertical() ? 70 + i * 24 : 70,

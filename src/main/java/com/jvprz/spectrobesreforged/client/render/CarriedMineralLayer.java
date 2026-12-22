@@ -19,12 +19,19 @@ public final class CarriedMineralLayer extends GeoRenderLayer<SpectrobeEntity> {
         super(renderer);
     }
 
-    private static String boneFor(String species) {
-        return switch (species) {
-            case "komainu", "spiko" -> "item";
-            case "vilar", "zoza" -> "head";
-            default -> "body";
-        };
+    /** Carry bone and point come from the species JSON's {@code companion.carry} block. */
+    static String boneFor(SpectrobeEntity mob) {
+        return mob.companionProfile().carryBone();
+    }
+
+    static Vector3f mouthFor(SpectrobeEntity mob,GeoBone bone) {
+        var profile = mob.companionProfile();
+        float[] point = profile.carryPoint();
+        Vector3f mouth = point == null
+            ? new Vector3f(bone.getPivotX(), bone.getPivotY(), bone.getPivotZ())
+            : new Vector3f(point[0], point[1], point[2]);
+        mouth.y += profile.carryLift();
+        return mouth;
     }
 
     @Override
@@ -39,17 +46,8 @@ public final class CarriedMineralLayer extends GeoRenderLayer<SpectrobeEntity> {
         int light,
         int overlay
     ) {
-        if (!mob.hasCarriedMineral() || !bone.getName().equals(boneFor(mob.getSpeciesKey()))) return;
-        Vector3f mouth = switch (mob.getSpeciesKey()) {
-            case "komainu", "spiko" -> new Vector3f(bone.getPivotX(), bone.getPivotY(), bone.getPivotZ());
-            case "vilar" -> new Vector3f(0, 16, -10.2F);
-            case "zoza" -> new Vector3f(0, 4.5F, -7.6F);
-            case "segu" -> new Vector3f(0, 6, -5.4F);
-            case "inkana" -> new Vector3f(0, 15, -5.8F);
-            case "shakin" -> new Vector3f(6, 9.5F, -1.5F);
-            default -> new Vector3f(0, 6, -4);
-        };
-        if ("spiko".equals(mob.getSpeciesKey())) mouth.y += 1;
+        if (!mob.hasCarriedMineral() || !bone.getName().equals(boneFor(mob))) return;
+        Vector3f mouth=mouthFor(mob,bone);
         pose.pushPose();
         pose.translate(mouth.x / 16f, mouth.y / 16f, mouth.z / 16f);
         if (mob.hasDetailedCompanionRig()) {

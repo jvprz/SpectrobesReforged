@@ -1,0 +1,40 @@
+{
+  "parent": "spectrobesreforged:multiplayer",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.multiplayer_expedition.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.multiplayer_expedition.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "excavation": {
+      "trigger": "minecraft:impossible"
+    },
+    "trade": {
+      "trigger": "minecraft:impossible"
+    },
+    "vortex": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "excavation"
+    ],
+    [
+      "trade"
+    ],
+    [
+      "vortex"
+    ]
+  ]
+}

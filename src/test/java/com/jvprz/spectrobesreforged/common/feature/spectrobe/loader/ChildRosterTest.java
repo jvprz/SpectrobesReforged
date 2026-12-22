@@ -207,4 +207,97 @@ class ChildRosterTest {
                 );
             }
     }
+
+    @Test
+    void dongorCompanionHasAllAnimationsAndRigBones() throws Exception {
+        Path assets = resources.resolve("assets/spectrobesreforged");
+        var gson = software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter.GEO_GSON;
+        var geometry = json(assets.resolve("geo/entity/spectrobe/dongor.geo.json"));
+        var model = gson.fromJson(geometry, software.bernie.geckolib.loading.json.raw.Model.class);
+        Set<String> bones = new HashSet<>();
+        for (var bone : model.minecraftGeometry()[0].bones()) bones.add(bone.name());
+        assertTrue(bones.containsAll(Set.of("head", "eyes", "mouth", "item", "tail")));
+        var clips = json(assets.resolve("animations/entity/spectrobe/dongor.animation.json")).getAsJsonObject("animations");
+        var baked = gson.fromJson(clips, software.bernie.geckolib.loading.object.BakedAnimations.class);
+        assertTrue(baked.animations().keySet().containsAll(Set.of(
+            "idle", "walk", "run", "sniff", "curious", "interested", "happy", "eat", "blink", "cry", "jump"
+        )));
+        for (var clip : clips.entrySet())
+            assertTrue(bones.containsAll(clip.getValue().getAsJsonObject().getAsJsonObject("bones").keySet()), clip.getKey());
+    }
+
+    @Test
+    void shakinAndSeguMovementClipsMatchTheirRigs() throws Exception {
+        Path assets = resources.resolve("assets/spectrobesreforged");
+        var gson = software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter.GEO_GSON;
+        for (String key : Set.of("shakin", "segu")) {
+            var geometry = json(assets.resolve("geo/entity/spectrobe/" + key + ".geo.json"));
+            var model = gson.fromJson(geometry, software.bernie.geckolib.loading.json.raw.Model.class);
+            Set<String> bones = new HashSet<>();
+            for (var bone : model.minecraftGeometry()[0].bones()) bones.add(bone.name());
+            var clips = json(assets.resolve("animations/entity/spectrobe/" + key + ".animation.json"))
+                .getAsJsonObject("animations");
+            var baked = gson.fromJson(clips, software.bernie.geckolib.loading.object.BakedAnimations.class);
+            assertTrue(baked.animations().keySet().containsAll(Set.of(
+                "idle", "walk", "run", "sniff", "curious", "interested", "happy", "eat", "carry", "jump"
+            )), key);
+            for (var clip : clips.entrySet()) {
+                var tracks = clip.getValue().getAsJsonObject().getAsJsonObject("bones").keySet();
+                assertTrue(bones.containsAll(tracks), key + "/" + clip.getKey());
+                if (clip.getKey().equals("blink")) {
+                    assertEquals(Set.of("eyes"), tracks);
+                } else if (key.equals("shakin")) {
+                    assertEquals(Set.of("root", "body", "leg_l", "leg_r"), tracks);
+                }
+                else assertTrue(tracks.containsAll(Set.of("left_wheel", "right_wheel")));
+            }
+        }
+    }
+
+    @Test
+    void everyChildHasBlinkAndSpeciesSpecificEating() throws Exception {
+        Path assets = resources.resolve("assets/spectrobesreforged");
+        var gson = software.bernie.geckolib.loading.json.typeadapter.KeyFramesAdapter.GEO_GSON;
+        for (var definition : definitions()) {
+            String key = definition.get("key").getAsString();
+            var model = gson.fromJson(json(assets.resolve("geo/entity/spectrobe/" + key + ".geo.json")),
+                software.bernie.geckolib.loading.json.raw.Model.class);
+            var clips = json(assets.resolve("animations/entity/spectrobe/" + key + ".animation.json"))
+                .getAsJsonObject("animations");
+            var baked = gson.fromJson(clips, software.bernie.geckolib.loading.object.BakedAnimations.class);
+            for (String action : Set.of("blink", "eat")) {
+                boolean eating = action.equals("eat");
+                if (eating && Set.of("shakin", "segu", "kubaku", "masetto").contains(key)) {
+                    assertTrue(java.util.Arrays.stream(model.minecraftGeometry()[0].bones())
+                        .noneMatch(b -> "mouth".equals(b.name())), key);
+                    assertFalse(clips.getAsJsonObject(action).getAsJsonObject("bones").has("mouth"));
+                }
+                if (eating && key.equals("vilar")) {
+                    var jaw = clips.getAsJsonObject(action).getAsJsonObject("bones");
+                    var left = jaw.getAsJsonObject("l").getAsJsonObject("rotation");
+                    var right = jaw.getAsJsonObject("r").getAsJsonObject("rotation");
+                    assertEquals(left.keySet(), right.keySet());
+                    for (String time : left.keySet()) {
+                        assertEquals(-left.getAsJsonArray(time).get(1).getAsDouble(),
+                            right.getAsJsonArray(time).get(1).getAsDouble(), 0.0001);
+                    }
+                }
+                String target = !eating ? ("kubaku".equals(key) ? "tuft" : "eyes") : switch (key) {
+                    case "vilar" -> "r";
+                    case "shakin", "segu", "masetto" -> "body";
+                    case "kubaku" -> "disc";
+                    case "grilda" -> "jawC";
+                    default -> "mouth";
+                };
+                assertTrue(baked.animations().containsKey(action), key + "/" + action);
+                assertTrue(java.util.Arrays.stream(model.minecraftGeometry()[0].bones())
+                    .anyMatch(b -> target.equals(b.name()) && b.cubes() != null && b.cubes().length > 0), key + "/" + target);
+                var tracks = clips.getAsJsonObject(action).getAsJsonObject("bones").getAsJsonObject(target);
+                assertNotNull(tracks, key + "/" + action);
+                assertTrue(tracks.entrySet().stream().anyMatch(e -> e.getValue().isJsonObject()
+                    && e.getValue().getAsJsonObject().entrySet().stream().map(java.util.Map.Entry::getValue)
+                        .distinct().count() > 1), key + "/" + action);
+            }
+        }
+    }
 }

@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import java.util.*;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,13 +38,26 @@ public record S2CGameData(String json) implements CustomPacketPayload {
         }
     }
 
+    /** What the Prizmod species index needs to list a species before the player owns one. */
+    public record IndexEntry(int number, String element) {}
+
     public record Snapshot(
         Map<String, Integer> ranges,
         List<KrawlDefinition> krawl,
-        Map<String, EvolutionRequirements> evolution
+        Map<String, EvolutionRequirements> evolution,
+        Map<String, CompanionProfile> companions,
+        Map<String, IndexEntry> index
     ) {
         public Snapshot(Map<String, Integer> ranges, List<KrawlDefinition> krawl) {
-            this(ranges, krawl, Map.of());
+            this(ranges, krawl, Map.of(), Map.of(), Map.of());
+        }
+
+        public Snapshot(
+            Map<String, Integer> ranges,
+            List<KrawlDefinition> krawl,
+            Map<String, EvolutionRequirements> evolution
+        ) {
+            this(ranges, krawl, evolution, Map.of(), Map.of());
         }
 
         public Snapshot {
@@ -61,6 +75,12 @@ public record S2CGameData(String json) implements CustomPacketPayload {
             if (!ranges.keySet().containsAll(evolution.keySet())) throw new IllegalArgumentException(
                 "Unknown evolution species"
             );
+            companions = companions == null ? Map.of() : Map.copyOf(companions);
+            if (!ranges.keySet().containsAll(companions.keySet())) throw new IllegalArgumentException(
+                "Unknown companion species"
+            );
+            index = index == null ? Map.of() : Map.copyOf(index);
+            if (!ranges.keySet().containsAll(index.keySet())) throw new IllegalArgumentException("Unknown index species");
             var keys = new HashSet<String>();
             for (var def : krawl)
                 if (
@@ -88,14 +108,18 @@ public record S2CGameData(String json) implements CustomPacketPayload {
     public static S2CGameData capture() {
         Map<String, Integer> ranges = new TreeMap<>();
         Map<String, EvolutionRequirements> evolution = new TreeMap<>();
+        Map<String, CompanionProfile> companions = new TreeMap<>();
+        Map<String, IndexEntry> index = new TreeMap<>();
         SpectrobeSpeciesRegistry.all().forEach(species -> {
             ranges.put(species.key(), species.range());
+            companions.put(species.key(), species.companion());
+            index.put(species.key(), new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT)));
             var rules = species.evolution();
             if (rules.canEvolve()) evolution.put(
                 species.key(),
                 new EvolutionRequirements(rules.mineralsRequired(), rules.levelRequired(), rules.battlesRequired())
             );
         });
-        return new S2CGameData(GSON.toJson(new Snapshot(ranges, List.copyOf(KrawlRegistry.all()), evolution)));
+        return new S2CGameData(GSON.toJson(new Snapshot(ranges, List.copyOf(KrawlRegistry.all()), evolution, companions, index)));
     }
 }

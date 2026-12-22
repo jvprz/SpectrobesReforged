@@ -37,5 +37,26 @@
     "entity/spectrobe/komainu/komainu_color_0",
     "entity/spectrobe/komainu/komainu_color_1",
     "entity/spectrobe/komainu/komainu_color_2"
-  ]
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 1.08,
+      "curiosity_interval": 150,
+      "stroll_interval": 110
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "carry": {
+      "bone": "item",
+      "point": "pivot"
+    },
+    "head_anchor": [
+      0,
+      10,
+      -3
+    ]
+  }
 }

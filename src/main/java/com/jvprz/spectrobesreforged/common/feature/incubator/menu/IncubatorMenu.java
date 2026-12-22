@@ -70,12 +70,12 @@ public class IncubatorMenu extends AbstractContainerMenu {
             new Slot(incubatorContainer, 0, 100, 62) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return !isAwakening() && !isDelivering() && stack.getItem() instanceof FossilItem;
+                    return (incubator()==null ||incubator().canUse(inventory.player)) &&!isAwakening() && !isDelivering() && stack.getItem() instanceof FossilItem;
                 }
 
                 @Override
                 public boolean mayPickup(Player player) {
-                    return !isAwakening() && !isDelivering();
+                    return (incubator()==null ||incubator().canUse(player)) &&!isAwakening() && !isDelivering();
                 }
 
                 @Override
@@ -208,14 +208,24 @@ public class IncubatorMenu extends AbstractContainerMenu {
         }
     }
 
+    public IncubatorBlockEntity incubator() {
+        return incubatorContainer instanceof IncubatorBlockEntity block?block:null;
+    }
+    @Override public void removed(Player player) {
+        super.removed(player);
+        if(incubator()!=null)incubator().release(player);
+    }
+
     @Override
     public boolean stillValid(Player player) {
-        return this.incubatorContainer.stillValid(player);
+        return this.incubatorContainer.stillValid(player) &&(incubator()==null ||incubator().canUse(player));
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
+        if(index<0 ||index>=slots.size() ||!stillValid(player))return ItemStack.EMPTY;
         Slot sourceSlot = this.slots.get(index);
+        if(!sourceSlot.mayPickup(player))return ItemStack.EMPTY;
 
         if (
             index == 0 && this.incubatorContainer instanceof IncubatorBlockEntity incubator && incubator.isAwakening()
