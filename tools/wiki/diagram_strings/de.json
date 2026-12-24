@@ -1,0 +1,32 @@
+{
+  "loop": [
+    ["Erkunden", "Finde Fossilerze; dein Jungtier scannt nach ihnen.", "fossils"],
+    ["Ausgraben", "Lege den Rohfund am Tisch frei.", "excavation"],
+    ["Erwecken", "Der Inkubator erweckt das Fossil zum Leben.", "awakening"],
+    ["Großziehen", "Dein Begleiter lebt im Prizmod.", "prizmod"],
+    ["Trainieren", "Verfüttere Mineralien, um Level und Werte zu steigern.", "minerals"]
+  ],
+  "loop_label": "Der Spielkreislauf",
+  "path": ["Fossilerz", "Rohes Fossil", "Ausgrabungstisch", "Sauberes Fossil", "Inkubator", "Spectrobe"],
+  "depth_title": "Wie tief ein Fossil vergraben war, verändert, was es sein kann",
+  "depth_rows": [
+    ["Oberfläche", "Bis 12 Blöcke tief · flache Taschen"],
+    ["Mitte", "13–48 Blöcke tief"],
+    ["Tief", "Tiefer als 48 Blöcke oder unter Y 0"]
+  ],
+  "tiers": ["Häufig", "Ungewöhnlich", "Selten"],
+  "color_title": "Signal im letzten Tick → Farbe",
+  "color_ranges": ["0–5", "6–10", "11–16"],
+  "variant": "Variante",
+  "xp_title": "EP-Effizienz der Mineralien nach Level",
+  "xp_axis": ["Level", "Effizienz"],
+  "raid": [
+    ["Ein Wirbel erscheint", "32–48 Blöcke entfernt, im Freien"],
+    ["Er verfolgt dich", "5 Blöcke/s; sprinte, um zu entkommen"],
+    ["Kontakt", "Drei Krawl pro Spieler"],
+    ["Besiege jede Welle", "Dein Jungtier wartet sicher verstaut"],
+    ["Belohnungen", "Mineralien und EP für alle"]
+  ],
+  "index_cols": ["Jungtier", "Ausgewachsen", "Entwickelt"],
+  "index_notes": ["Deine Entdeckungen", "Demnächst in Kapitel 2", "Später"]
+}

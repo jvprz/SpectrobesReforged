@@ -33,10 +33,10 @@ displayName="${mod_name}" #mandatory
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
 
 # A URL for the "homepage" for this mod, displayed in the mod UI
-#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
+displayURL="https://jvprz.github.io/SpectrobesReforged/" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="examplemod.png" #optional
+logoFile="logo.png"
 
 # A text field displayed in the mod UI
 #credits="" #optional
@@ -46,8 +46,9 @@ displayName="${mod_name}" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Spectrobes Reforged is a complete reimagining of the original Spectrobes mod,
-bringing updated systems, improved visuals and expanded mechanics to Minecraft 1.21.1.
+Dig up fossils, clean them at the excavation table and awaken Spectrobes companions that follow you, scan for buried treasure and grow with minerals.
+
+Spectrobes Reforged is a free, unofficial fan project. The Spectrobes name and franchise belong to their respective owners, who are not affiliated with or endorse this mod. All models, textures and sounds are original.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

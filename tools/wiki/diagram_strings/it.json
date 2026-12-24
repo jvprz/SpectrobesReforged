@@ -1,0 +1,32 @@
+{
+  "loop": [
+    ["Esplora", "Trova minerali fossili; il tuo cucciolo li scansiona.", "fossils"],
+    ["Scava", "Scopri il reperto grezzo al tavolo.", "excavation"],
+    ["Risveglia", "L’incubatrice riporta in vita il fossile.", "awakening"],
+    ["Cresci", "Il tuo compagno vive nel Prizmod.", "prizmod"],
+    ["Allena", "Dagli minerali per aumentarne livello e statistiche.", "minerals"]
+  ],
+  "loop_label": "Il ciclo di gioco",
+  "path": ["Minerale fossile", "Fossile grezzo", "Tavolo di scavo", "Fossile pulito", "Incubatrice", "Spectrobe"],
+  "depth_title": "La profondità a cui era sepolto un fossile cambia ciò che può essere",
+  "depth_rows": [
+    ["Superficie", "Fino a 12 blocchi · sacche superficiali"],
+    ["Media", "Da 13 a 48 blocchi"],
+    ["Profonda", "Oltre 48 blocchi o sotto Y 0"]
+  ],
+  "tiers": ["Comune", "Non comune", "Rara"],
+  "color_title": "Segnale nell’ultimo tick → colore",
+  "color_ranges": ["0–5", "6–10", "11–16"],
+  "variant": "Variante",
+  "xp_title": "Efficienza XP dei minerali per livello",
+  "xp_axis": ["Livello", "Efficienza"],
+  "raid": [
+    ["Compare un vortice", "A 32–48 blocchi, all’aperto"],
+    ["Ti insegue", "5 blocchi/s; corri per fuggire"],
+    ["Contatto", "Tre Krawl per giocatore"],
+    ["Supera ogni ondata", "Il tuo cucciolo aspetta al sicuro nel deposito"],
+    ["Ricompense", "Minerali e XP per tutti"]
+  ],
+  "index_cols": ["Cucciolo", "Adulto", "Evoluto"],
+  "index_notes": ["Le tue scoperte", "Prossimamente nel capitolo 2", "Più avanti"]
+}

@@ -59,10 +59,14 @@ public final class CompanionBaseGoals {
     /** Follows beside the owner, with a loose, per-companion offset while living companions roam. */
     public static final class FollowOwnerSide extends Goal {
 
+        /** Teleport when farther than this (blocks), or when the path cannot reach an owner this much higher or lower. */
+        static final double TELEPORT_DISTANCE = 20, UNREACHABLE_HEIGHT = 3;
+        static final int UNREACHABLE_TICKS = 60, TELEPORT_COOLDOWN = 40, RETRY_TICKS = 20;
+
         private final SpectrobeEntity mob;
         private final double speed;
         private Player owner;
-        private int recalcTime, nextOffsetChange;
+        private int recalcTime, nextOffsetChange, teleportCooldown, stuckTicks;
         private double sideOffset = 1.5, forwardOffset;
 
         public FollowOwnerSide(SpectrobeEntity mob, double speed) {
@@ -95,6 +99,7 @@ public final class CompanionBaseGoals {
         @Override
         public void start() {
             recalcTime = 0;
+            stuckTicks = 0;
         }
 
         @Override
@@ -106,11 +111,28 @@ public final class CompanionBaseGoals {
         @Override
         public void tick() {
             if (owner == null || mob.isRangePaused()) return;
+            if (teleportCooldown > 0) teleportCooldown--;
 
-            if (mob.distanceTo(owner) > 20.0F) {
-                mob.teleportTo(owner.getX(), owner.getY(), owner.getZ());
-                return;
+            // Teleport only beside a grounded owner, onto a walkable spot: never into the air (an owner
+            // flying, gliding or pillaring up), and never every tick. While the owner is airborne the
+            // companion keeps following on the ground below and catches up once they land.
+            boolean far = mob.distanceToSqr(owner) > TELEPORT_DISTANCE * TELEPORT_DISTANCE;
+            boolean unreachable =
+                stuckTicks >= UNREACHABLE_TICKS && Math.abs(owner.getY() - mob.getY()) > UNREACHABLE_HEIGHT;
+            if ((far || unreachable) && teleportCooldown == 0) {
+                if (CompanionPlacement.teleportNear(mob, owner)) {
+                    stuckTicks = 0;
+                    recalcTime = 0;
+                    teleportCooldown = TELEPORT_COOLDOWN;
+                    return;
+                }
+                teleportCooldown = RETRY_TICKS;
             }
+
+            // Count time spent unable to reach the owner (blocked path, owner up a pillar or a cliff).
+            var current = mob.getNavigation().getPath();
+            boolean reaching = current != null && current.canReach() && !mob.getNavigation().isStuck();
+            stuckTicks = reaching ? 0 : stuckTicks + 1;
 
             if (--recalcTime <= 0) {
                 recalcTime = Config.livingCompanions() ? 8 : 10;

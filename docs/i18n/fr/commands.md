@@ -1,25 +1,38 @@
-# Commandes administrateur
+# Commandes
 
-Ces commandes nécessitent le **niveau de permission 2 et un joueur** : opérateur ou monde avec commandes autorisées, pas la console serveur directe.
+Deux commandes de test pour les opérateurs ou les mondes avec les commandes activées. Lancez-les en tant que joueur, pas depuis la console du serveur.
+
+## Donner un Spectrobe
 
 ```text
 /givespectrobe <species> [color]
+```
+
+Ajoute une entrée de niveau 1 avec les statistiques de base à votre **réserve**. La couleur est 0, 1 ou 2 (0 par défaut). Placez-la dans l’emplacement de compagnon du Prizmod pour l’utiliser.
+
+```text
 /givespectrobe komainu
 /givespectrobe segu 2
 ```
 
-Crée une entrée niveau 1, statistiques de base et PV complets dans le **stockage**. Couleur 0, 1 ou 2, par défaut 0. Équipez ensuite l’enfant.
+## Soigner les Spectrobes équipés
 
 ```text
 /spectrobehealth
 ```
 
-Restaure les PV sauvegardés des six emplacements d’équipe et de l’enfant, pas tout le stockage. Rangez puis rééquipez si nécessaire pour recréer l’entité.
+Rend tous leurs PV à l’emplacement de compagnon et aux six emplacements d’équipe. La réserve n’est pas concernée.
+
+## Commandes vanilla utiles
 
 ```text
-/give @s spectrobesreforged:incubator
 /give @s spectrobesreforged:white_prizmod
+/give @s spectrobesreforged:incubator
+/give @s spectrobesreforged:excavation_table
 /give @s spectrobesreforged:komainu_fossil
+/summon spectrobesreforged:krawl_vortex ~10 ~ ~
+/place feature spectrobesreforged:ancient_ruins
+/place feature spectrobesreforged:meteor_crater
 ```
 
-Ces derniers exemples sont des commandes Minecraft. Aucune commande d’évolution complète n’existe.
+`/place feature` construit le site là où vous vous trouvez : utilisez-la sur un terrain plat et sec, dans un biome à fossiles.

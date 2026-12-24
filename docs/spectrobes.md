@@ -1,29 +1,32 @@
-# Spectrobe roster
+# Spectrobes
 
-The **22 Child species corresponding to the existing fossils** are included. **Fifteen species have their own designs**: Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, [Nagu](spectrobe-nagu.html), [Dongor](spectrobe-dongor.html), [Aoi](spectrobe-aoi.html), [Bartor](spectrobe-bartor.html), [Tenkro](spectrobe-tenkro.html), [Kubaku](spectrobe-kubaku.html), [Grilda](spectrobe-grilda.html) and [Masetto](spectrobe-masetto.html). The other seven use temporary artwork in separate files, ready to be replaced with their final designs.
+All **22 Child species** can be found, awakened and raised. Click a name to open its profile with its model, colors and stats.
 
-The following base stats, caps and increments follow the Spectrobes tables used by the existing data. Evolution mineral thresholds follow Beyond the Portals. Scan ranges follow the per-species reference; the existing six are unchanged. Quality and level growth remain the mod’s adaptations. The table shows base → cap before the integrity bonus.
+!!! glance "At a glance"
+    - **Playable** 22 Child species
+    - **Own designs** 15 · **temporary models** 7
+    - **Properties** Corona, Aurora and Flash
+    - **Evolution** Adult and Evolved forms arrive in Chapter 2
+
+## Roster
+
+Stats show base → maximum before the quality bonus. The scan radius is how far your companion senses buried ores.
+
+{{SHOT_SPECIES}}
 
 {{SPECIES}}
 
-## Evolution data: not yet playable {#evolution-data-not-yet-playable}
+**Own designs:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda and Masetto. The other seven use a temporary model that will be replaced by its final design. See them all in the [design gallery](gallery.md).
 
-{{EVOLUTIONS}}
+## Evolution lines {#evolution-lines}
 
-These are preparatory requirements only. Adult/Evolved definitions and evolution are not enabled in this update. Color variants of a temporary model currently share the same texture, but their saved variant numbers remain distinct. The original six-species collection advancement is retained.
+Every Child is the first of three forms. The Adult and Evolved forms are already defined so the [species index](prizmod.md#species-index) can show each line, but they cannot be obtained yet.
 
+{{EVOLUTION_LINES}}
 
-## Individual temporary resources
+!!! note "Evolution is not playable yet"
+    Minerals fed, level and battles are already counted, and the Evolve minerals can complete those requirements, but no Spectrobe can evolve in this version.
 
-Each unfinished species now has its own copy of the latest placeholder geometry, animations and three textures. No generic default model/animation/texture is packaged. The artist’s source is archived outside the game under `art/templates/spectrobe-placeholder/`. Replace only the species files below; retain `idle`, `walk`, `sniff` animation names.
+## Rarity and habitats
 
-```text
-geo/entity/spectrobe/<key>.geo.json
-animations/entity/spectrobe/<key>.animation.json
-textures/entity/spectrobe/<key>/<key>_color_0.png
-textures/entity/spectrobe/<key>/<key>_color_1.png
-textures/entity/spectrobe/<key>/<key>_color_2.png
-```
-
-
-[Spectrobe design gallery](gallery.md)
+Where and how deep you dig changes which species a fossil turns out to be. See [depth and rarity](fossils.md#rarity) and [favorite biomes](fossils.md#favorite-biomes).

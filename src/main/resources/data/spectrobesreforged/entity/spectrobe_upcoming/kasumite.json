@@ -1,0 +1,40 @@
+{
+  "id": 44,
+  "key": "kasumite",
+  "type": "flash",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 85,
+      "max": 330,
+      "increment": 12
+    },
+    "attack": {
+      "base": 124,
+      "max": 314,
+      "increment": 9
+    },
+    "defense": {
+      "base": 89,
+      "max": 294,
+      "increment": 9
+    },
+    "move_speed": 4,
+    "charge_speed": 5,
+    "support": {
+      "attack": 0,
+      "defense": 0,
+      "speed": 1,
+      "charge": 1
+    }
+  },
+  "evolution": {
+    "to": "kasumire",
+    "minerals_required": 8
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Kasumite",
+    "evolution": "https://spectrobes.fandom.com/wiki/Kasumite",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

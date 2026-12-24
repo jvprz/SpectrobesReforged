@@ -185,7 +185,8 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
                 !busy(id) &&
                 menu.value(3) == 1 &&
                 (id != ExcavationPuzzle.RECOVERY || (menu.value(8) > 0 && menu.value(1) < 100)) &&
-                (id != ExcavationPuzzle.GIGA || menu.value(13) == 1);
+                (id != ExcavationPuzzle.GIGA || menu.value(13) == 1) &&
+                com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(minecraft.player, id);
         }
         boolean cursorEmpty = menu.getCarried().isEmpty();
         inventoryTab.active = cursorEmpty &&!menu.permissionPending();
@@ -650,6 +651,7 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
             var owner = menu.toolOwner(id);
             if (owner != null && busy(id)) lines.addAll(font.split(text("tool_busy", owner.name()), 220));
             if (id == ExcavationPuzzle.RECOVERY) lines.addAll(font.split(text("repairs", menu.value(8)), 220));
+            if (!com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(minecraft.player, id)) lines.addAll(font.split(text("tool_needs_item"), 220));
             g.renderTooltip(font, lines, mouseX, mouseY);
         }
         if (onBoard(mouseX, mouseY) && menu.value(4) > 0 && scanning) g.renderTooltip(

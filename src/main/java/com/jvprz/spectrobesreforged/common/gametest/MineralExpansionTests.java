@@ -193,7 +193,7 @@ public final class MineralExpansionTests {
         }
         var titanium = ModMineralLoot.MATERIALS.get("titanium").get();
         h.assertTrue(
-            titanium instanceof PreparedLootItem && !(titanium instanceof MineralItem),
+            titanium instanceof com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem && !(titanium instanceof MineralItem),
             "Titanium is material, not food"
         );
         h.assertFalse(

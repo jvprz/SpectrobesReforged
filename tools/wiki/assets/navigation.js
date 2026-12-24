@@ -36,6 +36,7 @@ editionSelects.forEach(select => {
     const option = select.selectedOptions[0];
     if (!option || !option.value) return;
     if (select.id === 'language') rememberLanguage(option.dataset.language);
+    if (select.id === 'language') { try { localStorage.setItem('spectrobes-language', option.dataset.language); } catch (_) { /* optional */ } }
     window.location.assign(option.value);
   });
 });

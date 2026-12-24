@@ -1,13 +1,8 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Guide de l’explorateur",
-    "label": "Accueil"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Nouveautés à venir",
-    "label": "Bientôt"
+    "label": "Vue d’ensemble"
   },
   {
     "slug": "getting-started",
@@ -15,54 +10,54 @@
     "label": "Premiers pas"
   },
   {
+    "slug": "upcoming",
+    "title": "Bientôt",
+    "label": "Bientôt"
+  },
+  {
     "slug": "fossils",
-    "title": "Fossiles et exploration",
-    "label": "Fossiles"
+    "title": "Explorer et scanner",
+    "label": "1 · Explorer et scanner"
+  },
+  {
+    "slug": "excavation",
+    "title": "Fouiller",
+    "label": "2 · Fouiller"
   },
   {
     "slug": "awakening",
-    "title": "Incubateur et éveil",
-    "label": "Éveil"
+    "title": "Éveiller",
+    "label": "3 · Éveiller"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod et compagnons",
-    "label": "Prizmod"
+    "title": "Élever votre compagnon",
+    "label": "4 · Élever"
   },
   {
-    "slug": "scanning",
-    "title": "Scanner du compagnon",
-    "label": "Scanner"
+    "slug": "minerals",
+    "title": "Entraîner",
+    "label": "5 · Entraîner"
   },
   {
     "slug": "spectrobes",
-    "title": "Espèces de Spectrobes",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
     "title": "Galerie des designs de Spectrobes",
-    "label": "Galerie"
-  },
-  {
-    "slug": "minerals",
-    "title": "Minéraux et recettes",
-    "label": "Minéraux"
+    "label": "Galerie des designs"
   },
   {
     "slug": "krawl",
-    "title": "Ennemis Krawl",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Petits vortex Krawl",
+    "title": "Vortex",
     "label": "Vortex"
-  },
-  {
-    "slug": "commands",
-    "title": "Commandes administrateur",
-    "label": "Commandes"
   },
   {
     "slug": "advancements",
@@ -75,13 +70,18 @@
     "label": "Réglages"
   },
   {
+    "slug": "commands",
+    "title": "Commandes",
+    "label": "Commandes"
+  },
+  {
     "slug": "troubleshooting",
-    "title": "Résolution des problèmes",
-    "label": "Aide"
+    "title": "Dépannage",
+    "label": "Dépannage"
   },
   {
     "slug": "about",
-    "title": "À propos du wiki",
+    "title": "À propos de ce wiki",
     "label": "À propos"
   }
 ]

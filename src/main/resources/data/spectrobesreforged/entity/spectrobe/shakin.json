@@ -30,15 +30,18 @@
     }
   },
   "evolution": {
-    "to": "shankor",
+    "to": "shakor",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:grove", "minecraft:snowy_slopes"] },
   "textures": [
     "entity/spectrobe/shakin/shakin_color_0",
     "entity/spectrobe/shakin/shakin_color_1",
     "entity/spectrobe/shakin/shakin_color_2"
   ],
   "companion": {
+    "cry": "shakin",
+    "hover": { "min": 1.0, "max": 2.2 },
     "rig": "extended",
     "temperament": {
       "pace": 1.04,

@@ -33,6 +33,7 @@
     "to": "senkro",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:sparse_jungle", "minecraft:jungle"] },
   "textures": [
     "entity/spectrobe/tenkro/tenkro_color_0",
     "entity/spectrobe/tenkro/tenkro_color_1",
@@ -45,6 +46,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "tenkro",
     "rig": "extended",
     "reaction_ticks": {
       "happy": 29,

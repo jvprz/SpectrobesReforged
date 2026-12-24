@@ -76,7 +76,7 @@ class KomainuIntegrationTest {
 
     @Test
     void cryIsMonoAndGaitsHaveHysteresis() throws Exception {
-        byte[] bytes = Files.readAllBytes(ROOT.resolve("sounds/entity/spectrobe/komainu/cry.ogg"));
+        byte[] bytes = Files.readAllBytes(ROOT.resolve("sounds/entity/spectrobe/komainu/cry_1.ogg"));
         int vorbis = -1;
         for (int i = 0; i < bytes.length - 16; i++) if (
             bytes[i] == 1 && bytes[i + 1] == 'v' && bytes[i + 2] == 'o' && bytes[i + 3] == 'r'

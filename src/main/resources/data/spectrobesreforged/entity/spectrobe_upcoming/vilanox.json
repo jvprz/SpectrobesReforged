@@ -1,0 +1,14 @@
+{
+  "id": 3,
+  "key": "vilanox",
+  "type": "corona",
+  "stage": "evolved",
+  "data_status": "pending: stats and evolution requirements still have to be filled in",
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "line": "https://spectrobes.fandom.com/wiki/List_of_Spectrobes_in_Spectrobes"
+  }
+}

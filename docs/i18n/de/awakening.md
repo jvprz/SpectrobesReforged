@@ -1,20 +1,57 @@
-# Inkubator und Erwecken
+# Erwecken
+
+Der Inkubator verwandelt ein sauberes Fossil in einen lebenden Spectrobe. Das Geräusch, das er ganz am Ende hört, entscheidet über die Farbe.
+
+!!! glance "Auf einen Blick"
+    - **Benötigt** Ein sauberes Fossil und ein Redstone-Signal
+    - **Dauer** 200 Ticks, etwa 10 Sekunden
+    - **Farbe** Bestimmt durch das Signal im letzten Tick
+    - **Ergebnis** Ein neuer Spectrobe in deinem Begleiterplatz oder Lager
 
 {{INCUBATOR_RECIPE}}
 
-**Experimentell in 0.6.2-beta.3:** Fossilerz gibt eine rohe Probe. Grabe sie am Tisch aus, bevor der identifizierte Fund in den Inkubator kommt. Alte saubere Fossilien bleiben nutzbar. Siehe [Ausgrabungstest](getting-started.md#excavation). Die Tabelle zeigt mögliche identifizierte Ergebnisse.
+{{SHOT_INCUBATOR}}
 
-[Baue einen Inkubator](getting-started.md#incubator), lasse zwei waagerechte Plätze frei und versorge eine Hälfte mit **Redstone**. Brennstoff und FE-Energie werden nicht verwendet.
+## Die Maschine aufbauen
 
-Lege ein unterstütztes Fossil ein und starte: **200 Ticks, etwa zehn Sekunden bei 20 TPS**. Ohne Strom pausiert der Vorgang. Der startende Spieler muss für die Übergabe online sein; andernfalls wartet sie. Das Fossil wird erst nach erfolgreicher Erstellung verbraucht. Ein freier Kind-Platz erhält den Eintrag, sonst das Lager.
+!!! steps ""
+    1. Stelle den Inkubator mit einem freien Platz **links** davon auf: Er belegt zwei Blöcke.
+    2. Versorge eine der beiden Hälften mit einem **Redstone-Signal**, zum Beispiel mit einem Hebel oder einer Redstone-Fackel.
+    3. Benutze ihn, um seinen Bildschirm zu öffnen.
 
-Die Frequenz im **letzten Tick** bestimmt die Farbvariante: **0–5 → 0**, **6–10 → 1**, **11–16 → 2**. Stille ist ausreichend. Kein echtes Mikrofon: Spielereignisse und spielende Plattenspieler in höchstens **16 Blöcken** wirken auf den Wert. [Chroma](minerals.md#chroma) kann die Farbe später ändern.
+Er braucht weder Brennstoff noch Energiekabel: „Kein Strom“ heißt nur, dass er kein Redstone-Signal erhält.
 
+## Ein Fossil erwecken
 
-## Signalanzeige und Erfassung
+!!! steps ""
+    1. Lege ein sauberes Fossil in den Slot und drücke **Starten**.
+    2. Halte ihn mit Strom versorgt, während sich die Leiste füllt. Ohne Strom pausiert der Vorgang.
+    3. Die letzten drei Sekunden werden 3–2–1 heruntergezählt.
+    4. Das Fossil wird verbraucht, und der Spectrobe kommt in deinen **Begleiterplatz**, wenn dieser leer ist, sonst ins **Lager**.
 
-Die Anzeige zeigt drei Farbbänder, Signal 0–16, erwartete Variante, Quelle (Ereignisse, Plattenspieler oder beide), Restsekunden und Pause ohne Redstone. Die letzten Sekunden zeigen 3–2–1 mit lokalen Tönen. Nur der startende Spieler kann vor Abschluss stoppen; das Fossil bleibt erhalten.
+Nur der Spieler, der gestartet hat, kann mit **Stoppen** abbrechen, und das Fossil geht nicht verloren. Wer den Inkubator öffnet, reserviert ihn: Solange er benutzt wird, kann niemand sonst ihn öffnen oder abbauen, selbst wenn du die Verbindung trennst.
 
-Neuere leisere Geräusche ersetzen alte Spitzen. Gleichzeitige Ereignisse verwenden unabhängig von der Reihenfolge den höchsten Wert. Ein kurzer Filter glättet Übergänge; das letzte erfasste Signal bestimmt weiter die Farbe. Ereignisse von Inkubatorblöcken werden ignoriert. Entfernung und Vorrang der stärksten Quelle bleiben erhalten. Gemessen wird Minecraft-Ereignisstärke, kein Mikrofon und keine echten Hertz.
+## Die Farbe wählen {#color}
 
-Die Darstellung orientiert sich an Anzeige und Countdown des BTP-Handbuchs. Zehn Sekunden Dauer und Erwecken in Stille bleiben erhalten; kein Farbband ist für Erfolg erforderlich.
+Der Inkubator lauscht auf Geräusche in der Nähe und wandelt sie in ein Signal von **0 bis 16** um. Nur der Wert im **letzten Tick** zählt.
+
+{{DIAGRAM_COLORS}}
+
+- **Stille** ergibt Variante 0, die Originalfarben. Für den Timer ist nie ein Geräusch nötig.
+- Spielgeräusche in der Nähe (Schritte, Türen, Notenblöcke …) erzeugen kurze Spitzen.
+- Ein **Plattenspieler**, der im Umkreis von 16 Blöcken spielt, liefert ein gleichmäßiges, wechselndes Signal, das vom Lied und von der Entfernung abhängt.
+- Die Anzeige zeigt das aktuelle Signal, die erwartete Variante und ihre Quelle. Behalte sie während des Countdowns im Blick.
+
+!!! tip "Nutze dein Mikrofon"
+    Standardmäßig stammt das Signal von Spielgeräuschen. Unter **Esc → Spectrobes → Erweckungseinstellungen** kannst du die Eingabe auf dein **Mikrofon** umstellen, das Gerät wählen, seine Empfindlichkeit anpassen und es testen: Sprich für jede Farbe leise, normal oder laut. Der Ton bleibt auf deinem Computer; nur der Signalpegel wird gesendet.
+
+Du kannst die Farbe eines Spectrobes später mit [Chroma](minerals.md#chroma) ändern.
+
+## Wenn es nicht funktioniert {#if-it-does-not-work}
+
+| Problem | Was du prüfen solltest |
+| --- | --- |
+| „Kein Strom“ | Ein Redstone-Signal muss eine der beiden Hälften erreichen. |
+| Starten ist ausgegraut | Lege ein Fossil ein; vielleicht läuft bereits eine andere Erweckung. |
+| Die Leiste ist voll, aber nichts kommt an | Der Spieler, der gestartet hat, muss online sein, und der Inkubator geladen und mit Strom versorgt. |
+| Der Spectrobe erscheint nicht | Öffne den [Prizmod](prizmod.md) und prüfe den Begleiterplatz. |

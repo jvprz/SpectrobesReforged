@@ -1,13 +1,8 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Handbuch für Entdecker",
-    "label": "Start"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Kommende Neuerungen",
-    "label": "Demnächst"
+    "label": "Überblick"
   },
   {
     "slug": "getting-started",
@@ -15,54 +10,54 @@
     "label": "Erste Schritte"
   },
   {
+    "slug": "upcoming",
+    "title": "Demnächst",
+    "label": "Demnächst"
+  },
+  {
     "slug": "fossils",
-    "title": "Fossilien und Erkundung",
-    "label": "Fossilien"
+    "title": "Erkunden und scannen",
+    "label": "1 · Erkunden und scannen"
+  },
+  {
+    "slug": "excavation",
+    "title": "Ausgraben",
+    "label": "2 · Ausgraben"
   },
   {
     "slug": "awakening",
-    "title": "Inkubator und Erwecken",
-    "label": "Erwecken"
+    "title": "Erwecken",
+    "label": "3 · Erwecken"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod und Begleiter",
-    "label": "Prizmod"
+    "title": "Deinen Begleiter großziehen",
+    "label": "4 · Großziehen"
   },
   {
-    "slug": "scanning",
-    "title": "Begleiterscanner",
-    "label": "Scanner"
+    "slug": "minerals",
+    "title": "Trainieren",
+    "label": "5 · Trainieren"
   },
   {
     "slug": "spectrobes",
-    "title": "Spectrobe-Arten",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
     "title": "Spectrobe-Designgalerie",
-    "label": "Galerie"
-  },
-  {
-    "slug": "minerals",
-    "title": "Mineralien und Rezepte",
-    "label": "Mineralien"
+    "label": "Designgalerie"
   },
   {
     "slug": "krawl",
-    "title": "Krawl-Gegner",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Kleine Krawl-Wirbel",
+    "title": "Wirbel",
     "label": "Wirbel"
-  },
-  {
-    "slug": "commands",
-    "title": "Administratorbefehle",
-    "label": "Befehle"
   },
   {
     "slug": "advancements",
@@ -75,9 +70,14 @@
     "label": "Einstellungen"
   },
   {
+    "slug": "commands",
+    "title": "Befehle",
+    "label": "Befehle"
+  },
+  {
     "slug": "troubleshooting",
     "title": "Problemlösung",
-    "label": "Hilfe"
+    "label": "Problemlösung"
   },
   {
     "slug": "about",

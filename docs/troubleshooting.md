@@ -1,57 +1,48 @@
 # Troubleshooting
 
+Quick answers to the most common problems. If yours is not here, [report it](#report-an-issue).
+
 ## The game will not start
 
-Check Minecraft 1.21.1, the NeoForge version, Java 21, and the **NeoForge 1.21.1 build of GeckoLib**. Remove duplicate mod versions. Reproduce in a clean test instance before attributing an issue to a mod interaction.
+Check Minecraft **1.21.1**, a recent **NeoForge**, **Java 21** and the **NeoForge 1.21.1** build of **GeckoLib**. Remove duplicate versions of the mod, and try a clean instance before blaming another mod.
 
-## I cannot craft the incubator or Prizmod
+## I cannot join a server
 
-The [equipment recipes](getting-started.md#craft-your-equipment) require 0.6.0-beta.1 or newer. If you still have 0.5.1-alpha, update the mod or use Creative/administrator access for that older build.
+The server and your game must use exactly the same version of Spectrobes Reforged.
 
 ## The incubator has no power
 
-It requires a redstone signal at either half, not an FE energy cable or fuel. Keep both halves intact and the area loaded.
+It needs a redstone signal on either half, not fuel or energy cables. Both halves must be intact and the area loaded. See [Awaken](awakening.md#if-it-does-not-work).
 
-## My fossil cannot awaken
+## My companion is missing
 
-Check that it belongs to [a supported species](spectrobes.md). The 22 Child species for the current fossils are bundled. Missing-species failures should leave the fossil unconsumed.
+!!! steps ""
+    1. Open the Prizmod and check that a Child is in the companion slot.
+    2. Wait a few seconds: a missing companion is brought back automatically.
+    3. Move it to storage and back to refresh it.
 
-## The companion is missing
-
-1. Open the Prizmod and check the child slot.
-2. Check that the entry is a Child.
-3. Wait briefly for recovery handling.
-4. If necessary, move it to storage and back to refresh it.
-5. Old injured Children recover when the Prizmod opens; you do not need a replacement entry.
-
-Do not use `/givespectrobe` as the first recovery step: it creates a new entry rather than recovering the existing one.
+Do not use `/givespectrobe` to recover it: that creates a new entry instead.
 
 ## The scanner does nothing
 
-Check the **Scan** binding under Spectrobes Reforged; its default is **R**. Resolve any key conflicts, equip a healthy child companion, and stand near it. See [scan limits](scanning.md#range-and-targets).
+Check that **R** is bound to **Scan** and not to another mod, that your companion is out, and that you are near it. It may also still be recharging: the HUD shows the seconds left. See [scanning](fossils.md#scanning).
 
 ## A mineral has no effect
 
-You must own the living target and it must be linked to a collection entry. Its stats may already be capped, or a negative effect may already be at the base-stat floor. Diamond and Evolve currently have no stat effect. Reopen the Prizmod to refresh its displayed data if needed.
+It must be used on your own companion. Its stats may already be at the species maximum, or the level already reached. Diamond has no effect yet.
 
-## Evolution says READY but nothing happens
+## "Ready to evolve" but nothing happens
 
-That indicator only compares minerals fed with a configured threshold. The transformation interaction and destination species are not implemented yet.
+Evolution is not playable yet. The progress shown only compares minerals, level and battles with the future requirements.
 
-## Krawl are not spawning naturally
+## Report an issue {#report-an-issue}
 
-Use the Creative spawn eggs for direct spawns. In 0.6.0-beta.1, [small vortex encounters](vortices.md) offer Survival discovery; contact with a pursuing vortex starts the encounter in non-Peaceful difficulty, without a held-item requirement. Spawn fields alone are not an ordinary natural-spawn system.
-
-## Report an issue
-
-Post in **#bug-reports** on [Discord](https://discord.gg/7QkScUWBe9) or open a [GitHub issue](https://github.com/jvprz/SpectrobesReforged/issues). Include:
+Post in **#bug-reports** on [Discord](https://discord.gg/zCSxWk4CtJ) or open a [GitHub issue](https://github.com/jvprz/SpectrobesReforged/issues) with:
 
 - Mod, Minecraft, NeoForge and GeckoLib versions.
-- Single-player or server; relevant other mods or datapacks.
-- Exact steps, expected result, and actual result.
-- Screenshots and relevant `latest.log` or crash-report excerpts.
+- Singleplayer or server, and any other mods or datapacks.
+- The exact steps, what you expected and what happened.
+- Screenshots and the relevant part of `latest.log` or the crash report.
 
-Review logs before sharing: remove personal information, server addresses, private tokens and webhook URLs. Always keep a world backup before testing updates.
-
-
-Child companions cannot take combat or environmental damage, including arrows, fire, lava, falls, suffocation and drowning. Their saved PS remain protected too. Opening the Prizmod restores injured or zero-HP Children from older saves without changing their stats, training or medals. Adult/Evolved combat forms retain their damage rules. Children still return to storage during raids.
+!!! warning "Before sharing a log"
+    Remove personal information, server addresses, tokens and webhook URLs.

@@ -8,13 +8,14 @@
   function apply(theme) {
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#050a16' : '#edf3fb';
+    if (meta) meta.content = theme === 'dark' ? '#060b1f' : '#f4f7fd';
     const button = document.querySelector('#theme-toggle');
     if (button) {
       button.hidden = false;
       const ui = window.WIKI_UI || {};
-      button.textContent = theme === 'dark' ? (ui.light || 'Light mode') : (ui.dark || 'Dark mode');
-      button.setAttribute('aria-label', button.textContent);
+      const label = theme === 'dark' ? (ui.light || 'Light mode') : (ui.dark || 'Dark mode');
+      if (!button.hasAttribute('data-icon')) button.textContent = label;
+      button.setAttribute('aria-label', label); button.title = label;
     }
   }
   apply(manual ? saved : (preference.matches ? 'dark' : 'light'));

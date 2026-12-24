@@ -1,0 +1,14 @@
+{
+  "id": 47,
+  "key": "samurite",
+  "type": "flash",
+  "stage": "adult",
+  "data_status": "pending: stats and evolution requirements still have to be filled in",
+  "evolution": {
+    "to": "samugeki",
+    "minerals_required": 0
+  },
+  "sources": {
+    "line": "https://spectrobes.fandom.com/wiki/List_of_Spectrobes_in_Spectrobes"
+  }
+}

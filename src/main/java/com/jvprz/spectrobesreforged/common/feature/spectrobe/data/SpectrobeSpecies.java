@@ -15,6 +15,7 @@ public final class SpectrobeSpecies {
     private final EvolutionData evolution;
     private final List<String> textures;
     private final CompanionProfile companion;
+    private final java.util.Set<String> favoriteBiomes;
 
     public SpectrobeSpecies(
         int id,
@@ -40,6 +41,21 @@ public final class SpectrobeSpecies {
         List<String> textures,
         CompanionProfile companion
     ) {
+        this(id, key, type, initialStage, range, stats, evolution, textures, companion, List.of());
+    }
+
+    public SpectrobeSpecies(
+        int id,
+        String key,
+        SpectrobeType type,
+        SpectrobeStage initialStage,
+        int range,
+        SpectrobeStats stats,
+        EvolutionData evolution,
+        List<String> textures,
+        CompanionProfile companion,
+        List<String> favoriteBiomes
+    ) {
         this.id = id;
         this.key = normalizeKey(key);
         this.type = type;
@@ -49,6 +65,12 @@ public final class SpectrobeSpecies {
         this.evolution = evolution != null ? evolution : EvolutionData.none();
         this.textures = normalizeTextures(this.key, textures);
         this.companion = companion != null ? companion : CompanionProfile.DEFAULT;
+        this.favoriteBiomes = favoriteBiomes == null ? java.util.Set.of() : java.util.Set.copyOf(favoriteBiomes);
+    }
+
+    /** Biome ids (for example {@code minecraft:desert}) where this species' fossils turn up more often. */
+    public java.util.Set<String> favoriteBiomes() {
+        return favoriteBiomes;
     }
 
     /** Companion behavior and rendering hints from the species JSON's {@code companion} block. */

@@ -1,75 +1,75 @@
-# Vórtices Krawl pequeños
+# Vórtices
 
-**{{VERSION}}**
+Por la superficie vagan vórtices Krawl negros y violetas. Si tocas uno empieza una incursión: derrota todas las oleadas para ganar minerales y XP.
 
-Estos son los valores predeterminados del servidor; consulta [ajustes](settings.md) para cambiarlos.
+!!! glance "De un vistazo"
+    - **Dónde** Al aire libre en el mundo normal, nunca cerca de tu cama
+    - **Persecución** Te detecta a 64 bloques y se mueve a 5 bloques/s
+    - **Incursión** Tres Krawl por jugador, hasta 16 jugadores
+    - **Recompensa** Minerales de estadísticas y XP para cada participante
 
-El vórtice negro y violeta detecta jugadores vivos no espectadores a **64 bloques** y avanza a **5 bloques por segundo** en terreno llano despejado. Caminar ya no basta para escapar; correr permite ganar distancia. Tocarlo inicia una incursión con **tres Krawl por participante**, lleves lo que lleves. Al comenzar la persecución aparece un aviso sobre la barra de acceso rápido con su elemento.
+{{DIAGRAM_RAID}}
 
-## Aparición natural {#discovery-in-survival}
+{{SHOT_VORTEX}}
 
-En el Overworld, los jugadores vivos fuera de Creativo y Espectador y con cielo abierto tienen una comprobación cada **20 segundos**, con **50 % de probabilidad de intentar** generar un vórtice. Cada intento prueba hasta **seis posiciones a 32–48 bloques**. No significa una aparición garantizada cada 20 segundos: el terreno, otros jugadores o los vórtices existentes pueden impedirla. Debe estar activado `doMobSpawning` y la dificultad debe ser Fácil, Normal o Difícil.
+## Cómo aparecen {#discovery-in-survival}
 
-El lugar debe estar cargado, seco, dentro del borde del mundo y con tres bloques de aire sobre suelo natural adecuado. Admite tierra, arena, piedra, grava, terracota, nieve, hielo, barro y arenisca mediante la etiqueta de bloques `vortex_ground`. Evita jugadores a menos de 24 bloques del lugar y vórtices a 96 bloques del jugador que lo descubre. No carga chunks a la fuerza. Un jugador bajo tierra no inicia apariciones.
+Mientras estás al aire libre, el juego comprueba cada **20 segundos**, con un **50 % de probabilidad**, si coloca un vórtice a **32–48 bloques** en terreno natural despejado. Una comprobación no garantiza un vórtice: el terreno, otros jugadores y los vórtices cercanos pueden impedirlo.
 
-Tras generar uno, y de nuevo tras terminar o cancelar tu encuentro mientras estás conectado, tienes una pausa de **60 segundos** antes de nuevas apariciones naturales para ti. Durante tu combate tampoco se hacen intentos. El límite de vórtices cercanos sigue aplicándose a otros jugadores. Los inactivos desaparecen tras 20 minutos de ticks cargados.
+- Hace falta dificultad Fácil, Normal o Difícil y `doMobSpawning` activado.
+- No aparecen si estás bajo tierra, en Creativo o como espectador.
+- Tras encontrar uno o terminar una incursión tienes **60 segundos de calma**.
+- Un vórtice sin usar desaparece a los 20 minutos.
 
-## Hogar seguro y días más tranquilos {#safe-home}
+## Hogar seguro y días tranquilos {#safe-home}
 
-> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
+Hasta que los Spectrobes puedan luchar, los vórtices se mantienen lejos de donde vives:
 
-Mientras los Spectrobes no puedan luchar, los vórtices se mantienen lejos de donde vives:
+- **Hogar seguro:** no aparece ningún vórtice a menos de **48 bloques** de tu punto de reaparición (cama o nexo de reaparición), y un vórtice que te persigue se rinde mientras estés dentro de esa zona.
+- **Días tranquilos:** de día los vórtices aparecen **la mitad** de veces. Las noches y las tormentas mantienen la probabilidad completa.
 
-- **Hogar seguro:** no aparece ningún vórtice natural a menos de **48 bloques** del punto de reaparición de un jugador (cama o ancla de reaparición), y un vórtice deja de perseguir a quien esté dentro de su propia zona segura. Vuelve a hacerlo si sale. Quien no tiene punto de reaparición no tiene zona segura.
-- **Días más tranquilos:** de día la probabilidad de aparición se **reduce a la mitad**. De noche y con tormenta se mantiene completa.
+## Krawl según el bioma {#krawl-by-biome}
 
-Quien administre el servidor puede cambiar ambas cosas en los ajustes de vórtices: `safeRadius` (0 lo desactiva) y `dayDiscoveryMultiplier` (1 recupera el comportamiento anterior).
+El bioma donde aparece un vórtice decide qué Krawl lleva, en todas sus oleadas.
 
-## Krawl por bioma {#krawl-by-biome}
-
-El **bioma de origen del vórtice** fija su oleada, también al invocarlo con comandos. Llevarlo después a otro bioma no cambia los Krawl. El tipo elegido se conserva al guardar.
-
-| Clima | Enemigos | Ejemplos |
+| Clima | Krawl | Ejemplos |
 | --- | --- | --- |
-| Cálido | Blovant · Corona | Desierto, sabana, badlands y junglas etiquetadas |
-| Templado | Viblova · Aurora verde | Llanuras, bosques; pantanos y manglares sin etiqueta usan temperatura |
-| Frío | Blova · Flash azul | Biomas nevados, picos helados y taiga etiquetada |
+| Cálido | Blovant · Corona | Desierto, sabana, badlands, junglas |
+| Templado | Viblova · Aurora | Llanuras, bosques, pantanos |
+| Frío | Blova · Flash | Biomas nevados, taigas, picos helados |
 
-Las etiquetas existentes tienen prioridad sobre la temperatura base. Si un datapack las solapa, el orden es **hot → temperate → cold**. Sin etiqueta coincidente: **temperatura ≥ 1,0 → Corona; < 0,2 → Flash; el resto → Aurora**. También cubre biomas de otros mods. Se usa la temperatura base del bioma, no el clima del momento, la hora ni el cálculo de nieve por altura. Estas son las listas explícitas; la regla de temperatura cubre además los biomas que no aparecen:
+Los biomas que no están en las listas de biomas con fósiles usan su temperatura: **1,0 o más → Corona**, **menos de 0,2 → Flash** y si no, Aurora. Esto incluye biomas de otros mods.
 
 {{BIOMES}}
 
-## Persecución y terreno
+## La persecución
 
-Detecta a 64 bloques y mantiene el objetivo hasta **80 bloques** si no hay otro más cercano dentro del radio de detección. Se mueve 0,25 bloques por tick, aproximadamente 5 bloques por segundo a 20 TPS. Puede superar escalones de un bloque, losas y escaleras, y seguir sobre grava. Muros altos, agua, pasos estrechos y precipicios aún pueden bloquearlo. Si aparece en el aire baja al suelo. El lag reduce la velocidad real; `randomTickSpeed` no adelanta las apariciones.
+Un vórtice te sigue a unos **5 bloques por segundo**: andando no escapas, esprintando sí. Sube escalones de un bloque, losas y escaleras, pero los muros altos, el agua y los acantilados pueden pararlo. Te sigue hasta **80 bloques** si no hay nadie más cerca. Las flechas rebotan en un vórtice inactivo.
 
-## Incursiones cooperativas {#encounter-rules}
+## Incursiones {#encounter-rules}
 
-Una barra al estilo vanilla muestra los Krawl restantes y el número de participantes. Los jugadores vivos de Supervivencia/Aventura se incorporan a **32 bloques**: aparecen **tres Krawl por jugador**, hasta **16 jugadores / 48 enemigos**. Cada UUID se registra una sola vez, incluso al salir, regresar o recargar. Nadie puede estar en dos incursiones activas. Si no hay tres posiciones seguras, la incorporación espera. Todas las oleadas mantienen el tipo del bioma de origen. Los compañeros se ocultan para todos los participantes.
+Al tocar un vórtice empieza una incursión con una barra que muestra los Krawl que quedan.
 
-Morir en solitario cancela inmediatamente el encuentro y elimina los enemigos sin botín. En multijugador continúa mientras sobreviva un aliado. Volver vivo permite reincorporarse, conservando la penalización por muerte. Si todos los participantes registrados están caídos a la vez, se pierde el encuentro. También se cancela en Pacífico, tras diez minutos cargados o tras veinte segundos cargados sin ningún participante vivo a 32 bloques.
+- Todo jugador vivo a menos de **32 bloques** se une y añade **tres Krawl**, hasta 16 jugadores y 48 Krawl.
+- Derrota **todos los Krawl de todas las oleadas** para ganar. Los Krawl no sueltan nada por sí solos; las recompensas se reparten al final.
+- Si estás solo y mueres, la incursión acaba sin recompensas. En grupo sigue mientras quede alguien vivo, pero tu penalización por morir se mantiene.
+- Tu cría espera guardada y a salvo durante la incursión y vuelve al terminar.
 
-Hay que derrotar a **todos los enemigos de todas las incorporaciones**. El premio es personal y se entrega una sola vez al terminar; los Krawl de incursión no dan botín ni XP individuales. Quienes estén muertos o desconectados reciben el premio pendiente al volver vivos y conectados. Alejarse no crea premios adicionales; los participantes registrados conservan su parte si el grupo vence.
-
-| Jugadores registrados | Minerales C por persona | Minerales B por persona | XP por persona |
+| Jugadores | Minerales C cada uno | Minerales B cada uno | XP cada uno |
 | --- | --- | --- | --- |
 | 1 | 2 | 0 | 15 |
 | 2 | 3 | 0 | 20 |
 | 3 | 3 | 1 | 25 |
 | 4–16 | 3 | 1 | 30 |
 
-Los minerales aleatorios son de poder, defensa o salud. Morir elimina los B y resta un C por muerte hasta dos (mínimo uno). La XP se divide entre muertes + 1, redondeando hacia abajo a múltiplos de cinco, mínimo cinco. La penalización se limita a tres muertes. El entrenamiento de Adult/Evolved elegibles da 60 XP sin morir y 60 / (muertes + 1) en caso contrario, mínimo diez. Si no cabe el botín se deja reservado para su destinatario. No se rompen bloques; se combate con armas de Minecraft. La evolución Child sigue sin estar disponible.
+Los minerales son Power, Defense o Health al azar. Cada muerte te quita los minerales B, un mineral C (siempre te queda al menos uno) y divide tu XP. Una incursión sin muertes puede dar además comida A o A+, una semilla (10 %) o un Evolve M (1 %). Los jugadores desconectados al final reciben su recompensa la próxima vez que entren.
 
 ## Prueba rápida {#quick-test}
+
+En terreno abierto y con dificultad Fácil, Normal o Difícil, ejecuta esto y cambia a Supervivencia:
 
 ```text
 /summon spectrobesreforged:krawl_vortex ~10 ~ ~
 ```
 
-Busca una superficie abierta en Fácil, Normal o Difícil, invoca el vórtice con el comando y cambia a Supervivencia. Prueba caminar frente a correr, un escalón, grava, límites de bioma, guardar/cargar y derrotar los tres Krawl. Las apariciones naturales funcionan en chunks existentes; no necesitas regenerar el mundo.
-
-
-El vórtice en persecución o en espera hace rebotar las flechas con el sonido y la respuesta de un escudo vanilla, incluidas las de Perforación. Dispararle no lo destruye ni inicia una incursión. Una vez comienza el encuentro, el controlador invisible deja de interceptar proyectiles.
-
-
-Power/Defense/Health se consiguen al completar vórtices, no en excavaciones nuevas. Se mantienen las cantidades C/B y las penalizaciones por muerte. Sin morir puede añadirse un A/A+: con n participantes (1–16), la probabilidad de A+ es (5+n)/1000 y la de A es (30+3n)/1000. Probabilidades independientes sin morir: 10% de una semilla aleatoria y 1% de Evolve M. Solo se entregan al completar el encuentro, sin repetir la tirada al salir o entrar.
+Los dueños de servidores pueden cambiar la aparición, la velocidad, el radio seguro y la frecuencia diurna en los [ajustes del servidor](settings.md#server-settings).

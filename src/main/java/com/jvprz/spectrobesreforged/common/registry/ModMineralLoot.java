@@ -92,7 +92,7 @@ public final class ModMineralLoot {
                 )
             );
         for (String id : List.of("metalium", "titanium", "marble"))
-            MATERIALS.put(id, items.register(id, () -> new PreparedLootItem()));
+            MATERIALS.put(id, items.register(id, TradeMaterialItem::new));
         for (String cube : CUBES)
             LOOT.put(
                 "cube_" + cube,

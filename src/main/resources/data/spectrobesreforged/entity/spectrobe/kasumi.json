@@ -33,6 +33,7 @@
     "to": "kasumite",
     "minerals_required": 3
   },
+  "habitat": { "favorite_biomes": ["minecraft:snowy_plains"] },
   "textures": [
     "entity/spectrobe/kasumi/kasumi_color_0",
     "entity/spectrobe/kasumi/kasumi_color_1",
@@ -43,5 +44,8 @@
     "stats": "User supplied Spectrobes Wiki table, 2026-10-28; https://spectrobes.fandom.com/wiki/Kasumi",
     "evolution": "https://spectrobes.fandom.com/wiki/Evolution",
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
+  },
+  "companion": {
+    "cry": "kasumi"
   }
 }

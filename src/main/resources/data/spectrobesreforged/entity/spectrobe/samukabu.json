@@ -33,6 +33,7 @@
     "to": "samurite",
     "minerals_required": 5
   },
+  "habitat": { "favorite_biomes": ["minecraft:jagged_peaks", "minecraft:windswept_gravelly_hills"] },
   "textures": [
     "entity/spectrobe/samukabu/samukabu_color_0",
     "entity/spectrobe/samukabu/samukabu_color_1",
@@ -43,5 +44,8 @@
     "stats": "https://spectrobes.fandom.com/wiki/Samukabu",
     "evolution": "https://spectrobes.fandom.com/wiki/Samukabu",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "cry": "samukabu"
   }
 }

@@ -30,8 +30,12 @@ class WikiEditionsTest(unittest.TestCase):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             expected=17+sum(len(list((ROOT/'src/main/resources/data/spectrobesreforged/entity'/family).glob('*.json'))) for family in ['spectrobe','krawl'])
-            self.assertEqual(expected,len(list(folder.glob('*.html'))),language)
-            index=(folder/'index.html').read_text(encoding='utf-8')
+            self.assertEqual(expected+1,len(list(folder.glob('*.html'))),language)
+            landing=(folder/'index.html').read_text(encoding='utf-8')
+            self.assertIn(f'<html lang="{language}">',landing)
+            self.assertIn('class="hero"',landing)
+            self.assertIn('href="guide.html"',landing)
+            index=(folder/'guide.html').read_text(encoding='utf-8')
             self.assertIn(f'<html lang="{language}">',index)
             self.assertIn(UI[language]['news'],index)
             self.assertIn(UI[language]['search'],index)
@@ -45,8 +49,8 @@ class WikiEditionsTest(unittest.TestCase):
 
     def test_styles_and_scripts_are_fingerprinted_from_their_contents(self):
         import hashlib
-        html=(self.output/'index.html').read_text(encoding='utf-8')
-        for filename in ['wiki.css','theme.js','search.js','navigation.js']:
+        html=(self.output/'guide.html').read_text(encoding='utf-8')
+        for filename in ['wiki.css','theme.js','search.js','navigation.js','gallery.js']:
             source=ROOT/'tools/wiki/assets'/filename
             digest=hashlib.sha256(source.read_bytes()).hexdigest()[:12]
             asset=f'{source.stem}.{digest}{source.suffix}'
@@ -55,6 +59,14 @@ class WikiEditionsTest(unittest.TestCase):
         self.assertIn('class="home-intro"',html)
         self.assertEqual(1,html.count('<h1 '))
         self.assertLess(html.index('class="home-intro"'),html.index('class="release-spotlight"'))
+
+    def test_gallery_draws_blueprint_sheets_for_every_species(self):
+        html=(self.output/'gallery.html').read_text(encoding='utf-8')
+        species=len(list((ROOT/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')))
+        import re
+        self.assertEqual(species,len(re.findall(r'class="bp-card( bp-temporary)?"',html)))
+        self.assertIn('data-bp-viewer',html)
+        self.assertTrue((self.output/'assets/concept/komainu/lines.png').is_file())
 
     def test_archives_retain_their_original_content_and_provenance(self):
         for file in (ROOT/'docs/versions').glob('*.json'):

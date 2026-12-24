@@ -1,20 +1,57 @@
-# Incubateur et éveil
+# Éveiller
+
+L’incubateur transforme un fossile propre en Spectrobe vivant. Le son qu’il entend tout à la fin décide de la couleur.
+
+!!! glance "En bref"
+    - **Il faut** Un fossile propre et un signal de redstone
+    - **Durée** 200 ticks, environ 10 secondes
+    - **Couleur** Fixée par le signal au dernier tick
+    - **Résultat** Un nouveau Spectrobe dans votre emplacement de compagnon ou votre réserve
 
 {{INCUBATOR_RECIPE}}
 
-**Expérimental en 0.6.2-beta.3 :** le minerai donne un fossile brut à fouiller sur une table avant l’incubateur. Les anciens fossiles identifiés fonctionnent encore. Voir [l’essai de fouille](getting-started.md#excavation). Le tableau indique les résultats identifiés possibles.
+{{SHOT_INCUBATOR}}
 
-[Fabriquez l’incubateur](getting-started.md#incubator), libérez deux cases horizontales et alimentez l’une des moitiés par **redstone**. Il n’utilise ni carburant ni énergie FE.
+## Installer la machine
 
-Insérez un fossile compatible et démarrez : **200 ticks, environ 10 secondes à 20 TPS**. Une coupure suspend la progression. Le joueur à l’origine du processus doit être connecté pour recevoir l’entrée ; sinon, la livraison attend. Le fossile n’est consommé qu’après création réussie. Un emplacement enfant vide reçoit l’entrée ; sinon, elle va au stockage.
+!!! steps ""
+    1. Posez l’incubateur avec un espace libre à sa **gauche** : il occupe deux blocs.
+    2. Donnez à l’une ou l’autre moitié un **signal de redstone**, par exemple un levier ou une torche de redstone.
+    3. Utilisez-le pour ouvrir son écran.
 
-La fréquence du **dernier tick** fixe la variante : **0–5 → 0**, **6–10 → 1**, **11–16 → 2**. Le silence permet l’éveil. Aucun microphone réel n’est utilisé : seuls les événements du jeu et les juke-box en lecture à **16 blocs** maximum influencent le résultat. [Chroma](minerals.md#chroma) change ensuite la couleur.
+Il n’a besoin ni de combustible ni de câbles d’énergie : « Non alimenté » signifie simplement qu’il ne reçoit pas de redstone.
 
+## Éveiller un fossile
 
-## Interface et capture du signal
+!!! steps ""
+    1. Placez un fossile propre dans l’emplacement et appuyez sur **Démarrer**.
+    2. Maintenez l’alimentation pendant que la barre se remplit. Une coupure met l’éveil en pause.
+    3. Les trois dernières secondes font l’objet d’un compte à rebours 3–2–1.
+    4. Le fossile est consommé et le Spectrobe va dans votre **emplacement de compagnon** s’il est vide, sinon dans la **réserve**.
 
-Le compteur affiche trois bandes de couleur, le signal 0–16, la variante prévue, la source (événements, jukebox ou les deux), les secondes restantes et la pause sans redstone. Les trois dernières secondes affichent 3–2–1 avec des sons locaux. Seul le joueur ayant démarré peut arrêter avant la fin, sans consommer le fossile.
+Seul le joueur qui a lancé l’éveil peut l’annuler avec **Arrêter**, et le fossile n’est pas perdu. Ouvrir l’incubateur le réserve : personne d’autre ne peut l’ouvrir ou le casser tant qu’il est utilisé, même si vous vous déconnectez.
 
-Les sons plus faibles récents remplacent les anciens pics. Les événements simultanés utilisent la valeur la plus forte, indépendamment de leur ordre. Un filtre bref adoucit les transitions ; le signal capturé final détermine toujours la couleur. Les événements des blocs incubateurs sont ignorés. La distance du jukebox et la priorité à la source la plus forte sont conservées. Il s’agit de force d’événements Minecraft, pas de microphone ni de Hertz.
+## Choisir la couleur {#color}
 
-Présentation inspirée du compteur et du compte à rebours du manuel BTP. La durée reste dix secondes et le silence permet toujours l’éveil ; aucune bande n’est nécessaire pour réussir.
+L’incubateur écoute les sons proches et les convertit en un signal de **0 à 16**. Seule la valeur au **dernier tick** compte.
+
+{{DIAGRAM_COLORS}}
+
+- Le **silence** donne la variante 0, les couleurs d’origine. Le son n’est jamais nécessaire pour le minuteur.
+- Les sons du jeu à proximité (pas, portes, blocs musicaux…) donnent de brefs pics.
+- Un **jukebox** qui joue à moins de 16 blocs donne un signal continu et changeant, qui dépend du morceau et de la distance.
+- L’indicateur affiche le signal actuel, la variante prévue et sa source. Surveillez-le pendant le compte à rebours.
+
+!!! tip "Utiliser votre microphone"
+    Par défaut, le signal vient des sons du jeu. Dans **Échap → Spectrobes → Réglages de l’éveil**, vous pouvez passer l’entrée sur votre **microphone**, choisir le périphérique, régler sa sensibilité et le tester : parlez doucement, normalement ou fort pour chaque couleur. L’audio reste sur votre ordinateur ; seul le niveau du signal est envoyé.
+
+Vous pouvez changer la couleur d’un Spectrobe plus tard avec [Chroma](minerals.md#chroma).
+
+## Si ça ne fonctionne pas {#if-it-does-not-work}
+
+| Problème | À vérifier |
+| --- | --- |
+| « Non alimenté » | Un signal de redstone doit atteindre l’une des deux moitiés. |
+| Démarrer est grisé | Insérez un fossile ; un autre éveil est peut-être déjà en cours. |
+| La barre est pleine mais rien n’arrive | Le joueur qui a lancé l’éveil doit être en ligne, et l’incubateur chargé et alimenté. |
+| Le Spectrobe n’apparaît pas | Ouvrez le [Prizmod](prizmod.md) et vérifiez l’emplacement de compagnon. |

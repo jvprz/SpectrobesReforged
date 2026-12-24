@@ -49,6 +49,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private UUID selected;
     private PrizmodTradePanel tradePanel;
     private PrizmodIndexPanel indexPanel;
+    private com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodGuidePanel guidePanel;
     // A single client-only display entity, never inserted into the world or ticked for AI.
     private final PrizmodCollection collection = new PrizmodCollection();
     private PrizmodDetailsPanel details;
@@ -235,6 +236,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         var index=addRenderableWidget(DeviceUi.button(font,text("index"),
                 leftPos+290,topPos+6,66,16,b->indexPanel=new PrizmodIndexPanel(()->indexPanel=null)));
         index.setTooltip(Tooltip.create(text("index_hint")));
+        var guide=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.guide.button"),
+                leftPos+252,topPos+6,36,16,b->guidePanel=new com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodGuidePanel(()->guidePanel=null)));
+        guide.setTooltip(Tooltip.create(Component.translatable("gui.spectrobesreforged.guide.title")));
         search = addRenderableWidget(new EditBox(font, leftPos + GRID_X, topPos + 26, 96, 18, text("search")));
         search.setMaxLength(64);
         search.setHint(text("search"));
@@ -435,6 +439,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     public void removed() {
         if(tradePanel!=null)tradePanel.close();
         indexPanel=null;
+        guidePanel=null;
         if (details != null) details.clear();
         super.removed();
     }
@@ -461,6 +466,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        if (guidePanel != null) return guidePanel.mouseScrolled(vertical);
         if (indexPanel != null) return indexPanel.mouseScrolled(vertical);
         if (vertical != 0 && inside(x, y, GRID_X, GRID_Y, GRID_WIDTH, ROWS * SLOT_STEP_Y + 2)) {
             changePage(page + (vertical < 0 ? 1 : -1));
@@ -546,6 +552,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
+        if(guidePanel!=null)return guidePanel.mouseClicked(x,y,button);
         if(indexPanel!=null)return indexPanel.mouseClicked(x,y,button);
         if(tradePanel!=null)return tradePanel.mouseClicked(x,y,button);
         int slot = gridSlot(x, y);
@@ -577,7 +584,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if(tradePanel!=null ||indexPanel!=null)return true;
+        if(tradePanel!=null ||indexPanel!=null ||guidePanel!=null)return true;
         if (button == 0 && pressed != null && Math.abs(x - pressX) + Math.abs(y - pressY) >= 4) {
             holding = List.of(pressed);
             dragging = true;
@@ -607,6 +614,11 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if(guidePanel!=null) {
+            if(key==GLFW.GLFW_KEY_ESCAPE)guidePanel.close();
+            else if(minecraft!=null &&minecraft.options.keyInventory.matches(key,scanCode))onClose();
+            return true;
+        }
         if(indexPanel!=null) {
             if(key==GLFW.GLFW_KEY_ESCAPE)indexPanel.close();
             else if(minecraft!=null &&minecraft.options.keyInventory.matches(key,scanCode))onClose();
@@ -848,6 +860,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        if(guidePanel!=null) {guidePanel.render(g,width,height,mouseX,mouseY,partial);return;}
         if(indexPanel!=null) {indexPanel.render(g,width,height,mouseX,mouseY,partial);return;}
         if(tradePanel!=null) {tradePanel.render(g,width,height,mouseX,mouseY,partial);return;}
         super.render(g, mouseX, mouseY, partial);

@@ -1,20 +1,57 @@
-# Incubadora e despertar
+# Despertar
+
+A incubadora transforma um fóssil limpo em um Spectrobe vivo. O som que ela ouve bem no final decide a cor.
+
+!!! glance "Visão geral"
+    - **Precisa de** Um fóssil limpo e um sinal de redstone
+    - **Tempo** 200 ticks, cerca de 10 segundos
+    - **Cor** Definida pelo sinal no último tick
+    - **Resultado** Um novo Spectrobe no seu espaço de companheiro ou no armazém
 
 {{INCUBATOR_RECIPE}}
 
-**Experimental na 0.6.2-beta.3:** o minério dá uma peça bruta para escavar na mesa antes da incubadora. Fósseis antigos identificados continuam válidos. Veja [o teste de escavação](getting-started.md#excavation). A tabela mostra os possíveis resultados identificados.
+{{SHOT_INCUBATOR}}
 
-[Crie a incubadora](getting-started.md#incubator), deixe dois espaços horizontais e alimente uma metade com **redstone**. Não utiliza combustível nem energia FE.
+## Monte a máquina
 
-Insira um fóssil compatível e inicie: **200 ticks, cerca de dez segundos a 20 TPS**. Sem energia, o progresso pausa. O jogador que iniciou deve estar conectado para receber a entrada; caso contrário, a entrega aguarda. O fóssil só é consumido após a criação bem-sucedida. Um espaço infantil vazio recebe a entrada; se ocupado, ela vai ao armazenamento.
+!!! steps ""
+    1. Coloque a incubadora com um espaço livre à sua **esquerda**: ela ocupa dois blocos.
+    2. Dê a qualquer uma das metades um **sinal de redstone**, por exemplo com uma alavanca ou uma tocha de redstone.
+    3. Use-a para abrir sua tela.
 
-A frequência do **último tick** determina a variante: **0–5 → 0**, **6–10 → 1**, **11–16 → 2**. O silêncio permite concluir. Não usa microfone real: eventos do jogo e jukeboxes tocando a até **16 blocos** influenciam o valor. [Chroma](minerals.md#chroma) muda a cor depois.
+Ela não precisa de combustível nem de cabos de energia: a falta de energia só significa que ela não está recebendo redstone.
 
+## Desperte um fóssil
 
-## Interface e captura de sinal
+!!! steps ""
+    1. Coloque um fóssil limpo no espaço e pressione **Iniciar**.
+    2. Mantenha a energia enquanto a barra enche. Sem energia, o processo pausa.
+    3. Os três últimos segundos fazem a contagem 3–2–1.
+    4. O fóssil é consumido e o Spectrobe vai para o seu **espaço de companheiro**, se estiver vazio, ou para o **armazém**.
 
-O indicador mostra três faixas de cor, sinal 0–16, variante prevista, fonte (eventos, jukebox ou ambos), segundos restantes e pausa sem redstone. Os últimos segundos mostram 3–2–1 com sons locais. Só quem iniciou pode parar antes do fim, preservando o fóssil.
+Só o jogador que iniciou pode cancelar com **Parar**, e o fóssil não é perdido. Abrir a incubadora a reserva: ninguém mais pode abri-la ou quebrá-la enquanto estiver em uso, mesmo se você se desconectar.
 
-Sons novos mais fracos substituem picos antigos. Eventos simultâneos usam o maior valor, independentemente da ordem. Um filtro curto suaviza as transições; o sinal final continua definindo a cor. Eventos de blocos de incubadora são ignorados. Distância e prioridade da fonte mais forte continuam iguais. O indicador mede eventos do Minecraft, não microfone nem Hertz reais.
+## Escolha a cor {#color}
 
-A apresentação se inspira no indicador e na contagem do manual de BTP. Continuam os dez segundos e o despertar em silêncio, sem faixa obrigatória para conseguir despertar.
+A incubadora escuta os sons próximos e os transforma em um sinal de **0 a 16**. Só o valor no **tick final** importa.
+
+{{DIAGRAM_COLORS}}
+
+- O **silêncio** dá a variante 0, as cores originais. O som nunca é necessário para o cronômetro.
+- Sons do jogo próximos (passos, portas, blocos musicais…) dão picos curtos.
+- Um **toca-discos** tocando a até 16 blocos dá um sinal constante e variável, que depende da música e da distância.
+- O medidor mostra o sinal atual, a variante prevista e a fonte. Observe-o durante a contagem.
+
+!!! tip "Use seu microfone"
+    Por padrão, o sinal vem dos sons do jogo. Em **Esc → Spectrobes → Configurações de despertar** você pode mudar a entrada para o seu **microfone**, escolher o dispositivo, ajustar a sensibilidade e testá-lo: fale baixo, normal ou alto para cada cor. O áudio fica no seu computador; só o nível do sinal é enviado.
+
+Você pode mudar a cor de um Spectrobe depois com [Chroma](minerals.md#chroma).
+
+## Se não funcionar {#if-it-does-not-work}
+
+| Problema | O que verificar |
+| --- | --- |
+| Sem energia | Um sinal de redstone precisa chegar a uma das duas metades. |
+| Iniciar está desativado | Insira um fóssil; outro despertar pode já estar em andamento. |
+| A barra encheu, mas nada chega | O jogador que iniciou precisa estar online, e a incubadora carregada e com energia. |
+| O Spectrobe não aparece | Abra o [Prizmod](prizmod.md) e verifique o espaço de companheiro. |

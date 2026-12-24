@@ -1,25 +1,38 @@
-# Comandos de administrador
+# Comandos
 
-Os comandos exigem **permissão nível 2 e um jogador**: operador ou mundo com trapaças, não diretamente o console do servidor.
+Dois comandos de teste para operadores ou mundos com trapaças ativadas. Execute-os como jogador, não pelo console do servidor.
+
+## Dar um Spectrobe
 
 ```text
 /givespectrobe <species> [color]
+```
+
+Adiciona ao seu **armazém** uma entrada de nível 1 com atributos base. A cor é 0, 1 ou 2 (padrão 0). Mova-a para o espaço de companheiro no Prizmod para usá-la.
+
+```text
 /givespectrobe komainu
 /givespectrobe segu 2
 ```
 
-Cria uma entrada nível 1 com atributos base e vida cheia no **armazenamento**. Cor 0, 1 ou 2, padrão 0. Equipe depois no espaço infantil.
+## Curar os Spectrobes equipados
 
 ```text
 /spectrobehealth
 ```
 
-Restaura a vida salva dos seis espaços da equipe e do infantil, não de todo o armazenamento. Guarde e reequipe se precisar atualizar a entidade.
+Restaura todo o PV do espaço de companheiro e dos seis espaços de equipe. O armazém não é afetado.
+
+## Comandos vanilla úteis
 
 ```text
-/give @s spectrobesreforged:incubator
 /give @s spectrobesreforged:white_prizmod
+/give @s spectrobesreforged:incubator
+/give @s spectrobesreforged:excavation_table
 /give @s spectrobesreforged:komainu_fossil
+/summon spectrobesreforged:krawl_vortex ~10 ~ ~
+/place feature spectrobesreforged:ancient_ruins
+/place feature spectrobesreforged:meteor_crater
 ```
 
-Os últimos exemplos são comandos do Minecraft. Não existe comando de evolução concluída.
+`/place feature` constrói o local onde você está: use-o em terreno plano e seco, em um bioma de fósseis.

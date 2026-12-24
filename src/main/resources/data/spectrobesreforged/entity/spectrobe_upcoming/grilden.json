@@ -1,0 +1,40 @@
+{
+  "id": 38,
+  "key": "grilden",
+  "type": "aurora",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 158,
+      "max": 490,
+      "increment": 13
+    },
+    "attack": {
+      "base": 150,
+      "max": 340,
+      "increment": 8
+    },
+    "defense": {
+      "base": 112,
+      "max": 340,
+      "increment": 9
+    },
+    "move_speed": 6,
+    "charge_speed": 4,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "grildragos",
+    "minerals_required": 9
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Grilden",
+    "evolution": "https://spectrobes.fandom.com/wiki/Grilden",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

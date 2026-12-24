@@ -1,51 +1,73 @@
-# Minerais e receitas
+# Treinar
 
-Os minérios identificam a família: Coronium, Aurorium e Flashium têm variantes em pedra e ardósia. O gelo azul contém Flashium, os dois arenitos contêm Coronium e a lama contém Aurorium. Os veios seguem a temperatura dos biomas como os vórtices. Frequências e alturas dos graus são preservadas; Toque suave mantém o grau interno. A nova geração vale para áreas inexploradas; blocos antigos continuam compatíveis.
+Os minerais sobem o nível dos seus Spectrobes e aumentam seus atributos. A maioria vem da escavação de minerais brutos; a comida de atributos vem das incursões de vórtice.
 
-Use minerais no **seu companheiro vivo vinculado ao Prizmod**. Os atributos ficam entre base e máximo; alguns minerais aumentam um e reduzem outro. Uma mudança válida consome um item em Sobrevivência e aumenta o contador. Sem mudança, não há consumo. Minerais de vida ajustam a vida atual pela alteração da vida máxima; não são uma cura completa independente.
+!!! glance "Visão geral"
+    - **Alimentar** Use um mineral no seu companheiro ou **Alimentar** no Prizmod
+    - **Subir de nível** Minerais elementais: Coronium, Aurorium, Flashium
+    - **Atributos** Minerais de Poder, Defesa, Vida e combinados
+    - **Limite** Nível 100; os atributos param no máximo da espécie
+
+## Regras de alimentação
+
+- Use um mineral no **seu próprio companheiro vivo** ou escolha **Alimentar** no Prizmod.
+- No Sobrevivência, um item é gasto por alimentação bem-sucedida; no Criativo, nenhum.
+- Se nada mudaria (atributos já no limite ou nível certo já alcançado), o mineral **não é gasto**.
+- Os atributos sempre ficam entre os valores base e máximo da espécie. Um mineral de troca pode reduzir um atributo, mas nunca abaixo da base.
+
+## Minerais elementais e XP {#levels}
+
+**Coronium**, **Aurorium** e **Flashium** existem nos graus C, B, A, A+ e o raro S. A família depende de onde você os minera: Coronium em biomas quentes, Aurorium nos temperados e Flashium nos frios.
+
+| Grau | Progresso de nível (mesma propriedade) | Outras propriedades |
+| --- | --- | --- |
+| C | 10% | 5% |
+| B | 20% | 10% |
+| A | 40% | 20% |
+| A+ | 60% | 30% |
+| S | 100% | 50% |
+
+Níveis mais altos recebem menos de cada mineral:
+
+{{DIAGRAM_XP}}
+
+Por exemplo, um mineral de 10% dá cerca de 6% no nível 50. 1% dos minerais A+ recém-minerados acabam sendo de grau S.
+
+## Minerais de atributo {#stat-minerals}
+
+Poder, Defesa e Vida treinam apenas atributos e não dão XP. Eles vêm de [incursões de vórtice](vortices.md#encounter-rules) concluídas, não da escavação. A tabela mostra cada mudança **antes** de aplicar os limites da espécie; `MAX` leva esse atributo ao seu limite.
 
 {{MINERALS}}
 
-Diamond segue inativo. Evolve antigo equivale a Evolve M: completa minerais ingeridos sem evolução automática. Gold mantém suas reduções.
+## Sementes e minerais Evolve
+
+- **Sementes**: ATQ +1, DEF +1 ou PV +10. Um Spectrobe pode receber uma semente por nível alcançado, até 100 no total.
+- **Evolve M / L / B** completam o requisito de minerais, nível ou batalhas para uma evolução futura. Nada é gasto se o requisito não existir ou já estiver cumprido. **Nenhum deles faz um Spectrobe evoluir ainda.**
 
 ## Chroma {#chroma}
 
-`chroma_0`, `chroma_1` e `chroma_2` aplicam as variantes 0, 1 e 2. Se a cor já coincide, não consome. Uma mudança consome um item fora do Criativo e aumenta o contador da entrada vinculada.
+Use Chroma em um Spectrobe seu para mudar a variante de cor:
 
-## Geração e receitas
+| Item | Resultado |
+| --- | --- |
+| `chroma_0` | Cores originais (variante 0) |
+| `chroma_1` | Variante 1 |
+| `chroma_2` | Variante 2 |
 
-Picareta de ferro ou superior, no Overworld:
+Só é gasto se a cor realmente mudar.
+
+## Minérios de mineral {#ores}
+
+Minere-os com uma picareta de ferro ou melhor. Cada minério contém uma família elemental; o grau é decidido pela profundidade.
 
 {{MINERAL_ORES}}
 
+## Receitas de fabricação {#crafting-recipes}
+
 {{RECIPES}}
 
+## Todos os minerais e descobertas {#catalog}
 
-## Níveis e XP
-
-A integridade do fóssil concede **+1% com 70–84, +2% com 85–94 e +3% com 95–100**, arredondando cada atributo base para baixo. Uma escavação perfeita adiciona uma coroa dourada permanente após o nome do fóssil e do Spectrobe desperto. Qualidade e coroa são salvas separadamente. Entradas antigas sem qualidade mantêm seus atributos.
-
-Elementais C/B/A/A+/S dão **10/20/40/60/100% base** com afinidade igual, metade com outra, antes da curva de nível. Power/Defense/Health treinam apenas atributos e não dão XP. Outros minerais mantêm os efeitos.
-
-A eficiência dos minerais diminui gradualmente: **nível 1 → 100%, 25 → 80%, 50 → 60%, 75 → 45%, 100 → 35%** da porcentagem base. Um mineral base de 10% dá cerca de 6% no nível 50, arredondado para XP inteira acima. Após subir de nível, o restante usa a nova eficiência. Efeitos nos atributos, contador de minerais e XP de combate permanecem iguais. No nível máximo 100 não há mais ganho de XP.
-
-Children ganham XP pela alimentação. Concluir uma incursão dá uma vitória e até 60 XP aos Adult/Evolved vivos de cada participante, reduzidos após a morte desse jogador. Children não recebem XP de batalha. Esses contadores preparam a futura evolução sem ativá-la.
-
-Veja [Prizmod](prizmod.md) para alimentar pela coleção.
-
-
-[Peças brutas por material](fossils.md#environmental-raws)
-
-## Minerais e descobertas — teste experimental 14
-
-Coronium vem de biomas quentes, Aurorium de temperados e Flashium de frios, seguindo o clima dos vórtices. O bruto guarda a origem. 1% dos novos brutos A+ dá S. Escavações antigas iniciadas mantêm o resultado.
-
-Power/Defense/Health recompensam vórtices completos. Quantidades C/B e penalidades continuam. Sem morrer, há extras A/A+: para n jogadores, A+ (5+n)/1000, A (30+3n)/1000. Chances independentes: 10% de semente e 1% de Evolve M. Reentrar não repete o sorteio.
-
-Sementes: ATQ +1, DEF +1, PV +10. Limite compartilhado acumulável de uma semente por nível, máximo 100, respeitando a espécie; nenhuma XP. Evolve M completa minerais, L o nível definido, B as batalhas definidas. Requisito ausente ou já completo: sem consumo. Os Child atuais só exigem minerais. Sem evolução automática.
-
-Sprites próprios aplicados a sementes, Evolve M/L/B, Metalium, Titanium, Marble e aos 20 cubos. Pedras misteriosas e as duas relíquias mantêm ícones provisórios. Materiais e descobertas seguem preparados, sem novos usos ou drops.
+Os itens marcados como *preparados* já existem, mas ainda não têm uso nem origem; eles aguardam capítulos futuros.
 
 {{DISCOVERY_ITEMS}}
-
-Titanium agora é material, não alimento. O duplicado Placa de titânio foi removido. Uranium antigo vira Aurorium S, Chrome vira Flashium S, Evolve vira Evolve M e Placa de titânio vira Titanium, preservando as quantidades.

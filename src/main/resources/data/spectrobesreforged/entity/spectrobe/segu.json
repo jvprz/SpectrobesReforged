@@ -33,12 +33,14 @@
     "to": "segulos",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:river", "minecraft:swamp"] },
   "textures": [
     "entity/spectrobe/segu/segu_color_0",
     "entity/spectrobe/segu/segu_color_1",
     "entity/spectrobe/segu/segu_color_2"
   ],
   "companion": {
+    "cry": "segu",
     "rig": "extended",
     "temperament": {
       "pace": 0.82,

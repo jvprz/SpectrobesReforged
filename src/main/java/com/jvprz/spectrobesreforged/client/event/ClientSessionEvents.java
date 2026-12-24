@@ -36,7 +36,7 @@ public final class ClientSessionEvents {
                                 .withClickEvent(
                                     new net.minecraft.network.chat.ClickEvent(
                                         net.minecraft.network.chat.ClickEvent.Action.OPEN_URL,
-                                        "https://discord.gg/7QkScUWBe9"
+                                        "https://discord.gg/zCSxWk4CtJ"
                                     )
                                 )
                     )

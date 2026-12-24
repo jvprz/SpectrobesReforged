@@ -1,51 +1,73 @@
-# Minéraux et recettes
+# Entraîner
 
-Les minerais indiquent la famille : Coronium, Aurorium et Flashium existent dans la pierre et l’ardoise des abîmes. La glace bleue contient Flashium, les deux grès contiennent Coronium et la boue contient Aurorium. Les filons suivent la température des biomes comme les vortex. La fréquence et la profondeur des grades sont conservées, ainsi que leur valeur avec Toucher de soie. La nouvelle génération concerne les zones inexplorées ; les anciens blocs restent compatibles.
+Les minéraux font monter vos Spectrobes de niveau et augmentent leurs statistiques. La plupart viennent de la fouille de minéraux bruts ; la nourriture de statistiques vient des raids de vortex.
 
-Utilisez les minéraux sur **votre compagnon vivant lié au Prizmod**. Les statistiques restent entre base et maximum ; certains minéraux améliorent une statistique et en réduisent une autre. Un changement réussi consomme un objet en Survie et augmente le compteur. Sans changement, rien n’est consommé. Les minéraux de PV ajustent les PV actuels selon la variation du maximum ; ce n’est pas une guérison complète indépendante.
+!!! glance "En bref"
+    - **Nourrir** Utilisez un minéral sur votre compagnon, ou **Nourrir** dans le Prizmod
+    - **Monter de niveau** Minéraux élémentaires : Coronium, Aurorium, Flashium
+    - **Statistiques** Minéraux Puissance, Défense, Vitalité et combinés
+    - **Plafond** Niveau 100 ; les statistiques s’arrêtent au maximum de l’espèce
+
+## Règles d’alimentation
+
+- Utilisez un minéral sur **votre propre compagnon vivant**, ou choisissez **Nourrir** dans le Prizmod.
+- En Survie, un objet est consommé par repas réussi ; le Créatif n’en consomme aucun.
+- Si rien ne changerait (statistiques déjà au plafond, ou niveau visé déjà atteint), le minéral **n’est pas consommé**.
+- Les statistiques restent toujours entre les valeurs de base et maximales de l’espèce. Un minéral à compromis peut baisser une statistique, mais jamais sous sa base.
+
+## Minéraux élémentaires et XP {#levels}
+
+**Coronium**, **Aurorium** et **Flashium** existent en grades C, B, A, A+ et le rare S. Leur famille dépend de l’endroit où vous les minez : Coronium dans les biomes chauds, Aurorium dans les tempérés et Flashium dans les froids.
+
+| Grade | Progression de niveau (même propriété) | Autres propriétés |
+| --- | --- | --- |
+| C | 10 % | 5 % |
+| B | 20 % | 10 % |
+| A | 40 % | 20 % |
+| A+ | 60 % | 30 % |
+| S | 100 % | 50 % |
+
+Plus le niveau est élevé, moins chaque minéral rapporte :
+
+{{DIAGRAM_XP}}
+
+Par exemple, un minéral à 10 % donne environ 6 % au niveau 50. 1 % des minéraux A+ fraîchement minés se révèlent être de grade S.
+
+## Minéraux de statistiques {#stat-minerals}
+
+Puissance, Défense et Vitalité entraînent uniquement les statistiques et ne donnent pas d’XP. Ils proviennent des [raids de vortex](vortices.md#encounter-rules) terminés, pas de la fouille. Le tableau montre chaque changement **avant** application des limites de l’espèce ; `MAX` porte la statistique à son plafond.
 
 {{MINERALS}}
 
-Diamond reste inactif. Evolve ancien équivaut maintenant à Evolve M : il remplit la condition de minéraux mangés, sans évolution automatique. Gold conserve ses réductions.
+## Graines et minéraux Evolve
+
+- **Graines** : ATQ +1, DEF +1 ou PV +10. Un Spectrobe peut prendre une graine par niveau atteint, jusqu’à 100 au total.
+- **Evolve M / L / B** remplissent la condition de minéraux, de niveau ou de combats d’une future évolution. Rien n’est consommé si la condition n’existe pas ou est déjà remplie. **Aucun ne fait encore évoluer un Spectrobe.**
 
 ## Chroma {#chroma}
 
-`chroma_0`, `chroma_1`, `chroma_2` donnent les variantes 0, 1 et 2. Un changement consomme un objet hors Créatif et augmente le compteur d’une entrée liée. Si la couleur correspond déjà, aucun objet n’est consommé.
+Utilisez Chroma sur un Spectrobe qui vous appartient pour changer sa variante de couleur :
 
-## Génération et fabrication
+| Objet | Résultat |
+| --- | --- |
+| `chroma_0` | Couleurs d’origine (variante 0) |
+| `chroma_1` | Variante 1 |
+| `chroma_2` | Variante 2 |
 
-Pioche en fer ou supérieure, dans l’Overworld :
+Il n’est consommé que si la couleur change réellement.
+
+## Minerais de minéraux {#ores}
+
+Minez-les avec une pioche en fer ou mieux. Chaque minerai contient une seule famille élémentaire ; le grade dépend de la profondeur.
 
 {{MINERAL_ORES}}
 
+## Recettes de fabrication {#crafting-recipes}
+
 {{RECIPES}}
 
+## Tous les minéraux et découvertes {#catalog}
 
-## Niveaux et XP
-
-L’intégrité du fossile donne **+1% à 70–84, +2% à 85–94 et +3% à 95–100**, arrondi vers le bas par statistique de base. Une fouille parfaite ajoute une couronne dorée permanente après le nom du fossile puis du Spectrobe éveillé. Qualité et couronne sont distinctes. Les anciennes entrées sans qualité conservent leurs statistiques.
-
-Les minéraux élémentaires C/B/A/A+/S donnent **10/20/40/60/100% de base** avec la même affinité, moitié sinon, avant la courbe de niveau. Power/Defense/Health entraînent uniquement les statistiques et ne donnent plus d’XP. Les autres minéraux gardent leurs effets.
-
-L’efficacité des minéraux diminue progressivement : **niveau 1 → 100%, 25 → 80%, 50 → 60%, 75 → 45%, 100 → 35%** du pourcentage de base. Un minéral de base à 10% apporte environ 6% au niveau 50, arrondi au point d’XP supérieur. Après un changement de niveau, le reste utilise la nouvelle efficacité. Les effets sur les statistiques, le compteur de minéraux et l’XP de combat restent inchangés. Au niveau maximal 100, aucun gain d’XP supplémentaire.
-
-Les Children gagnent de l’XP en mangeant. Un raid terminé donne une victoire et jusqu’à 60 XP à chaque Adult/Evolved vivant de chaque participant, réduits après sa mort. Les Children ne gagnent pas d’XP de combat. Ces compteurs préparent une évolution future sans l’activer.
-
-Voir [Prizmod](prizmod.md) pour nourrir depuis la collection.
-
-
-[Spécimens bruts par matériau](fossils.md#environmental-raws)
-
-## Minéraux et découvertes — test expérimental 14
-
-Coronium provient des biomes chauds, Aurorium des tempérés et Flashium des froids, selon les règles climatiques des vortex. Le minerai brut conserve son origine. 1% des nouveaux bruts A+ donnent S. Les fouilles déjà commencées conservent leur résultat.
-
-Power/Defense/Health récompensent les vortex terminés. Quantités C/B et pénalités conservées ; bonus A/A+ possibles sans mort. Pour n joueurs : A+ (5+n)/1000, A (30+3n)/1000. Sans mort : 10% de graine et 1% d’Evolve M, tirages indépendants. Aucun nouveau tirage en rentrant.
-
-Graines : ATQ +1, DEF +1, PV +10. Limite commune cumulable d’une graine par niveau, maximum 100, plafonds de l’espèce ; aucune XP. Evolve M remplit les minéraux, L le niveau défini, B les combats définis. Sans condition ou si elle est déjà remplie, rien n’est consommé. Les Child actuels n’ont que la condition de minéraux. Pas d’évolution automatique.
-
-Sprites personnalisés appliqués aux graines, Evolve M/L/B, Metalium, Titanium, Marble et aux 20 cubes. Les Pierres mystères et les deux reliques conservent des icônes provisoires. Matériaux et objets restent préparés, sans nouvelle fonction ni apparition.
+Les objets marqués *préparés* existent déjà mais n’ont encore ni utilité ni source ; ils attendent les chapitres suivants.
 
 {{DISCOVERY_ITEMS}}
-
-Titanium est désormais un matériau, pas un aliment. Le doublon Plaque de titane est supprimé. Les anciens Uranium deviennent Aurorium S, Chrome devient Flashium S, Evolve devient Evolve M et Plaque de titane devient Titanium, sans perdre les quantités.

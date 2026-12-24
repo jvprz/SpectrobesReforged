@@ -1,69 +1,52 @@
 # Impostazioni e server
 
-**{{VERSION}}**
+Le preferenze personali cambiano solo il tuo gioco. Le impostazioni del mondo e del server decidono il gameplay per tutti.
 
-Apri **Mod → Spectrobes Reforged → Configurazione**. Riassegna **R** (scanner) e **G** (Prizmod) nei comandi. G funziona con un Prizmod equipaggiato o nell’inventario/mano secondaria. I tasti non agiscono mentre scrivi o usi altre schermate.
+!!! glance "Dove trovarle"
+    - **Nel gioco** Esc → Spectrobes
+    - **Elenco dei mod** Mod → Spectrobes Reforged → Config
+    - **Il tuo file** `config/spectrobesreforged-client.toml`
+    - **File del mondo** `<world>/serverconfig/spectrobesreforged-server.toml`
 
 ## Preferenze personali
 
 | Impostazione | Predefinito | Effetto |
 | --- | --- | --- |
-| Particelle dei vortici | Alta | Cambia solo la densità delle particelle. Restano validi i limiti di Minecraft. |
-| Volume effetti (%) | 100% | Volume degli effetti del mod: scanner, risveglio, Krawl e battaglie. Si applicano anche i volumi delle categorie Minecraft. |
-| Segnali dello scanner | Visivi e suoni | Segnali visivi, suoni o entrambi. Non cambia portata o regole del server. |
-| Spiegazioni di scavo | Attivo | Mostra spiegazioni dettagliate. Nomi, riparazioni, avvisi e stato restano visibili. |
-| Riduci movimento delle interfacce | Disattivo | Riduce decorazioni mobili, frammenti e movimento dell’anteprima Prizmod. Progresso e avvisi restano visibili. |
+| Particelle dei vortici | Alta | Densità delle particelle dei vortici |
+| Volume effetti | 100% | Volume degli effetti del mod, dello scanner, del risveglio e dei suoni dei Krawl |
+| Volume scanner | 100% | Solo i suoni dello scanner |
+| Segnali dello scanner | Visivi e suoni | Mostra i segnali, riproduce i suoni, o entrambi |
+| Spiegazioni di scavo | Attivo | Descrizioni più lunghe degli strumenti nel tavolo di scavo |
+| Riduci movimento delle interfacce | Disattivo | Meno decorazioni in movimento nel tavolo di scavo e nel Prizmod |
+| Mostra medaglie accanto al nome dello Spectrobe | Attivo | Mostra le medaglie accanto ai nomi degli Spectrobe |
+| Ingresso del risveglio | Suoni del gioco | Controlla l’incubatrice con i suoni del gioco o con il microfono, con opzioni per dispositivo e sensibilità |
 
-## Impostazioni mondo e server
+## HUD del compagno
 
-I valori predefiniti corrispondono alla guida dei vortici. Il server decide le regole per tutti; il client non può sovrascriverle. Anche in singolo esiste un server del mondo. Restano necessari terreno adatto, difficoltà non Pacifica e `doMobSpawning`.
+Apri **Esc → Spectrobes → Posiziona HUD**. Trascina l’anteprima per spostarla, usa la rotella o − / + per ridimensionarla (50–150%, predefinito 85%), disponi gli slot della squadra in riga o in colonna, oppure ripristinala. Queste impostazioni vengono salvate sul tuo computer.
+
+## Impostazioni del server {#server-settings}
+
+In giocatore singolo il tuo mondo è il proprio server. Su un server dedicato, modifica il file del mondo e riavvia.
 
 | Impostazione | Predefinito | Effetto |
 | --- | --- | --- |
-| Vortici naturali | Attivo | Controlla i vortici naturali del mondo. Quelli evocati dai comandi restano disponibili. |
-| Intervallo di ricerca (secondi) | 20 | Secondi di gioco tra controlli a 20 TPS. Un controllo non garantisce una comparsa. |
-| Probabilità di tentativo (0–1) | 0.5 (50%) | 0 impedisce tentativi naturali riusciti; 0,5 = 50%; 1 tenta a ogni controllo valido. |
-| Pausa personale (secondi) | 60 | Pausa dopo comparsa riuscita e scontro concluso/annullato. I vortici esistenti restano. |
-| Velocità del vortice (blocchi/secondo) | 5 | Velocità su terreno piano libero a 20 TPS. Il server decide per tutti i giocatori. |
-| Limite vortici caricati per dimensione | 32 | Blocca nuove comparse naturali a questo numero di vortici caricati, scontri inclusi. Non elimina entità esistenti. |
-
-## File
-
-Personali: `config/spectrobesreforged-client.toml`, uno per giocatore.
-
-Server: `<mondo>/serverconfig/spectrobesreforged-server.toml`. Modifica il file di quel mondo sul server dedicato. NeoForge sincronizza i valori; riavvia dopo modifiche manuali per applicarli con certezza. Ridurre il limite non elimina vortici esistenti; i comandi restano disponibili.
+| Vortici naturali | Attivo | I vortici compaiono da soli. I vortici evocati funzionano sempre. |
+| Intervallo di ricerca | 20 s | Tempo tra un controllo di scoperta e l’altro |
+| Probabilità di tentativo | 0.5 | Probabilità che un controllo tenti di piazzare un vortice |
+| Pausa personale | 60 s | Tempo di tranquillità dopo aver trovato un vortice o finito un’incursione |
+| Velocità del vortice | 5 blocchi/s | Velocità con cui i vortici inseguono |
+| Limite vortici caricati per dimensione | 32 | Numero massimo di vortici caricati per dimensione |
+| `safeRadius` | 48 | Nessun vortice entro questa distanza da un punto di rinascita. 0 lo disattiva. |
+| `dayDiscoveryMultiplier` | 0.5 | Probabilità di scoperta di giorno. 1 la rende uguale a quella notturna. |
+| `scanCooldownSeconds` | 8 | Tempo di ricarica dello scanner, 0–60 secondi |
+| `livingCompanions` | Attivo | Vita dei compagni: saluti, deviazioni e reazioni |
+| `fetchMinerals` | Attivo | I compagni raccolgono i minerali vicini e te li portano |
+| `mineralPatienceSeconds` | 30 | Quanto aspetta un compagno prima di mangiare un minerale che trasporta |
 
 ## Multigiocatore
 
-Installa la **stessa versione del mod su server e client**, con Minecraft 1.21.1, NeoForge, GeckoLib e Java 21. Beta.12 usa il protocollo 6, incompatibile con protocolli precedenti. I dati salvati restano conservati.
-
-Il server verifica Prizmod, proprietà, selezione, ingredienti e distanza dalle macchine. Limita apertura, spostamenti, alimentazione e scanner; lo spam non prolunga indefinitamente il rilevamento. Collezioni personali e fino a 16 operatori cooperativi per tavolo.
-
-Portate e definizioni Krawl si sincronizzano all’accesso e dopo `/reload`, senza curare i Krawl esistenti. Disconnettersi svuota solo il cache locale. Modelli e texture richiedono risorse corrispondenti; i datapack non scaricano grafica.
-
-## Verifiche
-
-Test di sviluppo: server senza client, dati e configurazione, creazione Krawl, discesa del vortice, possesso Prizmod e limiti per giocatore. Una partita reale con due client umani resta una verifica aggiuntiva.
-
-
-**Integrazione facoltativa:** [Curios API 9.5.1+1.21.1 NeoForge](https://modrinth.com/mod/curios/version/yohfFbgD) aggiunge lo slot extra. **Senza Curios**, porta il Prizmod nell’inventario/mano secondaria e aprilo con **G** o clic destro. Per lo slot multigiocatore installa Curios su server e client. Sposta l’oggetto nell’inventario normale prima di disinstallare Curios.
-
-Apri l’inventario e il **pulsante equipaggiamento Curios**. Inserisci uno dei sedici colori nello slot **Prizmod**, chiudi e premi **G**. Nessuno slot normale o armatura viene occupato. Restano validi inventario, mano secondaria e clic destro.
-
-Curios usa G per impostazione predefinita. Se i tasti coincidono, G apre l’equipaggiamento senza Prizmod e la collezione con un Prizmod portato o equipaggiato. Il pulsante dell’inventario resta disponibile; entrambi i tasti sono riassegnabili.
-
-
-[Incursioni cooperative](vortices.md#encounter-rules) · [Scavo cooperativo](getting-started.md#cooperative-excavation).
-
-
-## Posizione HUD e feedback beta
-
-Apri **Mods → Spectrobes Reforged → Config → Posiziona HUD**. Trascina il pannello e usa la rotella (50–150%). Puoi nascondere HUD o slot e ripristinare le impostazioni. Posizione e dimensione restano salvate localmente. Dimensione iniziale: 85%. Il pulsante Discord apre un invito dopo conferma, con un messaggio locale della beta a ogni accesso, senza invio agli altri giocatori o ripetizione dopo morte o cambio dimensione. Attiva HUD verticale per una colonna e usa − / + o la rotella per la dimensione.
-
-
-## Ultime versioni sperimentali
-
-L’opzione client **Mostra medaglie accanto al nome dello Spectrobe** controlla i distintivi del nome solo localmente. Gli spazi separati e le medaglie salvate restano disponibili.
-
-
-Durante il gioco, premi **Esc → Spectrobes** per accedere a HUD, preferenze client e feedback. Preferenze apre solo la configurazione client. **Volume scanner** regola questi suoni separatamente dagli effetti del mod; restano attive le categorie audio di Minecraft. I segnali sono più delicati e raggruppati entro sei tick per evitare sovrapposizioni.
+- Il server e tutti i giocatori devono usare la **stessa versione del mod**, con Minecraft 1.21.1, NeoForge, GeckoLib e Java 21.
+- Installa **Curios** su entrambi i lati se vuoi lo slot del Prizmod.
+- Il server verifica ogni azione del Prizmod, scambio, pasto e scansione, così i giocatori non possono agire sugli Spectrobe altrui.
+- I dati di specie e Krawl si sincronizzano quando entri e dopo `/reload`.

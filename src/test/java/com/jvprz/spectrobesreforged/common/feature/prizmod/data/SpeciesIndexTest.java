@@ -102,4 +102,39 @@ class SpeciesIndexTest {
         assertTrue(rows.get(1).discovered());
         assertEquals(2, rows.get(1).colorsSeen());
     }
+
+    @Test
+    void evolutionLinesTravelWithTheIndexAndOldDataStillReads() {
+        var snapshot = new S2CGameData.Snapshot(
+            Map.of("komainu", 3, "spiko", 3),
+            List.of(),
+            Map.of(),
+            Map.of(),
+            Map.of(
+                "komainu", new S2CGameData.IndexEntry(28, "corona", "komanoto", "komadoros"),
+                "spiko", new S2CGameData.IndexEntry(10, "aurora")
+            )
+        );
+        var copy = new Gson().fromJson(new Gson().toJson(snapshot), S2CGameData.Snapshot.class);
+        assertEquals(snapshot.index(), copy.index());
+        // A server without the line fields sends entries that read as lines with no later forms.
+        var old = new Gson().fromJson("{\"number\":10,\"element\":\"aurora\"}", S2CGameData.IndexEntry.class);
+        assertEquals("", old.adult());
+        assertEquals("", old.evolved());
+        assertThrows(IllegalArgumentException.class, () -> new S2CGameData.IndexEntry(1, "corona", "Bad/Key", ""));
+
+        var rows = PrizmodIndexPanel.rows(copy.index(), Map.of("komainu", 0b111));
+        assertEquals("komainu", rows.get(1).species());
+        assertTrue(rows.get(1).evolves());
+        assertEquals("komadoros", rows.get(1).evolved());
+        assertFalse(rows.get(0).evolves());
+        assertEquals(3, rows.get(1).colorsSeen());
+    }
+
+    @Test
+    void theIndexScrollsByWholeRowsAndNeverPastTheEnd() {
+        assertEquals(0, PrizmodIndexPanel.maxScroll(4, 6));
+        assertEquals(16, PrizmodIndexPanel.maxScroll(22, 6));
+        assertEquals(21, PrizmodIndexPanel.maxScroll(22, 0));
+    }
 }

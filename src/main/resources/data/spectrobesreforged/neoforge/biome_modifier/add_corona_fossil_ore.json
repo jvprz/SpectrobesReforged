@@ -2,7 +2,8 @@
   "type": "neoforge:add_features",
   "biomes": "#spectrobesreforged:hot",
   "features": [
-    "spectrobesreforged:corona_fossil_ore"
+    "spectrobesreforged:corona_fossil_ore",
+    "spectrobesreforged:shallow_corona_fossil_ore"
   ],
   "step": "underground_ores"
 }

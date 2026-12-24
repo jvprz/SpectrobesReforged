@@ -1,36 +1,58 @@
 # Progressi
 
-La scheda Spectrobes Reforged appare ottenendo un fossile, Prizmod, minerale o incubatrice. Dieci tappe coprono oggetto del mod, fossile, Prizmod, incubatrice, risveglio, scansione, minerale efficace, Chroma efficace, vittoria sul vortice come partecipante registrato e risveglio delle **sei specie diverse**.
+Apri la schermata Progressi di Minecraft: la scheda **Spectrobes Reforged** compare quando ottieni un fossile, un Prizmod, un minerale o un’incubatrice. Nessuno di essi dà oggetti o XP.
 
-`/givespectrobe` non è un risveglio. Minerali inefficaci e colori Chroma invariati non contano. Una morte da uovo non completa un vortice. La collezione ricorda le specie risvegliate, non sei entità simultanee.
+## Percorso principale
 
-L’albero non dà oggetti o XP propri: i **15–30 XP dell’incursione prima delle penalità** appartengono all’incontro. Le azioni precedenti non vengono ricostruite: ripetile dopo l’aggiornamento. L’ID del progresso vortice è conservato.
-
-
-## 0.6.2-beta.4
-
-| Progresso | Requisito |
+| Progresso | Come ottenerlo |
 | --- | --- |
-| Primo scavo | Estrai manualmente un fossile o minerale. |
-| Una scoperta perfetta | Ottieni una corona: 100% scoperto, senza danni, entro 60 secondi. |
-| Restauro accurato | Ripara un reperto con lo strumento di recupero. |
-| Sotto il ghiaccio | Estrai manualmente un reperto congelato. |
-| Ogni terreno | Estrai reperti in tutti i sei ambienti di scavo. |
-| Scavatore esperto | Raggiungi il livello 5 di scavo. |
-| Dieci scoperte | Completa 10 scavi manuali. |
-| Cento scoperte | Completa 100 scavi manuali. |
-| Un compagno incoronato | Risveglia un fossile incoronato. |
-| Livello 10 | Allena uno Spectrobe fino al livello 10. |
-| Livello 25 | Allena uno Spectrobe fino al livello 25. |
-| Livello 50 | Allena uno Spectrobe fino al livello 50. |
-| Livello 100 | Allena uno Spectrobe fino al livello 100. |
+| Spectrobes Reforged | Ottieni un oggetto qualsiasi del mod |
+| Storia sepolta | Ottieni un fossile qualsiasi, grezzo o pulito |
+| Il Prizmod dell’esploratore | Ottieni un Prizmod di qualsiasi colore |
+| Pronto al risveglio | Ottieni un’incubatrice |
+| Un nuovo compagno | Risveglia un fossile nell’incubatrice |
+| Segnali nascosti | Esegui una scansione con il tuo compagno |
+| Dieta minerale | Dai un minerale che cambia le statistiche del tuo compagno |
+| Un tocco di colore | Ricolora uno Spectrobe con Chroma |
+| Completa un vortice | Vinci un’incursione del vortice come partecipante |
+| Sei nuovi inizi | Risveglia Inkana, Komainu, Segu, Shakin, Spiko e Vilar |
 
-Il conteggio degli scavi manuali inizia con questo aggiornamento. Giga/Blast non contano. Le vecchie voci incoronate ricevono il progresso aprendo il Prizmod.
+## Scavo
 
+| Progresso | Come ottenerlo |
+| --- | --- |
+| Primo scavo | Estrai a mano un fossile o un minerale |
+| Una scoperta perfetta | Ottieni una medaglia perfetta: 100%, nessun danno, entro 60 secondi |
+| Restauro accurato | Ripara un reperto con lo strumento di riparazione |
+| Sotto il ghiaccio | Estrai un reperto congelato |
+| Ogni terreno | Estrai reperti da roccia, sabbia, ghiaccio, lava, acqua e fango |
+| Scavatore esperto | Raggiungi il livello 5 di abilità di scavo |
+| Dieci scoperte | Completa 10 scavi a mano |
+| Cento scoperte | Completa 100 scavi a mano |
+| Un compagno incoronato | Risveglia un fossile con una medaglia perfetta |
 
-## Credito di scavo condiviso
+Le estrazioni con Giga ed esplosivo non contano. Quando più giocatori scavano insieme, chiunque abbia usato uno strumento sul reperto e sia vicino al momento dell’estrazione ottiene il progresso di scavo.
 
-Chi ha usato uno strumento con successo sul reperto ed è vivo, connesso ed entro 8 blocchi all’estrazione riceve gli obiettivi esistenti di scavo manuale, ritrovamento perfetto e terreno applicabili. Ogni collaboratore idoneo riceve una scoperta, catalogo e XP normali di abilità; 10/100 scoperte e livello 5 seguono il progresso personale. Anche chi estrae riceve credito. Guardare non conta. Riparare spetta all’utilizzatore di Recupero; risveglio e allenamento restano personali. L’estrazione automatica non dà progresso manuale. Sempre un solo oggetto, nessun nuovo obiettivo cooperativo.
+## Allenamento
 
+| Progresso | Come ottenerlo |
+| --- | --- |
+| Livello 10 | Allena uno Spectrobe fino al livello 10 |
+| Livello 25 | Allena uno Spectrobe fino al livello 25 |
+| Livello 50 | Allena uno Spectrobe fino al livello 50 |
+| Livello 100 | Allena uno Spectrobe fino al livello 100 |
 
-I reperti grezzi di ogni materiale attivano gli obiettivi esistenti: fossili grezzi per il primo fossile, tutti i reperti per l’albero del mod. Pulire conta solo dopo un’estrazione manuale riuscita. Le 28 combinazioni creative non richiedono obiettivi separati. Sabbia e sabbia rossa condividono un criterio; i sei ambienti restano roccia, sabbia, ghiaccio, lava, acqua e fango. ID e progressi conservati; i collaboratori idonei continuano a ricevere credito.
+## Meglio insieme {#multiplayer-branch}
+
+Questo ramo resta nascosto finché **due giocatori non sono online contemporaneamente**, in LAN o su un server, e poi resta sbloccato per quel mondo.
+
+| Progresso | Come ottenerlo |
+| --- | --- |
+| Tante mani | Termina uno scavo a cui hanno lavorato due giocatori |
+| Precisione di squadra | Ottenete insieme una medaglia perfetta |
+| Cambio di compagno | Completa uno scambio di Spectrobe |
+| Fronte unito | Vinci un’incursione del vortice con almeno due giocatori |
+| Squadra di spedizione | Ottieni i tre obiettivi qui sopra |
+
+!!! note "Cosa non conta"
+    Gli oggetti ottenuti con `/give` contano per gli obiettivi sugli oggetti, ma `/givespectrobe` non conta come risveglio. Guardare, scambi annullati e incursioni perse non contano mai. I vecchi mondi non ricevono retroattivamente i progressi legati alle azioni.

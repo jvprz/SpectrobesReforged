@@ -1,0 +1,40 @@
+{
+  "id": 24,
+  "key": "bartolosa",
+  "type": "aurora",
+  "stage": "evolved",
+  "stats": {
+    "hp": {
+      "base": 311,
+      "max": 625,
+      "increment": 11
+    },
+    "attack": {
+      "base": 260,
+      "max": 600,
+      "increment": 12
+    },
+    "defense": {
+      "base": 325,
+      "max": 690,
+      "increment": 13
+    },
+    "move_speed": 5,
+    "charge_speed": 3,
+    "support": {
+      "attack": 2,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Bartolosa",
+    "evolution": "https://spectrobes.fandom.com/wiki/Bartolosa",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

@@ -127,8 +127,20 @@ public class SpectrobeSpeciesLoader extends SimpleJsonResourceReloadListener {
             spectrobeStats,
             evolution,
             textures,
-            CompanionProfile.parse(json.getAsJsonObject("companion"))
+            CompanionProfile.parse(json.getAsJsonObject("companion")),
+            favoriteBiomes(json.getAsJsonObject("habitat"))
         );
         return species;
+    }
+
+    private static List<String> favoriteBiomes(JsonObject habitat) {
+        if (habitat == null || !habitat.has("favorite_biomes")) return List.of();
+        var result = new java.util.ArrayList<String>();
+        for (JsonElement biome : habitat.getAsJsonArray("favorite_biomes")) {
+            var id = ResourceLocation.tryParse(biome.getAsString());
+            if (id == null) throw new IllegalArgumentException("Invalid favorite biome: " + biome);
+            result.add(id.toString());
+        }
+        return result;
     }
 }

@@ -1,0 +1,40 @@
+{
+  "id": 9,
+  "key": "harumitey",
+  "type": "flash",
+  "stage": "evolved",
+  "stats": {
+    "hp": {
+      "base": 297,
+      "max": 640,
+      "increment": 12
+    },
+    "attack": {
+      "base": 238,
+      "max": 500,
+      "increment": 8
+    },
+    "defense": {
+      "base": 387,
+      "max": 800,
+      "increment": 15
+    },
+    "move_speed": 4,
+    "charge_speed": 3,
+    "support": {
+      "attack": 0,
+      "defense": 2,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Harumitey",
+    "evolution": "https://spectrobes.fandom.com/wiki/Harumitey",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

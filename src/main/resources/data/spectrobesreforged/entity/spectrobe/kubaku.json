@@ -33,6 +33,7 @@
     "to": "kuganon",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:meadow", "minecraft:cherry_grove", "minecraft:flower_forest"] },
   "textures": [
     "entity/spectrobe/kubaku/kubaku_color_0",
     "entity/spectrobe/kubaku/kubaku_color_1",
@@ -45,6 +46,8 @@
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
   },
   "companion": {
+    "cry": "kubaku",
+    "hover": { "min": 0.9, "max": 2.0 },
     "rig": "extended",
     "reaction_ticks": {
       "happy": 29,

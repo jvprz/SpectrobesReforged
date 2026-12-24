@@ -68,11 +68,308 @@
       "spectrobesreforged:cues/vortex_wind"
     ]
   },
+  "entity.aoi.cry": {
+    "subtitle": "subtitles.spectrobesreforged.aoi_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/aoi/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/aoi/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/aoi/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.bartor.cry": {
+    "subtitle": "subtitles.spectrobesreforged.bartor_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/bartor/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/bartor/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/bartor/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.danawa.cry": {
+    "subtitle": "subtitles.spectrobesreforged.danawa_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/danawa/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/danawa/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/danawa/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.dongor.cry": {
+    "subtitle": "subtitles.spectrobesreforged.dongor_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/dongor/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/dongor/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/dongor/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.gejio.cry": {
+    "subtitle": "subtitles.spectrobesreforged.gejio_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/gejio/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/gejio/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/gejio/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.grilda.cry": {
+    "subtitle": "subtitles.spectrobesreforged.grilda_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/grilda/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/grilda/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/grilda/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.harumi.cry": {
+    "subtitle": "subtitles.spectrobesreforged.harumi_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/harumi/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/harumi/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/harumi/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.inkana.cry": {
+    "subtitle": "subtitles.spectrobesreforged.inkana_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/inkana/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/inkana/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/inkana/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.kasumi.cry": {
+    "subtitle": "subtitles.spectrobesreforged.kasumi_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kasumi/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kasumi/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kasumi/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
   "entity.komainu.cry": {
     "subtitle": "subtitles.spectrobesreforged.komainu_cry",
     "sounds": [
       {
-        "name": "spectrobesreforged:entity/spectrobe/komainu/cry",
+        "name": "spectrobesreforged:entity/spectrobe/komainu/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/komainu/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/komainu/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.kubaku.cry": {
+    "subtitle": "subtitles.spectrobesreforged.kubaku_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kubaku/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kubaku/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/kubaku/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.masetto.cry": {
+    "subtitle": "subtitles.spectrobesreforged.masetto_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/masetto/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/masetto/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/masetto/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.mesa.cry": {
+    "subtitle": "subtitles.spectrobesreforged.mesa_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mesa/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mesa/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mesa/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.mossari.cry": {
+    "subtitle": "subtitles.spectrobesreforged.mossari_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mossari/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mossari/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/mossari/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.nagu.cry": {
+    "subtitle": "subtitles.spectrobesreforged.nagu_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/nagu/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/nagu/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/nagu/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.samukabu.cry": {
+    "subtitle": "subtitles.spectrobesreforged.samukabu_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/samukabu/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/samukabu/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/samukabu/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.segu.cry": {
+    "subtitle": "subtitles.spectrobesreforged.segu_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/segu/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/segu/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/segu/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.shakin.cry": {
+    "subtitle": "subtitles.spectrobesreforged.shakin_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/shakin/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/shakin/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/shakin/cry_3",
         "attenuation_distance": 12
       }
     ]
@@ -81,7 +378,66 @@
     "subtitle": "subtitles.spectrobesreforged.spiko_cry",
     "sounds": [
       {
-        "name": "spectrobesreforged:entity/spectrobe/spiko/cry",
+        "name": "spectrobesreforged:entity/spectrobe/spiko/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/spiko/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/spiko/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.tenkro.cry": {
+    "subtitle": "subtitles.spectrobesreforged.tenkro_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/tenkro/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/tenkro/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/tenkro/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.vilar.cry": {
+    "subtitle": "subtitles.spectrobesreforged.vilar_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/vilar/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/vilar/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/vilar/cry_3",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.zoza.cry": {
+    "subtitle": "subtitles.spectrobesreforged.zoza_cry",
+    "sounds": [
+      {
+        "name": "spectrobesreforged:entity/spectrobe/zoza/cry_1",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/zoza/cry_2",
+        "attenuation_distance": 12
+      },
+      {
+        "name": "spectrobesreforged:entity/spectrobe/zoza/cry_3",
         "attenuation_distance": 12
       }
     ]
@@ -117,5 +473,95 @@
         "stream": true
       }
     ]
+  },
+  "field_tool.drill": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/drill",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.drill"
+  },
+  "field_tool.piton": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/piton",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.piton"
+  },
+  "field_tool.blower": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/blower",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.blower"
+  },
+  "field_tool.recovery": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/recovery",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.recovery"
+  },
+  "field_tool.fire": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/fire",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.fire"
+  },
+  "field_tool.water": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/water",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.water"
+  },
+  "field_tool.vacuum": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/vacuum",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.vacuum"
+  },
+  "field_tool.giga": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/giga",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.giga"
+  },
+  "field_tool.blast_arm": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/blast_arm",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.blast_arm"
+  },
+  "field_tool.blast_trigger": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:item/field_tool/blast_trigger",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.field_tool.blast_trigger"
   }
 }

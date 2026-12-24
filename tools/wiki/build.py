@@ -56,6 +56,30 @@ def references(root, language="en"):
         values = load(resources / f'tags/worldgen/biome/{group}.json')['values']
         biomes.append([element, ', '.join(v.split(':')[-1].replace('_', ' ').title() for v in values)])
 
+    def biome_name(identifier):
+        return identifier.split(':')[-1].replace('_', ' ').title()
+
+    def species_link(key):
+        icon = 'icon_0.png' if (root/'src/main/resources/assets/spectrobesreforged/textures/gui/icons'/(key+'.png')).is_file() else '0.png'
+        return '<a class="species-link" href="spectrobe-'+key+'.html"><img class="item-icon" src="__GALLERY_ASSETS__/'+key+'/'+icon+'" alt="" width="32" height="32" loading="lazy"><span>'+key.capitalize()+'</span></a>'
+
+    def rarity(minerals):
+        return 'Rare' if minerals >= 6 else 'Uncommon' if minerals == 5 else 'Common'
+
+    favorites = []
+    for s in sorted(species, key=lambda s: (['corona', 'aurora', 'flash'].index(s['type']), -s['evolution']['minerals_required'], s['key'])):
+        biomes_of = s.get('habitat', {}).get('favorite_biomes', [])
+        favorites.append([species_link(s['key']), s['type'].capitalize(), rarity(s['evolution']['minerals_required']),
+                          ', '.join(biome_name(b) for b in biomes_of)])
+
+    upcoming = {p.stem: load(p) for p in (resources / 'entity/spectrobe_upcoming').glob('*.json')} if (resources / 'entity/spectrobe_upcoming').is_dir() else {}
+    lines = []
+    for s in sorted(species, key=lambda s: s['id']):
+        adult = upcoming.get(s['evolution']['to'])
+        evolved = upcoming.get(adult['evolution']['to']) if adult and adult['evolution']['to'] else None
+        lines.append([str((s['id'] + 2) // 3), species_link(s['key']), s['type'].capitalize(),
+                      adult['key'].capitalize() if adult else '—', evolved['key'].capitalize() if evolved else '—'])
+
     drops = []
     for element in ['corona', 'aurora', 'flash']:
         loot = load(resources / f'loot_table/blocks/{element}_fossil_ore.json')
@@ -121,6 +145,8 @@ def references(root, language="en"):
         'FOSSIL_DROPS': table(['Ore element', 'Possible fossil items'], drops),
         'SPECIES': table(['Species', 'Element', 'HP', 'Attack', 'Defense', 'Scan radius'], stats),
         'EVOLUTIONS': table(['Child', 'Configured target', 'Mineral threshold', 'Target definition'], evolutions),
+        'FAVORITE_BIOMES': table(['Species', 'Element', 'Rarity', 'Favorite biomes'], favorites),
+        'EVOLUTION_LINES': table(['Line', 'Child', 'Element', 'Adult', 'Evolved'], lines),
         'DISCOVERY_ITEMS': discoveries,
         'MINERALS': table(['Mineral', 'Item ID', 'HP', 'Attack', 'Defense'], mineral_rows),
         'MINERAL_ORES': table(['Tier', 'Y range', 'Non-Silk-Touch drops'], ore_rows),
@@ -154,6 +180,10 @@ def references(root, language="en"):
         terms = load(Path(__file__).parent / 'table_terms.json')[language]
         pattern = re.compile(r'\b(' + '|'.join(re.escape(k) for k in sorted(terms, key=len, reverse=True)) + r')\b')
         result = {key: ''.join(part if part.startswith('<') else pattern.sub(lambda match: terms[match[0]], part) for part in re.split(r'(<[^>]*>)', value)) for key, value in result.items()}
+    from diagrams import diagrams
+    result.update(diagrams(root, language))
+    from screenshots import screenshots
+    result.update(screenshots(language))
     return result
 
 

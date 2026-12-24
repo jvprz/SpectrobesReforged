@@ -1,36 +1,38 @@
-# Admin commands
+# Commands
 
-The mod registers two testing commands. Both require **permission level 2** and a player command source, so run them as an operator or in a cheats-enabled world rather than directly from the server console.
+Two testing commands for operators or worlds with cheats on. Run them as a player, not from the server console.
 
-## Give a Spectrobe entry
+## Give a Spectrobe
 
 ```text
 /givespectrobe <species> [color]
 ```
 
-Creates a level-1 entry in **storage**, with base stats and full HP. It does not put it into the child slot automatically. The optional color is **0, 1, or 2**, defaulting to 0. Species suggestions come from loaded definitions.
+Adds a level 1 entry with base stats to your **storage**. The color is 0, 1 or 2 (default 0). Move it to the companion slot in the Prizmod to use it.
 
 ```text
 /givespectrobe komainu
 /givespectrobe segu 2
 ```
 
-Open the Prizmod and move the entry into the child slot to use it as a companion.
-
-## Heal equipped entries
+## Heal equipped Spectrobes
 
 ```text
 /spectrobehealth
 ```
 
-Restores the saved current HP of the **six team slots and the child slot** to their respective maximum HP. It does not heal every entry in storage. The command updates collection data and sends a snapshot; if a living entity still shows old health, return the entry to storage and re-equip it to recreate it from saved data.
+Restores full HP to the companion slot and the six team slots. Storage is not affected.
 
-## Vanilla item commands for testing
+## Useful vanilla commands
 
 ```text
-/give @s spectrobesreforged:incubator
 /give @s spectrobesreforged:white_prizmod
+/give @s spectrobesreforged:incubator
+/give @s spectrobesreforged:excavation_table
 /give @s spectrobesreforged:komainu_fossil
+/summon spectrobesreforged:krawl_vortex ~10 ~ ~
+/place feature spectrobesreforged:ancient_ruins
+/place feature spectrobesreforged:meteor_crater
 ```
 
-These are vanilla `/give` examples, not additional mod commands. There is no completed evolution command in the registered command set.
+`/place feature` builds the site where you stand: use it on level, dry ground in a fossil biome.

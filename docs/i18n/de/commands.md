@@ -1,25 +1,38 @@
-# Administratorbefehle
+# Befehle
 
-Mod-Befehle erfordern **Berechtigungsstufe 2 und einen Spieler**: Operator oder Cheats-Welt, nicht direkt die Serverkonsole.
+Zwei Testbefehle für Operatoren oder Welten mit aktivierten Cheats. Führe sie als Spieler aus, nicht über die Serverkonsole.
+
+## Einen Spectrobe geben
 
 ```text
 /givespectrobe <species> [color]
+```
+
+Fügt deinem **Lager** einen Eintrag auf Level 1 mit Basiswerten hinzu. Die Farbe ist 0, 1 oder 2 (Standard 0). Verschiebe ihn im Prizmod in den Begleiterplatz, um ihn zu nutzen.
+
+```text
 /givespectrobe komainu
 /givespectrobe segu 2
 ```
 
-Erstellt einen Level-1-Eintrag mit Basiswerten und vollen LP im **Lager**. Farbe 0, 1 oder 2, standardmäßig 0. Rüste ihn danach im Kind-Platz aus.
+## Ausgerüstete Spectrobes heilen
 
 ```text
 /spectrobehealth
 ```
 
-Heilt die gespeicherten sechs Teamplätze und den Kind-Platz, nicht das gesamte Lager. Falls nötig, Eintrag lagern und neu ausrüsten.
+Stellt die vollen LP im Begleiterplatz und in den sechs Teamplätzen wieder her. Das Lager ist nicht betroffen.
+
+## Nützliche Vanilla-Befehle
 
 ```text
-/give @s spectrobesreforged:incubator
 /give @s spectrobesreforged:white_prizmod
+/give @s spectrobesreforged:incubator
+/give @s spectrobesreforged:excavation_table
 /give @s spectrobesreforged:komainu_fossil
+/summon spectrobesreforged:krawl_vortex ~10 ~ ~
+/place feature spectrobesreforged:ancient_ruins
+/place feature spectrobesreforged:meteor_crater
 ```
 
-Die letzten Beispiele sind Minecraft-Befehle. Ein fertiger Entwicklungsbefehl existiert nicht.
+`/place feature` baut den Fundort dort, wo du stehst: Nutze es auf ebenem, trockenem Boden in einem Fossilbiom.

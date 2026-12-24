@@ -42,7 +42,7 @@ class MineralCatalogResourcesTest {
             }
         }
         assertEquals(
-            33,
+            30,
             entries
                 .asList()
                 .stream()

@@ -22,6 +22,11 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SPIKO_CRY = registerSound("entity.spiko.cry");
     public static final Supplier<SoundEvent> KOMAINU_CRY = registerSound("entity.komainu.cry");
 
+    static {
+        for (String key : com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpeciesCries.KEYS)
+            if (!key.equals("komainu") && !key.equals("spiko")) registerSound("entity." + key + ".cry");
+    }
+
     public static final Supplier<SoundEvent> AWAKENING_COMPLETE = registerSound("awakening_complete");
     public static final Supplier<SoundEvent> AWAKENING_CUE = registerSound("awakening_cue");
     public static final Supplier<SoundEvent> VORTEX_AMBIENT = registerSound("vortex_ambient");
@@ -32,6 +37,20 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SCANNER_OPEN = registerSound("scanner_open");
 
     public static final Supplier<SoundEvent> SCANNER_FOUND = registerSound("scanner_found");
+
+    /** Field excavation tools: drill, piton, blower, recovery, fire, water, vacuum, giga, blast_arm, blast_trigger. */
+    public static final java.util.Map<String, Supplier<SoundEvent>> FIELD_TOOL = fieldTools();
+
+    private static java.util.Map<String, Supplier<SoundEvent>> fieldTools() {
+        var result = new java.util.HashMap<String, Supplier<SoundEvent>>();
+        for (String tool : java.util.List.of("drill", "piton", "blower", "recovery", "fire", "water", "vacuum", "giga", "blast_arm", "blast_trigger"))
+            result.put(tool, registerSound("field_tool." + tool));
+        return java.util.Map.copyOf(result);
+    }
+
+    public static SoundEvent fieldTool(String tool) {
+        return FIELD_TOOL.get(tool).get();
+    }
 
     public static final Supplier<SoundEvent> KRAWL_IDLE = registerSound("entity.krawl.idle");
 

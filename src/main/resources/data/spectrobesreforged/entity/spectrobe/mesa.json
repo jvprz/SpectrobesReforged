@@ -33,6 +33,7 @@
     "to": "mesabone",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:badlands", "minecraft:wooded_badlands"] },
   "textures": [
     "entity/spectrobe/mesa/mesa_color_0",
     "entity/spectrobe/mesa/mesa_color_1",
@@ -43,5 +44,8 @@
     "stats": "User supplied Spectrobes Wiki table, 2026-10-28; https://spectrobes.fandom.com/wiki/Mesa",
     "evolution": "https://spectrobes.fandom.com/wiki/Evolution",
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
+  },
+  "companion": {
+    "cry": "mesa"
   }
 }

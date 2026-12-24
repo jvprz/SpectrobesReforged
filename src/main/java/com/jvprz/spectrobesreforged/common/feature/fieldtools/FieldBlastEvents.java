@@ -14,6 +14,18 @@ public final class FieldBlastEvents {
 
     private FieldBlastEvents() {}
 
+    /** An armed charge left alone beeps every second, faster in its last five seconds, and then goes off. */
+    @SubscribeEvent
+    public static void beep(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.item.PrimedTnt charge) || charge.level().isClientSide ||
+            !charge.getPersistentData().getBoolean("SpectrobesFieldBlast")) return;
+        int fuse = charge.getFuse();
+        boolean last = fuse <= 100;
+        if (fuse > 0 && fuse % (last ? 5 : 20) == 0) charge.level().playSound(null, charge.blockPosition(),
+            com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool("blast_arm"), net.minecraft.sounds.SoundSource.BLOCKS,
+            last ? .5F : .3F, last ? 1.4F : 1F);
+    }
+
     @SubscribeEvent
     public static void detonate(ExplosionEvent.Detonate event) {
         var source = event.getExplosion().getDirectSourceEntity();

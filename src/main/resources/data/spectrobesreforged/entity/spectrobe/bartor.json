@@ -33,6 +33,7 @@
     "to": "bartolor",
     "minerals_required": 3
   },
+  "habitat": { "favorite_biomes": ["minecraft:plains", "minecraft:sunflower_plains"] },
   "textures": [
     "entity/spectrobe/bartor/bartor_color_0",
     "entity/spectrobe/bartor/bartor_color_1",
@@ -45,6 +46,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "bartor",
     "rig": "extended",
     "reaction_ticks": {
       "happy": 29,

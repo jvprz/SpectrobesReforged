@@ -2,7 +2,7 @@
   "date": "2026-12-23",
   "items": [
     {
-      "href": "upcoming.html#trading",
+      "href": "upcoming.html#multiplayer",
       "visual": "hud",
       "en": [
         "Coming soon: trading",
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "href": "upcoming.html#excavation-tables",
+      "href": "upcoming.html#multiplayer",
       "visual": "excavation",
       "en": [
         "Coming soon: protected tables",

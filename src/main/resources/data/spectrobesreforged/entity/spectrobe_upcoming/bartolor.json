@@ -1,0 +1,40 @@
+{
+  "id": 23,
+  "key": "bartolor",
+  "type": "aurora",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 82,
+      "max": 345,
+      "increment": 14
+    },
+    "attack": {
+      "base": 125,
+      "max": 288,
+      "increment": 9
+    },
+    "defense": {
+      "base": 115,
+      "max": 360,
+      "increment": 12
+    },
+    "move_speed": 3,
+    "charge_speed": 3,
+    "support": {
+      "attack": 1,
+      "defense": 1,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "bartolosa",
+    "minerals_required": 8
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Bartolor",
+    "evolution": "https://spectrobes.fandom.com/wiki/Bartolor",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

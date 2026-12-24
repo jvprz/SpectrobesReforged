@@ -33,6 +33,7 @@
     "to": "grilden",
     "minerals_required": 6
   },
+  "habitat": { "favorite_biomes": ["minecraft:dark_forest", "minecraft:old_growth_birch_forest"] },
   "textures": [
     "entity/spectrobe/grilda/grilda_color_0",
     "entity/spectrobe/grilda/grilda_color_1",
@@ -45,6 +46,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "grilda",
     "rig": "extended",
     "reaction_ticks": {
       "happy": 29,

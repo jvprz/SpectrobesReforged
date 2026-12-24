@@ -1,27 +1,90 @@
-# Fósiles y exploración
+# Explorar y escanear
 
-Los depósitos quedan completamente enterrados, con al menos dos bloques de cobertura intacta. Su colocación evita superficies expuestas, acantilados, paredes de cuevas y límites con agua. Las menas de arenisca conservan su textura lateral original y usan las caras superior e inferior de arenisca vanilla. El escáner del Child reconoce todas las variantes actuales de fósiles y minerales.
+Los fósiles están enterrados por todo el mundo normal. Dónde caves decide su propiedad, a qué profundidad decide lo raros que pueden ser, y el escáner de tu compañero te dice dónde cavar.
 
-**Experimental en 0.6.2-beta.3:** el mineral fósil ahora entrega una pieza en bruto. Excávala en una mesa antes de introducir el fósil identificado en la incubadora. Los fósiles antiguos siguen funcionando. Consulta [la prueba de excavación](getting-started.md#excavation). La tabla muestra los resultados identificados posibles, no el botín directo en bruto.
+!!! glance "De un vistazo"
+    - **Herramienta** Pico de hierro o mejor
+    - **Corona** Biomas cálidos
+    - **Aurora** Biomas templados
+    - **Flash** Biomas fríos
+    - **Especies raras** Más profundo y en sus biomas favoritos
+    - **Encuéntralos** Pulsa **R** para escanear con tu compañero
 
-Los minerales fósiles aparecen en biomas seleccionados del Overworld. Usa **pico de hierro o superior**. Corona corresponde a biomas cálidos, Aurora a templados y Flash a fríos.
+## Dónde buscar {#where-to-look}
 
-La variante de piedra se distribuye entre **Y 0 y 72** y la de pizarra profunda entre **Y -64 y -1**. Son rangos de generación, no posiciones garantizadas. En mundos existentes, explora chunks nuevos.
+Cada propiedad se genera en su propio grupo de biomas. Al minar un fósil obtienes un **fósil en bruto** que se limpia en la [mesa de excavación](excavation.md).
 
 {{BIOMES}}
 
-Sin Toque de seda, el bloque suelta un fósil de su elemento; con Toque de seda obtienes el bloque. Las entradas de cada grupo tienen el mismo peso.
+| Capa | Dónde | Por chunk |
+| --- | --- | --- |
+| Bolsas superficiales | De 3 a 10 bloques bajo la superficie, nunca a la vista | 3 |
+| Piedra | Y 0 a 72 | 3 |
+| Pizarra profunda | Y -64 a -1 | 1 |
 
-{{FOSSIL_DROPS}}
+Son intentos, no garantías: el terreno tiene que ser adecuado. Lo nuevo solo aparece en chunks que aún no has explorado.
 
-Los **22 Child de los fósiles actuales** pueden despertarse tras limpiar la pieza en la mesa. El análisis de laboratorio sigue pendiente.
+## Profundidad y rareza {#rarity}
 
+La especie de un fósil se decide al minarlo. Las especies que piden más minerales para evolucionar son **más raras**, y cuanto más hondo estaba el fósil, más probabilidad hay de que sea una rara.
 
-Los depósitos congelados ahora usan **hielo azul**, incluida la mena central de fósil o mineral. Se mantienen sus restricciones de biomas helados. Los parches nuevos requieren chunks sin explorar; el terreno ya generado se conserva.
+{{DIAGRAM_DEPTH}}
 
+| Rareza | Especies |
+| --- | --- |
+| Común | Aoi, Bartor, Danawa, Inkana, Kasumi, Kubaku, Mesa, Mossari, Nagu, Segu, Shakin, Spiko, Tenkro, Zoza |
+| Poco común | Gejio, Harumi, Komainu, Masetto, Samukabu |
+| Rara | Dongor, Grilda, Vilar |
 
-## Piezas en bruto por material {#environmental-raws}
+!!! tip "A la caza de una especie rara"
+    Cerca de la superficie, una especie rara sale más o menos una vez de cada cien fósiles; en la pizarra profunda, casi una de cada diecisiete. Cava hondo en su bioma favorito para tener más suerte.
 
-Cada bloque ambiental entrega ahora su propio objeto en bruto, con la textura nueva de su material y las capas de excavación guardadas. Aunque compartan dibujo, los nombres distinguen Corona, Aurora, Flash o el grado del mineral. Creativo muestra todas las combinaciones agrupadas por material. **La generación natural se mantiene:** hielo azul → Flash; arenisca/arenisca roja → Corona; barro → Aurora; los cuatro grados de mineral en cada material. Las demás combinaciones de fósil y material están disponibles en Creativo o para datapacks. Las piezas antiguas y las excavaciones guardadas siguen siendo compatibles.
+## Biomas favoritos {#favorite-biomes}
+
+Dentro de su propiedad, cada especie sale **el triple** en sus biomas favoritos. Viaja para completar tu índice.
+
+{{FAVORITE_BIOMES}}
+
+## Bolsas geológicas {#environmental-raws}
+
+Algunos biomas esconden además pequeñas bolsas enterradas de su propia roca, con una mena de fósil o de mineral en el centro. Dan piezas en bruto que conservan su terreno en la mesa de excavación.
+
+| Bolsa | Biomas | Contenido |
+| --- | --- | --- |
+| Hielo azul | Biomas nevados y helados | Fósiles Flash, minerales Flashium |
+| Arenisca | Desierto | Fósiles Corona, minerales Coronium |
+| Arenisca roja | Badlands | Fósiles Corona, minerales Coronium |
+| Barro | Pantano, manglar | Fósiles Aurora, minerales Aurorium |
 
 {{ENVIRONMENTAL_ITEMS}}
+
+## Ruinas y cráteres {#fossil-sites}
+
+{{SHOT_SITES}}
+
+Dos tipos de lugar reúnen varios fósiles. Solo aparecen en terreno bastante llano y seco de los biomas con fósiles.
+
+!!! note "Ruinas antiguas"
+    Ruinas de piedra medio enterradas con cuatro pilares rotos. Tres conservan los símbolos de Corona, Aurora y Flash. **Hay un cofre enterrado tres bloques bajo el altar central** con un fósil de la propiedad de la zona, más probable que sea raro, y minerales. Alrededor hay más fósiles escondidos en el suelo.
+
+!!! note "Cráter de meteorito"
+    Un hoyo raro y chamuscado con un núcleo de obsidiana. En sus paredes hay **fósiles de las tres propiedades** y buenas menas de mineral. En el borde quedan restos de una nave junto a un cofre medio enterrado.
+
+## Escanear {#scanning}
+
+{{SHOT_SCAN}}
+
+Tu cría compañera puede detectar fósiles y minerales enterrados.
+
+!!! steps ""
+    1. Pon una cría en el hueco del compañero del Prizmod y espera a que aparezca.
+    2. Acércate a ella y pulsa **R**.
+    3. Se detiene, lanza un anillo y marca lo que encuentra: **naranja** para fósiles y **azul claro** para minerales.
+
+- El radio se centra en tu compañero y depende de su especie: mira la columna *Radio de escaneo* en la [lista de Spectrobes](spectrobes.md).
+- Busca hasta **64 bloques** hacia abajo y marca como mucho **12 menas** por escaneo.
+- Tras escanear, el escáner **se recarga durante 8 segundos**. El HUD indica cuándo está listo.
+- Los compañeros voladores bajan planeando y aterrizan antes de escanear.
+
+!!! tip "¿No encuentra nada?"
+    Muévete a otra zona y vuelve a escanear: la mena puede estar fuera del radio o a más de 64 bloques. Comprueba que el compañero está fuera y que la **R** no está asignada a otra cosa.

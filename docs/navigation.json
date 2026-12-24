@@ -1,68 +1,63 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Explorer’s guide",
-    "label": "Start here"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Upcoming features",
-    "label": "Coming soon"
+    "label": "Overview"
   },
   {
     "slug": "getting-started",
     "title": "Getting started",
-    "label": "First steps"
+    "label": "Getting started"
+  },
+  {
+    "slug": "upcoming",
+    "title": "Coming soon",
+    "label": "Coming soon"
   },
   {
     "slug": "fossils",
-    "title": "Fossils and exploration",
-    "label": "Fossils"
+    "title": "Explore and scan",
+    "label": "1 · Explore and scan"
+  },
+  {
+    "slug": "excavation",
+    "title": "Excavate",
+    "label": "2 · Excavate"
   },
   {
     "slug": "awakening",
-    "title": "Incubator and awakening",
-    "label": "Awakening"
+    "title": "Awaken",
+    "label": "3 · Awaken"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod and companions",
-    "label": "Prizmod"
+    "title": "Raise your companion",
+    "label": "4 · Raise"
   },
   {
-    "slug": "scanning",
-    "title": "Companion scanner",
-    "label": "Scanning"
+    "slug": "minerals",
+    "title": "Train",
+    "label": "5 · Train"
   },
   {
     "slug": "spectrobes",
-    "title": "Spectrobe roster",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
     "title": "Spectrobe design gallery",
-    "label": "Gallery"
-  },
-  {
-    "slug": "minerals",
-    "title": "Minerals and recipes",
-    "label": "Minerals"
+    "label": "Design gallery"
   },
   {
     "slug": "krawl",
-    "title": "Krawl enemies",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Small Krawl vortices",
+    "title": "Vortices",
     "label": "Vortices"
-  },
-  {
-    "slug": "commands",
-    "title": "Admin commands",
-    "label": "Commands"
   },
   {
     "slug": "advancements",
@@ -75,9 +70,14 @@
     "label": "Settings"
   },
   {
+    "slug": "commands",
+    "title": "Commands",
+    "label": "Commands"
+  },
+  {
     "slug": "troubleshooting",
     "title": "Troubleshooting",
-    "label": "Help"
+    "label": "Troubleshooting"
   },
   {
     "slug": "about",
