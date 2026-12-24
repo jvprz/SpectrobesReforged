@@ -1,0 +1,40 @@
+{
+  "id": 56,
+  "key": "danapix",
+  "type": "corona",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 194,
+      "max": 550,
+      "increment": 14
+    },
+    "attack": {
+      "base": 95,
+      "max": 245,
+      "increment": 6
+    },
+    "defense": {
+      "base": 117,
+      "max": 340,
+      "increment": 10
+    },
+    "move_speed": 4,
+    "charge_speed": 6,
+    "support": {
+      "attack": 0,
+      "defense": 1,
+      "speed": 0,
+      "charge": 1
+    }
+  },
+  "evolution": {
+    "to": "danaphant",
+    "minerals_required": 8
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Danapix",
+    "evolution": "https://spectrobes.fandom.com/wiki/Danapix",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

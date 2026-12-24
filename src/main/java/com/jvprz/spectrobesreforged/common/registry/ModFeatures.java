@@ -25,6 +25,11 @@ public final class ModFeatures {
             com.jvprz.spectrobesreforged.common.worldgen.ElementalMineralOreFeature::new
         );
 
+    public static final java.util.function.Supplier<com.jvprz.spectrobesreforged.common.worldgen.AncientRuinsFeature> ANCIENT_RUINS =
+        FEATURES.register("ancient_ruins", com.jvprz.spectrobesreforged.common.worldgen.AncientRuinsFeature::new);
+    public static final java.util.function.Supplier<com.jvprz.spectrobesreforged.common.worldgen.MeteorCraterFeature> METEOR_CRATER =
+        FEATURES.register("meteor_crater", com.jvprz.spectrobesreforged.common.worldgen.MeteorCraterFeature::new);
+
     public static void register(IEventBus bus) {
         FEATURES.register(bus);
     }

@@ -33,10 +33,11 @@
     "to": "spikan",
     "minerals_required": 3
   },
+  "habitat": { "favorite_biomes": ["minecraft:forest", "minecraft:birch_forest"] },
   "textures": [
-    "entity/spectrobe/komainu/spiko_color_0",
-    "entity/spectrobe/komainu/spiko_color_1",
-    "entity/spectrobe/komainu/spiko_color_2"
+    "entity/spectrobe/spiko/spiko_color_0",
+    "entity/spectrobe/spiko/spiko_color_1",
+    "entity/spectrobe/spiko/spiko_color_2"
   ],
   "companion": {
     "rig": "detailed",

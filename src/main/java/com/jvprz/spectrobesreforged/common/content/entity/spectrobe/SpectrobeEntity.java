@@ -61,6 +61,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     private final CompanionCarry carry = new CompanionCarry(this);
     /** Remaining pause ticks live only on the server; clients read {@link #RANGE_PAUSED}. */
     private final RangePauseState rangePause = new RangePauseState(this);
+    private final CompanionHover hover = new CompanionHover(this);
 
     private static final EntityDataAccessor<Integer> LIFE_GESTURE = SynchedEntityData.defineId(
         SpectrobeEntity.class,
@@ -128,22 +129,17 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void playAmbientSound() {
-        if (!hasDetailedCompanionRig()) {
-            super.playAmbientSound();
-            return;
-        }
         if (!isRangePaused() && getReaction() == 0) companionCry(.96F, .22F);
     }
 
     @Override
     protected net.minecraft.sounds.SoundEvent getAmbientSound() {
-        if (!hasDetailedCompanionRig()) return super.getAmbientSound();
         return voice.ambientSound();
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return hasDetailedCompanionRig() ? 600 : super.getAmbientSoundInterval();
+        return 600;
     }
 
     @Override
@@ -293,7 +289,15 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         triggerRangePause(DEFAULT_RANGE_PAUSE_TICKS);
     }
 
+    /** Starts a scan. A hovering companion first glides down and begins the scan once it has landed. */
     public void triggerRangePause(int ticks) {
+        setLifeGesture(0);
+        getNavigation().stop();
+        if (!level().isClientSide && hover.deferScan(ticks)) return;
+        beginRangePause(ticks);
+    }
+
+    void beginRangePause(int ticks) {
         rangePause.start(ticks);
         setLifeGesture(0);
         setRangePaused(true);
@@ -303,8 +307,35 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void stopRangePause() {
+        hover.cancelScan();
         setRangePaused(false);
         setRangePauseTicks(0);
+    }
+
+    /** Gliding down to start a requested scan; the scan itself has not begun yet. */
+    public boolean isLandingForScan() {
+        return hover != null && hover.landingForScan();
+    }
+
+    /** A flying species currently airborne under its own power. */
+    public boolean isHovering() {
+        return hover != null && hover.flying();
+    }
+
+    /** Height of the surface below a hovering companion (its own height otherwise). */
+    public double hoverGroundY() {
+        return hover == null ? getY() : hover.groundY();
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new CompanionNavigation(this, level);
+    }
+
+    /** In the air a hovering companion keeps its walking pace (vanilla mobs barely move without ground). */
+    @Override
+    protected float getFlyingSpeed() {
+        return isHovering() ? getSpeed() * 0.26F : super.getFlyingSpeed();
     }
 
     public void setOwner(Player player) {
@@ -394,8 +425,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
             clearFire();
             setAirSupply(getMaxAirSupply());
         }
+        if (!level().isClientSide) hover.tick();
         super.tick();
         if (!level().isClientSide) {
+            // Sinking towards a lower cruising height is not a fall: clear what this tick's move added.
+            if (hover.flying() || hover.landingForScan()) resetFallDistance();
             if (reactionTicks > 0 && --reactionTicks == 0) entityData.set(REACTION, 0);
             carry.tick();
         }

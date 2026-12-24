@@ -81,10 +81,10 @@ public final class ModSettingsScreen extends Screen {
                 minecraft.setScreen(
                     new ConfirmLinkScreen(
                         accepted -> {
-                            if (accepted) Util.getPlatform().openUri("https://discord.gg/7QkScUWBe9");
+                            if (accepted) Util.getPlatform().openUri("https://discord.gg/zCSxWk4CtJ");
                             minecraft.setScreen(this);
                         },
-                        "https://discord.gg/7QkScUWBe9",
+                        "https://discord.gg/zCSxWk4CtJ",
                         true
                     )
                 )

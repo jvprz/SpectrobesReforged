@@ -137,8 +137,12 @@ public final class ExcavatorTradeTests {
             for (var offer : generated) {
                 h.assertTrue(offer.getResult().getCount() == 1, "Special materials never sell in bulk");
                 h.assertTrue(offer.getMaxUses() >= 1 && offer.getMaxUses() <= 3, "Strict stock cap");
+                // Materials cost two mineral stacks; advanced tools cost materials.
+                boolean tool = ModItems.EXCAVATION_TOOLS.values().stream().anyMatch(item -> offer.getResult().is(item.get()));
                 h.assertTrue(
-                    !offer.getCostB().isEmpty() && offer.getCostB().getCount() >= 8,
+                    !offer.getCostB().isEmpty() && (tool
+                        ? offer.getCostA().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem
+                        : offer.getCostB().getCount() >= 8),
                     "Every trade retains a substantial second cost"
                 );
                 if (level < 3) h.assertFalse(

@@ -33,6 +33,7 @@
     "to": "harumite",
     "minerals_required": 5
   },
+  "habitat": { "favorite_biomes": ["minecraft:ice_spikes", "minecraft:frozen_peaks"] },
   "textures": [
     "entity/spectrobe/harumi/harumi_color_0",
     "entity/spectrobe/harumi/harumi_color_1",
@@ -43,5 +44,8 @@
     "stats": "User supplied Spectrobes Wiki table, 2026-10-28; https://spectrobes.fandom.com/wiki/Harumi",
     "evolution": "https://spectrobes.fandom.com/wiki/Evolution",
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
+  },
+  "companion": {
+    "cry": "harumi"
   }
 }

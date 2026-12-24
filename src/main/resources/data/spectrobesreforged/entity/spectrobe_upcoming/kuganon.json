@@ -1,0 +1,40 @@
+{
+  "id": 50,
+  "key": "kuganon",
+  "type": "aurora",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 117,
+      "max": 420,
+      "increment": 14
+    },
+    "attack": {
+      "base": 148,
+      "max": 300,
+      "increment": 6
+    },
+    "defense": {
+      "base": 99,
+      "max": 333,
+      "increment": 13
+    },
+    "move_speed": 4,
+    "charge_speed": 5,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "kugaster",
+    "minerals_required": 7
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Kuganon",
+    "evolution": "https://spectrobes.fandom.com/wiki/Kuganon",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

@@ -209,7 +209,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         if (
             status != 1 ||
             !items.get(1).isEmpty() ||
-            (tool == ExcavationPuzzle.GIGA && !player.getData(ModAttachments.EXCAVATION.get()).knows(resultPath))
+            (tool == ExcavationPuzzle.GIGA && !player.getData(ModAttachments.EXCAVATION.get()).knows(resultPath)) ||
+            !com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(player, tool)
         ) using = false;
         coop.touch(player.getUUID(), x, y, tool, using, level.getGameTime());
     }
@@ -445,6 +446,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             y < 0 ||
             y >= ExcavationPuzzle.HEIGHT
         ) return;
+        // Advanced tools only work while their real item is carried.
+        if (!com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(player, tool)) return;
         var skill = player.getData(ModAttachments.EXCAVATION.get());
         if (tool == ExcavationPuzzle.GIGA && !skill.knows(resultPath)) {
             feedback = 1;

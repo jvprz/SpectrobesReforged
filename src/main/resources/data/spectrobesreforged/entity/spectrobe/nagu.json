@@ -33,6 +33,7 @@
     "to": "naguryu",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:frozen_river", "minecraft:snowy_beach"] },
   "textures": [
     "entity/spectrobe/nagu/nagu_color_0",
     "entity/spectrobe/nagu/nagu_color_1",
@@ -44,6 +45,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "nagu",
     "rig": "detailed",
     "reaction_ticks": {
       "happy": 33,

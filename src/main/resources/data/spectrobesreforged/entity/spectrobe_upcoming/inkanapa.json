@@ -1,0 +1,40 @@
+{
+  "id": 17,
+  "key": "inkanapa",
+  "type": "corona",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 67,
+      "max": 300,
+      "increment": 10
+    },
+    "attack": {
+      "base": 112,
+      "max": 255,
+      "increment": 9
+    },
+    "defense": {
+      "base": 158,
+      "max": 445,
+      "increment": 12
+    },
+    "move_speed": 3,
+    "charge_speed": 4,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "inkaflare",
+    "minerals_required": 10
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Inkanapa",
+    "evolution": "https://spectrobes.fandom.com/wiki/Inkanapa",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

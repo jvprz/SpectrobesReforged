@@ -10,6 +10,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
@@ -103,6 +104,21 @@ public final class ExcavationTerrainEvents {
                 if (!tag.contains("ExcavationTerrain")) tag.putInt("ExcavationTerrain", environment);
                 if (!tag.contains("ExcavationRock")) tag.putInt("ExcavationRock", rock);
             });
+            if (stack.getItem() instanceof RawFossilItem fossil && block.endsWith("_fossil_ore")) {
+                // The species is settled where it was dug up, replacing the loot table's even pick:
+                // deeper fossils are likelier to be rare.
+                var pos = event.getPos();
+                int surface = event.getLevel().getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ());
+                String biome = event.getLevel().getBiome(pos).unwrapKey().map(key -> key.location().toString()).orElse("");
+                String species = FossilRarity.pick(
+                    fossil.candidates(),
+                    FossilRarity::evolutionMinerals,
+                    key -> FossilRarity.favors(key, biome),
+                    FossilRarity.Depth.of(pos.getY(), surface),
+                    event.getLevel().random.nextDouble()
+                );
+                if (!species.isEmpty()) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString("Fossil", species));
+            }
             if (!grade.isEmpty()) {
                 String prefix = switch (host) {
                     case "frozen" -> "ice_";

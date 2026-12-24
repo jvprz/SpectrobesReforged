@@ -33,6 +33,7 @@
     "to": "maserobo",
     "minerals_required": 5
   },
+  "habitat": { "favorite_biomes": ["minecraft:windswept_hills", "minecraft:windswept_forest"] },
   "textures": [
     "entity/spectrobe/masetto/masetto_color_0",
     "entity/spectrobe/masetto/masetto_color_1",
@@ -44,6 +45,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "masetto",
     "rig": "extended",
     "reaction_ticks": {
       "happy": 29,

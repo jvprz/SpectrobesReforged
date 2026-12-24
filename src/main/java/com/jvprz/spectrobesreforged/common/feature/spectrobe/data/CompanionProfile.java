@@ -19,13 +19,15 @@ import java.util.Locale;
  *   "voice_speed": 0.84,
  *   "hold_interest": true,            // defaults to true for detailed rigs
  *   "carry": { "bone": "item", "point": "pivot", "lift": 1, "mouth_angle": -11.25 },
- *   "head_anchor": [0, 5, -4]         // omitted: the head bone's own pivot
+ *   "head_anchor": [0, 5, -4],        // omitted: the head bone's own pivot
+ *   "hover": { "min": 0.9, "max": 2.0 } // omitted: walks on the ground
  * }
  * }</pre>
  *
  * @param carryPoint model-space carry position, or {@code null} to use the carry bone's pivot
  * @param carryMouthAngle degrees the mouth bone is held open while carrying, or {@code null}
  * @param headAnchor model-space pivot for head look on legacy rigs, or {@code null} for the bone pivot
+ * @param hover blocks above the ground a flying companion drifts between, or {@code null} if it walks
  */
 public record CompanionProfile(
     Rig rig,
@@ -39,8 +41,19 @@ public record CompanionProfile(
     float[] carryPoint,
     float carryLift,
     Float carryMouthAngle,
-    float[] headAnchor
+    float[] headAnchor,
+    Hover hover
 ) {
+
+    /** A low, gently varying flight height: never far above the ground the companion is crossing. */
+    public record Hover(double min, double max) {
+        public static final double LIMIT = 3.0;
+
+        public Hover {
+            min = Math.clamp(min, 0.3, LIMIT);
+            max = Math.clamp(max, min, LIMIT);
+        }
+    }
 
     /** Animation rigs, from simplest to richest. Each level includes the behavior of the previous one. */
     public enum Rig {
@@ -79,6 +92,7 @@ public record CompanionProfile(
         "body",
         DEFAULT_CARRY_POINT,
         0,
+        null,
         null,
         null
     );
@@ -146,8 +160,14 @@ public record CompanionProfile(
             point,
             lift,
             mouth,
-            json.has("head_anchor") ? vector(json.getAsJsonArray("head_anchor")) : null
+            json.has("head_anchor") ? vector(json.getAsJsonArray("head_anchor")) : null,
+            json.has("hover") ? hover(json.getAsJsonObject("hover")) : null
         );
+    }
+
+    private static Hover hover(JsonObject json) {
+        double min = number(json, "min", 0.9);
+        return new Hover(min, number(json, "max", Math.max(min, 2.0)));
     }
 
     /** Ticks the happy or eating reaction lasts, including the main controller's transition. */

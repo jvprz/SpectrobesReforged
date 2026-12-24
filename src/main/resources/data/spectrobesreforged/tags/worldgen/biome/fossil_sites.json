@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#spectrobesreforged:hot",
+    "#spectrobesreforged:temperate",
+    "#spectrobesreforged:cold"
+  ]
+}

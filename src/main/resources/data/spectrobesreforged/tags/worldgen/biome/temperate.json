@@ -7,6 +7,15 @@
     "minecraft:birch_forest",
     "minecraft:dark_forest",
     "minecraft:meadow",
-    "minecraft:flower_forest"
+    "minecraft:flower_forest",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:cherry_grove",
+    "minecraft:old_growth_birch_forest",
+    "minecraft:windswept_forest",
+    "minecraft:windswept_hills",
+    "minecraft:lush_caves",
+    "minecraft:river",
+    "minecraft:mushroom_fields"
   ]
 }

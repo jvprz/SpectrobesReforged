@@ -1,0 +1,40 @@
+{
+  "id": 41,
+  "key": "gejigen",
+  "type": "aurora",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 181,
+      "max": 444,
+      "increment": 12
+    },
+    "attack": {
+      "base": 89,
+      "max": 244,
+      "increment": 8
+    },
+    "defense": {
+      "base": 107,
+      "max": 334,
+      "increment": 10
+    },
+    "move_speed": 4,
+    "charge_speed": 5,
+    "support": {
+      "attack": -1,
+      "defense": 0,
+      "speed": 0,
+      "charge": 1
+    }
+  },
+  "evolution": {
+    "to": "gejigage",
+    "minerals_required": 7
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Gejigen",
+    "evolution": "https://spectrobes.fandom.com/wiki/Gejigen",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

@@ -33,6 +33,7 @@
     "to": "gejigen",
     "minerals_required": 5
   },
+  "habitat": { "favorite_biomes": ["minecraft:lush_caves", "minecraft:mushroom_fields"] },
   "textures": [
     "entity/spectrobe/gejio/gejio_color_0",
     "entity/spectrobe/gejio/gejio_color_1",
@@ -43,5 +44,8 @@
     "stats": "https://spectrobes.fandom.com/wiki/Gejio",
     "evolution": "https://spectrobes.fandom.com/wiki/Gejio",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "cry": "gejio"
   }
 }

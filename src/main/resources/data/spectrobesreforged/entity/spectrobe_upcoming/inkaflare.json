@@ -1,0 +1,40 @@
+{
+  "id": 18,
+  "key": "inkaflare",
+  "type": "corona",
+  "stage": "evolved",
+  "stats": {
+    "hp": {
+      "base": 270,
+      "max": 720,
+      "increment": 16
+    },
+    "attack": {
+      "base": 230,
+      "max": 680,
+      "increment": 15
+    },
+    "defense": {
+      "base": 400,
+      "max": 760,
+      "increment": 13
+    },
+    "move_speed": 3,
+    "charge_speed": 5,
+    "support": {
+      "attack": 0,
+      "defense": 1,
+      "speed": 0,
+      "charge": 1
+    }
+  },
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Inkaflare",
+    "evolution": "https://spectrobes.fandom.com/wiki/Inkaflare",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

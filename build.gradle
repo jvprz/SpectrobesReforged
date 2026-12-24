@@ -62,6 +62,14 @@ runs {
     client {
         // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
         systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        // `./gradlew runClient -PwikiShots=1` runs the wiki screenshot tour (WikiScreenshotTour) and quits.
+        if (providers.gradleProperty('wikiShots').isPresent()) {
+            systemProperty 'spectrobes.wikiShots', 'true'
+            argument '--width'
+            argument '1600'
+            argument '--height'
+            argument '900'
+        }
     }
 
     server {

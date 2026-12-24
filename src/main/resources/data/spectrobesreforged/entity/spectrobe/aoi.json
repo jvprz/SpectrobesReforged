@@ -33,6 +33,7 @@
     "to": "aoba",
     "minerals_required": 3
   },
+  "habitat": { "favorite_biomes": ["minecraft:taiga", "minecraft:old_growth_spruce_taiga"] },
   "textures": [
     "entity/spectrobe/aoi/aoi_color_0",
     "entity/spectrobe/aoi/aoi_color_1",
@@ -45,6 +46,8 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "aoi",
+    "hover": { "min": 0.8, "max": 1.8 },
     "rig": "extended",
     "temperament": {
       "pace": 1.12,

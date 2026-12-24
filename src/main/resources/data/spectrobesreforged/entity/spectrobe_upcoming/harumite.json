@@ -1,0 +1,40 @@
+{
+  "id": 8,
+  "key": "harumite",
+  "type": "flash",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 81,
+      "max": 330,
+      "increment": 10
+    },
+    "attack": {
+      "base": 85,
+      "max": 265,
+      "increment": 7
+    },
+    "defense": {
+      "base": 180,
+      "max": 430,
+      "increment": 12
+    },
+    "move_speed": 4,
+    "charge_speed": 4,
+    "support": {
+      "attack": 0,
+      "defense": 1,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "harumitey",
+    "minerals_required": 10
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Harumite",
+    "evolution": "https://spectrobes.fandom.com/wiki/Harumite",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

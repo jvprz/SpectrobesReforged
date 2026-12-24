@@ -31,9 +31,22 @@ public final class FieldMiningToolItem extends PickaxeItem {
         return speed > 1 && !area ? speed * 1.4f : speed;
     }
 
+    public boolean area() {
+        return area;
+    }
+
+    /** The drill does not swing like a pickaxe: it vibrates in the hand while it bores (see the client side). */
+    @Override
+    public boolean onEntitySwing(ItemStack stack, LivingEntity entity, net.minecraft.world.InteractionHand hand) {
+        return !area;
+    }
+
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         boolean result = super.mineBlock(stack, level, state, pos, entity);
+        if (!level.isClientSide && state.getDestroySpeed(level, pos) > 0) level.playSound(null, pos,
+            com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool(area ? "piton" : "drill"),
+            net.minecraft.sounds.SoundSource.PLAYERS, area ? .7F : .45F, .9F + level.random.nextFloat() * .2F);
         if (
             !area ||
             !(entity instanceof ServerPlayer player) ||
@@ -60,6 +73,8 @@ public final class FieldMiningToolItem extends PickaxeItem {
                 if (
                     other.isAir() ||
                     other.hasBlockEntity() ||
+                    // Fossil and mineral ores around the struck block are left in place, exposed for careful extraction.
+                    com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.kind(other) != null ||
                     strength < 0 ||
                     strength > Math.max(1, hardness) * 1.5f ||
                     !stack.isCorrectToolForDrops(other) ||

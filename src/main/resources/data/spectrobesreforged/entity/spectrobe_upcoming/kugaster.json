@@ -1,0 +1,40 @@
+{
+  "id": 51,
+  "key": "kugaster",
+  "type": "aurora",
+  "stage": "evolved",
+  "stats": {
+    "hp": {
+      "base": 378,
+      "max": 650,
+      "increment": 8
+    },
+    "attack": {
+      "base": 270,
+      "max": 522,
+      "increment": 8
+    },
+    "defense": {
+      "base": 299,
+      "max": 777,
+      "increment": 16
+    },
+    "move_speed": 6,
+    "charge_speed": 2,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 1,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Kugaster",
+    "evolution": "https://spectrobes.fandom.com/wiki/Kugaster",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

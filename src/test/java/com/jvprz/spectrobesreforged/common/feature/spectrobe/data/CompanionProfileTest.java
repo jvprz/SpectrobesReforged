@@ -105,7 +105,7 @@ class CompanionProfileTest {
             assertEquals(t[0], p.temperament().pace(), 1e-9, k);
             assertEquals((int) t[1], p.temperament().curiosityInterval(), k);
             assertEquals((int) t[2], p.temperament().strollInterval(), k);
-            assertEquals("spiko".equals(k) ? "spiko" : "komainu", p.cry(), k);
+            assertEquals(k, p.cry(), k + " names its own cry");
             assertEquals("spiko".equals(k) ? .84 : 1, p.voiceSpeed(), 1e-9, k);
             assertEquals(p.rig().detailed() && !"dongor".equals(k), p.holdInterest(), k);
             assertEquals(legacyBone(k), p.carryBone(), k);
@@ -151,6 +151,46 @@ class CompanionProfileTest {
             assertArrayEquals(profile.carryPoint(), copy.carryPoint());
             assertArrayEquals(profile.headAnchor(), copy.headAnchor());
             assertEquals(profile.carryMouthAngle(), copy.carryMouthAngle());
+            assertEquals(profile.hover(), copy.hover());
         }
+    }
+
+    @Test
+    void everyShippedCryHasASoundEventWithThreeTakes() throws Exception {
+        var sounds = JsonParser.parseString(
+            Files.readString(Path.of("src/main/resources/assets/spectrobesreforged/sounds.json"))
+        ).getAsJsonObject();
+        for (var entry : shipped().entrySet()) {
+            String cry = entry.getValue().cry();
+            var event = sounds.getAsJsonObject("entity." + cry + ".cry");
+            assertNotNull(event, entry.getKey() + " cry event");
+            var takes = event.getAsJsonArray("sounds");
+            assertEquals(3, takes.size(), cry);
+            for (var take : takes) {
+                String name = take.getAsJsonObject().get("name").getAsString().split(":")[1];
+                assertTrue(
+                    Files.isRegularFile(Path.of("src/main/resources/assets/spectrobesreforged/sounds/" + name + ".ogg")),
+                    name
+                );
+            }
+            assertTrue(
+                SpeciesCries.KEYS.contains(cry),
+                cry + " is registered as a sound event"
+            );
+        }
+    }
+
+    @Test
+    void onlyAoiKubakuAndShakinHoverAndOnlyALittle() throws Exception {
+        for (var entry : shipped().entrySet()) {
+            var hover = entry.getValue().hover();
+            boolean flyer = java.util.Set.of("aoi", "kubaku", "shakin").contains(entry.getKey());
+            assertEquals(flyer, hover != null, entry.getKey());
+            if (hover != null) assertTrue(hover.min() >= .5 && hover.max() <= 2.5 && hover.max() > hover.min(), entry.getKey());
+        }
+        var wild = CompanionProfile.parse(JsonParser.parseString("{\"hover\":{\"min\":-4,\"max\":40}}").getAsJsonObject());
+        assertEquals(.3, wild.hover().min(), 1e-9);
+        assertEquals(CompanionProfile.Hover.LIMIT, wild.hover().max(), 1e-9);
+        assertNull(CompanionProfile.DEFAULT.hover());
     }
 }

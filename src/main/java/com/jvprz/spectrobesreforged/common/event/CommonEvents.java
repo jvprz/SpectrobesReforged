@@ -17,6 +17,7 @@ public class CommonEvents {
 
     public static void registerReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new SpectrobeSpeciesLoader());
+        event.addListener(new com.jvprz.spectrobesreforged.common.feature.spectrobe.loader.UpcomingFormsLoader());
         event.addListener(new KrawlLoader());
     }
 }

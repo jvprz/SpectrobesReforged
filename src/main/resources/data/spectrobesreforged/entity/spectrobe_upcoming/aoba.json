@@ -1,0 +1,40 @@
+{
+  "id": 26,
+  "key": "aoba",
+  "type": "flash",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 85,
+      "max": 360,
+      "increment": 9
+    },
+    "attack": {
+      "base": 115,
+      "max": 260,
+      "increment": 8
+    },
+    "defense": {
+      "base": 60,
+      "max": 285,
+      "increment": 9
+    },
+    "move_speed": 7,
+    "charge_speed": 2,
+    "support": {
+      "attack": 0,
+      "defense": 0,
+      "speed": 1,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "aobasar",
+    "minerals_required": 7
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Aoba",
+    "evolution": "https://spectrobes.fandom.com/wiki/Aoba",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": 29,
+  "key": "komanoto",
+  "type": "corona",
+  "stage": "adult",
+  "stats": {
+    "hp": {
+      "base": 180,
+      "max": 520,
+      "increment": 14
+    },
+    "attack": {
+      "base": 115,
+      "max": 295,
+      "increment": 8
+    },
+    "defense": {
+      "base": 95,
+      "max": 280,
+      "increment": 8
+    },
+    "move_speed": 5,
+    "charge_speed": 3,
+    "support": {
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "komadoros",
+    "minerals_required": 9
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Komanoto",
+    "evolution": "https://spectrobes.fandom.com/wiki/Komanoto",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

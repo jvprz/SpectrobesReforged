@@ -33,12 +33,14 @@
     "to": "vilamasta",
     "minerals_required": 7
   },
+  "habitat": { "favorite_biomes": ["minecraft:badlands", "minecraft:wooded_badlands", "minecraft:eroded_badlands"] },
   "textures": [
     "entity/spectrobe/vilar/vilar_color_0",
     "entity/spectrobe/vilar/vilar_color_1",
     "entity/spectrobe/vilar/vilar_color_2"
   ],
   "companion": {
+    "cry": "vilar",
     "rig": "expressive",
     "temperament": {
       "pace": 1.0,

@@ -67,7 +67,7 @@ class SpectrobeSpeciesLoaderTest {
                     key
                 );
                 if (key.equals("shakin")) assertEquals(
-                    "shankor",
+                    "shakor",
                     json.getAsJsonObject("evolution").get("to").getAsString()
                 );
             }

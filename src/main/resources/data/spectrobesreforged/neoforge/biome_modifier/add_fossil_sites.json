@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#spectrobesreforged:fossil_sites",
+  "features": [
+    "spectrobesreforged:ancient_ruins",
+    "spectrobesreforged:meteor_crater"
+  ],
+  "step": "surface_structures"
+}

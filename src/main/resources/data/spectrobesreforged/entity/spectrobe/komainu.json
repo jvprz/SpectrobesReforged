@@ -33,12 +33,14 @@
     "to": "komanoto",
     "minerals_required": 5
   },
+  "habitat": { "favorite_biomes": ["minecraft:savanna", "minecraft:savanna_plateau"] },
   "textures": [
     "entity/spectrobe/komainu/komainu_color_0",
     "entity/spectrobe/komainu/komainu_color_1",
     "entity/spectrobe/komainu/komainu_color_2"
   ],
   "companion": {
+    "cry": "komainu",
     "rig": "detailed",
     "temperament": {
       "pace": 1.08,

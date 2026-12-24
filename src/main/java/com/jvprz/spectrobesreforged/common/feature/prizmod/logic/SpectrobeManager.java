@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.feature.prizmod.logic;
 
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionPlacement;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
@@ -93,12 +94,11 @@ public final class SpectrobeManager {
         }
 
         if (previous != null && previous.level() == destination) {
-            Vec3 position = findSafeSpawnNearPlayer(destination, owner);
+            // Bring it back only onto a walkable spot beside a grounded owner. While the owner flies or
+            // falls this waits instead of dropping the companion into the air every second.
             previous.stopRangePause();
-            previous.getNavigation().stop();
-            previous.setDeltaMovement(Vec3.ZERO);
-            previous.teleportTo(position.x, position.y, position.z);
-            discardOtherBabies(owner.server, owner, previous.getUUID());
+            if (CompanionPlacement.teleportNear(previous, owner))
+                discardOtherBabies(owner.server, owner, previous.getUUID());
             return;
         }
 

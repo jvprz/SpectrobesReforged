@@ -1,0 +1,14 @@
+{
+  "id": 32,
+  "key": "shakor",
+  "type": "flash",
+  "stage": "adult",
+  "data_status": "pending: stats and evolution requirements still have to be filled in",
+  "evolution": {
+    "to": "shakoblad",
+    "minerals_required": 0
+  },
+  "sources": {
+    "line": "https://spectrobes.fandom.com/wiki/List_of_Spectrobes_in_Spectrobes"
+  }
+}

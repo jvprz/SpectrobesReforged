@@ -33,6 +33,7 @@
     "to": "dongora",
     "minerals_required": 6
   },
+  "habitat": { "favorite_biomes": ["minecraft:stony_peaks", "minecraft:dripstone_caves"] },
   "textures": [
     "entity/spectrobe/dongor/dongor_color_0",
     "entity/spectrobe/dongor/dongor_color_1",
@@ -44,6 +45,7 @@
     "range": "User supplied wiki infobox for Kasumi; wiki list/infobox for the other species"
   },
   "companion": {
+    "cry": "dongor",
     "rig": "detailed",
     "hold_interest": false,
     "reaction_ticks": {

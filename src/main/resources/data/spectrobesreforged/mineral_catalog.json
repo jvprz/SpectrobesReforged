@@ -197,17 +197,17 @@
   {
     "id": "metalium",
     "category": "material",
-    "prepared": true
+    "prepared": false
   },
   {
     "id": "titanium",
     "category": "material",
-    "prepared": true
+    "prepared": false
   },
   {
     "id": "marble",
     "category": "material",
-    "prepared": true
+    "prepared": false
   },
   {
     "id": "cube_alpha",

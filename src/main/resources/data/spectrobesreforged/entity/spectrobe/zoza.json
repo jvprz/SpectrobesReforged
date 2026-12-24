@@ -33,6 +33,7 @@
     "to": "zozane",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:desert"] },
   "textures": [
     "entity/spectrobe/zoza/zoza_color_0",
     "entity/spectrobe/zoza/zoza_color_1",
@@ -45,6 +46,7 @@
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
+    "cry": "zoza",
     "rig": "expressive",
     "temperament": {
       "pace": 1.04,

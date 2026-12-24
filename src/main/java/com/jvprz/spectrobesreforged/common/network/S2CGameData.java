@@ -39,7 +39,23 @@ public record S2CGameData(String json) implements CustomPacketPayload {
     }
 
     /** What the Prizmod species index needs to list a species before the player owns one. */
-    public record IndexEntry(int number, String element) {}
+    /**
+     * {@code adult} and {@code evolved} name the rest of the species' evolution line (not playable yet), or are
+     * empty where the data does not go that far.
+     */
+    public record IndexEntry(int number, String element, String adult, String evolved) {
+        public IndexEntry(int number, String element) {
+            this(number, element, "", "");
+        }
+
+        public IndexEntry {
+            adult = adult == null ? "" : adult;
+            evolved = evolved == null ? "" : evolved;
+            if (!adult.isEmpty() && !adult.matches("[a-z0-9_]{1,64}") || !evolved.isEmpty() && !evolved.matches("[a-z0-9_]{1,64}")) {
+                throw new IllegalArgumentException("Invalid evolution line");
+            }
+        }
+    }
 
     public record Snapshot(
         Map<String, Integer> ranges,
@@ -113,7 +129,11 @@ public record S2CGameData(String json) implements CustomPacketPayload {
         SpectrobeSpeciesRegistry.all().forEach(species -> {
             ranges.put(species.key(), species.range());
             companions.put(species.key(), species.companion());
-            index.put(species.key(), new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT)));
+            var line = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.UpcomingForms.lineOf(species);
+            index.put(
+                species.key(),
+                new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT), line.adult(), line.evolved())
+            );
             var rules = species.evolution();
             if (rules.canEvolve()) evolution.put(
                 species.key(),

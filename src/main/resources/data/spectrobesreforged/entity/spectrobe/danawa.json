@@ -33,6 +33,7 @@
     "to": "danapix",
     "minerals_required": 4
   },
+  "habitat": { "favorite_biomes": ["minecraft:windswept_savanna", "minecraft:savanna"] },
   "textures": [
     "entity/spectrobe/danawa/danawa_color_0",
     "entity/spectrobe/danawa/danawa_color_1",
@@ -43,5 +44,8 @@
     "stats": "https://spectrobes.fandom.com/wiki/Danawa",
     "evolution": "https://spectrobes.fandom.com/wiki/Danawa",
     "range": "wiki infobox Search; existing ranges are not recalculated"
+  },
+  "companion": {
+    "cry": "danawa"
   }
 }

@@ -415,7 +415,12 @@ public final class CompanionLifeTests {
             .getBabySlot()
             .orElseThrow();
 
-        player.setPos(player.getX() + 1024, player.getY(), player.getZ());
+        // The owner walks away to solid ground elsewhere; recovery only lands companions on a walkable spot
+        // beside a grounded owner, so the floor must exist and the owner must be standing on it.
+        roamingFloor(h);
+        var away = h.absolutePos(new BlockPos(18, 2, 18));
+        player.setPos(away.getX() + .5, away.getY(), away.getZ() + .5);
+        player.setOnGround(true);
         SpectrobeManager.recoverBaby(player, entry);
 
         h.assertFalse(original.isRemoved(), "Same-dimension recovery must move the existing companion");

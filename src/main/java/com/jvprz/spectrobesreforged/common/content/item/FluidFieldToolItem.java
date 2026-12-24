@@ -73,6 +73,16 @@ public final class FluidFieldToolItem extends Item {
     public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
         int elapsed = getUseDuration(stack, entity) - remaining;
         if (elapsed % 8 == 0 && entity instanceof ServerPlayer player) pulse(player, stack);
+        // The vacuum also draws loose items within 6 blocks towards its user.
+        if (kind == Kind.VACUUM && elapsed % 2 == 0 && entity instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()) {
+            var center = player.position().add(0, .8, 0);
+            for (var item : player.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(6), e -> e.isAlive() && !e.hasPickUpDelay())) {
+                var pull = center.subtract(item.position());
+                if (pull.length() < .6) continue;
+                item.setDeltaMovement(item.getDeltaMovement().scale(.6).add(pull.normalize().scale(.22)));
+                item.hurtMarked = true;
+            }
+        }
     }
 
     public boolean pulse(ServerPlayer player, ItemStack stack) {
@@ -102,6 +112,9 @@ public final class FluidFieldToolItem extends Item {
                 changed = FieldTools.replace(player, target, Blocks.WATER.defaultBlockState(), stack);
                 if (changed) water(stack, water(stack) - 1);
             }
+        } else if (kind == Kind.VACUUM && state.getFluidState().is(FluidTags.LAVA) && state.getFluidState().isSource()) {
+            changed = FieldTools.replace(player, pos, Blocks.AIR.defaultBlockState(), stack);
+            if (changed) FieldTools.wear(player, stack, 1);
         } else if (kind != Kind.FIRE && state.getFluidState().is(FluidTags.WATER) && state.getFluidState().isSource()) {
             if (water(stack) < capacity()) {
                 var replacement = state.hasProperty(BlockStateProperties.WATERLOGGED)
@@ -111,13 +124,13 @@ public final class FluidFieldToolItem extends Item {
                 if (changed) water(stack, water(stack) + 1);
             }
         } else if (kind == Kind.FIRE) {
-            if (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK)) changed = FieldTools.replace(
+            if (state.is(Blocks.SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) changed = FieldTools.replace(
                 player,
                 pos,
                 Blocks.AIR.defaultBlockState(),
                 stack
             );
-            else if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE)) changed =
+            else if (state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE) || state.is(Blocks.FROSTED_ICE)) changed =
                 FieldTools.replace(
                     player,
                     pos,
@@ -153,10 +166,10 @@ public final class FluidFieldToolItem extends Item {
             level.playSound(
                 null,
                 pos,
-                kind == Kind.FIRE ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.BUCKET_EMPTY,
+                com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool(kind == Kind.FIRE ? "fire" : kind == Kind.WATER ? "water" : "vacuum"),
                 SoundSource.PLAYERS,
-                .35f,
-                1.2f
+                .5f,
+                .95f + level.random.nextFloat() * .1f
             );
             level.sendParticles(
                 kind == Kind.FIRE ? ParticleTypes.SMOKE : ParticleTypes.SPLASH,

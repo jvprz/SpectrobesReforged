@@ -1,0 +1,40 @@
+{
+  "id": 39,
+  "key": "grildragos",
+  "type": "aurora",
+  "stage": "evolved",
+  "stats": {
+    "hp": {
+      "base": 450,
+      "max": 820,
+      "increment": 15
+    },
+    "attack": {
+      "base": 305,
+      "max": 675,
+      "increment": 13
+    },
+    "defense": {
+      "base": 306,
+      "max": 745,
+      "increment": 15
+    },
+    "move_speed": 5,
+    "charge_speed": 5,
+    "support": {
+      "attack": 2,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "",
+    "minerals_required": 0
+  },
+  "sources": {
+    "stats": "https://spectrobes.fandom.com/wiki/Grildragos",
+    "evolution": "https://spectrobes.fandom.com/wiki/Grildragos",
+    "range": "not listed for Adult/Evolved forms; set when the form becomes playable"
+  }
+}

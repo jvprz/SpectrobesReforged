@@ -21,7 +21,7 @@ public final class ScanCooldown {
     }
     public static int duration(ServerPlayer player) { return Math.clamp(player.getPersistentData().getInt(DURATION),0,1200); }
     public static boolean canScan(SpectrobeEntity mob) {
-        return mob!=null &&!mob.isRangePaused() &&!mob.hasCarriedMineral() &&mob.getReaction()!=2;
+        return mob!=null &&!mob.isRangePaused() &&!mob.isLandingForScan() &&!mob.hasCarriedMineral() &&mob.getReaction()!=2;
     }
     public static boolean begin(ServerPlayer player) {
         if(remaining(player)>0)return false;

@@ -67,7 +67,8 @@ public final class FieldToolTests {
     }
 
     @GameTest(template = "server_smoke", timeoutTicks = 100)
-    public static void allPortableToolsAreDurableAndHaveLoadedRecipes(GameTestHelper h) {
+    public static void allPortableToolsAreDurableAndBasicOnesHaveLoadedRecipes(GameTestHelper h) {
+        var traded = java.util.Set.of("blower_s", "vacuum", "giga", "blast");
         h.assertTrue(ModItems.EXCAVATION_TOOLS.size() == 10, "Ten portable tools");
         for (var entry : ModItems.EXCAVATION_TOOLS.entrySet()) {
             var stack = entry.getValue().get().getDefaultInstance();
@@ -79,24 +80,26 @@ public final class FieldToolTests {
                 SpectrobesReforged.MODID,
                 "excavation_" + entry.getKey()
             );
-            h.assertTrue(h.getLevel().getRecipeManager().byKey(id).isPresent(), "Crafting recipe loaded: " + id);
+            // The four advanced tools are only sold by excavator villagers.
+            h.assertTrue(h.getLevel().getRecipeManager().byKey(id).isPresent() != traded.contains(entry.getKey()), "Recipe only for basic tools: " + id);
         }
         h.succeed();
     }
 
     @GameTest(template = "raid_arena", timeoutTicks = 100)
-    public static void recoveryHealsWithoutBypassingCooldown(GameTestHelper h) {
+    public static void recoveryRepairsTheOtherHandWithoutBypassingCooldown(GameTestHelper h) {
         var p = player(h, "RecoveryTest");
-        p.setHealth(10);
         var stack = new ItemStack(ModItems.EXCAVATION_TOOLS.get("recovery").get());
+        var pick = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+        pick.setDamageValue(200);
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        p.setItemInHand(InteractionHand.OFF_HAND, pick);
+        p.startUsingItem(InteractionHand.MAIN_HAND);
         stack.getItem().finishUsingItem(stack, h.getLevel(), p);
-        h.assertTrue(
-            p.getHealth() == 14 && stack.getDamageValue() == 1,
-            "Recovery restores two hearts and spends one use"
-        );
+        int repaired = 200 - pick.getDamageValue();
+        h.assertTrue(repaired == pick.getMaxDamage() / 4 && stack.getDamageValue() == 1, "Recovery restores a quarter and spends one use: " + repaired);
         stack.getItem().finishUsingItem(stack, h.getLevel(), p);
-        h.assertTrue(p.getHealth() == 14 && stack.getDamageValue() == 1, "Cooldown blocks repeated healing");
+        h.assertTrue(200 - pick.getDamageValue() == repaired && stack.getDamageValue() == 1, "Cooldown blocks repeated repairs");
         h.succeed();
     }
 
@@ -375,10 +378,12 @@ public final class FieldToolTests {
             .getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new AABB(pos).inflate(2));
         h.assertTrue(
             charges.size() == 1 &&
-                charges.getFirst().getFuse() == 60 &&
+                charges.getFirst().getFuse() == ExtractionFieldToolItem.CHARGE_TIMEOUT &&
                 charges.getFirst().getPersistentData().getUUID("FieldBlastOwner").equals(p.getUUID()),
             "Charge keeps fuse and owner"
         );
+        // Using the tool in the air triggers the armed charge within a few ticks.
+        h.assertTrue(ExtractionFieldToolItem.trigger(p) == 1 && charges.getFirst().getFuse() <= 6, "Remote trigger lights the charge");
         charges.forEach(net.minecraft.world.entity.Entity::discard);
         h.succeed();
     }
