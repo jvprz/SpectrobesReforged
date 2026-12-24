@@ -1,57 +1,74 @@
-# Prizmod et compagnons
+# Élever votre compagnon
 
-Utilisez n’importe quel Prizmod pour ouvrir votre collection commune à toutes les couleurs.
+Le Prizmod contient toute votre collection. Depuis celui-ci, vous choisissez quel Enfant vous accompagne, consultez votre index, échangez et donnez des minéraux.
 
-Ouvrez **Mods → Spectrobes Reforged → Configuration**. Réattribuez **R** (scanner) et **G** (Prizmod) dans les touches des options. G accepte un Prizmod équipé ou dans l’inventaire/la seconde main. Les raccourcis sont inactifs dans le chat et les autres écrans.
+!!! glance "En bref"
+    - **Ouvrir** **G** ou clic droit sur un Prizmod
+    - **Compagnon** Un Enfant qui vous suit
+    - **Réserve** Illimitée, 16 par page
+    - **Équipe** Six emplacements pour les formes Adulte et Évolué (chapitre 2)
 
+## Ouvrir votre Prizmod
 
-## Équiper le Prizmod
+Utilisez n’importe quel Prizmod, ou appuyez sur **G** quand vous en transportez ou en équipez un. Avec [Curios](getting-started.md#integrations) installé, il a son propre emplacement dans l’écran d’équipement Curios et n’occupe aucune place dans l’inventaire. Curios utilise aussi **G** par défaut : la touche ouvre votre Prizmod si vous en avez un, et l’écran d’équipement sinon.
 
-**Intégration facultative :** [Curios API 9.5.1+1.21.1 NeoForge](https://modrinth.com/mod/curios/version/yohfFbgD) ajoute le slot. **Sans Curios**, gardez le Prizmod dans l’inventaire/seconde main et ouvrez-le avec **G** ou clic droit. Le slot multijoueur exige Curios sur serveur et clients. Retirez l’objet équipé vers l’inventaire avant de désinstaller Curios.
+Votre collection est enregistrée sur votre joueur. Perdre l’objet, changer sa couleur ou le déséquiper ne l’efface jamais.
 
-Ouvrez l’inventaire puis le **bouton d’équipement Curios**. Placez l’une des seize couleurs dans le slot **Prizmod**, fermez et appuyez sur **G**. Aucun emplacement normal ou d’armure n’est occupé. Inventaire, seconde main et clic droit restent utilisables.
+## Votre collection
 
-Curios utilise aussi G par défaut. Si les touches coïncident, G ouvre l’équipement sans Prizmod et la collection avec un Prizmod porté ou équipé. Le bouton d’inventaire reste disponible ; les touches sont réattribuables.
+- La **Réserve** affiche 16 entrées par page. Recherchez par nom, filtrez par élément ou couronne, et triez par nom ou niveau.
+- Cliquez sur une carte pour voir son modèle 3D dans sa vraie couleur, avec stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux donnés, combats gagnés et médailles.
+- **Compagnon**, **Ranger**, **Équipe** et **Nourrir** agissent sur le Spectrobe sélectionné. Nourrir liste les minéraux de votre inventaire.
 
-Curios sauvegarde l’équipement. La mort suit ses réglages serveur et, par défaut, `keepInventory`. La collection appartient au joueur : perdre ou retirer l’objet ne l’efface pas. Aucun point d’armure accordé.
+## Votre compagnon {#companion}
 
-## Collection et commandes
+{{SHOT_FLYING}}
 
-La réserve affiche **16 entrées par page**. Recherchez un nom, filtrez par élément ou couronne et triez par nom ou niveau. Cliquez sur une carte pour la sélectionner. Les filtres ne modifient pas l’ordre sauvegardé.
+Placez un Enfant vivant dans l’emplacement de compagnon et il apparaît à vos côtés.
 
-La fiche affiche stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux et victoires. Utilisez **Compagnon**, **Ranger**, **Équipe** ou **Nourrir**. Chaque clic sur un minéral de l’inventaire en donne une unité en Survie.
+- Il vous suit et se téléporte vers un endroit sûr à proximité si vous volez, grimpez ou vous éloignez trop.
+- Il [scanne le sol](fossils.md#scanning) quand vous appuyez sur **R**.
+- Chaque espèce a son propre tempérament, son cri, ses réactions et sa façon de porter les minéraux.
+- Il ramasse les minéraux qui traînent à proximité et vous les rapporte ; si vous n’en prenez pas un, il le mange au bout d’un moment.
+- **Aoi, Kubaku et Shakin volent** : ils planent près du sol à une hauteur qui varie doucement, et descendent en planant pour se poser avant de scanner.
+- Deux enfants inactifs près de leurs propriétaires peuvent s’approcher et se saluer pendant quelques secondes.
+- Les enfants **ne subissent jamais de dégâts** : ni des créatures, ni du feu, de la lave, des chutes ou de la noyade. Pendant un raid de vortex, ils attendent rangés en sécurité et reviennent ensuite.
 
-Le compagnon doit être un Child vivant. Les six places d’équipe acceptent Adult/Evolved ; les espèces actuelles sont des Children. Les deux destinations sont vérifiées avant un échange. L’évolution n’est pas encore disponible.
+## Guide de l’explorateur {#guide}
 
-## Qualité et entraînement
+{{SHOT_GUIDE}}
 
-L’intégrité du fossile donne **+1% à 70–84, +2% à 85–94 et +3% à 95–100**, arrondi vers le bas par statistique de base. Une fouille parfaite ajoute une couronne dorée permanente après le nom du fossile puis du Spectrobe éveillé. Qualité et couronne sont distinctes. Les anciennes entrées sans qualité conservent leurs statistiques.
+Appuyez sur **Guide** en haut du Prizmod pour un court parcours de la boucle de jeu. Chaque chapitre coche ses étapes selon votre progression, indique la prochaine chose à faire et renvoie vers sa page de ce wiki. Il s’ouvre sur le premier chapitre que vous n’avez pas terminé.
 
-Les minéraux élémentaires C/B/A/A+/S donnent **10/20/40/60/100% de base** avec la même affinité, moitié sinon, avant la courbe de niveau. Power/Defense/Health entraînent uniquement les statistiques et ne donnent plus d’XP. Les autres minéraux gardent leurs effets.
+## Index des espèces {#species-index}
 
-L’efficacité des minéraux diminue progressivement : **niveau 1 → 100%, 25 → 80%, 50 → 60%, 75 → 45%, 100 → 35%** du pourcentage de base. Un minéral de base à 10% apporte environ 6% au niveau 50, arrondi au point d’XP supérieur. Après un changement de niveau, le reste utilise la nouvelle efficacité. Les effets sur les statistiques, le compteur de minéraux et l’XP de combat restent inchangés. Au niveau maximal 100, aucun gain d’XP supplémentaire.
+{{SHOT_PRIZMOD_PAIR}}
 
-Les Children gagnent de l’XP en mangeant. Un raid terminé donne une victoire et jusqu’à 60 XP à chaque Adult/Evolved vivant de chaque participant, réduits après sa mort. Les Children ne gagnent pas d’XP de combat. Ces compteurs préparent une évolution future sans l’activer.
+Appuyez sur **Index** en haut du Prizmod. Il est organisé comme le tableau des jeux originaux : **une ligne par lignée d’évolution**, avec ses formes Enfant, Adulte et Évolué côte à côte. Faites défiler avec la molette.
 
-## Compagnons et sauvegarde
+{{DIAGRAM_INDEX}}
 
-Sélectionnez un Child vivant puis Compagnon. Il suit le joueur et aide au scan. Pendant les [rencontres de vortex](vortices.md), il reste rangé puis revient. Dégâts, entraînement et collection sont sauvegardés.  Sauvegardez le monde avant une mise à jour.
+- Les enfants que vous avez possédés affichent leur portrait, leur nom et les couleurs que vous avez vues. Une **★** marque une lignée avec les trois couleurs.
+- Les enfants pas encore trouvés sont des silhouettes sombres nommées **???**.
+- Les formes Adulte et Évolué restent des silhouettes jusqu’à un chapitre ultérieur. Survolez-les pour savoir quand elles arrivent.
 
-La fiche sélectionnée affiche le modèle 3D animé et sa vraie couleur près des statistiques. Les cartes conservent leurs portraits.
+L’index est un historique : échanger un Spectrobe conserve son entrée. L’éveil, la réception d’un échange et le changement de couleur avec Chroma comptent tous.
 
-## Référence d’évolution : Beyond the Portals
+## Échanges {#trading}
 
-| Spectrobe | Minéraux |
-| --- | --- |
-| Komainu | 5 |
-| Inkana | 4 |
-| Vilar | 7 |
-| Segu | 4 |
-| Spiko | 3 |
-| Shakin | 4 |
+Deux joueurs à 8 blocs ou moins l’un de l’autre peuvent échanger des Spectrobes.
 
-Référence uniquement ; l’évolution reste indisponible.
+!!! steps ""
+    1. Sélectionnez **Échanger**, choisissez un joueur proche et envoyez une demande. Elle expire au bout de 30 secondes.
+    2. L’autre joueur ouvre son Prizmod, sélectionne **Échanger** et accepte.
+    3. Chaque joueur propose un Spectrobe **de sa réserve**. Rangez d’abord un compagnon ou un membre de l’équipe dans la réserve.
+    4. Vérifiez espèce, couleur, niveau, statistiques, qualité et origine, puis appuyez sur **Prêt** et **Confirmer l’échange**.
 
+Modifier une offre réinitialise les deux confirmations, et rien ne bouge tant que les deux joueurs n’ont pas confirmé. S’éloigner, fermer le Prizmod, mourir ou se déconnecter annule l’échange sans rien perdre. Les nouveaux Spectrobes se souviennent de **qui les a éveillés**, et cette origine les suit à chaque échange.
+
+## HUD du compagnon {#hud}
+
+Quand un Enfant est sorti, un petit panneau dans le coin supérieur gauche affiche son portrait, ses médailles, son niveau et son XP, avec six emplacements d’équipe en dessous. Déplacez-le, redimensionnez-le ou masquez-le via **Échap → Spectrobes → Placer le HUD**. Il se masque avec F1, les menus et le mode spectateur.
 
 ## Fabrication et couleurs
 
@@ -60,22 +77,3 @@ Référence uniquement ; l’évolution reste indisponible.
 {{DYE_RECIPES}}
 
 {{ITEM_CREDITS}}
-
-
-Les compagnons Child ne subissent aucun dégât de combat ou environnemental : flèches, feu, lave, chutes, suffocation et noyade compris. Leurs PV sauvegardés sont aussi protégés. Ouvrir le Prizmod restaure les Child blessés ou à zéro PV des anciennes sauvegardes, sans changer statistiques, entraînement ou médailles. Les formes Adult/Evolved gardent leurs règles de dégâts. Les Child restent rangés pendant les raids.
-
-
-## HUD du compagnon et de l’équipe
-
-Un Child équipé affiche un panneau compact en haut à gauche : portrait, médailles, niveau et XP. Six emplacements numérotés représentent l’équipe ; les Adult/Evolved assignés montrent portrait et PV. Les emplacements vides n’activent ni évolution ni combat. La touche du Prizmod suit vos commandes. Masqué avec F1, débogage, menus, spectateur ou sans compagnon ni équipe.
-
-
-## Dernières versions expérimentales
-
-Les médailles ont leurs emplacements près de la vue 3D. Survolez une icône pour voir comment elle a été obtenue. Elles ne recouvrent plus les portraits.
-
-### Minéraux et découvertes — test expérimental 14
-
-Les minéraux élémentaires C/B/A/A+/S donnent **10/20/40/60/100% de base** avec la même affinité, moitié sinon, avant la courbe de niveau. Power/Defense/Health entraînent uniquement les statistiques et ne donnent plus d’XP. Les autres minéraux gardent leurs effets.
-
-Graines : ATQ +1, DEF +1, PV +10. Limite commune cumulable d’une graine par niveau, maximum 100, plafonds de l’espèce ; aucune XP. Evolve M remplit les minéraux, L le niveau défini, B les combats définis. Sans condition ou si elle est déjà remplie, rien n’est consommé. Les Child actuels n’ont que la condition de minéraux. Pas d’évolution automatique.

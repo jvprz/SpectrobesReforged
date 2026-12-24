@@ -8,6 +8,8 @@ import os
 import hashlib
 import markdown
 from locales import UI, LANGUAGE_NAMES
+from site_footer import site_footer
+from landing import ICONS, T as LT
 
 
 def relative(target, directory):
@@ -15,17 +17,17 @@ def relative(target, directory):
 
 
 NAV_LABELS = {
-'en': ['Start here','Exploration','Collection','Help and settings','Wiki guides','Language and edition'],
-'es': ['Inicio','Exploración','Colección','Ayuda y ajustes','Guías de la wiki','Idioma y edición'],
-'fr': ['Pour commencer','Exploration','Collection','Aide et réglages','Guides du wiki','Langue et édition'],
-'de': ['Einstieg','Erkundung','Sammlung','Hilfe und Einstellungen','Wiki-Leitfäden','Sprache und Ausgabe'],
-'it': ['Per iniziare','Esplorazione','Collezione','Aiuto e impostazioni','Guide della wiki','Lingua ed edizione'],
-'pt-BR': ['Comece aqui','Exploração','Coleção','Ajuda e configurações','Guias da wiki','Idioma e edição']}
+'en': ['Start','The loop','World','Reference and help','Wiki guides','Language and edition'],
+'es': ['Empezar','El ciclo de juego','Mundo','Referencia y ayuda','Guías de la wiki','Idioma y edición'],
+'fr': ['Commencer','La boucle de jeu','Monde','Référence et aide','Guides du wiki','Langue et édition'],
+'de': ['Einstieg','Der Spielablauf','Welt','Nachschlagen und Hilfe','Wiki-Leitfäden','Sprache und Ausgabe'],
+'it': ['Inizia','Il ciclo di gioco','Mondo','Riferimento e aiuto','Guide della wiki','Lingua ed edizione'],
+'pt-BR': ['Começar','O ciclo do jogo','Mundo','Referência e ajuda','Guias da wiki','Idioma e edição']}
 NAV_SECTIONS = [
-['index','upcoming','getting-started'],
-['fossils','scanning','vortices','krawl'],
-['awakening','prizmod','spectrobes','gallery','minerals','advancements'],
-['settings','troubleshooting','commands','about']]
+['guide','index','getting-started','upcoming'],
+['fossils','excavation','awakening','prizmod','minerals'],
+['spectrobes','gallery','krawl','vortices'],
+['advancements','settings','commands','troubleshooting','about']]
 
 def news_visual(kind, asset):
     def image(path, css, size):
@@ -41,9 +43,13 @@ def news_visual(kind, asset):
     return '<span class="news-visual news-visual-'+kind+'" aria-hidden="true">'+artwork+'</span>'
 
 
-def grouped_navigation(navigation, slug, language):
+def grouped_navigation(navigation, slug, language, strict=True):
     by_slug={p['slug']:p for p in navigation};groups=[]
-    for number,keys in enumerate(NAV_SECTIONS):
+    known={k for group in NAV_SECTIONS for k in group}
+    # Archived editions may have guides that were later merged; they join the last group.
+    sections=[list(keys) for keys in NAV_SECTIONS]
+    sections[-1]+= [p['slug'] for p in navigation if p['slug'] not in known]
+    for number,keys in enumerate(sections):
         links=[]
         for key in keys:
             if key not in by_slug:continue
@@ -51,7 +57,7 @@ def grouped_navigation(navigation, slug, language):
             current=' aria-current="page"' if key==slug else ''
             links.append(f'<a href="{key}.html"{current}>{escape(page["label"])}</a>')
         if links:groups.append(f'<section class="nav-group"><h2>{NAV_LABELS[language][number]}</h2>'+''.join(links)+'</section>')
-    assert set(by_slug)<=set(k for group in NAV_SECTIONS for k in group), 'New guide needs a navigation group'
+    assert not strict or set(by_slug)<=known, 'New guide needs a navigation group'
     return '<nav class="guide-nav" aria-label="'+escape(NAV_LABELS[language][4])+'">'+''.join(groups)+'</nav>'
 
 
@@ -88,6 +94,8 @@ def render(root, docs, output, references, validate):
     copy_icons(root, shared / 'items')
     from design_gallery import copy_gallery
     copy_gallery(root, shared / 'gallery')
+    from concept_sheets import copy_concepts
+    concept_sizes = copy_concepts(root, shared / 'concept')
     # Archived editions may show icons the mod no longer ships; current assets win on a name clash.
     retired = docs / 'versions' / 'assets'
     if retired.is_dir():
@@ -109,7 +117,8 @@ def render(root, docs, output, references, validate):
         def asset_url(name): return asset + '/' + asset_names[name]
         rendered_pages = {}
         def destination(other, slug):
-            actual = slug if slug in other['pages'] else 'index'
+            home = 'guide' if 'guide' in other['pages'] else 'index'
+            actual = slug if slug in other['pages'] else home
             return relative(other['folder'] / (actual+'.html'), folder)
         for page in navigation+edition.get('details',[]):
             siblings=[p for p in edition['details'] if p['parent']==page['parent']] if page.get('parent') else navigation
@@ -122,8 +131,8 @@ def render(root, docs, output, references, validate):
                     source = re.sub(r'<!-- BEGIN AUTO:'+key+r' -->.*?<!-- END AUTO:'+key+r' -->',lambda _:value,source,flags=re.S)
                 source = re.sub(r'<!-- VERSION -->.*?<!-- /VERSION -->',lambda _:version,source)
             assert not re.search(r'\{\{[^}]+\}\}',source), f'Unresolved placeholder {language}/{slug}'
-            source = source.replace('__ITEM_ASSETS__', asset + '/items').replace('__GALLERY_ASSETS__', asset + '/gallery')
-            md = markdown.Markdown(extensions=['tables','fenced_code','toc','attr_list'],extension_configs={'toc':{'permalink':True}})
+            source = source.replace('__ITEM_ASSETS__', asset + '/items').replace('__GALLERY_ASSETS__', asset + '/gallery').replace('__WIKI_ASSETS__', asset)
+            md = markdown.Markdown(extensions=['tables','fenced_code','toc','attr_list','admonition','md_in_html'],extension_configs={'toc':{'permalink':True}})
             body = md.convert(source)
             body = re.sub(r'href="([a-z0-9-]+)\.md([^"]*)"',r'href="\1.html\2"',body)
             # Keep semantic tables intact; the wrapper owns horizontal scrolling on phones.
@@ -133,7 +142,7 @@ def render(root, docs, output, references, validate):
                 content = re.sub(r'<td>(Corona|Aurora|Flash)</td>', lambda m: '<td><span class="element-badge '+m[1].lower()+'">'+m[1]+'</span></td>', content)
                 return '<div class="table-scroll" tabindex="0" role="region" aria-label="'+escape(page['title'], quote=True)+'">'+content+'</div>'
             body = re.sub(r'<table>.*?</table>', table_region, body, flags=re.S)
-            nav = grouped_navigation(navigation,page.get('parent',slug),language)
+            nav = grouped_navigation(navigation,page.get('parent',slug),language,not edition['archived'])
             pager=''.join(f'<a href="{p["slug"]}.html">{label} {escape(p["title"])}</a>' for p,label in [(siblings[position-1] if position else None,'←'),(siblings[position+1] if position+1<len(siblings) else None,ui['next'])] if p)
             languages = ''.join(f'<option data-language="{e["language"]}" value="{destination(e,slug)}"'+(' selected' if e is edition else '')+f'>{escape(LANGUAGE_NAMES[e["language"]])}{" · "+version if edition["archived"] else ""}</option>' for e in editions if not e['archived'])
             if edition['archived']: languages=f'<option selected data-language="en" value="{slug}.html">English · {escape(edition["version"])}</option>'+languages
@@ -144,10 +153,10 @@ def render(root, docs, output, references, validate):
                 latest=next(e for e in editions if e['language']==language and not e['archived'])
                 banner=f'<aside class="archive-notice"><strong>{escape(ui["archive"])}</strong> {escape(edition["version"])} · {escape(ui["archive_note"])} <a href="{destination(latest,slug)}">{escape(ui["latest"])}</a></aside>'
             spotlight=''
-            if slug=='index' and not edition['archived']:
+            if slug=='guide' and not edition['archived']:
                 cards=''.join(f'<a class="news-card" href="{escape(n["href"])}">{news_visual(n.get("visual"),asset)}<span class="news-copy"><strong>{escape(n[language][0])}</strong><span class="news-description">{escape(n[language][1])}</span></span></a>' for n in news['items'])
                 spotlight=f'<section class="release-spotlight" aria-labelledby="news-title"><div class="release-meta"><span>{escape(ui["news"])}</span><time datetime="{news["date"]}">{news["date"]}</time></div><h2 id="news-title">{escape(ui["release"])} {escape(version)}</h2><div class="news-grid">{cards}</div></section>'
-            is_home = slug == 'index' and not edition['archived']
+            is_home = slug == 'guide' and not edition['archived']
             introduction = ''
             if is_home:
                 match = re.match(r'(<h1.*?</h1>\s*<p>.*?</p>)', body, re.S)
@@ -166,26 +175,32 @@ def render(root, docs, output, references, validate):
             if slug=='spectrobes' and not edition['archived']:
                 figure=f'<a class="article-illustration" href="gallery.html#species-komainu"><img src="{asset}/gallery/komainu/0.png" alt="Komainu" width="160" height="160"></a>'
                 display_body=display_body.replace(page_tools,page_tools+figure,1)
-            breadcrumb = escape(ui['home']) if slug=='index' else f'<a href="index.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
+            if edition['archived']:
+                breadcrumb = escape(ui['home']) if slug=='index' else f'<a href="index.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
+            else:
+                breadcrumb = f'<a href="index.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
+            footer_base=''
+            if edition['archived']:
+                footer_base=relative(next(e for e in editions if e['language']==language and not e['archived'])['folder'],folder)+'/'
             ui_json=json.dumps(ui,ensure_ascii=False).replace('<','\\u003c')
             html=f'''<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(page['title'])} · Spectrobes Reforged Wiki · {escape(edition['version'])}</title>
 <meta name="description" content="{escape(page['title'])} · Spectrobes Reforged {escape(edition['version'])}">
 <meta name="theme-color" content="#101114"><link rel="icon" href="{asset_url('icon.png')}" type="image/png">
-<script>window.WIKI_UI={ui_json};</script><script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('wiki.css')}">
-<script src="assets/search-data.__SEARCH_HASH__.js" defer></script><script src="{asset_url('search.js')}" defer></script><script src="{asset_url('navigation.js')}" defer></script><script src="{asset_url('creatures.js')}" defer></script></head>
+<script>window.WIKI_UI={ui_json};</script><script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('wiki.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}">
+<script src="assets/search-data.__SEARCH_HASH__.js" defer></script><script src="{asset_url('search.js')}" defer></script><script src="{asset_url('navigation.js')}" defer></script><script src="{asset_url('creatures.js')}" defer></script><script src="{asset_url('gallery.js')}" defer></script><script src="{asset_url('motion.js')}" defer></script></head>
 <body data-archived="{str(edition['archived']).lower()}" class="{'home-page' if is_home else 'guide-page'}"><a class="skip" href="#main">{escape(ui['skip'])}</a>
-<header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="index.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span>Spectrobes Reforged<small>Wiki</small></span></a>
+<header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="index.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span class="brand-title" aria-label="Spectrobes Reforged"><b>Spectrobes</b><small>Reforged</small></span></a>
 <div class="header-search"><label class="sr-only" for="search">{escape(ui['search'])}</label><input id="search" type="search" placeholder="{escape(ui['search'])}" autocomplete="off" aria-controls="search-results"><div id="search-status" role="status" aria-live="polite"></div><ul id="search-results" hidden></ul></div>
-<div class="header-links"><button id="theme-toggle" type="button" hidden>{escape(ui['theme'])}</button>
-<a class="icon-link" href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged" aria-label="{escape(ui['download'])}" title="{escape(ui['download'])}"><img src="{asset_url('download.svg')}" alt="" width="22" height="22"><span>{escape(ui['download'])}</span></a>
-<a class="icon-link" href="https://discord.gg/7QkScUWBe9" aria-label="Discord" title="Discord"><img src="{asset_url('discord.svg')}" alt="" width="24" height="24"><span>Discord</span></a></div></div></header>
+<nav class="site-nav" aria-label="Spectrobes Reforged"><a class="text-link" href="{footer_base}guide.html">{escape(LT[language]['guide'])}</a><a class="text-link" href="{footer_base}gallery.html">{escape(LT[language]['gallery'])}</a>
+<a class="icon-link" href="https://discord.gg/zCSxWk4CtJ" aria-label="Discord" title="Discord">{ICONS['discord']}</a><a class="icon-link" href="https://github.com/jvprz/SpectrobesReforged" aria-label="GitHub" title="GitHub">{ICONS['github']}</a><a class="icon-link" href="https://x.com/SpectrobesMod" aria-label="X (Twitter)" title="X · @SpectrobesMod">{ICONS['x']}</a>
+<button id="theme-toggle" class="icon-link" type="button" data-icon hidden>{ICONS['theme']}</button><a class="btn btn-line" href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged">{escape(LT[language]['download'])}</a></nav></div></div></header>
 <button id="wiki-nav-backdrop" class="nav-backdrop" type="button" aria-label="{escape(close_label)}" hidden></button><div class="shell"><aside class="sidebar" id="wiki-navigation" role="dialog" aria-modal="true" aria-label="{escape(NAV_LABELS[language][4])}"><div class="drawer-heading"><div class="drawer-title"><img src="{asset_url('icon.png')}" alt="" width="32" height="32"><span><strong>{escape(NAV_LABELS[language][4])}</strong><small>Spectrobes Reforged</small></span></div><button id="wiki-menu-close" type="button" aria-label="{escape(close_label)}">{close_icon}</button></div>
 <div class="drawer-scroll"><details class="guide-menu" open><summary><span aria-hidden="true">☰</span> {escape(NAV_LABELS[language][4])}<small>{escape(page['label'])}</small></summary>{nav}</details></div>
 <div class="reading-options"><span class="version">{escape(edition['version'])} · Minecraft 1.21.1</span><p class="edition-help">{escape(ui['editions_note'])}</p></div></aside>
-<main id="main"><div class="page-context">{breadcrumb}<span class="page-edition">{escape(edition['version'])} · Minecraft 1.21.1</span></div>{banner}{introduction}{spotlight}<article{article_attributes}>{display_body}</article><nav class="pager" aria-label="{escape(ui['pager'])}">{pager}</nav><footer>{escape(ui['footer'])} · <a href="https://github.com/jvprz/SpectrobesReforged/issues">{escape(ui['report'])}</a></footer></main>
-</div></body></html>'''
+<main id="main"><div class="page-context">{breadcrumb}<span class="page-edition">{escape(edition['version'])} · Minecraft 1.21.1</span></div>{banner}{introduction}{spotlight}<article{article_attributes}>{display_body}</article><nav class="pager" aria-label="{escape(ui['pager'])}">{pager}</nav><p class="beta-note">{escape(ui['footer'])}</p></main>
+</div>{site_footer(language, asset, asset_url('icon.png'), edition['version'], languages, footer_base)}</body></html>'''
             rendered_pages[slug] = html
             search.append(dict(title=page['title'],url=slug+'.html',text=re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',body)).strip()))
         search_js = 'window.WIKI_SEARCH=' + json.dumps(search,ensure_ascii=False).replace('</','<\\/') + ';\n'
@@ -193,6 +208,10 @@ def render(root, docs, output, references, validate):
         (folder / ('assets/search-data.'+search_hash+'.js')).write_text(search_js,encoding='utf-8')
         for slug, html in rendered_pages.items():
             (folder / (slug+'.html')).write_text(html.replace('__SEARCH_HASH__', search_hash),encoding='utf-8')
+        if not edition['archived']:
+            from landing import render_landing
+            current=[(e['language'],relative(e['folder']/'index.html',folder)) for e in editions if not e['archived']]
+            (folder/'index.html').write_text(render_landing(language,asset,asset_url,version,concept_sizes,current),encoding='utf-8')
         manifest.append(dict(version=edition['version'],language=language,archived=edition['archived'],url=relative(folder/'index.html',output),commit=edition.get('commit')))
     (output/'editions.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     (output/'.nojekyll').write_text('')

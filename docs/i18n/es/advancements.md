@@ -1,56 +1,58 @@
 # Logros
 
-Abre la pestaña Spectrobes Reforged de los progresos al conseguir un fósil, Prizmod, mineral o incubadora.
+Abre la pantalla de Progresos de Minecraft: la pestaña **Spectrobes Reforged** aparece cuando consigues un fósil, un Prizmod, un mineral o una incubadora. Ninguno da objetos ni XP.
 
-Los diez hitos cubren: obtener un objeto del mod, un fósil, un Prizmod y una incubadora; despertar un compañero; iniciar un escaneo; aplicar un mineral que cambie estadísticas; cambiar el color con Chroma; completar una incursión como participante registrado; y despertar **las seis especies distintas** en la incubadora.
+## Camino principal
 
-`/givespectrobe` no cuenta como despertar. Un mineral sin efecto o un Chroma del mismo color no concede el hito. Matar un Krawl de huevo no completa un vórtice. El reto de colección recuerda las especies, no exige seis entidades simultáneas.
-
-El árbol de logros no da objetos ni experiencia propios; los **15–30 XP de la incursión antes de penalizaciones** son una recompensa del encuentro. Las acciones antiguas no se reconstruyen: repítelas tras actualizar. El ID del logro de vórtice se conserva.
-
-
-## Excavación y entrenamiento
-
-| Logro | Requisito |
+| Logro | Cómo conseguirlo |
 | --- | --- |
-| Primera excavación | Extrae manualmente un fósil o mineral. |
-| Un hallazgo perfecto | Consigue una corona: 100% expuesto, sin daños, en 60 segundos. |
-| Restauración cuidadosa | Repara un hallazgo dañado con la herramienta de recuperación. |
-| Bajo el hielo | Extrae manualmente un hallazgo congelado. |
-| Todos los terrenos | Extrae manualmente hallazgos en los seis entornos de excavación. |
-| Excavador experimentado | Alcanza el nivel 5 de excavación. |
-| Diez descubrimientos | Completa 10 excavaciones manuales. |
-| Cien descubrimientos | Completa 100 excavaciones manuales. |
-| Un compañero coronado | Despierta un fósil con corona. |
-| Nivel 10 | Entrena un Spectrobe hasta el nivel 10. |
-| Nivel 25 | Entrena un Spectrobe hasta el nivel 25. |
-| Nivel 50 | Entrena un Spectrobe hasta el nivel 50. |
-| Nivel 100 | Entrena un Spectrobe hasta el nivel 100. |
+| Spectrobes Reforged | Consigue cualquier objeto del mod |
+| Historia enterrada | Consigue un fósil, en bruto o limpio |
+| El Prizmod del explorador | Consigue un Prizmod de cualquier color |
+| Preparado para despertar | Consigue una incubadora |
+| Un nuevo compañero | Despierta un fósil en la incubadora |
+| Señales ocultas | Escanea con tu compañero |
+| Dieta mineral | Da un mineral que cambie las estadísticas de tu compañero |
+| Un toque de color | Cambia el color de un Spectrobe con Chroma |
+| Completa un vórtice | Gana una incursión de vórtice como participante |
+| Seis nuevos comienzos | Despierta a Inkana, Komainu, Segu, Shakin, Spiko y Vilar |
 
-El contador de excavaciones manuales comienza con esta actualización. Giga/Blast no cuentan. Las entradas coronadas antiguas recuperan su logro al abrir el Prizmod.
+## Excavación
 
-
-## Reconocimiento de excavación compartida
-
-Quienes hayan utilizado una herramienta con éxito en la pieza y estén vivos, conectados y a 8 bloques o menos al extraerla reciben los logros existentes de excavación manual, hallazgo perfecto y terreno que correspondan. Cada colaborador elegible obtiene un descubrimiento, su registro y la XP normal de habilidad; los logros de 10/100 hallazgos y nivel 5 se calculan con su progreso personal. Quien extrae también recibe crédito. Mirar no cuenta. Reparar corresponde a quien utiliza Recuperación; despertar y entrenar siguen siendo personales. La extracción automática no concede progreso manual. Sigue habiendo un solo objeto de salida y ningún logro cooperativo nuevo.
-
-
-Las piezas en bruto de todos los materiales activan los mismos logros de obtención: los fósiles en bruto cuentan para el primer fósil y todas las piezas abren el árbol del mod. Limpiar solo cuenta tras una extracción manual completada. Las 28 combinaciones de material y contenido de Creativo no exigen logros distintos. En Todos los terrenos, arena y arena roja comparten criterio; los seis entornos siguen siendo roca, arena, hielo, lava, agua y barro. Se conservan los IDs y el progreso conseguido; los colaboradores elegibles siguen recibiendo crédito de excavación.
-
-## Rama multijugador {#multiplayer-branch}
-
-> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
-
-La rama **Mejor en compañía** permanece oculta mientras el mundo solo haya tenido un jugador conectado desde que se añadió este sistema. Abrir en LAN sin que entre nadie no basta: se desbloquea cuando coinciden al menos dos jugadores reales, tanto en LAN como en servidor dedicado.
-
-El desbloqueo se guarda en el mundo y se concede a los jugadores conectados. No desaparece al desconectarse el invitado, cerrar LAN, reiniciar o volver a jugar a solas. Los jugadores que entren después también reciben acceso a la rama; los logros concretos siguen siendo personales.
-
-| Logro | Requisito |
+| Logro | Cómo conseguirlo |
 | --- | --- |
-| Manos a la obra | Terminar una pieza manual en la que dos jugadores hayan trabajado y estén cerca al extraerla. |
-| Pulso de equipo | Recuperar juntos un fósil con medalla perfecta. |
-| Cambio de compañero | Completar un intercambio de Spectrobes. |
-| Frente unido | Completar una incursión de vórtice con al menos dos participantes. |
-| Equipo de expedición | Conseguir los logros de excavación cooperativa, intercambio y vórtice en grupo. |
+| Primera excavación | Extrae a mano un fósil o mineral |
+| Un hallazgo perfecto | Gana una medalla perfecta: 100 %, sin daños y en menos de 60 segundos |
+| Restauración cuidadosa | Repara una pieza con el reparador |
+| Bajo el hielo | Extrae una pieza helada |
+| Todos los terrenos | Extrae piezas de roca, arena, hielo, lava, agua y barro |
+| Excavador experimentado | Llega al nivel 5 de habilidad de excavación |
+| Diez descubrimientos | Completa 10 excavaciones a mano |
+| Cien descubrimientos | Completa 100 excavaciones a mano |
+| Un compañero con medalla | Despierta un fósil con medalla perfecta |
 
-Mirar sin trabajar, cancelar un intercambio o perder una incursión no concede sus logros. Esta rama no añade objetos ni XP extra.
+Las extracciones con Giga o explosivo no cuentan. Cuando excaváis varios, todos los que usaron una herramienta en la pieza y están cerca al extraerla reciben el progreso.
+
+## Entrenamiento
+
+| Logro | Cómo conseguirlo |
+| --- | --- |
+| Nivel 10 | Entrena un Spectrobe hasta el nivel 10 |
+| Nivel 25 | Entrena un Spectrobe hasta el nivel 25 |
+| Nivel 50 | Entrena un Spectrobe hasta el nivel 50 |
+| Nivel 100 | Entrena un Spectrobe hasta el nivel 100 |
+
+## Mejor en compañía {#multiplayer-branch}
+
+Esta rama permanece oculta hasta que **hay dos jugadores conectados a la vez**, en LAN o en un servidor, y después queda desbloqueada para ese mundo.
+
+| Logro | Cómo conseguirlo |
+| --- | --- |
+| Manos a la obra | Termina una excavación en la que hayan trabajado dos jugadores |
+| Pulso de equipo | Ganad juntos una medalla perfecta |
+| Cambio de compañero | Completa un intercambio de Spectrobes |
+| Frente unido | Gana una incursión de vórtice con al menos dos jugadores |
+| Equipo de expedición | Consigue los tres objetivos anteriores |
+
+!!! note "Qué no cuenta"
+    Los objetos de `/give` cuentan para los logros de objetos, pero `/givespectrobe` no cuenta como despertar. Mirar, los intercambios cancelados y las incursiones perdidas nunca cuentan. Los mundos antiguos no reciben los logros de acciones con efecto retroactivo.

@@ -1,29 +1,32 @@
-# Espèces de Spectrobes
+# Spectrobes
 
-Les **22 espèces Child des fossiles existants** sont incluses. **Quinze espèces ont leur propre design** : Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, [Nagu](spectrobe-nagu.html), [Dongor](spectrobe-dongor.html), [Aoi](spectrobe-aoi.html), [Bartor](spectrobe-bartor.html), [Tenkro](spectrobe-tenkro.html), [Kubaku](spectrobe-kubaku.html), [Grilda](spectrobe-grilda.html) et [Masetto](spectrobe-masetto.html). Les sept autres utilisent des ressources provisoires dans des fichiers séparés.
+Les **22 espèces Enfant** peuvent toutes être trouvées, éveillées et élevées. Cliquez sur un nom pour ouvrir sa fiche avec son modèle, ses couleurs et ses statistiques.
 
-Les statistiques de base, plafonds et incréments suivent les tableaux Spectrobes déjà utilisés. Les seuils de minéraux suivent Beyond the Portals. Portées selon chaque référence ; les six espèces existantes restent inchangées. Qualité et croissance par niveau sont des adaptations du mod. Tableau avant bonus de qualité.
+!!! glance "En bref"
+    - **Jouables** 22 espèces Enfant
+    - **Designs propres** 15 · **modèles provisoires** 7
+    - **Propriétés** Corona, Aurora et Flash
+    - **Évolution** Les formes Adulte et Évolué arrivent au chapitre 2
+
+## Liste des espèces
+
+Les statistiques indiquent base → maximum avant le bonus de qualité. Le rayon du scanner est la distance à laquelle votre compagnon détecte les minerais enfouis.
+
+{{SHOT_SPECIES}}
 
 {{SPECIES}}
 
-## Évolution : pas encore disponible {#evolution-data-not-yet-playable}
+**Designs propres :** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda et Masetto. Les sept autres utilisent un modèle provisoire qui sera remplacé par son design définitif. Retrouvez-les tous dans la [galerie des designs](gallery.md).
 
-{{EVOLUTIONS}}
+## Lignées d’évolution {#evolution-lines}
 
-Exigences préparatoires uniquement : ni formes Adult/Evolved ni évolution activées. Les variantes temporaires partagent une texture mais gardent leurs numéros sauvegardés. Le défi original des six espèces est conservé.
+Chaque Enfant est la première de trois formes. Les formes Adulte et Évolué sont déjà définies pour que l’[index des espèces](prizmod.md#species-index) puisse afficher chaque lignée, mais elles ne peuvent pas encore être obtenues.
 
+{{EVOLUTION_LINES}}
 
-## Ressources temporaires individuelles
+!!! note "L’évolution n’est pas encore jouable"
+    Les minéraux donnés, le niveau et les combats sont déjà comptés, et les minéraux Evolve peuvent remplir ces conditions, mais aucun Spectrobe ne peut évoluer dans cette version.
 
-Chaque espèce inachevée possède sa copie du dernier modèle provisoire, des animations et des trois textures. Aucun fichier default générique dans le JAR. Source conservée hors jeu dans `art/templates/spectrobe-placeholder/`. Remplacez les fichiers de l’espèce et conservez `idle`, `walk`, `sniff`.
+## Rareté et habitats
 
-```text
-geo/entity/spectrobe/<key>.geo.json
-animations/entity/spectrobe/<key>.animation.json
-textures/entity/spectrobe/<key>/<key>_color_0.png
-textures/entity/spectrobe/<key>/<key>_color_1.png
-textures/entity/spectrobe/<key>/<key>_color_2.png
-```
-
-
-[Galerie des designs de Spectrobes](gallery.md)
+L’endroit et la profondeur où vous creusez changent l’espèce que devient un fossile. Voir [profondeur et rareté](fossils.md#rarity) et [biomes favoris](fossils.md#favorite-biomes).

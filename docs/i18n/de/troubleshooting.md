@@ -1,11 +1,48 @@
 # Problemlösung
 
-**Begleiter fehlt:** Child-Begleiter erleiden keinen Kampf- oder Umgebungsschaden, einschließlich Pfeilen, Feuer, Lava, Stürzen, Ersticken und Ertrinken. Auch gespeicherte LP bleiben geschützt. Beim Öffnen des Prizmod werden verletzte Child oder solche mit null LP aus alten Spielständen wiederhergestellt; Werte, Training und Medaillen bleiben erhalten. Adult/Evolved behalten ihre Schadensregeln. Während Überfällen werden Child weiter verstaut.
+Schnelle Antworten auf die häufigsten Probleme. Wenn deines nicht dabei ist, [melde es](#report-an-issue).
 
-**Inkubator steht:** Redstone an einer Hälfte, eines der sechs unterstützten Fossilien, startender Spieler online und Block geladen.
+## Das Spiel startet nicht
 
-**Scanner findet nichts:** Taste, Radius, 64-Block-Tiefe und geladenes Gelände prüfen. Mineralien überschreiten keine Art-Obergrenze.
+Prüfe Minecraft **1.21.1**, ein aktuelles **NeoForge**, **Java 21** und die **NeoForge-1.21.1**-Version von **GeckoLib**. Entferne doppelte Versionen des Mods und teste eine saubere Instanz, bevor du einem anderen Mod die Schuld gibst.
 
-**Keine Wirbel:** Überleben, Overworld und nicht Friedlich; Versuche können scheitern. Nutze den [manuellen Test](vortices.md). Suche Erze in alten Welten in neuen Chunks.
+## Ich kann keinem Server beitreten
 
-Melde Mod-, Minecraft-, NeoForge- und GeckoLib-Version, Schritte, Modliste und passende Logs auf GitHub. Entferne private Angaben.
+Der Server und dein Spiel müssen genau dieselbe Version von Spectrobes Reforged verwenden.
+
+## Der Inkubator hat keinen Strom
+
+Er braucht ein Redstone-Signal an einer der beiden Hälften, keinen Brennstoff und keine Energiekabel. Beide Hälften müssen intakt und der Bereich geladen sein. Siehe [Erwecken](awakening.md#if-it-does-not-work).
+
+## Mein Begleiter fehlt
+
+!!! steps ""
+    1. Öffne den Prizmod und prüfe, ob ein Jungtier im Begleiterplatz ist.
+    2. Warte ein paar Sekunden: Ein fehlender Begleiter wird automatisch zurückgeholt.
+    3. Verschiebe ihn ins Lager und wieder zurück, um ihn zu aktualisieren.
+
+Benutze nicht `/givespectrobe`, um ihn zurückzuholen: Das erstellt stattdessen einen neuen Eintrag.
+
+## Der Scanner tut nichts
+
+Prüfe, ob **R** auf **Scannen** und nicht auf einen anderen Mod gelegt ist, ob dein Begleiter draußen ist und ob du in seiner Nähe bist. Vielleicht lädt er auch noch auf: Das HUD zeigt die verbleibenden Sekunden. Siehe [Scannen](fossils.md#scanning).
+
+## Ein Mineral wirkt nicht
+
+Es muss an deinem eigenen Begleiter benutzt werden. Seine Werte sind vielleicht schon am Maximum der Art oder das Level ist bereits erreicht. Diamant hat noch keine Wirkung.
+
+## „Bereit zur Entwicklung“, aber nichts passiert
+
+Entwicklung ist noch nicht spielbar. Der angezeigte Fortschritt vergleicht nur Mineralien, Level und Kämpfe mit den künftigen Anforderungen.
+
+## Ein Problem melden {#report-an-issue}
+
+Schreibe in **#bug-reports** auf [Discord](https://discord.gg/zCSxWk4CtJ) oder eröffne ein [GitHub-Issue](https://github.com/jvprz/SpectrobesReforged/issues) mit:
+
+- Versionen von Mod, Minecraft, NeoForge und GeckoLib.
+- Einzelspieler oder Server sowie alle anderen Mods oder Datenpakete.
+- Den genauen Schritten, was du erwartet hast und was passiert ist.
+- Screenshots und dem relevanten Teil von `latest.log` oder dem Absturzbericht.
+
+!!! warning "Bevor du ein Log teilst"
+    Entferne persönliche Daten, Serveradressen, Tokens und Webhook-URLs.

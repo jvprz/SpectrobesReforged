@@ -3,4 +3,4 @@
 {{DESIGN_GALLERY}}
 
 
-[Galerie des designs Krawl](krawl.md#krawl-designs)
+[Galerie des designs de Krawl](krawl.md#krawl-designs)

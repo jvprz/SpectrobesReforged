@@ -1,61 +1,90 @@
-# Fossils and exploration
+# Explore and scan
 
-Geological pockets now remain fully buried, with at least two untouched cover blocks. Placement avoids exposed surfaces, cliffs, cave walls and water boundaries. Sandstone ores retain their authored side texture and use vanilla sandstone top and bottom faces. The Child scanner recognizes every current fossil and mineral ore host.
+Fossils are buried across the Overworld. Where you dig decides their property, how deep decides how rare they can be, and your companion's scanner tells you where to dig.
 
-**Experimental in 0.6.2-beta.3:** newly mined fossil ore gives a raw specimen. Excavate it at a table before using the identified fossil in the incubator. Existing clean fossils still work. See [the excavation playtest](getting-started.md#excavation). The table below lists the possible identified results, not direct raw-item drops.
+!!! glance "At a glance"
+    - **Tool** Iron pickaxe or better
+    - **Corona** Hot biomes
+    - **Aurora** Temperate biomes
+    - **Flash** Cold biomes
+    - **Rare species** Deeper underground and in their favorite biomes
+    - **Find them** Press **R** to scan with your companion
 
-Fossil ores generate underground in selected Overworld biomes. Use an **iron pickaxe or better**: the bundled mining tags require an iron-tier tool.
+## Where to look {#where-to-look}
 
-## Where to look
+Each property generates in its own group of biomes. Mined fossils drop a **raw fossil** that you clean at the [excavation table](excavation.md).
 
-| Element | Biome group | Stone variant height | Deepslate variant height |
-| --- | --- | --- | --- |
-| Corona | Hot | Y 0 to 72 | Y -64 to -1 |
-| Aurora | Temperate | Y 0 to 72 | Y -64 to -1 |
-| Flash | Cold | Y 0 to 72 | Y -64 to -1 |
+{{BIOMES}}
 
-These are configured placement ranges, not guaranteed ore locations: terrain and replaceable stone also affect the result. Explore newly generated chunks when adding the mod to an existing world.
+| Layer | Where | Per chunk |
+| --- | --- | --- |
+| Shallow pockets | 3–10 blocks under the surface, never exposed | 3 |
+| Stone | Y 0 to 72 | 3 |
+| Deepslate | Y -64 to -1 | 1 |
 
-<!-- BEGIN AUTO:BIOMES -->
+These are attempts, not guarantees: the ground has to be suitable. New generation only appears in chunks you have not explored yet.
 
-| Element | Included biomes |
+## Depth and rarity {#rarity}
+
+A fossil's species is decided when you mine it. Species that need more minerals to evolve are **rarer**, and the deeper the fossil was buried, the better the odds of a rare one.
+
+{{DIAGRAM_DEPTH}}
+
+| Rarity | Species |
 | --- | --- |
-| Corona | Desert, Savanna, Savanna Plateau, Badlands, Wooded Badlands, Eroded Badlands, Jungle, Sparse Jungle |
-| Aurora | Plains, Sunflower Plains, Forest, Birch Forest, Dark Forest, Meadow, Flower Forest |
-| Flash | Snowy Plains, Snowy Taiga, Taiga, Grove, Snowy Slopes, Frozen Peaks, Jagged Peaks, Ice Spikes |
+| Common | Aoi, Bartor, Danawa, Inkana, Kasumi, Kubaku, Mesa, Mossari, Nagu, Segu, Shakin, Spiko, Tenkro, Zoza |
+| Uncommon | Gejio, Harumi, Komainu, Masetto, Samukabu |
+| Rare | Dongor, Grilda, Vilar |
 
-<!-- END AUTO:BIOMES -->
+!!! tip "Hunting a rare species"
+    Near the surface a rare species turns up about once in a hundred fossils; in deepslate it is closer to one in seventeen. Dig deep in its favorite biome for the best odds.
 
-## Mining and drops
+## Favorite biomes {#favorite-biomes}
 
-Without Silk Touch, a fossil ore drops one of its element’s fossil items. The entries within each bundled element pool have equal weight. With Silk Touch, the block drops its ore block instead.
+Inside its property, every species turns up **three times as often** in its favorite biomes. Travel to complete your index.
 
-<!-- BEGIN AUTO:FOSSIL_DROPS -->
+{{FAVORITE_BIOMES}}
 
-| Ore element | Possible fossil items |
-| --- | --- |
-| Corona | Vilipod (`vilar_fossil`), Inkapod (`inkana_fossil`), Dongopod (`dongor_fossil`), Komapod (`komainu_fossil`), Zozapod (`zoza_fossil`), Danapod (`danawa_fossil`), Tenkropod (`tenkro_fossil`), Mesapod (`mesa_fossil`) |
-| Aurora | Segupod (`segu_fossil`), Spipod (`spiko_fossil`), Bartopod (`bartor_fossil`), Grilpod (`grilda_fossil`), Gejipod (`gejio_fossil`), Kubapod (`kubaku_fossil`), Masepod (`masetto_fossil`) |
-| Flash | Harupod (`harumi_fossil`), Nagupod (`nagu_fossil`), Aopod (`aoi_fossil`), Shapod (`shakin_fossil`), Kasupod (`kasumi_fossil`), Samupod (`samukabu_fossil`), Mossapod (`mossari_fossil`) |
+## Geological pockets {#environmental-raws}
 
-<!-- END AUTO:FOSSIL_DROPS -->
+Some biomes also hide small buried pockets made of their own rock, with one fossil or mineral ore in the middle. They give raw pieces that keep their terrain in the excavation table.
 
-## Which fossils can awaken?
-
-All **22 registered clean fossil types** can now awaken into their Child species. Six use their original model; sixteen use the temporary model. See the [roster](spectrobes.md).
-
-## Excavation status
-
-Mine a raw fossil, clean it in the excavation table, then awaken the identified fossil. Existing clean fossils remain usable. See [excavation](getting-started.md#excavation).
-
-Once you have a supported fossil, continue to [the incubator](awakening.md).
-
-
-Frozen excavation pockets now use **blue ice**, including the central fossil/mineral ore. They keep the same frozen-biome restrictions. New pockets require unexplored chunks; existing generated terrain is preserved.
-
-
-## Environmental raw specimens {#environmental-raws}
-
-Each environmental block now drops its own raw item, using the new host artwork and preserving its excavation layers. Even where textures are shared, names distinguish Corona, Aurora, Flash or mineral grade. Creative lists all combinations, grouped by host material. **Natural generation remains unchanged:** blue ice → Flash; sandstone/red sandstone → Corona; mud → Aurora; all four mineral grades in every host. Other fossil/host combinations are Creative or datapack options. Existing raw items and saved excavations remain compatible.
+| Pocket | Biomes | Contents |
+| --- | --- | --- |
+| Blue ice | Snowy and frozen biomes | Flash fossils, Flashium minerals |
+| Sandstone | Desert | Corona fossils, Coronium minerals |
+| Red sandstone | Badlands | Corona fossils, Coronium minerals |
+| Mud | Swamp, mangrove swamp | Aurora fossils, Aurorium minerals |
 
 {{ENVIRONMENTAL_ITEMS}}
+
+## Ruins and craters {#fossil-sites}
+
+{{SHOT_SITES}}
+
+Two kinds of site gather fossils in one place. They only appear on fairly level, dry ground in fossil biomes.
+
+!!! note "Ancient ruins"
+    Half-buried stone ruins with four broken pillars. Three still carry the symbols of Corona, Aurora and Flash. A **chest is buried three blocks under the central altar**, holding a fossil of the local property, with rare species favored, plus minerals. More fossils are hidden in the ground around them.
+
+!!! note "Meteorite crater"
+    A rare scorched bowl with an obsidian core. Its walls hold **fossils of all three properties** and good mineral ores. Wreckage from a ship lies on the rim, next to a half-buried chest.
+
+## Scanning {#scanning}
+
+{{SHOT_SCAN}}
+
+Your Child companion can sense buried fossils and minerals.
+
+!!! steps ""
+    1. Put a Child in the Prizmod's companion slot and wait for it to appear.
+    2. Stand near it and press **R**.
+    3. It stops, sends out a ring and marks what it found: **orange** for fossils, **light blue** for minerals.
+
+- The radius is centered on your companion and depends on its species: see the *Scan radius* column in the [Spectrobe roster](spectrobes.md).
+- It searches up to **64 blocks** down and marks at most **12 ores** per scan.
+- After a scan your scanner **recharges for 8 seconds**. The HUD shows when it is ready.
+- Flying companions glide down and land before they scan.
+
+!!! tip "Nothing found?"
+    Move to new ground and scan again: the ore may be outside the radius or deeper than 64 blocks. Check that the companion is out and that **R** is not bound to something else.

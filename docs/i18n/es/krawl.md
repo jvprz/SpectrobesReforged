@@ -1,11 +1,34 @@
-# Enemigos Krawl
+# Krawl
 
-Hay tres Krawl con modelos, sonidos y combate cuerpo a cuerpo. Sus huevos de aparición permiten probarlos:
+Los Krawl son las criaturas corrompidas que salen de los [vórtices](vortices.md). En esta versión hay tres, uno por propiedad.
 
-## Galería de diseños Krawl {#krawl-designs}
+!!! glance "De un vistazo"
+    - **Blovant** Corona · biomas cálidos
+    - **Viblova** Aurora · biomas templados
+    - **Blova** Flash · biomas fríos
+    - **Dónde** Solo en las incursiones de vórtice
+
+## Diseños {#krawl-designs}
 
 {{KRAWL_GALLERY}}
 
-{{KRAWL}}
+## Estadísticas
 
-Los [vórtices](vortices.md) generan tres enemigos iguales por participante: **Blovant/Corona en cálidos, Viblova/Aurora verde en templados y Blova/Flash azul en fríos**. Se fija el tipo en el bioma de origen del vórtice y se conserva al desplazarse y guardar. Las etiquetas tienen prioridad sobre la temperatura base; consulta las reglas exactas en la guía de vórtices. Lucha con armas de Minecraft; el combate dirigido por un equipo de Spectrobes sigue en desarrollo.
+<!-- BEGIN AUTO:KRAWL -->
+<!-- END AUTO:KRAWL -->
+
+Son los atributos base, antes de armadura y otros modificadores.
+
+## Dónde aparecen
+
+Los Krawl no aparecen solos por el mundo. Llegan en oleadas cuando tocas un [vórtice](vortices.md): tres del mismo tipo por jugador, elegidos por el bioma donde apareció el vórtice. Lucha con las armas de Minecraft; los combates en equipo con Spectrobes llegarán en un capítulo posterior.
+
+## Pruébalos
+
+En Creativo, usa los huevos de la pestaña de Spectrobes, o:
+
+```text
+/give @s spectrobesreforged:blova_spawn_egg
+/give @s spectrobesreforged:viblova_spawn_egg
+/give @s spectrobesreforged:blovant_spawn_egg
+```

@@ -1,64 +1,75 @@
-# Piccoli vortici Krawl
+# Vortici
 
-**{{VERSION}}**
+Vortici Krawl neri e viola vagano in superficie. Toccane uno e inizia un’incursione: sconfiggi ogni ondata per guadagnare minerali e XP.
 
-Valori predefiniti del server; vedi le [impostazioni](settings.md).
+!!! glance "In breve"
+    - **Dove** All’aperto nell’Overworld, mai vicino al tuo letto
+    - **Inseguimento** Ti rileva a 64 blocchi, si muove a 5 blocchi/s
+    - **Incursione** Tre Krawl per giocatore, fino a 16 giocatori
+    - **Ricompensa** Minerali delle statistiche e XP per ogni partecipante
 
-Il vortice rileva giocatori vivi non spettatori entro **64 blocchi** e si muove a **5 blocchi/secondo** su terreno piano libero. Camminare non basta più per sfuggire; correre permette di guadagnare distanza. Il contatto genera **tre Krawl uguali**, qualunque oggetto tu tenga. Un avviso sopra la barra rapida indica il suo elemento all’inizio dell’inseguimento.
+{{DIAGRAM_RAID}}
 
-## Comparsa naturale {#discovery-in-survival}
+{{SHOT_VORTEX}}
 
-Nell’Overworld, per giocatori vivi fuori da Creativa/Spettatore a cielo aperto: controllo ogni **20 secondi**, con **50% di probabilità di tentativo**. Ogni tentativo prova fino a **sei posizioni a 32–48 blocchi**. Nessuna comparsa garantita: terreno, giocatori e vortici vicini possono impedirla. `doMobSpawning` deve essere attivo; difficoltà Facile, Normale o Difficile.
+## Come compaiono i vortici {#discovery-in-survival}
 
-Il luogo deve essere caricato, asciutto, dentro il confine e con tre blocchi d’aria sopra un suolo naturale adatto. `vortex_ground` comprende terra, sabbia, pietra, ghiaia, terracotta, neve, ghiaccio, fango e arenaria. Nessun giocatore entro 24 blocchi dal punto e nessun vortice entro 96 blocchi dal giocatore. Nessun caricamento forzato; sottoterra non si attivano tentativi.
+Mentre sei all’aperto, il gioco controlla ogni **20 secondi**, con il **50% di probabilità**, se tentare di piazzare un vortice a **32–48 blocchi** di distanza su terreno naturale aperto. Un controllo non garantisce un vortice: il terreno, altri giocatori e vortici vicini possono impedirlo.
 
-Dopo una comparsa riuscita e dopo la conclusione o annullamento del proprio scontro mentre si è connessi: pausa di **60 secondi**. Nessun tentativo durante il proprio scontro. Il limite dei vortici vicini vale anche per altri giocatori. Quelli inattivi svaniscono dopo 20 minuti di tick caricati.
+- Richiede la difficoltà Facile, Normale o Difficile e `doMobSpawning` attivo.
+- Non succede mentre sei sottoterra, in Creativa o in modalità spettatore.
+- Dopo averne trovato uno, o finito un’incursione, hai **60 secondi di tranquillità**.
+- Un vortice inattivo scompare dopo 20 minuti.
+
+## Casa sicura e giornate tranquille {#safe-home}
+
+Finché gli Spectrobe non potranno combattere, i vortici restano lontani da dove vivi:
+
+- **Casa sicura:** nessun vortice compare entro **48 blocchi** dal tuo punto di rinascita (letto o ancora della rinascita), e un vortice che ti insegue rinuncia mentre sei in quella zona.
+- **Giornate tranquille:** di giorno i vortici si trovano **la metà delle volte**. Le notti e i temporali mantengono la probabilità piena.
 
 ## Krawl per bioma {#krawl-by-biome}
 
-Il **bioma di origine del vortice** determina i nemici, anche usando comandi. Attraversare un confine non li cambia; la scelta viene salvata.
+Il bioma in cui compare un vortice stabilisce quali Krawl contiene, per tutte le ondate.
 
-| Clima | Nemici | Esempi |
+| Clima | Krawl | Esempi |
 | --- | --- | --- |
-| Caldo | Blovant · Corona | Deserti, savane, badlands e giungle nei tag |
-| Temperato | Viblova · Aurora verde | Pianure, foreste; paludi e mangrovie secondo temperatura |
-| Freddo | Blova · Flash blu | Biomi innevati, picchi gelati e taiga nei tag |
+| Caldo | Blovant · Corona | Deserto, savana, calanchi, giungle |
+| Temperato | Viblova · Aurora | Pianure, foreste, paludi |
+| Freddo | Blova · Flash | Biomi innevati, taighe, picchi ghiacciati |
 
-I tag hanno priorità: **hot → temperate → cold**. Senza tag: **temperatura ≥ 1,0 → Corona; < 0,2 → Flash; altrimenti Aurora**, anche nei biomi di altri mod. Si usa la temperatura base, non meteo, ora o neve dipendente dall’altezza. Liste esplicite:
+I biomi che non sono negli elenchi dei biomi dei fossili usano la loro temperatura: **1.0 o più → Corona**, **sotto 0.2 → Flash**, altrimenti Aurora. Questo include i biomi aggiunti da altri mod.
 
 {{BIOMES}}
 
-## Inseguimento e terreno
+## L’inseguimento
 
-Rilevamento entro 64 blocchi; bersaglio mantenuto fino a **80 blocchi** senza uno più vicino rilevato. Velocità 0,25 blocchi/tick a 20 TPS. Supporta gradini di un blocco, lastre, scale e ghiaia. Muri alti, acqua, passaggi stretti e precipizi possono bloccarlo. Se nasce in aria scende al suolo. Il lag rallenta il movimento reale; `randomTickSpeed` non accelera le comparse.
+Un vortice ti segue a circa **5 blocchi al secondo**: camminare non basta, correre sì. Supera gradini di un blocco, lastre e scale, ma muri alti, acqua e scogliere possono fermarlo. Continua a inseguirti fino a **80 blocchi** di distanza se nessun altro è più vicino. Le frecce rimbalzano su un vortice inattivo.
 
-## Incursioni cooperative {#encounter-rules}
+## Incursioni {#encounter-rules}
 
-Una barra in stile vanilla mostra i Krawl rimasti e il numero di partecipanti. I giocatori vivi in Sopravvivenza/Avventura entrano entro **32 blocchi**: **tre Krawl a giocatore**, fino a **16 giocatori / 48 nemici**. Ogni UUID entra una sola volta, anche tornando o ricaricando. Non si può partecipare a due incursioni attive. Senza tre posizioni sicure, l’ingresso attende. Tutte le ondate mantengono il tipo del bioma d’origine. I compagni restano nascosti per tutti.
+Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimasti.
 
-Morire da soli annulla subito l’incursione e rimuove i nemici senza bottino. In multigiocatore continua finché sopravvive un alleato. Tornare vivi ripristina la partecipazione mantenendo la penalità. Se tutti i partecipanti registrati sono caduti contemporaneamente, l’incursione è persa. Pacifica, dieci minuti caricati o venti secondi caricati senza partecipanti vivi entro 32 blocchi annullano l’incontro.
+- Ogni giocatore vivo entro **32 blocchi** si unisce e aggiunge **tre Krawl**, fino a 16 giocatori e 48 Krawl.
+- Sconfiggi **tutti i Krawl di tutte le ondate** per vincere. I Krawl non rilasciano nulla da soli; le ricompense vengono date alla fine.
+- Da solo, morire termina l’incursione senza ricompense. In gruppo, continua finché qualcuno è vivo, ma la tua penalità per la morte resta.
+- Il tuo Cucciolo aspetta al sicuro nel deposito durante l’incursione e torna dopo.
 
-Sconfiggete **tutti i nemici di tutte le ondate**. Premi personali consegnati una sola volta al termine; questi Krawl non danno bottino o XP separati. Chi è morto o disconnesso riceve il premio in attesa tornando vivo e connesso. Uscire non genera premi aggiuntivi.
-
-| Giocatori registrati | Minerali C ciascuno | Minerali B ciascuno | XP ciascuno |
+| Giocatori | Minerali C a testa | Minerali B a testa | XP a testa |
 | --- | --- | --- | --- |
 | 1 | 2 | 0 | 15 |
 | 2 | 3 | 0 | 20 |
 | 3 | 3 | 1 | 25 |
 | 4–16 | 3 | 1 | 30 |
 
-Minerali casuali di potenza, difesa o salute. Morire elimina i B e sottrae un C per morte fino a due, minimo uno. XP divisi per morti + 1, arrotondati al multiplo di cinque inferiore, minimo cinque. Penalità limitata a tre morti. Gli Adult/Evolved idonei ricevono 60 XP di allenamento senza morti, altrimenti 60 / (morti + 1), minimo dieci. Il bottino in eccesso è riservato al destinatario. Nessun blocco distrutto; usate armi Minecraft. Evoluzione Child ancora disattivata.
+I minerali sono Potenza, Difesa o Salute casuali. Ogni morte ti toglie i minerali B, un minerale C (lasciandone almeno uno) e divide la tua XP. Un’incursione senza morti può dare anche cibo A o A+, un seme (10%) o un Evolve M (1%). I giocatori offline alla fine ricevono la ricompensa la prossima volta che sono online.
 
 ## Prova rapida {#quick-test}
+
+Su terreno aperto in Facile, Normale o Difficile, esegui questo comando e passa in Sopravvivenza:
 
 ```text
 /summon spectrobesreforged:krawl_vortex ~10 ~ ~
 ```
 
-Evoca il vortice su terreno libero e passa in Sopravvivenza. Prova camminata/corsa, gradini, ghiaia, confini dei biomi e salvataggio/ricaricamento. Le comparse naturali funzionano nei chunk esistenti.
-
-
-Un vortice in attesa o all’inseguimento fa rimbalzare le frecce come uno scudo vanilla, con suono di blocco, anche con Perforazione. Sparare non lo distrugge e non avvia un’incursione. Dopo l’inizio del combattimento il controllore invisibile non intercetta più i proiettili.
-
-
-Power/Defense/Health premiano vortici completati. Quantità C/B e penalità restano. Senza morire: bonus A/A+; con n giocatori A+ (5+n)/1000, A (30+3n)/1000. Indipendentemente: 10% seme, 1% Evolve M. Rientrare non ripete il sorteggio.
+Chi gestisce un server può modificare scoperta, velocità, raggio sicuro e frequenza diurna nelle [impostazioni del server](settings.md#server-settings).

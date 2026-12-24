@@ -1,39 +1,34 @@
-# Krawl enemies
+# Krawl
 
-The current mod includes **Blova, Viblova and Blovant**, with animated models, sounds, melee attacks and spawn eggs. [Vortices](vortices.md) produce three identical Krawl per participant: **Blovant/Corona in hot climates, green Viblova/Aurora in temperate climates and blue Blova/Flash in cold climates**. The origin biome fixes the type; tags override base-temperature fallback. See the vortex guide for the exact rules.
+The Krawl are the corrupted creatures that come out of [vortices](vortices.md). This version has three of them, one per property.
 
-## Krawl design gallery {#krawl-designs}
+!!! glance "At a glance"
+    - **Blovant** Corona · hot biomes
+    - **Viblova** Aurora · temperate biomes
+    - **Blova** Flash · cold biomes
+    - **Where** Only inside vortex raids
+
+## Designs {#krawl-designs}
 
 {{KRAWL_GALLERY}}
 
-## Current definitions
+## Stats
 
 <!-- BEGIN AUTO:KRAWL -->
-
-| Krawl | Element | Rank | HP | Attack | Armor |
-| --- | --- | --- | --- | --- | --- |
-| Blova | Flash | Basic | 20 | 4 | 2 |
-| Blovant | Corona | Basic | 20 | 4 | 2 |
-| Viblova | Aurora | Basic | 20 | 4 | 2 |
-
 <!-- END AUTO:KRAWL -->
 
-These are the configured entity attributes, not a guarantee of final combat damage after every armor or gameplay modifier.
+These are the base attributes before armor and other modifiers.
 
-## Try them in a test world
+## Where they appear
 
-Use the Creative inventory’s spawn-egg tab, or give yourself the eggs with operator permission:
+Krawl do not spawn naturally on their own. They come in waves when you touch a [vortex](vortices.md): three of the same type per player, chosen by the biome where the vortex appeared. Fight them with Minecraft weapons; Spectrobe team battles arrive in a later chapter.
+
+## Try them out
+
+In Creative, use the spawn eggs from the Spectrobes tab, or:
 
 ```text
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
 ```
-
-Use an egg on a block to create that Krawl. Test away from an important build or companion.
-
-## Natural spawns and nests
-
-Krawl definitions include spawn-related fields, but ordinary biome-based natural spawning is not registered. This beta uses [small vortices](vortices.md) for natural Survival encounters in the Overworld. They detect players at 64 blocks and pursue at about 5 blocks/second. The guide documents discovery checks, cooldowns and biome selection.
-
-Large nests and corrupted areas are not implemented. A complete Spectrobe team combat loop is also still in development.

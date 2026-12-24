@@ -1,11 +1,48 @@
 # Risoluzione dei problemi
 
-**Compagno assente:** I compagni Child non subiscono danni di combattimento o ambientali: frecce, fuoco, lava, cadute, soffocamento e annegamento inclusi. Anche i PS salvati sono protetti. Aprire il Prizmod ripristina i Child feriti o a zero PS dei vecchi salvataggi, conservando statistiche, allenamento e medaglie. Adult/Evolved mantengono le loro regole di danno. I Child restano riposti durante le incursioni.
+Risposte rapide ai problemi più comuni. Se il tuo non è qui, [segnalalo](#report-an-issue).
 
-**Incubatrice ferma:** redstone a una metà, uno dei sei fossili supportati, giocatore iniziale online e blocco caricato.
+## Il gioco non si avvia
 
-**Scanner senza risultati:** controlla tasto, raggio, profondità di 64 blocchi e terreno caricato. I minerali non superano i limiti della specie.
+Verifica Minecraft **1.21.1**, un **NeoForge** recente, **Java 21** e la build **NeoForge 1.21.1** di **GeckoLib**. Rimuovi le versioni duplicate del mod e prova un’istanza pulita prima di dare la colpa a un altro mod.
 
-**Nessun vortice:** Sopravvivenza, Overworld e difficoltà non Pacifica; i tentativi possono fallire. Usa il [test manuale](vortices.md). Nei vecchi mondi cerca minerali in chunk nuovi.
+## Non riesco a entrare in un server
 
-Per segnalazioni includi versioni di mod, Minecraft, NeoForge, GeckoLib, passaggi, elenco mod e log utili, senza dati privati.
+Il server e il tuo gioco devono usare esattamente la stessa versione di Spectrobes Reforged.
+
+## L’incubatrice non è alimentata
+
+Le serve un segnale redstone su una delle due metà, non carburante né cavi di energia. Entrambe le metà devono essere intatte e la zona caricata. Vedi [Risveglia](awakening.md#if-it-does-not-work).
+
+## Il mio compagno è sparito
+
+!!! steps ""
+    1. Apri il Prizmod e controlla che ci sia un Cucciolo nello slot del compagno.
+    2. Aspetta qualche secondo: un compagno sparito viene riportato automaticamente.
+    3. Spostalo nel deposito e poi di nuovo nello slot per aggiornarlo.
+
+Non usare `/givespectrobe` per recuperarlo: crea invece una nuova voce.
+
+## Lo scanner non fa nulla
+
+Controlla che **R** sia assegnato a **Scansiona** e non a un altro mod, che il tuo compagno sia fuori e che tu gli sia vicino. Potrebbe anche essere ancora in ricarica: l’HUD mostra i secondi rimanenti. Vedi [scansione](fossils.md#scanning).
+
+## Un minerale non ha effetto
+
+Va usato sul tuo compagno. Le sue statistiche potrebbero essere già al massimo della specie, o il livello già raggiunto. Il diamante non ha ancora effetto.
+
+## «Pronto per l’evoluzione» ma non succede nulla
+
+L’evoluzione non è ancora giocabile. Il progresso mostrato confronta solo minerali, livello e battaglie con i requisiti futuri.
+
+## Segnala un problema {#report-an-issue}
+
+Scrivi in **#bug-reports** su [Discord](https://discord.gg/zCSxWk4CtJ) o apri una [segnalazione su GitHub](https://github.com/jvprz/SpectrobesReforged/issues) con:
+
+- Versioni del mod, di Minecraft, NeoForge e GeckoLib.
+- Giocatore singolo o server, e altri eventuali mod o datapack.
+- I passaggi esatti, cosa ti aspettavi e cosa è successo.
+- Screenshot e la parte rilevante di `latest.log` o del crash report.
+
+!!! warning "Prima di condividere un log"
+    Rimuovi informazioni personali, indirizzi di server, token e URL dei webhook.

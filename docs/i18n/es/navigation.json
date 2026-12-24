@@ -1,13 +1,8 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Guía del explorador",
-    "label": "Inicio"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Próximas novedades",
-    "label": "Próximamente"
+    "label": "Visión general"
   },
   {
     "slug": "getting-started",
@@ -15,54 +10,54 @@
     "label": "Primeros pasos"
   },
   {
+    "slug": "upcoming",
+    "title": "Próximamente",
+    "label": "Próximamente"
+  },
+  {
     "slug": "fossils",
-    "title": "Fósiles y exploración",
-    "label": "Fósiles"
+    "title": "Explorar y escanear",
+    "label": "1 · Explorar y escanear"
+  },
+  {
+    "slug": "excavation",
+    "title": "Excavar",
+    "label": "2 · Excavar"
   },
   {
     "slug": "awakening",
-    "title": "Incubadora y despertar",
-    "label": "Despertar"
+    "title": "Despertar",
+    "label": "3 · Despertar"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod y compañeros",
-    "label": "Prizmod"
+    "title": "Cría a tu compañero",
+    "label": "4 · Criar"
   },
   {
-    "slug": "scanning",
-    "title": "Escáner del compañero",
-    "label": "Escaneo"
+    "slug": "minerals",
+    "title": "Entrenar",
+    "label": "5 · Entrenar"
   },
   {
     "slug": "spectrobes",
-    "title": "Especies de Spectrobes",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
     "title": "Galería de diseños de Spectrobes",
-    "label": "Galería"
-  },
-  {
-    "slug": "minerals",
-    "title": "Minerales y recetas",
-    "label": "Minerales"
+    "label": "Galería de diseños"
   },
   {
     "slug": "krawl",
-    "title": "Enemigos Krawl",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Vórtices Krawl pequeños",
+    "title": "Vórtices",
     "label": "Vórtices"
-  },
-  {
-    "slug": "commands",
-    "title": "Comandos de administración",
-    "label": "Comandos"
   },
   {
     "slug": "advancements",
@@ -75,13 +70,18 @@
     "label": "Ajustes"
   },
   {
+    "slug": "commands",
+    "title": "Comandos",
+    "label": "Comandos"
+  },
+  {
     "slug": "troubleshooting",
     "title": "Solución de problemas",
-    "label": "Ayuda"
+    "label": "Solución de problemas"
   },
   {
     "slug": "about",
-    "title": "Acerca de esta wiki",
+    "title": "Sobre esta wiki",
     "label": "Acerca de"
   }
 ]

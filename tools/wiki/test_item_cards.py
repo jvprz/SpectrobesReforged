@@ -33,8 +33,10 @@ class IllustratedRecipesTest(unittest.TestCase):
             parser.feed(text)
             self.assertEqual(3,parser.cards)
             self.assertEqual(27,parser.slots)
+            # The tool tables live on the Excavate guide.
+            tools=(folder/'excavation.html').read_text(encoding='utf-8')
             for tool in ['drill','blower','recovery','piton','fire','water','vacuum','blower_s','giga','blast']:
-                self.assertIn('/item/excavation/'+tool+'.png',text)
+                self.assertIn('/item/excavation/'+tool+'.png',tools)
 
     def test_block_recipes_use_local_transparent_model_renders(self):
         from PIL import Image
@@ -58,36 +60,14 @@ class IllustratedRecipesTest(unittest.TestCase):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             page=(folder/'gallery.html').read_text(encoding='utf-8')
-            self.assertEqual(22,len(re.findall('class="design-card"',page)))
-            self.assertEqual(15,page.count('data-provisional="false"'))
-            self.assertEqual(7,page.count('data-provisional="true"'))
-            self.assertNotIn('__GALLERY_ASSETS__',page)
-            self.assertIn('/gallery/komainu/0.png',page)
-            self.assertIn('/gallery/spiko/0.png',page)
-            self.assertIn('/gallery/zoza/2.png',page)
-            self.assertIn('/gallery/zoza/icon_2.png',page)
-            self.assertIn('data-species="nagu" data-provisional="false"',page)
-            self.assertIn('/gallery/nagu/2.png',page)
-            self.assertIn('/gallery/nagu/icon_2.png',page)
-            self.assertIn('data-species="dongor" data-provisional="false"',page)
-            self.assertIn('/gallery/dongor/2.png',page)
-            self.assertIn('/gallery/dongor/icon_2.png',page)
-            self.assertIn('data-species="aoi" data-provisional="false"',page)
-            self.assertIn('/gallery/aoi/2.png',page)
-            self.assertIn('/gallery/aoi/icon_2.png',page)
-            self.assertIn('data-species="bartor" data-provisional="false"',page)
-            self.assertIn('/gallery/bartor/2.png',page)
-            self.assertIn('/gallery/bartor/icon_2.png',page)
-            self.assertIn('data-species="tenkro" data-provisional="false"',page)
-            self.assertIn('/gallery/tenkro/2.png',page)
-            self.assertIn('/gallery/tenkro/icon_2.png',page)
-            self.assertIn('data-species="kubaku" data-provisional="false"',page)
-            self.assertIn('/gallery/kubaku/2.png',page)
-            self.assertIn('/gallery/kubaku/icon_2.png',page)
-            self.assertIn('data-species="grilda" data-provisional="false"',page)
-            self.assertIn('/gallery/grilda/2.png',page)
-            self.assertIn('/gallery/grilda/icon_2.png',page)
-            self.assertIn('design-portraits',page)
+            self.assertEqual(22,len(re.findall(r'class="bp-card( bp-temporary)?"',page)))
+            self.assertEqual(7,page.count('class="bp-card bp-temporary"'))
+            self.assertNotIn('__WIKI_ASSETS__',page)
+            for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda']:
+                self.assertIn(f'id="species-{key}" href="spectrobe-{key}.html"',page)
+                self.assertRegex(page,f'data-key="{key}"[^>]*data-variants="3"')
+                for file in ['lines.png','0.png','2.png']:
+                    self.assertTrue((self.output/'assets/concept'/key/file).is_file(),key+file)
 
     def test_grouped_navigation_has_four_sections_and_one_active_guide(self):
         import re
@@ -106,7 +86,7 @@ class IllustratedRecipesTest(unittest.TestCase):
             page=(folder/'krawl.html').read_text(encoding='utf-8')
             self.assertEqual(3,page.count('data-krawl="'))
             for key in ['blova','blovant','viblova']:
-                self.assertIn('/gallery/krawl/'+key+'.png',page)
-                self.assertTrue((self.output/'assets/gallery/krawl'/(key+'.png')).is_file())
+                self.assertIn('/concept/krawl-'+key+'/lines.png',page)
+                self.assertTrue((self.output/'assets/concept'/('krawl-'+key)/'0.png').is_file())
 
 if __name__=='__main__': unittest.main()

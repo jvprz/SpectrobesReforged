@@ -1,13 +1,8 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Guida dell’esploratore",
-    "label": "Inizio"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Prossime novità",
-    "label": "In arrivo"
+    "label": "Panoramica"
   },
   {
     "slug": "getting-started",
@@ -15,54 +10,54 @@
     "label": "Primi passi"
   },
   {
+    "slug": "upcoming",
+    "title": "In arrivo",
+    "label": "In arrivo"
+  },
+  {
     "slug": "fossils",
-    "title": "Fossili ed esplorazione",
-    "label": "Fossili"
+    "title": "Esplora e scansiona",
+    "label": "1 · Esplora e scansiona"
+  },
+  {
+    "slug": "excavation",
+    "title": "Scava",
+    "label": "2 · Scava"
   },
   {
     "slug": "awakening",
-    "title": "Incubatrice e risveglio",
-    "label": "Risveglio"
+    "title": "Risveglia",
+    "label": "3 · Risveglia"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod e compagni",
-    "label": "Prizmod"
+    "title": "Cresci il tuo compagno",
+    "label": "4 · Cresci"
   },
   {
-    "slug": "scanning",
-    "title": "Scanner del compagno",
-    "label": "Scanner"
+    "slug": "minerals",
+    "title": "Allena",
+    "label": "5 · Allena"
   },
   {
     "slug": "spectrobes",
-    "title": "Specie di Spectrobes",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
-    "title": "Galleria dei design Spectrobes",
-    "label": "Galleria"
-  },
-  {
-    "slug": "minerals",
-    "title": "Minerali e ricette",
-    "label": "Minerali"
+    "title": "Galleria dei design degli Spectrobe",
+    "label": "Galleria dei design"
   },
   {
     "slug": "krawl",
-    "title": "Nemici Krawl",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Piccoli vortici Krawl",
+    "title": "Vortici",
     "label": "Vortici"
-  },
-  {
-    "slug": "commands",
-    "title": "Comandi amministratore",
-    "label": "Comandi"
   },
   {
     "slug": "advancements",
@@ -75,13 +70,18 @@
     "label": "Impostazioni"
   },
   {
+    "slug": "commands",
+    "title": "Comandi",
+    "label": "Comandi"
+  },
+  {
     "slug": "troubleshooting",
     "title": "Risoluzione dei problemi",
-    "label": "Aiuto"
+    "label": "Risoluzione problemi"
   },
   {
     "slug": "about",
-    "title": "Informazioni sulla wiki",
+    "title": "Informazioni su questa wiki",
     "label": "Informazioni"
   }
 ]

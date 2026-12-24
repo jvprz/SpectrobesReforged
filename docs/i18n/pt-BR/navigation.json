@@ -1,13 +1,8 @@
 [
   {
-    "slug": "index",
+    "slug": "guide",
     "title": "Guia do explorador",
-    "label": "Início"
-  },
-  {
-    "slug": "upcoming",
-    "title": "Próximas novidades",
-    "label": "Em breve"
+    "label": "Visão geral"
   },
   {
     "slug": "getting-started",
@@ -15,54 +10,54 @@
     "label": "Primeiros passos"
   },
   {
+    "slug": "upcoming",
+    "title": "Em breve",
+    "label": "Em breve"
+  },
+  {
     "slug": "fossils",
-    "title": "Fósseis e exploração",
-    "label": "Fósseis"
+    "title": "Explorar e escanear",
+    "label": "1 · Explorar e escanear"
+  },
+  {
+    "slug": "excavation",
+    "title": "Escavar",
+    "label": "2 · Escavar"
   },
   {
     "slug": "awakening",
-    "title": "Incubadora e despertar",
-    "label": "Despertar"
+    "title": "Despertar",
+    "label": "3 · Despertar"
   },
   {
     "slug": "prizmod",
-    "title": "Prizmod e companheiros",
-    "label": "Prizmod"
+    "title": "Cuide do seu companheiro",
+    "label": "4 · Cuidar"
   },
   {
-    "slug": "scanning",
-    "title": "Scanner do companheiro",
-    "label": "Scanner"
+    "slug": "minerals",
+    "title": "Treinar",
+    "label": "5 · Treinar"
   },
   {
     "slug": "spectrobes",
-    "title": "Espécies de Spectrobes",
+    "title": "Spectrobes",
     "label": "Spectrobes"
   },
   {
     "slug": "gallery",
-    "title": "Galeria de designs Spectrobes",
-    "label": "Galeria"
-  },
-  {
-    "slug": "minerals",
-    "title": "Minerais e receitas",
-    "label": "Minerais"
+    "title": "Galeria de designs de Spectrobes",
+    "label": "Galeria de designs"
   },
   {
     "slug": "krawl",
-    "title": "Inimigos Krawl",
+    "title": "Krawl",
     "label": "Krawl"
   },
   {
     "slug": "vortices",
-    "title": "Pequenos vórtices Krawl",
+    "title": "Vórtices",
     "label": "Vórtices"
-  },
-  {
-    "slug": "commands",
-    "title": "Comandos de administrador",
-    "label": "Comandos"
   },
   {
     "slug": "advancements",
@@ -75,9 +70,14 @@
     "label": "Configurações"
   },
   {
+    "slug": "commands",
+    "title": "Comandos",
+    "label": "Comandos"
+  },
+  {
     "slug": "troubleshooting",
     "title": "Solução de problemas",
-    "label": "Ajuda"
+    "label": "Solução de problemas"
   },
   {
     "slug": "about",

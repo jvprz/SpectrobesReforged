@@ -113,40 +113,105 @@ def copy_gallery(root, output):
         shutil.copy2(root/f'src/main/resources/assets/spectrobesreforged/textures/gui/medals/{name}.png',medals/(name+'.png'))
 
 
+GALLERY_UI = {
+'en': dict(sketch='Sketch', model='Model', all='All', height='Height', width='Width', length='Length', blocks='blocks', short='bl.', variants='Colors', final='Final design', temporary='Temporary model', profile='View profile', compare='Sketch or model', show_models='Show models', no='No.', child='Child', choose='Pick any sheet to study it here.'),
+'es': dict(sketch='Boceto', model='Modelo', all='Todas', height='Alto', width='Ancho', length='Largo', blocks='bloques', short='bl.', variants='Colores', final='Diseño definitivo', temporary='Modelo provisional', profile='Ver ficha', compare='Boceto o modelo', show_models='Ver modelos', no='N.º', child='Cría', choose='Elige cualquier lámina para estudiarla aquí.'),
+'fr': dict(sketch='Croquis', model='Modèle', all='Toutes', height='Hauteur', width='Largeur', length='Longueur', blocks='blocs', short='bl.', variants='Couleurs', final='Design définitif', temporary='Modèle provisoire', profile='Voir la fiche', compare='Croquis ou modèle', show_models='Voir les modèles', no='N°', child='Enfant', choose='Choisissez une planche pour l’étudier ici.'),
+'de': dict(sketch='Skizze', model='Modell', all='Alle', height='Höhe', width='Breite', length='Länge', blocks='Blöcke', short='Bl.', variants='Farben', final='Endgültiges Design', temporary='Vorläufiges Modell', profile='Steckbrief ansehen', compare='Skizze oder Modell', show_models='Modelle zeigen', no='Nr.', child='Kind', choose='Wähle ein Blatt, um es hier zu betrachten.'),
+'it': dict(sketch='Bozzetto', model='Modello', all='Tutte', height='Altezza', width='Larghezza', length='Lunghezza', blocks='blocchi', short='bl.', variants='Colori', final='Design definitivo', temporary='Modello provvisorio', profile='Vedi la scheda', compare='Bozzetto o modello', show_models='Mostra modelli', no='N.', child='Cucciolo', choose='Scegli una tavola per studiarla qui.'),
+'pt-BR': dict(sketch='Esboço', model='Modelo', all='Todas', height='Altura', width='Largura', length='Comprimento', blocks='blocos', short='bl.', variants='Cores', final='Design definitivo', temporary='Modelo provisório', profile='Ver ficha', compare='Esboço ou modelo', show_models='Mostrar modelos', no='Nº', child='Filhote', choose='Escolha qualquer prancha para estudá-la aqui.'),
+}
+
+_SIZES = {}
+def _sizes(root):
+    if str(root) not in _SIZES:
+        from concept_sheets import sizes
+        _SIZES[str(root)] = sizes(root)
+    return _SIZES[str(root)]
+
+
+def _number(value, language):
+    text = f'{value:g}'
+    return text if language == 'en' else text.replace('.', ',')
+
+
+def _notes(key, language):
+    notes = []
+    if key in {'komainu', 'spiko'}: notes.append(KOMAINU_ANIMATIONS[language].replace('Komainu', key.title()) + ' ' + KOMAINU_NEW_EXPRESSIONS[language])
+    if key in {'nagu', 'dongor'}: notes.append(NAGU_ANIMATIONS[language].replace('Nagu', key.capitalize()))
+    if key in {'aoi', 'bartor', 'tenkro', 'kubaku', 'grilda'}: notes.append(AOI_ANIMATIONS[language].replace('Aoi', key.capitalize()))
+    if key == 'zoza': notes.append(ZOZA_ANIMATIONS[language])
+    return ' '.join(notes)
+
+
+def _model(folder, variant=0, extra=''):
+    return (f'<span class="bp-model"{extra} style="--lines:url(__WIKI_ASSETS__/concept/{folder}/lines.png);--color:url(__WIKI_ASSETS__/concept/{folder}/{variant}.png)">'
+            '<i class="bp-ink"></i><i class="bp-paint"></i></span>')
+
+
+def _species(root):
+    out = [load(p) for p in (root / 'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')]
+    return sorted(out, key=lambda s: s.get('id', 999))
+
+
+def _temporary(s):
+    return s.get('model_status', '').startswith('temporary')
+
+
 def gallery(root, language):
-    labels=LABELS[language];finished=[];temporary=[]
-    for p in sorted((root/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')):
-        s=load(p);key=s['key'];pending=s.get('model_status','').startswith('temporary')
-        def image(color):
-            url='__GALLERY_ASSETS__/'+key+'/'+str(color)+'.png'
-            return f'<a href="spectrobe-{key}.html#variant-{color}"><img src="{url}" alt="{escape(key.capitalize())}" width="160" height="160" loading="lazy"></a>'
-        card=f'<article class="design-card" id="species-{key}" data-species="{key}" data-provisional="{str(pending).lower()}">{image(0)}<h3><a href="spectrobe-{key}.html">{escape(key.capitalize())}</a></h3>'
-        if pending: card+=f'<p class="design-status">{labels[1]}</p>'
-        else:
-            colors=[i for i in range(len(s['textures'])) if (root/f'src/main/resources/assets/spectrobesreforged/textures/entity/spectrobe/{key}/{key}_color_{i}.png').is_file()]
-            if len(colors)>1: card+='<details><summary>'+labels[2]+'</summary><div class="design-variants">'+''.join(image(i) for i in colors)+'</div></details>'
-            portraits=[]
-            for color in colors:
-                icon_name=key+('' if color==0 else '_color_'+str(color))+'.png'
-                if (root/'src/main/resources/assets/spectrobesreforged/textures/gui/icons'/icon_name).is_file():
-                    url='__GALLERY_ASSETS__/'+key+'/icon_'+str(color)+'.png'
-                    portraits.append(f'<img src="{url}" alt="{escape(key.capitalize())} · {color}" width="32" height="32" loading="lazy">')
-            if portraits:card+='<p class="design-status">'+PORTRAITS[language]+'</p><div class="design-portraits">'+''.join(portraits)+'</div>'
-            if key in {'komainu','spiko'}:card+='<p class="design-status">'+KOMAINU_ANIMATIONS[language].replace('Komainu',key.title())+' '+KOMAINU_NEW_EXPRESSIONS[language]+'</p>'
-            if key in {'nagu','dongor'}:card+='<p class="design-status">'+NAGU_ANIMATIONS[language].replace('Nagu',key.capitalize())+'</p>'
-            if key in {'aoi','bartor','tenkro','kubaku','grilda'}:card+='<p class="design-status">'+AOI_ANIMATIONS[language].replace('Aoi',key.capitalize())+'</p>'
-            if key=='zoza':card+='<p class="design-status">'+ZOZA_ANIMATIONS[language]+'</p>'
-        card+='</article>'
-        (temporary if pending else finished).append(card)
-    return (labels[3]+'\n\n## '+labels[0]+' {#current-designs}\n\n<div class="design-gallery">'
-            +''.join(finished)+'</div>\n\n## '+labels[1]+' {#temporary-designs}\n\n'+labels[4]
-            +'\n\n<div class="design-gallery design-gallery-temporary">'+''.join(temporary)+'</div>')
+    labels = LABELS[language]; g = GALLERY_UI[language]; sizes = _sizes(root)
+    species = [s for s in _species(root) if s['key'] in sizes]
+
+    def card(s):
+        key = s['key']; info = sizes[key]; pending = _temporary(s); element = s.get('type', '')
+        data = {'key': key, 'name': key.capitalize(), 'no': f'{s.get("id", 0):02d}', 'element': element,
+                'status': g['temporary'] if pending else g['final'], 'h': _number(info['height'], language),
+                'w': _number(info['width'], language), 'l': _number(info['length'], language),
+                'variants': str(info['variants']), 'note': _notes(key, language), 'profile': f'spectrobe-{key}.html'}
+        attrs = ' '.join(f'data-{k}="{escape(v, quote=True)}"' for k, v in data.items())
+        return (f'<a class="bp-card{" bp-temporary" if pending else ""}" id="species-{key}" href="spectrobe-{key}.html" {attrs}>'
+                f'<span class="bp-sheet">{_model(key)}<i class="plot"></i><span class="bp-card-no">{escape(g["no"])} {data["no"]}</span>'
+                f'<span class="bp-card-h">{data["h"]} {escape(g["short"])}</span></span>'
+                f'<span class="bp-card-foot"><b>{escape(data["name"])}</b><span class="bp-dot {element}" title="{element.capitalize()}"></span></span></a>')
+
+    finished = [card(s) for s in species if not _temporary(s)]
+    temporary = [card(s) for s in species if _temporary(s)]
+    first = next((s for s in species if s['key'] == 'komainu'), species[0]); key = first['key']; info = sizes[key]
+    element = first.get('type', ''); no = f'{first.get("id", 0):02d}'
+    variants = ''.join(f'<button type="button" class="bp-variant" data-variant="{i}" aria-pressed="{str(i == 0).lower()}" aria-label="{escape(g["variants"])} {i + 1}">'
+                       f'<img src="__WIKI_ASSETS__/concept/{key}/{i}.png" alt="" width="44" height="44"></button>' for i in range(info['variants']))
+    dims = ''.join(f'<div><dt>{escape(g[label])}</dt><dd><span data-bp="{field}">{_number(info[label], language)}</span> <small>{escape(g["blocks"])}</small></dd></div>'
+                   for label, field in (('height', 'h'), ('width', 'w'), ('length', 'l')))
+    viewer = (f'<section class="bp-viewer" data-bp-viewer aria-live="polite">'
+              f'<div class="bp-stage" style="--reveal:50%"><span class="bp-cap"><b>Fig. <span data-bp="no">{no}</span></b> · <span data-bp="name">{key.capitalize()}</span></span>'
+              f'<span class="bp-axis"><span><span data-bp="h">{_number(info["height"], language)}</span> {escape(g["short"])}</span></span>'
+              f'<div class="bp-figure">{_model(key, 0, " data-bp-model")}<span class="bp-split" aria-hidden="true"><i></i></span></div><i class="plot"></i>'
+              f'<span class="bp-corner bp-corner-l">{escape(g["sketch"])}</span><span class="bp-corner bp-corner-r">{escape(g["model"])}</span>'
+              f'<input class="bp-range" type="range" min="0" max="100" value="50" aria-label="{escape(g["compare"])}"></div>'
+              f'<div class="bp-info"><p class="bp-no">{escape(g["no"])} <span data-bp="no">{no}</span></p><h2 class="bp-name" data-bp="name">{key.capitalize()}</h2>'
+              f'<p class="bp-tags"><span class="element-badge {element}" data-bp-element>{element.capitalize()}</span><span class="bp-tag">{escape(g["child"])}</span>'
+              f'<span class="bp-tag" data-bp="status">{escape(g["final"])}</span></p>'
+              f'<dl class="bp-dims">{dims}</dl>'
+              f'<p class="bp-label">{escape(g["variants"])}</p><div class="bp-variants" data-bp-variants data-label="{escape(g["variants"], quote=True)}">{variants}</div>'
+              f'<p class="bp-note" data-bp="note">{escape(_notes(key, language))}</p>'
+              f'<a class="bp-profile" data-bp-profile href="spectrobe-{key}.html">{escape(g["profile"])} →</a><p class="bp-choose">{escape(g["choose"])}</p></div>'
+              '</section>')
+    buttons = []
+    for f in ['all', 'corona', 'aurora', 'flash']:
+        dot = '' if f == 'all' else f'<i class="bp-dot {f}"></i>'
+        buttons.append(f'<button type="button" class="bp-filter" data-filter="{f}" aria-pressed="{str(f == "all").lower()}">{dot}{escape(g["all"] if f == "all" else f.capitalize())}</button>')
+    filters = ('<div class="bp-filters" role="toolbar">' + ''.join(buttons)
+               + f'<label class="bp-switch"><input type="checkbox" data-bp-models><span>{escape(g["show_models"])}</span></label></div>')
+    return (labels[3] + '\n\n' + viewer + '\n\n' + filters + '\n\n## ' + labels[0] + ' {#current-designs}\n\n<div class="bp-grid">' + ''.join(finished)
+            + '</div>\n\n## ' + labels[1] + ' {#temporary-designs}\n\n' + labels[4] + '\n\n<div class="bp-grid bp-grid-temporary">' + ''.join(temporary) + '</div>')
 
 
 def krawl_gallery(root, language):
-    cards=[]
-    for p in sorted((root/'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json')):
-        species=load(p);key=species['key'];element=species['element']
-        url='__GALLERY_ASSETS__/krawl/'+key+'.png'
-        cards.append(f'<article class="design-card" data-krawl="{key}"><a href="krawl-{key}.html"><img src="{url}" alt="{escape(species["name"])}" width="160" height="160" loading="lazy"></a><h3><a href="krawl-{key}.html">{escape(species["name"])}</a></h3><span class="element-badge {element}">{escape(element.capitalize())}</span></article>')
-    return '<div class="design-gallery krawl-gallery">'+''.join(cards)+'</div>'
+    g = GALLERY_UI[language]; sizes = _sizes(root); cards = []
+    for p in sorted((root / 'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json')):
+        species = load(p); key = species['key']; element = species['element']; info = sizes.get('krawl-' + key)
+        if not info: continue
+        cards.append(f'<a class="bp-card bp-krawl" data-krawl="{key}" href="krawl-{key}.html"><span class="bp-sheet">{_model("krawl-" + key)}'
+                     f'<span class="bp-card-h">{_number(info["height"], language)} {escape(g["short"])}</span></span>'
+                     f'<span class="bp-card-foot"><b>{escape(species["name"])}</b><span class="bp-dot {element}" title="{element.capitalize()}"></span></span></a>')
+    return '<div class="bp-grid bp-grid-krawl">' + ''.join(cards) + '</div>'

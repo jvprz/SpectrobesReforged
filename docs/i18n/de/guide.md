@@ -1,9 +1,41 @@
-# Handbuch für Entdecker
+# Deine nächste Entdeckung beginnt hier
 
-**Experimentell in 0.6.2-beta.3:** Fossilerz gibt eine rohe Probe. Grabe sie am Tisch aus, bevor der identifizierte Fund in den Inkubator kommt. Alte saubere Fossilien bleiben nutzbar. Siehe [Ausgrabungstest](getting-started.md#excavation). Die Tabelle zeigt mögliche identifizierte Ergebnisse.
+Erkunde die Welt, grabe uralte Fossilien aus und erwecke deinen eigenen Spectrobe-Begleiter. Dies ist das Spielerhandbuch für **Spectrobes Reforged <!-- VERSION -->0.9.0-beta<!-- /VERSION -->** auf **Minecraft 1.21.1 mit NeoForge**.
 
-> **Demnächst:** Tauschen, Artenindex, geschützte Ausgrabungstische, neun neue Designs, ein vor Vortexen sicheres Zuhause und mehr sind fertig, aber noch nicht auf CurseForge. Siehe [kommende Neuerungen](upcoming.md).
+## So spielt sich der Mod
 
-Willkommen bei **Spectrobes Reforged {{VERSION}}** für **Minecraft 1.21.1 und NeoForge**. Finde [Fossilien](fossils.md), erwecke sie im [Inkubator](awakening.md) und verwalte deine Sammlung im [Prizmod](prizmod.md).
+In Spectrobes Reforged folgt alles einem Kreislauf. Jeder Schritt hat seinen eigenen Leitfaden: Klicke auf eine Karte, um ihn zu öffnen.
 
-Beginne mit [Installation und Rezepten](getting-started.md), nutze den [Scanner](scanning.md), verfüttere [Mineralien](minerals.md) und bekämpfe [Krawl-Wirbel](vortices.md). Sechs Kind-Spezies sind enthalten. Entwicklung, Analyse, Reinigung und Teamkampf sind noch in Arbeit. Sichere deine Welt vor Beta-Updates.
+{{DIAGRAM_LOOP}}
+
+{{SHOT_SPECIES}}
+
+!!! tip "Neu hier?"
+    Beginne mit [Erste Schritte](getting-started.md): Installiere den Mod, stelle einen Prizmod und einen Inkubator her und erwecke in wenigen Minuten dein erstes Komainu.
+
+## Finde deinen Weg
+
+!!! glance "Leitfäden nach Thema"
+    - **Start** [Erste Schritte](getting-started.md) · [Demnächst](upcoming.md)
+    - **Der Kreislauf** [Erkunden und scannen](fossils.md) · [Ausgraben](excavation.md) · [Erwecken](awakening.md) · [Großziehen](prizmod.md) · [Trainieren](minerals.md)
+    - **Welt** [Spectrobes](spectrobes.md) · [Krawl](krawl.md) · [Wirbel](vortices.md)
+    - **Hilfe** [Einstellungen](settings.md) · [Problemlösung](troubleshooting.md) · [Befehle](commands.md)
+
+## Was du heute schon tun kannst
+
+| System | In dieser Version |
+| --- | --- |
+| Erkunden | Fossil- und Mineralerze nach Biom und Tiefe, flache Taschen, uralte Ruinen und Meteoritenkrater |
+| Ausgraben | Ein vollständiger Ausgrabungstisch mit zehn Werkzeugen, Qualität, Medaillen und gemeinsamem Graben |
+| Erwecken | Ein redstonebetriebener Inkubator, dessen letztes Geräuschsignal eine von drei Farben wählt |
+| Begleiter | 22 Jungtier-Arten, die dir folgen, den Boden scannen, sich gegenseitig begrüßen und nie Schaden nehmen; drei davon fliegen |
+| Training | Level bis 100, Wertemineralien, Samen und Umfärben mit Chroma |
+| Krawl | Wirbel, die dich verfolgen und gemeinsame Überfälle starten |
+| Mehrspieler | Tauschen, geteilte Ausgrabungstische, Gruppenüberfälle und ein eigener Mehrspieler-Fortschrittszweig |
+| Entwicklung und Teamkämpfe | **Noch nicht spielbar.** Ausgewachsene und entwickelte Formen sind für Kapitel 2 geplant |
+
+## Bleib in Kontakt
+
+[Auf CurseForge herunterladen](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged) · [Quellcode und Fehlermeldungen](https://github.com/jvprz/SpectrobesReforged) · [Discord beitreten](https://discord.gg/zCSxWk4CtJ)
+
+Der Mod und dieses Handbuch gibt es auf Englisch, Spanisch, Französisch, Deutsch, Italienisch und brasilianischem Portugiesisch. Wähle deine Sprache unter dem Seitentitel. Archivierte Handbücher behalten ihren ursprünglichen englischen Text.

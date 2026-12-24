@@ -1,20 +1,57 @@
-# Incubatrice e risveglio
+# Risveglia
+
+L’incubatrice trasforma un fossile pulito in uno Spectrobe vivo. Il suono che sente proprio alla fine decide il colore.
+
+!!! glance "In breve"
+    - **Serve** Un fossile pulito e un segnale redstone
+    - **Tempo** 200 tick, circa 10 secondi
+    - **Colore** Deciso dal segnale nell’ultimo tick
+    - **Risultato** Un nuovo Spectrobe nello slot del compagno o nel deposito
 
 {{INCUBATOR_RECIPE}}
 
-**Sperimentale in 0.6.2-beta.3:** il minerale dà un fossile grezzo da scavare al tavolo prima dell’incubatrice. I vecchi fossili identificati restano validi. Vedi [la prova di scavo](getting-started.md#excavation). La tabella mostra i possibili risultati identificati.
+{{SHOT_INCUBATOR}}
 
-[Crea l’incubatrice](getting-started.md#incubator), lascia due spazi orizzontali e alimenta una metà con **redstone**. Non richiede combustibile o energia FE.
+## Prepara la macchina
 
-Inserisci un fossile compatibile e avvia: **200 tick, circa dieci secondi a 20 TPS**. Senza alimentazione il progresso si ferma. Il giocatore che ha iniziato deve essere online per ricevere l’entrata; altrimenti la consegna attende. Il fossile è consumato solo dopo la creazione riuscita. Uno slot infantile libero riceve l’entrata, altrimenti va al deposito.
+!!! steps ""
+    1. Piazza l’incubatrice con uno spazio libero alla sua **sinistra**: occupa due blocchi.
+    2. Dai a una delle due metà un **segnale redstone**, per esempio con una leva o una torcia di redstone.
+    3. Usala per aprire la sua schermata.
 
-La frequenza dell’**ultimo tick** determina la variante: **0–5 → 0**, **6–10 → 1**, **11–16 → 2**. Il silenzio va bene. Non viene usato il microfono reale: contano eventi di gioco e jukebox in riproduzione entro **16 blocchi**. [Chroma](minerals.md#chroma) permette di cambiare colore dopo.
+Non servono carburante né cavi di energia: «non alimentata» significa solo che non riceve redstone.
 
+## Risveglia un fossile
 
-## Interfaccia e cattura del segnale
+!!! steps ""
+    1. Metti un fossile pulito nello slot e premi **Avvia**.
+    2. Mantienila alimentata mentre la barra si riempie. Se perde l’alimentazione, si mette in pausa.
+    3. Gli ultimi tre secondi vengono contati alla rovescia: 3–2–1.
+    4. Il fossile viene consumato e lo Spectrobe va nello **slot del compagno** se è vuoto, altrimenti nel **deposito**.
 
-L’indicatore mostra tre fasce colore, segnale 0–16, variante prevista, fonte (eventi, giradischi o entrambi), secondi restanti e pausa senza redstone. Gli ultimi secondi mostrano 3–2–1 con suoni locali. Solo chi ha avviato può fermare prima della fine, conservando il fossile.
+Solo il giocatore che ha avviato può annullare con **Ferma**, e il fossile non va perso. Aprire l’incubatrice la riserva: nessun altro può aprirla o romperla mentre è in uso, anche se ti disconnetti.
 
-I suoni più deboli recenti sostituiscono i vecchi picchi. Gli eventi simultanei usano il valore maggiore, indipendentemente dall’ordine. Un breve filtro rende fluide le transizioni; il segnale finale determina ancora il colore. Gli eventi dei blocchi incubatrice vengono ignorati. Restano distanza e priorità della fonte più forte. L’indicatore misura eventi Minecraft, non microfono o Hertz reali.
+## Scegli il colore {#color}
 
-Presentazione ispirata all’indicatore e al conto alla rovescia del manuale BTP. Restano dieci secondi e il risveglio in silenzio, senza una fascia obbligatoria per riuscire.
+L’incubatrice ascolta i suoni vicini e li trasforma in un segnale da **0 a 16**. Conta solo il valore nel **tick finale**.
+
+{{DIAGRAM_COLORS}}
+
+- Il **silenzio** dà la variante 0, i colori originali. Il suono non è mai necessario per il timer.
+- I suoni di gioco vicini (passi, porte, blocchi sonori…) danno brevi picchi.
+- Un **giradischi** in funzione entro 16 blocchi dà un segnale costante e variabile, che dipende dal brano e dalla distanza.
+- L’indicatore mostra il segnale attuale, la variante prevista e la sua fonte. Tienilo d’occhio durante il conto alla rovescia.
+
+!!! tip "Usa il microfono"
+    Per impostazione predefinita il segnale proviene dai suoni del gioco. In **Esc → Spectrobes → Impostazioni del risveglio** puoi passare all’ingresso del **microfono**, scegliere il dispositivo, regolarne la sensibilità e provarlo: parla piano, normalmente o forte per ciascun colore. L’audio resta sul tuo computer; viene inviato solo il livello del segnale.
+
+Puoi cambiare il colore di uno Spectrobe in seguito con [Chroma](minerals.md#chroma).
+
+## Se non funziona {#if-it-does-not-work}
+
+| Problema | Cosa controllare |
+| --- | --- |
+| «Non alimentata» | Un segnale redstone deve raggiungere una delle due metà. |
+| Avvia è disattivato | Inserisci un fossile; potrebbe esserci già un risveglio in corso. |
+| La barra è piena ma non arriva nulla | Il giocatore che ha avviato deve essere online, e l’incubatrice caricata e alimentata. |
+| Lo Spectrobe non compare | Apri il [Prizmod](prizmod.md) e controlla lo slot del compagno. |

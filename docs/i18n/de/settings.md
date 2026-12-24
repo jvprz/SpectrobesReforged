@@ -1,69 +1,52 @@
 # Einstellungen und Server
 
-**{{VERSION}}**
+Persönliche Einstellungen ändern nur dein eigenes Spiel. Welt- und Servereinstellungen bestimmen das Spielgeschehen für alle.
 
-Öffne **Mods → Spectrobes Reforged → Konfiguration**. **R** (Scanner) und **G** (Prizmod) lassen sich in der Tastenbelegung ändern. G funktioniert mit einem ausgerüsteten Prizmod oder einem im Inventar bzw. in der Nebenhand. Keine Auslösung beim Schreiben oder in anderen Bildschirmen.
+!!! glance "Wo du sie findest"
+    - **Im Spiel** Esc → Spectrobes
+    - **Modliste** Mods → Spectrobes Reforged → Konfiguration
+    - **Deine Datei** `config/spectrobesreforged-client.toml`
+    - **Weltdatei** `<world>/serverconfig/spectrobesreforged-server.toml`
 
 ## Persönliche Einstellungen
 
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
-| Wirbelpartikel | Hoch | Ändert nur die Partikeldichte. Minecraft-Partikeleinstellungen gelten weiterhin. |
-| Effektlautstärke (%) | 100% | Lautstärke der Mod-Effekte: Scanner, Erwecken, Krawl und Kämpfe. Minecraft-Kategorielautstärken gelten weiterhin. |
-| Scanner-Signale | Bild und Ton | Visuelle Signale, Ton oder beides. Ändert weder Reichweite noch Serverregeln. |
-| Ausgrabungserklärungen | Ein | Zeigt ausführliche Werkzeugtipps. Namen, Reparaturen, Warnungen und Status bleiben sichtbar. |
-| Weniger Oberflächenbewegung | Aus | Reduziert bewegte Dekoration, Ausgrabungssplitter und die Prizmod-Vorschau. Fortschritt und Warnungen bleiben sichtbar. |
+| Wirbelpartikel | Hoch | Partikeldichte der Wirbel |
+| Effektlautstärke | 100% | Lautstärke der Effekte, des Scanners, der Erweckung und der Krawl-Geräusche des Mods |
+| Scanner-Lautstärke | 100% | Nur Scanner-Geräusche |
+| Scanner-Signale | Bild und Ton | Signale anzeigen, Töne abspielen oder beides |
+| Ausgrabungserklärungen | An | Längere Werkzeugbeschreibungen im Ausgrabungstisch |
+| Weniger Oberflächenbewegung | Aus | Weniger bewegte Dekoration im Ausgrabungstisch und im Prizmod |
+| Medaillen neben Spectrobe-Namen anzeigen | An | Medaillenabzeichen neben Spectrobe-Namen anzeigen |
+| Erweckungseingabe | Spielgeräusche | Steuert den Inkubator mit Spielgeräuschen oder deinem Mikrofon, mit Optionen für Gerät und Empfindlichkeit |
 
-## Welt-/Servereinstellungen
+## Begleiter-HUD
 
-Die Standardwerte entsprechen dem Wirbel-Leitfaden. Der Server bestimmt die Regeln für alle; Clients können sie nicht überschreiben. Einzelspielerwelten besitzen ebenfalls einen Server. Gültiges Gelände, nicht Friedlich und `doMobSpawning` bleiben erforderlich.
+Öffne **Esc → Spectrobes → HUD anpassen**. Ziehe die Vorschau, um sie zu verschieben, scrolle oder nutze − / +, um die Größe zu ändern (50–150%, Standard 85%), stelle die Teamplätze zwischen Zeile und Spalte um oder setze alles zurück. Diese Einstellungen werden auf deinem Computer gespeichert.
+
+## Servereinstellungen {#server-settings}
+
+Im Einzelspielermodus ist deine Welt ihr eigener Server. Auf einem dedizierten Server bearbeitest du die Datei der Welt und startest neu.
 
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
-| Natürliche Wirbel | Ein | Steuert natürliche Wirbel dieser Welt. Per Befehl beschworene Wirbel bleiben verfügbar. |
-| Suchintervall (Sekunden) | 20 | Spielsekunden zwischen Prüfungen bei 20 TPS. Eine Prüfung garantiert keinen Spawn. |
-| Versuchswahrscheinlichkeit (0–1) | 0.5 (50%) | 0 verhindert erfolgreiche natürliche Versuche; 0,5 = 50 %; 1 versucht jeden zulässigen Check. |
-| Persönliche Pause (Sekunden) | 60 | Pause nach erfolgreichem Spawn und beendetem/abgebrochenem Kampf. Vorhandene Wirbel bleiben. |
-| Wirbelgeschwindigkeit (Blöcke/Sekunde) | 5 | Geschwindigkeit auf ebenem freiem Boden bei 20 TPS. Der Server legt sie für alle fest. |
-| Geladene Wirbel pro Dimension | 32 | Ab diesem Wert geladener Wirbel stoppt die natürliche Suche, aktive Kämpfe eingeschlossen. Löscht keine Entitäten. |
-
-## Dateien
-
-Persönlich: `config/spectrobesreforged-client.toml`, pro Spieler.
-
-Server: `<Welt>/serverconfig/spectrobesreforged-server.toml`. Auf dedizierten Servern die Datei dieser Welt bearbeiten. NeoForge synchronisiert die Werte; nach manuellen Änderungen zuverlässig neu starten. Ein niedrigeres Limit löscht keine vorhandenen Wirbel; Befehlsbeschwörungen bleiben möglich.
+| Natürliche Wirbel | An | Wirbel erscheinen von selbst. Beschworene Wirbel funktionieren immer. |
+| Suchintervall | 20 s | Zeit zwischen den Suchprüfungen |
+| Versuchswahrscheinlichkeit | 0.5 | Chance, dass eine Prüfung versucht, einen Wirbel zu platzieren |
+| Persönliche Pause | 60 s | Ruhezeit, nachdem du einen Wirbel gefunden oder einen Überfall beendet hast |
+| Wirbelgeschwindigkeit | 5 Blöcke/s | Wie schnell Wirbel verfolgen |
+| Geladene Wirbel pro Dimension | 32 | Höchstzahl geladener Wirbel pro Dimension |
+| `safeRadius` | 48 | Keine Wirbel innerhalb dieser Entfernung zu einem Wiedereinstiegspunkt. 0 schaltet es aus. |
+| `dayDiscoveryMultiplier` | 0.5 | Entdeckungschance am Tag. 1 belässt sie wie in der Nacht. |
+| `scanCooldownSeconds` | 8 | Aufladezeit des Scanners, 0–60 Sekunden |
+| `livingCompanions` | An | Begleiterleben: Begrüßungen, Umwege und Reaktionen |
+| `fetchMinerals` | An | Begleiter heben Mineralien in der Nähe auf und bringen sie dir |
+| `mineralPatienceSeconds` | 30 | Wie lange ein Begleiter wartet, bevor er ein getragenes Mineral frisst |
 
 ## Mehrspieler
 
-**Gleiche Mod-Version auf Server und Clients**, Minecraft 1.21.1, NeoForge, GeckoLib und Java 21. Beta.12 verwendet Netzwerkprotokoll 6, nicht mit früheren Protokollen kompatibel. Welt-Speicherdaten bleiben erhalten.
-
-Der Server prüft Prizmod-Besitz, Eigentümer, Auswahl, Zutaten und Maschinenentfernung. Öffnen, Verschieben, Füttern und Scannen sind begrenzt; Scanner-Spam verlängert die Dauer nicht unbegrenzt. Sammlungen bleiben persönlich; Ausgrabungstische unterstützen bis zu 16 kooperative Spieler.
-
-Reichweiten und Krawl-Daten werden beim Beitritt und `/reload` synchronisiert, ohne bestehende Krawl zu heilen. Abmelden leert nur den lokalen Cache. Modelle/Texturen erfordern weiterhin passende Ressourcen; Datapacks übertragen keine Grafikdateien.
-
-## Prüfung
-
-Entwicklungstests: Serverstart ohne Client, Daten und Konfiguration, Krawl-Erstellung, Wirbelabsenkung, Prizmod-Besitz und getrennte Anfragelimits. Eine echte Sitzung mit zwei verbundenen menschlichen Clients bleibt ein zusätzlicher Spieltest.
-
-
-**Optionale Integration:** [Curios API 9.5.1+1.21.1 für NeoForge](https://modrinth.com/mod/curios/version/yohfFbgD) fügt den Zusatzslot hinzu. **Ohne Curios** das Prizmod im Inventar/Nebenhand tragen und mit **G** oder Rechtsklick öffnen. Für den Mehrspieler-Slot Curios auf Server und Clients installieren. Vor dem Entfernen von Curios das Item ins normale Inventar legen.
-
-Inventar öffnen und die **Curios-Ausrüstungsschaltfläche** wählen. Eine der sechzehn Farben in den Slot **Prizmod** legen, schließen und **G** drücken. Kein normaler Inventar- oder Rüstungsslot wird belegt. Inventar, Nebenhand und Rechtsklick funktionieren weiterhin.
-
-Curios verwendet ebenfalls standardmäßig G. Bei gleicher Taste öffnet G ohne Prizmod die Ausrüstung und mit getragenem/ausgerüstetem Prizmod die Sammlung. Die Inventarschaltfläche bleibt verfügbar; beide Tasten sind umbelegbar.
-
-
-[Kooperative Überfälle](vortices.md#encounter-rules) · [Kooperative Ausgrabung](getting-started.md#cooperative-excavation).
-
-
-## HUD und Beta-Feedback
-
-Öffne **Mods → Spectrobes Reforged → Config → HUD anpassen**. Ziehe die Vorschau und skaliere sie mit dem Mausrad (50–150%). HUD und Teamplätze lassen sich ausblenden und zurücksetzen. Position und Größe werden lokal gespeichert. Standard: 85%. Der Discord-Knopf öffnet nach Bestätigung eine Einladung, mit einer lokalen Beta-Nachricht beim Verbinden, ohne Nachricht an andere Spieler und ohne Wiederholung beim Wiederbeleben oder Dimensionswechsel. Das vertikale HUD zeigt eine Teamspalte; − / + oder Mausrad ändern die Größe.
-
-
-## Neueste Testversionen
-
-Die Clientoption **Medaillen neben Spectrobe-Namen anzeigen** steuert Namensabzeichen nur lokal. Separate Plätze und gespeicherte Medaillen bleiben erhalten.
-
-
-Im Spiel öffnet **Escape → Spectrobes** direkt HUD-Einstellungen, Client-Einstellungen und Feedback. Einstellungen öffnet nur die Client-Konfiguration. **Scanner-Lautstärke** regelt den Scanner unabhängig von den Mod-Effekten; Minecraft-Soundkategorien gelten weiterhin. Scanner-Signale sind leiser und werden innerhalb von sechs Ticks zusammengefasst.
+- Der Server und alle Spieler müssen **dieselbe Mod-Version** verwenden, mit Minecraft 1.21.1, NeoForge, GeckoLib und Java 21.
+- Installiere **Curios** auf beiden Seiten, wenn du den Prizmod-Slot möchtest.
+- Der Server prüft jede Prizmod-Aktion, jeden Tausch, jede Fütterung und jeden Scan, sodass Spieler nicht auf die Spectrobes anderer zugreifen können.
+- Art- und Krawl-Daten werden beim Beitreten und nach `/reload` synchronisiert.

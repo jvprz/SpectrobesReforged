@@ -1,6 +1,6 @@
-# Galeria de designs Spectrobes
+# Galeria de designs de Spectrobes
 
 {{DESIGN_GALLERY}}
 
 
-[Galeria de designs Krawl](krawl.md#krawl-designs)
+[Galeria de designs dos Krawl](krawl.md#krawl-designs)

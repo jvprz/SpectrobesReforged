@@ -1,74 +1,68 @@
-# Kommende Neuerungen
+# Demnächst
 
-> **Noch nicht veröffentlicht.** Alles auf dieser Seite ist in der Entwicklung fertig, aber **noch nicht in der Version auf CurseForge (0.7.0-beta)**. Es kommt mit **0.9.0-beta**, dem letzten großen Schritt vor 1.0, und Details können sich bis dahin noch ändern.
+Alles auf dieser Seite ist in der Entwicklung fertig und erscheint mit **0.9.0-beta**, dem letzten großen Schritt vor 1.0. Es ist **noch nicht in der Version auf CurseForge (0.7.0-beta)** enthalten, und Details können sich noch ändern.
 
-## Gemeinsam spielen {#multiplayer}
+!!! warning "Vor dem Update"
+    Deine Welten und Spectrobes werden übernommen. Das Netzwerkprotokoll ändert sich, daher **müssen der Server und alle Spieler gemeinsam aktualisieren**.
 
-### Spectrobes tauschen {#trading}
+## Erkunden {#exploration}
 
-Zwei Spieler im Umkreis von 8 Blöcken können über ihre Prizmods Spectrobes tauschen. Wähle **Tauschen**, such einen Spieler in der Nähe aus und sende eine Anfrage; der andere antwortet in seinem eigenen Prizmod. Jede Seite bietet ein Spectrobe aus dem Lager an und prüft Art, Variante, Stufe, Werte, Qualität und Herkunft des anderen. Beide wählen **Bereit** und dann **Tausch bestätigen**. Eine geänderte Auswahl hebt die Bestätigungen auf.
+### Seltenere Funde in größerer Tiefe {#rarity}
 
-Weggehen, das Prizmod schließen, sterben oder die Verbindung trennen bricht den Tausch ab, ohne dass jemand etwas verliert. Nach einem erfolgreichen Tausch fliegen zwei Energiespuren zwischen den Spielern. Neue Erweckungen speichern, wer sie erweckt hat, und diese Herkunft wandert mit dem Spectrobe.
+Die Art eines Fossils wird jetzt beim Abbauen festgelegt. Arten, die zur Entwicklung mehr Mineralien brauchen, sind seltener, und je tiefer du gräbst, desto besser stehen deine Chancen. Neue **flache Taschen** liegen 3–10 Blöcke unter der Oberfläche. [Tiefe und Seltenheit](fossils.md#rarity).
 
-### Geschützte Ausgrabungstische {#excavation-tables}
+### Jede Art hat ein Zuhause {#habitats}
 
-Wer einen Ausgrabungstisch zuerst öffnet, reserviert ihn. Sind weitere Spieler online, wähle vor der Arbeit **Privat** oder **Teilen (+3)**: Beim Teilen können bis zu drei weitere Spieler im Umkreis von 8 Blöcken helfen. Jeder Fund gehört dem Spieler, der ihn eingelegt hat; nur er kann ihn entnehmen, das Ergebnis freilegen und einsammeln, auch nach einem Neustart. Weder Trichter noch das Abbauen des Tisches umgehen das.
+Fossilien erscheinen jetzt in viel mehr Biomen, und jede Art taucht in ihren Lieblingsbiomen dreimal so oft auf: Zoza in der Wüste, Mesa in den Tafelbergen, Aoi in der Taiga … [Lieblingsbiome](fossils.md#favorite-biomes).
 
-Auch die geteilte Anrechnung ist fairer: Nur wer wirklich am Fund gearbeitet hat und beim Freilegen in der Nähe ist, erhält Fortschritt. Der Besitzer bekommt die normalen Erfahrungspunkte, Helfer die Hälfte.
+### Uralte Ruinen und Meteoritenkrater {#sites}
 
-### Reservierte Inkubatoren {#incubators}
-
-Wer einen Inkubator öffnet, reserviert ihn. Andere Spieler können ihn während der Nutzung weder öffnen noch abbauen, und Trichter können keine Gegenstände mehr in Inkubatoren oder Ausgrabungstische legen oder daraus entnehmen.
-
-### Mehrspieler-Fortschritte {#advancements}
-
-Ein neuer Zweig, **Gemeinsam stärker**, erscheint, sobald zwei Spieler gleichzeitig online sind, im LAN oder auf einem Server, und bleibt für diese Welt freigeschaltet. Er hat fünf Ziele: gemeinsam ausgraben, gemeinsam ein Fossil mit perfekter Medaille bergen, einen Tausch abschließen, einen Vortex-Überfall mit mindestens zwei Spielern gewinnen und alle davon erreichen. Siehe [Fortschritte](advancements.md).
-
-## Deine Begleiter {#companions}
-
-### Artenindex {#species-index}
-
-Eine neue Schaltfläche **Index** im Prizmod listet alle Arten nach Nummer. Arten, die du besessen hast, zeigen ihr Porträt und ihre drei Farben, die sich füllen, sobald du sie findest; der Rest erscheint als **???**-Silhouette. Ein getauschtes Spectrobe behält seinen Eintrag, und bestehende Welten füllen den Index mit den Spectrobes, die du schon besitzt.
-
-### Neun weitere Arten mit eigenem Design {#designs}
-
-**Fünfzehn Arten** haben jetzt eigenes Modell, eigene Textur und Animationen, statt bisher sechs: Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda und Masetto. Siehe [Spectrobe-Liste](spectrobes.md) und [Designgalerie](gallery.md).
-
-### Lebendigere Childs {#child-life}
-
-Mit aktiviertem lebendigem Begleiterverhalten können sich zwei ruhende Childs in der Nähe ihrer Besitzer nähern und ein paar Sekunden begrüßen; danach warten sie 30–50 Sekunden bis zur nächsten Begegnung. Beim Folgen machen sie außerdem kleine, sichere Umwege. Nichts davon verändert Werte oder unterbricht Scannen, Füttern oder Folgen. Jede Art hat jetzt ihr eigenes Temperament, Reaktionstempo, ihren eigenen Ruf und ihre eigene Art, Mineralien zu tragen.
-
-## Erkundung {#exploration}
+Halb vergrabene Ruinen verbergen eine Truhe unter ihrem Altar und Fossilien ringsum. Seltene Meteoritenkrater enthalten Fossilien aller Eigenschaften, gute Mineralien und das Wrack eines Schiffes. [Ruinen und Krater](fossils.md#fossil-sites).
 
 ### Scanner-Aufladung {#scanner}
 
-Nach einem Scan lädt der Scanner **8 Sekunden** lang auf. Die Zeit ist persönlich: Child- oder Dimensionswechsel setzen sie nicht zurück. Das HUD zeigt **Scan [Taste]**, wenn er bereit ist, die verbleibenden Sekunden während der Aufladung und **Beschäftigt**, wenn dein Begleiter gerade nicht scannen kann, etwa weil er ein Mineral trägt. Serverbetreiber können 0 bis 60 Sekunden über `scanCooldownSeconds` einstellen. Die Scanringe laufen außerdem flüssiger und sind günstiger zu zeichnen.
+Der Scanner lädt nach jedem Scan **8 Sekunden** lang auf, und das HUD zeigt, wann er bereit ist. Serverbetreiber können das mit `scanCooldownSeconds` ändern.
 
-### Sicheres Zuhause, ruhigere Tage {#vortices}
+### Feldwerkzeuge, die sich lohnen {#field-tools}
 
-Solange Spectrobes nicht kämpfen können, halten sich Krawl-Vortexe von deinem Zuhause fern: Im Umkreis von **48 Blöcken** um dein Bett oder deinen Seelenanker erscheint kein natürlicher Vortex, und ein Vortex verfolgt dich nicht, solange du in diesem Bereich bist. Tagsüber werden Vortexe nur halb so oft gefunden; nachts und bei Gewitter bleibt alles gleich. Beides lässt sich mit `safeRadius` und `dayDiscoveryMultiplier` anpassen. Siehe [Vortexe](vortices.md).
+Jedes Ausgrabungswerkzeug hat jetzt einen eigenen Klang und eine klarere Aufgabe: Der Bohrer bohrt mit Funkenflug, statt zu schwingen, der Meißel lässt Erze stehen, die Gebläse räumen Pflanzen weg, das Reparatur-Werkzeug repariert deine Ausrüstung und der Sauger schluckt Lava und zieht Gegenstände an. Die vier fortgeschrittenen Werkzeuge verkaufen Ausgräber-Dorfbewohner gegen Metalium, Marble und Titan, und du musst sie bei dir tragen, um sie am Tisch zu benutzen. [Feldwerkzeuge](excavation.md#field-tools).
 
-### Mineralerze baut man wie Stein ab {#ores}
+### Sicheres Zuhause, ruhige Tage {#vortices}
 
-Mineralerze brauchen jetzt so lange wie das Gestein um sie herum: Stein-Erze wie Stein, Tiefenschiefer-Erze wie Tiefenschiefer. Partikel und Farben bleiben gleich.
+Innerhalb von **48 Blöcken** um dein Bett erscheint kein Wirbel, und tagsüber werden sie nur halb so oft gefunden. [Sicheres Zuhause](vortices.md#safe-home).
 
-## Optionale Mods {#integrations}
+## Deine Begleiter {#companions}
 
-- **JEI:** Seiten dazu, was jeder Rohfund am Ausgrabungstisch freilegen kann, welche Art jedes Fossil erweckt und wie man Mineralien und Prizmods benutzt.
-- **Jade:** Beim Blick auf einen Inkubator siehst du Fossil, Erweckungsfortschritt, Signal und Farbe; beim Blick auf ein Spectrobe Stadium, Element und Besitzer sowie Stufe und KP, wenn der Besitzer online ist.
+### Ein Leitfaden für Entdecker im Prizmod {#guide}
 
-Beide sind optional; Spectrobes Reforged funktioniert auch ohne sie.
+Ein neuer Knopf **Hilfe** führt neue Spieler durch den Spielablauf, hakt jeden Schritt anhand ihres Fortschritts ab und zeigt den nächsten. [Leitfaden für Entdecker](prizmod.md#guide).
 
-## Leistung und Fehlerbehebungen {#fixes}
+### Ein neuer Artenindex {#species-index}
 
-- Ausgrabungstische und das Prizmod senden nur noch Änderungen statt des ganzen Zustands, was volle Server entlastet.
-- Leichteres Zeichnen von Begleitern, Krawl, HUD und Scanringen.
-- Krawl behalten nach dem Neuladen einer Welt Art, Größe und Gesundheit.
-- Verwaiste Vortexe einer entladenen Begegnung räumen sich selbst auf.
-- Weniger wiederholte Tauschanfrage-Meldungen und strengere Grenzen für wiederholte Fütterungsanfragen.
-- Der Ausgräber-Dorfbewohner hat ein neues Aussehen.
-- Dieses Wiki hat ein neues Design.
+Der **Index** des Prizmods zeigt eine Zeile pro Entwicklungslinie, mit dem Jungtier, das du finden kannst, und Silhouetten seiner ausgewachsenen und entwickelten Form, die in späteren Kapiteln kommen. [Artenindex](prizmod.md#species-index).
 
-## Vor dem Update {#updating}
+### Eigene Stimmen {#cries}
 
-Deine Welten und Spectrobes bleiben erhalten. Da sich das Netzwerkprotokoll ändert, **müssen Server und alle Spieler dieselbe neue Version nutzen**: Ein aktualisierter Client kann keinem alten Server beitreten und umgekehrt.
+Alle 22 Arten haben eigene Rufe, mit jeweils drei Varianten.
+
+### Aoi, Kubaku und Shakin fliegen {#flying}
+
+Sie schweben in sanft wechselnder Höhe knapp über dem Boden und gleiten vor dem Scannen zur Landung hinab.
+
+### Neun weitere Designs und lebhaftere Jungtiere {#designs}
+
+**Fünfzehn Arten** haben jetzt ein eigenes Modell und eigene Animationen. Jungtiere begrüßen sich, machen kleine Umwege und haben ihr eigenes Temperament. Auch das Folgen ist klüger: Ein Begleiter, der zurückbleibt, wenn du fliegst oder kletterst, findet einen sicheren Platz neben dir. [Artenliste](spectrobes.md) · [Designgalerie](gallery.md).
+
+## Gemeinsam spielen {#multiplayer}
+
+- **Tauschen:** Tausche über den Prizmod Spectrobes mit einem Spieler in der Nähe. [Tauschen](prizmod.md#trading).
+- **Geschützte Ausgrabungstische:** privates oder geteiltes Graben, und dein Fund bleibt immer deiner. [Gemeinsam graben](excavation.md#cooperative-excavation).
+- **Reservierte Inkubatoren:** Niemand sonst kann einen Inkubator öffnen oder abbauen, den du gerade benutzt.
+- **Gemeinsam stärker:** ein eigener Mehrspieler-Fortschrittszweig. [Fortschritte](advancements.md#multiplayer-branch).
+
+## Optionale Mods und Fehlerbehebungen {#fixes}
+
+- Unterstützung für **JEI** und **Jade**. [Optionale Mods](getting-started.md#integrations).
+- Mineralerze brauchen zum Abbauen so lange wie das Gestein um sie herum.
+- Weniger Netzwerkverkehr, leichteres Rendering und viele kleinere Fehlerbehebungen.
+- Dieses Wiki wurde rund um den Spielkreislauf neu geordnet.

@@ -1,47 +1,41 @@
 # Your next discovery starts here
 
-**Experimental in 0.6.2-beta.3:** newly mined fossil ore gives a raw specimen. Excavate it at a table before using the identified fossil in the incubator. Existing clean fossils still work. See [the excavation playtest](getting-started.md#excavation). The table below lists the possible identified results, not direct raw-item drops.
+Explore the world, dig up ancient fossils and awaken a Spectrobe companion of your own. This is the player guide for **Spectrobes Reforged <!-- VERSION -->0.9.0-beta<!-- /VERSION -->** on **Minecraft 1.21.1 with NeoForge**.
 
-Explore the world, uncover ancient fossils, and awaken a companion of your own. This is the player wiki for **Spectrobes Reforged <!-- VERSION -->0.6.1-beta<!-- /VERSION -->**, for **Minecraft 1.21.1 with NeoForge**.
+## How the mod plays
 
-> **A growing exploration and encounter experience.** This guide describes the bundled code and data. Custom modpacks and datapacks can change the experience. Planned features are marked explicitly.
+Everything in Spectrobes Reforged follows one loop. Each step has its own guide: click a card to open it.
 
-> **Coming soon:** trading, a species index, protected excavation tables, nine new designs, safe homes from vortices and more are finished but not on CurseForge yet. See the [upcoming features](upcoming.md).
+{{DIAGRAM_LOOP}}
 
-## Begin your journey
+{{SHOT_SPECIES}}
 
-1. [Install the mod and its dependencies](getting-started.md).
-2. [Find fossil ores in the right biomes](fossils.md).
-3. [Power an incubator and awaken a supported fossil](awakening.md).
-4. [Manage your companion in the Prizmod](prizmod.md).
-5. [Scan for buried discoveries](scanning.md) and [feed minerals](minerals.md).
+!!! tip "New here?"
+    Start with [Getting started](getting-started.md): install the mod, craft a Prizmod and an incubator, and awaken your first Komainu in a few minutes.
 
-**Core progression:** [Prizmod and incubator crafting recipes](getting-started.md#craft-your-equipment), [advancements](advancements.md), and pursuing [Krawl vortices](vortices.md).
+## Find your way
 
-## Field reference
+!!! glance "Guides by topic"
+    - **Start** [Getting started](getting-started.md) · [Coming soon](upcoming.md)
+    - **The loop** [Explore and scan](fossils.md) · [Excavate](excavation.md) · [Awaken](awakening.md) · [Raise](prizmod.md) · [Train](minerals.md)
+    - **World** [Spectrobes](spectrobes.md) · [Krawl](krawl.md) · [Vortices](vortices.md)
+    - **Help** [Settings](settings.md) · [Troubleshooting](troubleshooting.md) · [Commands](commands.md)
 
-- [Spectrobe roster](spectrobes.md): supported species, base stats, caps, and scanning radius.
-- [Minerals and recipes](minerals.md): exact stat changes, Chroma, ore heights, and crafting.
-- [Krawl](krawl.md): current enemies and how to test them.
-- [Troubleshooting](troubleshooting.md): missing companions, awakening issues, and useful bug reports.
-- [Admin commands](commands.md): tools for testing and recovery.
+## What you can do today
 
-## What works today?
-
-| System | Current state |
+| System | In this version |
 | --- | --- |
-| Fossil and mineral ores | Biome-based fossil generation; mineral generation in the Overworld |
-| Awakening | Redstone-powered incubator, sound input, three color variants |
-| Collection | Persistent storage, one child companion slot, six team slots |
-| Companion | Following and an underground scan |
-| Feeding | HP, attack and defense adjustments; Chroma recoloring |
-| Krawl | JSON definitions, animated entities and spawn eggs |
-| Evolution | Targets and mineral thresholds exist; no completed evolution interaction |
-| Team combat | Slots and stats exist; a complete deployment/battle loop is not implemented |
-| Analysis and cleaning | Not implemented |
+| Exploring | Fossil and mineral ores by biome and depth, shallow pockets, ancient ruins and meteorite craters |
+| Excavating | A full excavation table with ten tools, quality, medals and cooperative digging |
+| Awakening | A redstone-powered incubator whose final sound signal picks one of three colors |
+| Companions | 22 Child species that follow you, scan the ground, greet each other and never take damage; three of them fly |
+| Training | Levels up to 100, stat minerals, seeds and Chroma recoloring |
+| Krawl | Vortices that chase you and start cooperative raids |
+| Multiplayer | Trading, shared excavation tables, group raids and a multiplayer advancement branch |
+| Evolution and team battles | **Not playable yet.** Adult and Evolved forms are planned for Chapter 2 |
 
 ## Stay connected
 
-[Download on CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged) · [Source and issues](https://github.com/jvprz/SpectrobesReforged) · [Join Discord](https://discord.gg/7QkScUWBe9)
+[Download on CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged) · [Source and issues](https://github.com/jvprz/SpectrobesReforged) · [Join Discord](https://discord.gg/zCSxWk4CtJ)
 
-The mod supports English, Spanish, French, German, Italian, and Brazilian Portuguese. The current wiki is available in the same six languages; choose yours in the sidebar. Archived guides retain their original English text.
+The mod and this guide are available in English, Spanish, French, German, Italian and Brazilian Portuguese. Pick your language under the page title. Archived guides keep their original English text.

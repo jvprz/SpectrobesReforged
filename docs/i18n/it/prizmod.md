@@ -1,81 +1,79 @@
-# Prizmod e compagni
+# Cresci il tuo compagno
 
-Usa un Prizmod per aprire la tua collezione. Tutti i colori condividono gli stessi dati.
+Il Prizmod contiene tutta la tua collezione. Da qui scegli quale Cucciolo cammina con te, consulti l’indice, fai scambi e dai minerali.
 
-Apri **Mod → Spectrobes Reforged → Configurazione**. Riassegna **R** (scanner) e **G** (Prizmod) nei comandi. G funziona con un Prizmod equipaggiato o nell’inventario/mano secondaria. I tasti non agiscono mentre scrivi o usi altre schermate.
+!!! glance "In breve"
+    - **Apri** **G** o clic destro su un Prizmod
+    - **Compagno** Un Cucciolo che ti segue
+    - **Deposito** Illimitato, 16 per pagina
+    - **Squadra** Sei slot per le forme Adulto ed Evoluto (capitolo 2)
 
+## Apri il tuo Prizmod
 
-## Equipaggia il Prizmod
+Usa un Prizmod qualsiasi, oppure premi **G** mentre ne trasporti o equipaggi uno. Con [Curios](getting-started.md#integrations) installato ha il proprio slot nella schermata dell’equipaggiamento di Curios e non occupa spazio nell’inventario. Anche Curios usa **G** per impostazione predefinita: apre il tuo Prizmod se ne hai uno, altrimenti la schermata dell’equipaggiamento.
 
-**Integrazione facoltativa:** [Curios API 9.5.1+1.21.1 NeoForge](https://modrinth.com/mod/curios/version/yohfFbgD) aggiunge lo slot extra. **Senza Curios**, porta il Prizmod nell’inventario/mano secondaria e aprilo con **G** o clic destro. Per lo slot multigiocatore installa Curios su server e client. Sposta l’oggetto nell’inventario normale prima di disinstallare Curios.
+La tua collezione è salvata sul tuo giocatore. Perdere, ricolorare o togliere l’oggetto non la cancella mai.
 
-Apri l’inventario e il **pulsante equipaggiamento Curios**. Inserisci uno dei sedici colori nello slot **Prizmod**, chiudi e premi **G**. Nessuno slot normale o armatura viene occupato. Restano validi inventario, mano secondaria e clic destro.
+## La tua collezione
 
-Curios usa G per impostazione predefinita. Se i tasti coincidono, G apre l’equipaggiamento senza Prizmod e la collezione con un Prizmod portato o equipaggiato. Il pulsante dell’inventario resta disponibile; entrambi i tasti sono riassegnabili.
+- Il **Deposito** mostra 16 voci per pagina. Cerca per nome, filtra per elemento o corona e ordina per nome o livello.
+- Clicca su una scheda per vedere il suo modello 3D nel colore reale, con stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali dati, battaglie vinte e medaglie.
+- **Compagno**, **Deposita**, **Squadra** e **Nutri** agiscono sullo Spectrobe selezionato. Nutri elenca i minerali nel tuo inventario.
 
-Curios salva l’equipaggiamento. La morte segue le impostazioni server e, di base, `keepInventory`. La collezione appartiene al giocatore: perdere o rimuovere l’oggetto non la cancella. Nessun punto armatura.
+## Il tuo compagno {#companion}
 
-## Collezione e comandi
+{{SHOT_FLYING}}
 
-Il deposito mostra **16 voci per pagina**. Cerca per nome, filtra per elemento o corona e ordina per nome o livello. Fai clic su una scheda. I filtri non modificano l’ordine salvato.
+Metti un Cucciolo vivo nello slot del compagno e comparirà accanto a te.
 
-La scheda mostra stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali e vittorie. Usa **Compagno**, **Deposita**, **Squadra** o **Nutri**. Un clic su un minerale nell’inventario ne offre un’unità in Sopravvivenza.
+- Ti segue e si teletrasporta in un punto sicuro vicino se voli, ti arrampichi o ti allontani troppo.
+- [Scansiona il terreno](fossils.md#scanning) quando premi **R**.
+- Ogni specie ha il proprio temperamento, verso, reazioni e modo di trasportare i minerali.
+- Raccoglie i minerali vicini e te li porta; se non ne prendi uno, dopo un po’ lo mangia.
+- **Aoi, Kubaku e Shakin volano**: fluttuano bassi a un’altezza che varia dolcemente, e planano per atterrare prima di scansionare.
+- Due cuccioli inattivi vicini ai loro proprietari possono avvicinarsi e salutarsi per qualche secondo.
+- I cuccioli **non subiscono mai danni**: né da mob, fuoco, lava, cadute o annegamento. Durante un’incursione del vortice aspettano al sicuro nel deposito e tornano dopo.
 
-Il compagno deve essere un Child vivo. I sei posti della squadra accettano Adult/Evolved; le specie attuali sono Child. Entrambe le destinazioni vengono verificate prima di uno scambio. L’evoluzione non è ancora disponibile.
+## Guida dell’esploratore {#guide}
 
-## Qualità e allenamento
+{{SHOT_GUIDE}}
 
-L’integrità del fossile dà **+1% a 70–84, +2% a 85–94 e +3% a 95–100**, arrotondato per difetto per ogni statistica base. Uno scavo perfetto aggiunge una corona dorata permanente dopo il nome del fossile e dello Spectrobe risvegliato. Qualità e corona sono separate. Le vecchie voci senza qualità conservano le statistiche.
+Premi **Guida** in alto nel Prizmod per un breve percorso del ciclo di gioco. Ogni capitolo spunta i suoi passi in base ai tuoi progressi, ti dice cosa fare dopo e rimanda alla sua pagina di questa wiki. Si apre sul primo capitolo che non hai completato.
 
-Gli elementali C/B/A/A+/S danno **10/20/40/60/100% base** con affinità uguale, metà altrimenti, prima della curva per livello. Power/Defense/Health allenano solo statistiche e non danno XP. Gli altri minerali mantengono gli effetti.
+## Indice delle specie {#species-index}
 
-L’efficienza dei minerali diminuisce gradualmente: **livello 1 → 100%, 25 → 80%, 50 → 60%, 75 → 45%, 100 → 35%** della percentuale base. Un minerale base del 10% dà circa il 6% al livello 50, arrotondato all’XP intera superiore. Dopo un cambio di livello, il resto usa la nuova efficienza. Effetti sulle statistiche, conteggio dei minerali e XP di combattimento restano invariati. Al livello massimo 100 non si ottengono altre XP.
+{{SHOT_PRIZMOD_PAIR}}
 
-I Child guadagnano XP mangiando. Un’incursione completata assegna una vittoria e fino a 60 XP agli Adult/Evolved vivi di ogni partecipante, ridotti dopo la sua morte. I Child non ricevono XP di battaglia. Questi contatori preparano l’evoluzione futura senza attivarla.
+Premi **Indice** in cima al Prizmod. È organizzato come la tabella dei giochi originali: **una riga per linea evolutiva**, con le forme Cucciolo, Adulto ed Evoluto affiancate. Scorri con la rotella del mouse.
 
-## Compagni e salvataggio
+{{DIAGRAM_INDEX}}
 
-Seleziona un Child vivo e premi Compagno. Ti segue e aiuta nelle scansioni. Durante gli [incontri con vortici](vortices.md) resta al sicuro nel Prizmod, poi ritorna. Danni, allenamento e collezione vengono salvati. Una voce senza PS non appare. Salva il mondo prima di aggiornare.
+- I cuccioli che hai posseduto mostrano ritratto, nome e i colori che hai visto. Una **★** segna una linea con tutti e tre i colori.
+- I cuccioli che non hai ancora trovato sono sagome scure chiamate **???**.
+- Le forme Adulto ed Evoluto restano sagome fino a un capitolo successivo. Passaci sopra il cursore per vedere quando arriveranno.
 
-La scheda selezionata mostra il modello 3D animato nel colore corretto accanto alle statistiche. Le carte mantengono le icone.
+L’indice è uno storico: cedere uno Spectrobe in uno scambio ne mantiene la voce. Contano il risveglio, ricevere uno scambio e cambiare colore con Chroma.
 
-## Riferimento evoluzione: Beyond the Portals
+## Scambi {#trading}
 
-| Spectrobe | Minerali |
-| --- | --- |
-| Komainu | 5 |
-| Inkana | 4 |
-| Vilar | 7 |
-| Segu | 4 |
-| Spiko | 3 |
-| Shakin | 4 |
+Due giocatori entro 8 blocchi possono scambiarsi Spectrobe.
 
-Solo riferimento; evoluzione ancora non disponibile.
+!!! steps ""
+    1. Seleziona **Scambia**, scegli un giocatore vicino e invia una richiesta. Scade dopo 30 secondi.
+    2. L’altro giocatore apre il suo Prizmod, seleziona **Scambia** e accetta.
+    3. Ogni giocatore offre uno Spectrobe **dal deposito**. Sposta prima nel deposito un compagno o un membro della squadra.
+    4. Controlla specie, colore, livello, statistiche, qualità e origine, poi premi **Pronto** e **Conferma scambio**.
 
+Cambiare un’offerta azzera entrambe le conferme, e nulla si sposta finché entrambi non confermano. Allontanarsi, chiudere il Prizmod, morire o disconnettersi annulla lo scambio senza perdere nulla. I nuovi Spectrobe ricordano **chi li ha risvegliati**, e quell’origine li accompagna in ogni scambio.
 
-## Fabbricazione e colori
+## HUD del compagno {#hud}
+
+Mentre un Cucciolo è fuori, un piccolo pannello nell’angolo in alto a sinistra mostra ritratto, medaglie, livello e XP, con sei slot della squadra sotto. Spostalo, ridimensionalo o nascondilo in **Esc → Spectrobes → Posiziona HUD**. Si nasconde con F1, nei menu e in modalità spettatore.
+
+## Creazione e colori
 
 {{PRIZMOD_RECIPE}}
 
 {{DYE_RECIPES}}
 
 {{ITEM_CREDITS}}
-
-
-I compagni Child non subiscono danni di combattimento o ambientali: frecce, fuoco, lava, cadute, soffocamento e annegamento inclusi. Anche i PS salvati sono protetti. Aprire il Prizmod ripristina i Child feriti o a zero PS dei vecchi salvataggi, conservando statistiche, allenamento e medaglie. Adult/Evolved mantengono le loro regole di danno. I Child restano riposti durante le incursioni.
-
-
-## HUD del compagno e della squadra
-
-Un Child equipaggiato mostra in alto a sinistra un pannello compatto con ritratto, medaglie, livello e XP. Sei slot numerati rappresentano la squadra; Adult/Evolved assegnati mostrano ritratto e PS. Gli slot vuoti non attivano evoluzione o combattimento. Il tasto Prizmod segue i controlli. Nascosto con F1, debug, menu, spettatore o senza compagno e squadra.
-
-
-## Ultime versioni sperimentali
-
-Le medaglie hanno spazi separati accanto alla vista 3D. Passa il cursore su ogni icona per sapere come è stata ottenuta. Non coprono più i ritratti.
-
-### Minerali e ritrovamenti — prova sperimentale 14
-
-Gli elementali C/B/A/A+/S danno **10/20/40/60/100% base** con affinità uguale, metà altrimenti, prima della curva per livello. Power/Defense/Health allenano solo statistiche e non danno XP. Gli altri minerali mantengono gli effetti.
-
-Semi: ATT +1, DIF +1, PS +10. Limite condiviso cumulabile: un seme per livello, massimo 100, entro i massimi della specie; nessuna XP. Evolve M completa minerali, L il livello definito, B le battaglie definite. Requisito assente o già soddisfatto: nessun consumo. I Child attuali richiedono solo minerali. Nessuna evoluzione automatica.

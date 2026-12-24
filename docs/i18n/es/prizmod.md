@@ -1,111 +1,79 @@
-# Prizmod y compañeros
+# Cría a tu compañero
 
-Usa cualquier Prizmod con clic derecho para abrir tu colección. Todos los colores comparten los mismos datos.
+El Prizmod guarda toda tu colección. Desde él eliges qué cría te acompaña, consultas el índice, intercambias y das minerales.
 
-Abre **Mods → Spectrobes Reforged → Configurar** para tus preferencias. Reasigna **R** (escanear) y **G** (abrir Prizmod) en **Opciones → Controles → Asignación de teclas**. G funciona con el Prizmod equipado o con uno que lleves en el inventario o la mano secundaria; no da acceso sin tener el objeto. Los atajos no se activan al escribir en el chat ni dentro de otra pantalla.
+!!! glance "De un vistazo"
+    - **Abrir** **G** o clic derecho con un Prizmod
+    - **Compañero** Una cría que te sigue
+    - **Almacén** Ilimitado, 16 por página
+    - **Equipo** Seis huecos para formas adultas y evolucionadas (Capítulo 2)
 
+## Abre tu Prizmod
 
-## Equipa el Prizmod
+Usa cualquier Prizmod o pulsa **G** mientras llevas o tienes equipado uno. Con [Curios](getting-started.md#integrations) instalado tiene su propio hueco en la pantalla de equipo de Curios y no ocupa inventario. Curios también usa la **G** por defecto: abre tu Prizmod si tienes uno y la pantalla de equipo si no.
 
-**Integración opcional:** [Curios API 9.5.1+1.21.1 para NeoForge](https://modrinth.com/mod/curios/version/yohfFbgD) añade la ranura extra. **Sin Curios**, lleva el Prizmod en el inventario o la mano secundaria y ábrelo con **G** o clic derecho, como antes. Para usar la ranura en multijugador, instala Curios en servidor y clientes. Antes de desinstalar Curios, pasa el objeto equipado al inventario normal.
+Tu colección se guarda en tu jugador. Perder, teñir o quitarte el objeto nunca la borra.
 
-Abre el inventario y pulsa el **botón de equipo de Curios**. Coloca cualquiera de los dieciséis colores en la ranura **Prizmod**, cierra el inventario y pulsa **G**. No ocupa una casilla normal ni una ranura de armadura. También se mantiene el uso desde el inventario, la mano secundaria y el clic derecho.
+## Tu colección
 
-Curios también usa G por defecto. Si ambas acciones comparten tecla, G abre el equipo cuando no tienes Prizmod y la colección cuando lo llevas o lo tienes equipado. El botón del inventario siempre permite abrir el equipo; ambas teclas se pueden reasignar.
+- El **almacén** muestra 16 entradas por página. Busca por nombre, filtra por propiedad o corona y ordena por nombre o nivel.
+- Pulsa una tarjeta para ver su modelo 3D con su color real, junto a su etapa, propiedad, vida, ataque, defensa, nivel, XP, calidad, minerales comidos, combates ganados y medallas.
+- **Compañero**, **Guardar**, **Equipo** y **Alimentar** actúan sobre el Spectrobe elegido. Alimentar muestra los minerales de tu inventario.
 
-Curios guarda el equipo. Al morir se respetan sus ajustes del servidor y, por defecto, `keepInventory`. La colección pertenece al jugador, no al objeto: desequiparlo o perderlo no borra los Spectrobes. El accesorio no concede puntos de armadura.
+## Tu compañero {#companion}
 
-## Colección y controles
+{{SHOT_FLYING}}
 
-El almacén muestra **16 entradas por página**, con botones para avanzar y retroceder. Puedes buscar por nombre, filtrar por elemento o corona y ordenar por nombre o nivel. Haz clic en una ficha para seleccionarla. Los filtros no reordenan los datos guardados.
+Pon una cría viva en el hueco del compañero y aparecerá a tu lado.
 
-La ficha muestra fase, elemento, vida, ataque, defensa, nivel, XP, bonus de calidad, minerales y victorias. Usa **Compañero**, **Guardar**, **Equipo** o **Alimentar**. Al alimentar aparecen los minerales de tu inventario: cada clic entrega una unidad en Supervivencia.
+- Te sigue, y si vuelas, trepas o te alejas demasiado, se teletransporta a un sitio seguro cerca de ti.
+- [Escanea el suelo](fossils.md#scanning) cuando pulsas **R**.
+- Cada especie tiene su temperamento, su grito, sus reacciones y su forma de llevar los minerales.
+- Recoge los minerales que hay cerca y te los trae; si no se lo coges, al rato se lo come.
+- **Aoi, Kubaku y Shakin vuelan**: flotan bajo, a una altura que va cambiando, y bajan planeando a aterrizar antes de escanear.
+- Dos crías tranquilas cerca de sus dueños pueden acercarse a saludarse unos segundos.
+- Las crías **nunca reciben daño**: ni de criaturas, fuego, lava, caídas o ahogamiento. Durante una incursión de vórtice esperan guardadas y vuelven al terminar.
 
-El compañero admite un Child vivo. Los seis huecos del equipo aceptan Adult/Evolved; las especies disponibles actualmente son infantiles. Los intercambios validan ambos destinos antes de mover las entradas. La evolución aún no está disponible.
+## Guía del explorador {#guide}
+
+{{SHOT_GUIDE}}
+
+Pulsa **Guía** arriba en el Prizmod para ver un recorrido corto por el ciclo de juego. Cada capítulo marca sus pasos según tu propio progreso, te dice qué hacer a continuación y enlaza con su página de esta wiki. Se abre en el primer capítulo que no hayas terminado.
 
 ## Índice de especies {#species-index}
 
-> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
+{{SHOT_PRIZMOD_PAIR}}
 
-Pulsa **Índice** en la parte superior del Prizmod para ver todas las especies por orden de número. Las que has tenido muestran su retrato, su nombre y las tres variantes de color, rellenas según los colores que hayas visto. Las que aún no has descubierto aparecen como una silueta llamada **???**. La cabecera cuenta las especies y los colores descubiertos.
+Pulsa **Índice** arriba en el Prizmod. Está organizado como el cuadro de los juegos originales: **una fila por línea evolutiva**, con su cría, su adulto y su evolución uno al lado del otro. Desplázate con la rueda del ratón.
 
-El índice es un historial: si intercambias un Spectrobe, su entrada se conserva. Despertar, recibir un intercambio y cambiar un color con Chroma registran entradas nuevas. Los mundos existentes rellenan el índice con los Spectrobes que ya tienes la primera vez que se actualiza el Prizmod.
+{{DIAGRAM_INDEX}}
 
-## Calidad y entrenamiento
+- Las crías que has tenido muestran su retrato, su nombre y los colores que has visto. Una **★** marca las líneas con los tres colores.
+- Las crías que aún no has encontrado son siluetas oscuras llamadas **???**.
+- Las formas adultas y evolucionadas siguen en silueta hasta un capítulo posterior. Pasa el ratón para ver cuándo llegan.
 
-La integridad del fósil concede **+1% con 70–84, +2% con 85–94 y +3% con 95–100**, redondeando hacia abajo cada estadística base. Una excavación perfecta añade una corona dorada permanente detrás del nombre del fósil y del Spectrobe despierto. Corona y calidad se guardan por separado; las entradas antiguas sin calidad conservan sus estadísticas.
+El índice es un historial: si intercambias un Spectrobe, su entrada se queda. Despertar, recibir un intercambio y cambiar el color con Chroma cuentan.
 
-Los elementales C/B/A/A+/S aportan **10/20/40/60/100% base de un nivel** con afinidad coincidente y la mitad con otra afinidad, antes de aplicar la curva por nivel. Power/Defense/Health solo entrenan estadísticas y ya no dan XP. Los minerales mixtos y especiales anteriores conservan sus efectos.
+## Intercambios {#trading}
 
-La eficacia de XP de los minerales disminuye gradualmente entre estos puntos: **nivel 1 → 100%, 25 → 80%, 50 → 60%, 75 → 45%, 100 → 35%** del porcentaje base. Por ejemplo, un mineral base del 10% aporta aproximadamente un 6% a nivel 50 (redondeado hacia arriba a XP entera). Si cruza de nivel, la parte restante usa la eficacia del nuevo nivel. Solo se reduce la XP del mineral: sus efectos en estadísticas y el contador de un mineral ingerido no cambian. La XP de combate tampoco cambia. El nivel 100 sigue siendo el máximo y no admite más XP.
+Dos jugadores a menos de 8 bloques pueden intercambiar Spectrobes.
 
-Los Child obtienen XP mediante alimentación. Al completar una incursión, cada Adult/Evolved vivo del equipo de cada participante recibe una victoria y hasta 60 XP, reducidos si ese jugador murió. Los Child no reciben XP de batalla. Estos contadores preparan la futura evolución sin activarla.
+!!! steps ""
+    1. Elige **Intercambiar**, selecciona un jugador cercano y envía la solicitud. Caduca a los 30 segundos.
+    2. El otro jugador abre su Prizmod, elige **Intercambiar** y acepta.
+    3. Cada uno ofrece un Spectrobe **del almacén**. Si quieres ofrecer tu compañero o un miembro del equipo, guárdalo antes.
+    4. Revisad especie, color, nivel, estadísticas, calidad y origen, y pulsad **Listo** y **Confirmar intercambio**.
 
-## Compañeros y guardado
+Cambiar una oferta reinicia las dos confirmaciones y nada se mueve hasta que ambos confirmáis. Alejarse, cerrar el Prizmod, morir o desconectarse cancela el intercambio sin perder nada. Los Spectrobes nuevos recuerdan **quién los despertó**, y ese origen viaja con cada intercambio.
 
-Selecciona un Child vivo y pulsa Compañero. Te sigue y ayuda a escanear. Durante los [encuentros de vórtice](vortices.md) permanece guardado y después regresa. Daños, entrenamiento y colección se conservan. Las entradas sin vida no aparecen. Cambiar de compañero actualiza su entidad. Haz una copia del mundo antes de actualizar.
+## HUD del compañero {#hud}
 
-La entrada seleccionada muestra su modelo 3D animado y su color real junto a las estadísticas. Las tarjetas de la colección conservan sus iconos.
+Mientras tienes una cría fuera, un pequeño panel arriba a la izquierda muestra su retrato, medallas, nivel y XP, con los seis huecos del equipo debajo. Muévelo, cambia su tamaño u ocúltalo en **Esc → Spectrobes → Colocar HUD**. Se oculta con F1, los menús y el modo espectador.
 
-## Referencia de evolución: Beyond the Portals
-
-| Spectrobe | Minerales |
-| --- | --- |
-| Komainu | 5 |
-| Inkana | 4 |
-| Vilar | 7 |
-| Segu | 4 |
-| Spiko | 3 |
-| Shakin | 4 |
-
-Solo referencia; la evolución sigue sin estar disponible.
-
-
-## Crafteo y colores
+## Fabricación y colores
 
 {{PRIZMOD_RECIPE}}
 
 {{DYE_RECIPES}}
 
 {{ITEM_CREDITS}}
-
-
-Los compañeros Child no reciben daño de combate ni ambiental: flechas, fuego, lava, caídas, asfixia y ahogamiento incluidos. También se protegen sus PS guardados. Abrir el Prizmod recupera los Child heridos o a cero PS de partidas anteriores, conservando estadísticas, entrenamiento y medallas. Las formas Adult/Evolved mantienen sus reglas de daño. Los Child siguen guardándose durante las incursiones.
-
-
-## HUD del compañero y equipo
-
-Al equipar un Child aparece un panel compacto del Prizmod arriba a la izquierda, con retrato, medallas, nivel y progreso de XP. Debajo hay seis casillas numeradas para el equipo: los Adult/Evolved asignados muestran retrato y barra de PS. Los huecos vacíos no activan evolución ni combate. La tecla indicada para abrir el Prizmod respeta tus controles. El panel se oculta con F1, depuración, menús o modo espectador, y cuando no hay compañero ni equipo asignados.
-
-
-## Últimas compilaciones de prueba
-
-Las medallas tienen huecos propios junto a la vista 3D. Pasa el cursor sobre cada icono para ver cómo se obtuvo. En la colección ya no se superponen al retrato.
-
-### Minerales y hallazgos — prueba experimental 14
-
-Los elementales C/B/A/A+/S aportan **10/20/40/60/100% base de un nivel** con afinidad coincidente y la mitad con otra afinidad, antes de aplicar la curva por nivel. Power/Defense/Health solo entrenan estadísticas y ya no dan XP. Los minerales mixtos y especiales anteriores conservan sus efectos.
-
-Semillas: ATQ +1, DEF +1 y PS +10. Límite compartido acumulable de una semilla por nivel, máximo 100, respetando los máximos de la especie; no dan XP. Evolve M completa minerales ingeridos; L alcanza el nivel requerido; B completa el número de combates. Si el requisito no existe o ya está cumplido, no se consume. Los Child actuales solo tienen requisito de minerales: L/B quedan listos para futuras definiciones. Ninguno inicia la evolución.
-
-## Intercambios entre jugadores {#trading}
-
-> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
-
-Acercaos a 8 bloques o menos con vuestros Prizmods. Desde **Intercambiar**, elige a un jugador cercano para enviar una solicitud. Esa persona abre su Prizmod, pulsa **Intercambiar** y acepta. Las solicitudes caducan a los 30 segundos.
-
-Cada jugador elige un ejemplar de su almacén. El compañero activo y el equipo deben guardarse primero si se quieren intercambiar. Ambos revisan especie, variante, nivel, estadísticas, calidad y procedencia, marcan **Preparado** y después pulsan **Confirmar intercambio**. Cambiar una oferta borra las dos preparaciones y confirmaciones. Los ejemplares solo cambian de colección cuando ambos confirman.
-
-Cerrar el Prizmod, alejarse, morir, desconectarse o perder el acceso al dispositivo cancela el intercambio sin entregar nada. Una sesión aceptada caduca tras dos minutos sin acciones. Los nuevos despertares guardan **Despertado por** con el nombre y la identidad original del jugador; se conserva al entrenar e intercambiar. Los ejemplares anteriores sin ese dato muestran origen desconocido al intercambiarse.
-
-Cuando ambos confirman, se cierra el Prizmod para mostrar dos estelas de energía que viajan entre los jugadores con las partículas de transferencia de la incubadora. Los observadores cercanos también ven el efecto. La animación es visual: los ejemplares ya están entregados antes de empezar.
-
-Durante la selección de un ejemplar, **Volver a las ofertas** o **Esc** regresa a la revisión sin cancelar el intercambio ni modificar lo que ya habías ofrecido. Elegir un ejemplar también regresa a las ofertas. **Cancelar intercambio** es una acción separada.
-
-## Saludos entre child {#child-greetings}
-
-> **Llegará en la 0.9.0-beta:** lo siguiente ya está hecho, pero aún no está en CurseForge (la descarga actual es la 0.7.0-beta). Mira todas las [próximas novedades](upcoming.md).
-
-Con el comportamiento vivo activado, dos child que estén libres y cerca de sus dueños pueden acercarse despacio y mirarse durante un máximo de tres segundos. Utilizan las animaciones de interés y alegría disponibles, con unas pocas partículas y sin sonidos de saludo. También funciona entre compañeros de jugadores distintos.
-
-Cada child espera entre 30 y 50 segundos antes de otro encuentro. El saludo se interrumpe si cualquiera escanea, lleva un mineral, está comiendo, ve un mineral ofrecido o necesita seguir a su dueño. No modifica estadísticas ni consume objetos; el acercamiento utiliza rutas seguras.

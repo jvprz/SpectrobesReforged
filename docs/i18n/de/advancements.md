@@ -1,36 +1,58 @@
 # Fortschritte
 
-Der Spectrobes-Reforged-Reiter wird nach Erhalt eines Fossils, Prizmod, Minerals oder Inkubators zugänglich. Zehn Meilensteine umfassen Mod-Objekt, Fossil, Prizmod, Inkubator, Erwecken, Scan, wirksames Mineral, wirksames Chroma, Wirbelsieg als registrierter Teilnehmer und Erwecken aller **sechs unterschiedlichen Arten**.
+Öffne den Fortschrittsbildschirm von Minecraft: Der Tab **Spectrobes Reforged** erscheint, sobald du ein Fossil, einen Prizmod, ein Mineral oder einen Inkubator erhältst. Keiner der Fortschritte gibt Gegenstände oder EP.
 
-`/givespectrobe` zählt nicht als Erwecken. Wirkungslose Mineralien und unveränderte Chroma-Farben zählen nicht. Ein Spawn-Ei-Kill beendet keinen Wirbel. Die Sammlung merkt sich Arten, nicht sechs gleichzeitige Entitäten.
+## Hauptpfad
 
-Der Baum selbst vergibt keine Objekte oder XP; **15 Wirbel-XP** stammen aus dem Kampf. Frühere Aktionen werden nicht nachträglich rekonstruiert: wiederhole sie nach dem Update. Die Kennung des Wirbel-Fortschritts bleibt erhalten.
-
-
-## 0.6.2-beta.4
-
-| Fortschritt | Bedingung |
+| Fortschritt | So erhältst du ihn |
 | --- | --- |
-| Erste Ausgrabung | Grabe ein Fossil oder Mineral manuell aus. |
-| Ein perfekter Fund | Verdiene eine Krone: 100 % freigelegt, ohne Schaden, in 60 Sekunden. |
-| Sorgfältige Reparatur | Repariere einen Fund mit dem Reparaturwerkzeug. |
-| Unter dem Eis | Grabe einen gefrorenen Fund manuell aus. |
-| Jedes Gelände | Grabe Funde in allen sechs Umgebungen manuell aus. |
-| Erfahrener Ausgräber | Erreiche Ausgrabungslevel 5. |
-| Zehn Entdeckungen | Schließe 10 manuelle Ausgrabungen ab. |
-| Hundert Entdeckungen | Schließe 100 manuelle Ausgrabungen ab. |
-| Ein gekrönter Begleiter | Erwecke ein gekröntes Fossil. |
-| Level 10 | Trainiere einen Spectrobe bis Level 10. |
-| Level 25 | Trainiere einen Spectrobe bis Level 25. |
-| Level 50 | Trainiere einen Spectrobe bis Level 50. |
-| Level 100 | Trainiere einen Spectrobe bis Level 100. |
+| Spectrobes Reforged | Erhalte einen beliebigen Gegenstand aus dem Mod |
+| Vergrabene Geschichte | Erhalte ein beliebiges Fossil, roh oder sauber |
+| Ein Prizmod für Entdecker | Erhalte einen Prizmod in einer beliebigen Farbe |
+| Bereit zur Erweckung | Erhalte einen Inkubator |
+| Ein neuer Begleiter | Erwecke ein Fossil im Inkubator |
+| Verborgene Signale | Scanne mit deinem Begleiter |
+| Mineralien auf dem Speiseplan | Verfüttere ein Mineral, das die Werte deines Begleiters ändert |
+| Ein Hauch Farbe | Färbe einen Spectrobe mit Chroma um |
+| Schließe einen Wirbel ab | Gewinne als Teilnehmer einen Wirbel-Überfall |
+| Sechs neue Anfänge | Erwecke Inkana, Komainu, Segu, Shakin, Spiko und Vilar |
 
-Manuelle Ausgrabungen werden ab diesem Update gezählt. Giga/Blast zählen nicht. Alte gekrönte Einträge erhalten ihren Fortschritt beim Öffnen des Prizmod.
+## Ausgrabung
 
+| Fortschritt | So erhältst du ihn |
+| --- | --- |
+| Erste Ausgrabung | Berge ein Fossil oder Mineral von Hand |
+| Ein perfekter Fund | Verdiene eine Perfekt-Medaille: 100 %, kein Schaden, innerhalb von 60 Sekunden |
+| Sorgfältige Reparatur | Repariere einen Fund mit dem Reparaturwerkzeug |
+| Unter dem Eis | Berge einen gefrorenen Fund |
+| Jedes Gelände | Berge Funde aus Gestein, Sand, Eis, Lava, Wasser und Schlamm |
+| Erfahrener Ausgräber | Erreiche Ausgrabungsfertigkeit Level 5 |
+| Zehn Entdeckungen | Schließe 10 Ausgrabungen von Hand ab |
+| Hundert Entdeckungen | Schließe 100 Ausgrabungen von Hand ab |
+| Ein gekrönter Begleiter | Erwecke ein Fossil mit Perfekt-Medaille |
 
-## Gemeinsame Ausgrabung anerkennen
+Bergungen mit Giga- und Sprengwerkzeug zählen nicht. Graben mehrere Spieler gemeinsam, erhält jeder, der ein Werkzeug am Fund benutzt hat und beim Bergen in der Nähe ist, den Ausgrabungsfortschritt.
 
-Wer erfolgreich ein Werkzeug am Fundstück benutzt hat und bei der Entnahme lebend, online und höchstens 8 Blöcke entfernt ist, erhält die passenden bestehenden Erfolge für manuelle Ausgrabung, perfekte Funde und Gelände. Jeder berechtigte Helfer erhält eine Entdeckung, den Katalogeintrag und normale Fertigkeits-EP; 10/100 Funde und Stufe 5 bleiben persönliche Schwellen. Auch der Entnehmende erhält Fortschritt. Zuschauen zählt nicht. Reparatur zählt für den Benutzer des Reparaturwerkzeugs; Erwecken und Training bleiben persönlich. Automatische Entnahme gibt keinen manuellen Fortschritt. Weiterhin nur ein Fundstück, kein neuer Koop-Erfolg.
+## Training
 
+| Fortschritt | So erhältst du ihn |
+| --- | --- |
+| Level 10 | Trainiere einen Spectrobe auf Level 10 |
+| Level 25 | Trainiere einen Spectrobe auf Level 25 |
+| Level 50 | Trainiere einen Spectrobe auf Level 50 |
+| Level 100 | Trainiere einen Spectrobe auf Level 100 |
 
-Rohfunde aller Materialien zählen für die bestehenden Erfolge: Rohfossilien für das erste Fossil, alle Rohfunde für den Mod-Baum. Reinigung zählt erst nach erfolgreicher manueller Entnahme. Die 28 Kreativ-Kombinationen brauchen keine eigenen Erfolge. Sand und roter Sand teilen ein Kriterium; die sechs Umgebungen bleiben Gestein, Sand, Eis, Lava, Wasser und Schlamm. Kennungen und Fortschritt bleiben erhalten; berechtigte Helfer erhalten weiter Ausgrabungsfortschritt.
+## Gemeinsam stärker {#multiplayer-branch}
+
+Dieser Zweig bleibt verborgen, bis **zwei Spieler gleichzeitig online sind**, im LAN oder auf einem Server, und bleibt danach für diese Welt freigeschaltet.
+
+| Fortschritt | So erhältst du ihn |
+| --- | --- |
+| Viele Hände | Schließe eine Ausgrabung ab, an der zwei Spieler gearbeitet haben |
+| Teampräzision | Verdient gemeinsam eine Perfekt-Medaille |
+| Begleiterwechsel | Schließe einen Spectrobe-Tausch ab |
+| Vereinte Front | Gewinne einen Wirbel-Überfall mit mindestens zwei Spielern |
+| Expeditionsteam | Erreiche die drei Ziele oben |
+
+!!! note "Was nicht zählt"
+    Gegenstände aus `/give` zählen für Gegenstandsziele, aber `/givespectrobe` zählt nicht als Erwecken. Zuschauen, abgebrochene Tauschgeschäfte und verlorene Überfälle zählen nie. Alte Welten erhalten Aktionsfortschritte nicht rückwirkend.

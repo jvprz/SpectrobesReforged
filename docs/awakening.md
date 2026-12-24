@@ -1,60 +1,57 @@
-# Incubator and awakening
+# Awaken
+
+The incubator turns a clean fossil into a living Spectrobe. The sound it hears at the very end decides the color.
+
+!!! glance "At a glance"
+    - **Needs** A clean fossil and a redstone signal
+    - **Time** 200 ticks, about 10 seconds
+    - **Color** Set by the signal on the last tick
+    - **Result** A new Spectrobe in your companion slot or storage
 
 {{INCUBATOR_RECIPE}}
 
-**Experimental in 0.6.2-beta.3:** newly mined fossil ore gives a raw specimen. Excavate it at a table before using the identified fossil in the incubator. Existing clean fossils still work. See [the excavation playtest](getting-started.md#excavation). The table below lists the possible identified results, not direct raw-item drops.
-
-The incubator turns a supported fossil into a collection entry. It uses **redstone power** and listens to nearby Minecraft game events and playing jukeboxes.
+{{SHOT_INCUBATOR}}
 
 ## Set up the machine
 
-1. [Craft an incubator](getting-started.md#incubator), or obtain one from the Creative inventory. The recipe is available from 0.6.0-beta.1 onward.
-2. Leave two adjacent horizontal spaces free. The second half is placed to the left relative to your facing direction.
-3. Supply a redstone signal to either half.
-4. Use the powered machine to open its interface.
+!!! steps ""
+    1. Place the incubator with a free space to its **left**: it takes two blocks.
+    2. Give either half a **redstone signal**, for example a lever or a redstone torch.
+    3. Use it to open its screen.
 
-The current machine does not use an FE energy storage or fuel inventory. A “no power” message means it is not receiving redstone power.
+It needs no fuel or energy cables: "No power" just means it is not receiving redstone.
 
 ## Awaken a fossil
 
-1. Put a supported fossil in the single input slot.
-2. Click the start button.
-3. Keep the incubator powered while progress advances for **200 ticks**, about **10 seconds at 20 TPS**.
-4. Keep the starting player online so delivery can complete.
+!!! steps ""
+    1. Put a clean fossil in the slot and press **Start**.
+    2. Keep it powered while the bar fills. Losing power pauses it.
+    3. The last three seconds count down 3–2–1.
+    4. The fossil is consumed and the Spectrobe goes to your **companion slot** if it is empty, or to **storage**.
 
-The input cannot be picked up during awakening. Losing power pauses progress. At completion, the result is assigned to the player who started the process. If that player is offline, the full progress waits for delivery to be retried.
+Only the player who started can cancel it with **Stop**, and the fossil is not lost. Opening the incubator reserves it: nobody else can open or break it while it is in use, even if you disconnect.
 
-The fossil is consumed only after the collection entry is successfully created. A short transfer effect then plays for about 1.5 seconds. An empty child slot receives the new entry first; if occupied, the result goes into storage.
+## Choose the color {#color}
 
-## Control the color
+The incubator listens to nearby sounds and turns them into a signal from **0 to 16**. Only the value on the **final tick** matters.
 
-The machine’s captured sound frequency is clamped to **0–16**. The value at the **final awakening tick** determines the result:
+{{DIAGRAM_COLORS}}
 
-| Final captured frequency | Color variant |
+- **Silence** gives variant 0, the original colors. Sound is never needed for the timer.
+- Nearby game sounds (footsteps, doors, note blocks…) give short peaks.
+- A **jukebox** playing within 16 blocks gives a steady, changing signal that depends on the song and the distance.
+- The meter shows the current signal, the predicted variant and its source. Watch it during the countdown.
+
+!!! tip "Use your microphone"
+    By default the signal comes from in-game sounds. In **Esc → Spectrobes → Awakening Settings** you can switch the input to your **microphone**, pick the device, adjust its sensitivity and test it: speak quietly, normally or loudly for each color. The audio stays on your computer; only the signal level is sent.
+
+You can change a Spectrobe's color later with [Chroma](minerals.md#chroma).
+
+## If it does not work {#if-it-does-not-work}
+
+| Problem | What to check |
 | --- | --- |
-| 0–5 | 0: original colors |
-| 6–10 | 1 |
-| 11–16 | 2 |
-
-Silence can produce variant 0; sound is not required for the progress timer to run. This is not microphone input: speaking into a real microphone does not drive the machine.
-
-Nearby game-event sounds produce short impulses. A playing jukebox within **16 blocks** provides a changing frequency influenced by song time and distance. The machine uses the stronger of its current impulse and jukebox values, rather than averaging the full process. Watch the in-game meter near completion.
-
-Chroma minerals can change the variant later; see [minerals](minerals.md#chroma).
-
-## If awakening fails
-
-- **No power:** check the redstone signal at either half.
-- **Start unavailable:** insert a fossil and ensure a process is not already active.
-- **Species data missing:** use one of the [22 supported fossils](spectrobes.md).
-- **Full progress but no delivery:** the player who started awakening must be online; the machine must remain loaded and powered.
-- **Entry exists but no creature:** check the child slot and HP in the [Prizmod](prizmod.md).
-
-
-## Signal interface and capture
-
-The meter now shows three color bands, the current 0–16 signal, the predicted variant, the source (nearby events, jukebox or both), remaining seconds and redstone pause status. The final three seconds display 3–2–1 with local audio cues. Stop cancels without consuming the fossil; only the player who started the process can cancel it before completion.
-
-The capture envelope follows new softer sounds instead of keeping an old loud peak. Simultaneous events use their strongest value regardless of arrival order. Brief filtering smooths transitions over a few ticks; the final filtered captured value still determines the color. The machine ignores events emitted from incubator blocks, so opening its own interface does not feed its meter. Jukebox distance and the strongest-source mixing rule are retained. The meter represents Minecraft game-event strength, not real microphone volume or Hertz.
-
-This presentation takes inspiration from the BTP manual’s sound gauge and countdown. The mod keeps its existing ten-second timer and allows awakening in silence. It does not require maintaining a target band to succeed.
+| "No power" | A redstone signal must reach one of the two halves. |
+| Start is greyed out | Insert a fossil; another awakening may already be running. |
+| The bar is full but nothing arrives | The player who started must be online, and the incubator loaded and powered. |
+| The Spectrobe does not appear | Open the [Prizmod](prizmod.md) and check the companion slot. |

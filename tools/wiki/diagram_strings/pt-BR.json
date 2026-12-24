@@ -1,0 +1,32 @@
+{
+  "loop": [
+    ["Explorar", "Encontre minérios de fóssil; seu filhote os escaneia.", "fossils"],
+    ["Escavar", "Revele a peça bruta na mesa.", "excavation"],
+    ["Despertar", "A incubadora dá vida ao fóssil.", "awakening"],
+    ["Cuidar", "Seu companheiro vive no Prizmod.", "prizmod"],
+    ["Treinar", "Dê minerais para subir o nível e os atributos.", "minerals"]
+  ],
+  "loop_label": "O ciclo de jogo",
+  "path": ["Minério de fóssil", "Fóssil bruto", "Mesa de escavação", "Fóssil limpo", "Incubadora", "Spectrobe"],
+  "depth_title": "A profundidade em que o fóssil estava enterrado muda o que ele pode ser",
+  "depth_rows": [
+    ["Superfície", "Até 12 blocos abaixo · bolsões rasos"],
+    ["Média", "13–48 blocos abaixo"],
+    ["Profunda", "Mais de 48 blocos ou abaixo de Y 0"]
+  ],
+  "tiers": ["Comum", "Incomum", "Rara"],
+  "color_title": "Sinal no último tick → cor",
+  "color_ranges": ["0–5", "6–10", "11–16"],
+  "variant": "Variante",
+  "xp_title": "Eficiência de XP dos minerais por nível",
+  "xp_axis": ["Nível", "Eficiência"],
+  "raid": [
+    ["Um vórtice aparece", "A 32–48 blocos, ao ar livre"],
+    ["Ele persegue você", "5 blocos/s; corra para escapar"],
+    ["Contato", "Três Krawl por jogador"],
+    ["Vença cada onda", "Seu filhote espera guardado em segurança"],
+    ["Recompensas", "Minerais e XP para todos"]
+  ],
+  "index_cols": ["Filhote", "Adulto", "Evoluído"],
+  "index_notes": ["Suas descobertas", "Em breve no Capítulo 2", "Mais adiante"]
+}

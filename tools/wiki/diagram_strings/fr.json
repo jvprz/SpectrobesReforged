@@ -1,0 +1,32 @@
+{
+  "loop": [
+    ["Explorer", "Trouvez des minerais de fossiles ; votre enfant les détecte.", "fossils"],
+    ["Fouiller", "Dégagez le spécimen brut sur la table.", "excavation"],
+    ["Éveiller", "L’incubateur donne vie au fossile.", "awakening"],
+    ["Élever", "Votre compagnon vit dans le Prizmod.", "prizmod"],
+    ["Entraîner", "Donnez-lui des minéraux pour monter son niveau et ses statistiques.", "minerals"]
+  ],
+  "loop_label": "La boucle de jeu",
+  "path": ["Minerai de fossile", "Fossile brut", "Table de fouille", "Fossile propre", "Incubateur", "Spectrobe"],
+  "depth_title": "La profondeur d’enfouissement d’un fossile change ce qu’il peut être",
+  "depth_rows": [
+    ["Surface", "Jusqu’à 12 blocs de profondeur · poches peu profondes"],
+    ["Intermédiaire", "13–48 blocs de profondeur"],
+    ["Profond", "Plus de 48 blocs ou sous Y 0"]
+  ],
+  "tiers": ["Commune", "Peu commune", "Rare"],
+  "color_title": "Signal au dernier tick → couleur",
+  "color_ranges": ["0–5", "6–10", "11–16"],
+  "variant": "Variante",
+  "xp_title": "Efficacité de l’XP des minéraux selon le niveau",
+  "xp_axis": ["Niveau", "Efficacité"],
+  "raid": [
+    ["Un vortex apparaît", "À 32–48 blocs, en extérieur"],
+    ["Il vous poursuit", "5 blocs/s ; sprintez pour fuir"],
+    ["Contact", "Trois Krawl par joueur"],
+    ["Battez chaque vague", "Votre enfant attend rangé en sécurité"],
+    ["Récompenses", "Minéraux et XP pour tous"]
+  ],
+  "index_cols": ["Enfant", "Adulte", "Évolué"],
+  "index_notes": ["Vos découvertes", "Bientôt dans le chapitre 2", "Plus tard"]
+}

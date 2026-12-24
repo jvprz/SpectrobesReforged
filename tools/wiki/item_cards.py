@@ -85,15 +85,15 @@ class ItemCards:
         }[self.language]
         groups = [
             ('mining', ['excavation_drill', 'excavation_piton']),
-            ('air', ['excavation_blower', 'excavation_blower_s', 'excavation_vacuum']),
+            ('air', ['excavation_blower']),
             ('thermal', ['excavation_fire', 'excavation_water']),
-            ('extraction', ['excavation_recovery', 'excavation_giga', 'excavation_blast']),
+            ('extraction', ['excavation_recovery']),
             ('minerals', ['agate', 'lazuli', 'jade', 'amber', 'fluorite', 'coral'])
         ]
         available={p.stem for p in (self.data/'recipe').glob('*.json') if 'prizmod' not in p.stem and p.stem not in ['incubator','excavation_table']}
         listed=[key for _,keys in groups for key in keys]
         assert len(listed)==len(set(listed)) and set(listed)==available, 'Assign each recipe to one wiki category'
-        prerequisites={'excavation_blower_s':'excavation_blower','excavation_fire':'excavation_drill','excavation_water':'excavation_drill','excavation_giga':'excavation_drill'}
+        prerequisites={'excavation_fire':'excavation_drill','excavation_water':'excavation_drill'}
         jump='<nav class="recipe-categories" aria-label="'+escape(labels[0])+'">'+''.join('<a href="#recipes-'+slug+'">'+escape(labels[i+1])+'</a>' for i,(slug,_) in enumerate(groups))+'</nav>'
         sections=[]
         for i,(slug,keys) in enumerate(groups):
