@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help on Discord
+    url: https://discord.gg/zCSxWk4CtJ
+    about: The fastest place to ask how something works or share discoveries.
+  - name: Player wiki
+    url: https://jvprz.github.io/SpectrobesReforged/
+    about: Guides for every system, in six languages.

@@ -1,0 +1,59 @@
+name: Bug report
+description: Something is broken, crashes or behaves unexpectedly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! Please check the [troubleshooting guide](https://jvprz.github.io/SpectrobesReforged/troubleshooting.html) and existing issues first.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Spectrobes Reforged version
+      placeholder: e.g. 0.9.0-beta
+    validations:
+      required: true
+  - type: input
+    id: neoforge-version
+    attributes:
+      label: NeoForge version
+      placeholder: e.g. 21.1.219
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer (dedicated server)
+        - Multiplayer (LAN / open to LAN)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods installed
+      description: List them, or write "none".
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Link `logs/latest.log` and any crash report (for example via https://mclo.gs).

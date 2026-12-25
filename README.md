@@ -1,254 +1,132 @@
 <p align="center">
-  <img src="title.png" alt="Spectrobes Reforged" width="700">
+  <img src="art/brand/banner.png" alt="Spectrobes Reforged" width="820">
 </p>
 
-> A complete reimagining of the Spectrobes universe inside Minecraft.
+<p align="center">
+  <b>Dig up the past. Awaken your companions.</b><br>
+  A free, fan-made Minecraft mod inspired by Spectrobes.
+</p>
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-informational)
-![NeoForge](https://img.shields.io/badge/Loader-NeoForge-blue)
-![Java](https://img.shields.io/badge/Java-21-orange)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Status](https://img.shields.io/badge/Status-Beta-blue)
-![Next](https://img.shields.io/badge/Next-0.9.0--beta-purple)
+<p align="center">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged"><img src="https://img.shields.io/curseforge/dt/1473034?label=CurseForge&logo=curseforge&color=f16436" alt="CurseForge downloads"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged/files"><img src="https://img.shields.io/badge/version-0.9.0--beta-1f78d1" alt="Version 0.9.0-beta"></a>
+  <img src="https://img.shields.io/badge/Minecraft-1.21.1-62b47a" alt="Minecraft 1.21.1">
+  <img src="https://img.shields.io/badge/NeoForge-21.1.219%2B-e06c2c" alt="NeoForge 21.1.219+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
+</p>
 
-Spectrobes Reforged is a fan-made mod for **Minecraft 1.21.1
-(NeoForge)** that recreates the exploration, excavation, revival and
-creature progression systems from the original *Spectrobes* games while
-adapting them to Minecraft's sandbox gameplay.
+<p align="center">
+  <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged/files"><b>Download</b></a> ·
+  <a href="https://jvprz.github.io/SpectrobesReforged/"><b>Website &amp; wiki</b></a> ·
+  <a href="https://discord.gg/zCSxWk4CtJ"><b>Discord</b></a> ·
+  <a href="https://x.com/SpectrobesMod"><b>X / Twitter</b></a> ·
+  <a href="https://github.com/jvprz/SpectrobesReforged/issues"><b>Report a bug</b></a>
+</p>
 
-Rather than being a direct port, the mod is designed as a faithful
-reinterpretation built specifically around Minecraft mechanics.
+---
 
-> **Release status:** **0.9.0-beta** is out on
-> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged),
-> the last big step before **1.0**; see [what's new](#new-in-090-beta).
+## About
 
-------------------------------------------------------------------------
+**Spectrobes Reforged** brings the Spectrobes journey to Minecraft 1.21.1 (NeoForge). Dig up fossils, clean them at the excavation table, awaken them with sound and explore the world alongside your companions, alone or with friends.
 
-# Features
+It is a reinterpretation built around Minecraft's own mechanics rather than a port: every model, texture and sound is original, and the mod will always be free.
 
--   Fossil discovery and excavation, alone or cooperatively
--   Sound- or microphone-based Spectrobe awakening and companion scanning
--   Prizmod storage, team management, species index and player trading
--   Living Child companions with per-species personality
--   Survival equipment recipes, mineral feeding and translated advancements
--   Krawl enemies with JSON-driven definitions and pursuing vortex encounters
--   Biome-based world generation
--   Optional JEI and Jade integrations
--   Six languages: English, Spanish, French, German, Italian and Brazilian Portuguese
--   Modular and data-driven architecture
+> **0.9.0-beta "Together Update"** is out, the last big step before 1.0. It completes Chapter 1, from fossil to awakened Child, for multiplayer. [What's new](https://jvprz.github.io/SpectrobesReforged/upcoming.html) · [Release notes](releases/0.9.0-beta.md)
 
-------------------------------------------------------------------------
+## Gallery
 
-# New in 0.9.0-beta
+<p align="center">
+  <img src="art/brand/x-posts/01-aoi.png" width="49%" alt="Aoi blueprint">
+  <img src="art/brand/x-posts/04-zoza.png" width="49%" alt="Zoza blueprint">
+  <img src="art/brand/x-posts/02-ruins.png" width="49%" alt="Ancient ruins">
+  <img src="art/brand/x-posts/05-crater.png" width="49%" alt="Meteor craters">
+</p>
 
-The road to 1.0 is **phase 1**: everything from finding a fossil to
-raising a Child, up to (not including) evolution. 0.9.0-beta completes
-that loop for multiplayer.
+<p align="center"><a href="https://jvprz.github.io/SpectrobesReforged/gallery.html">See every Spectrobe in the blueprint gallery →</a></p>
 
-**Playing together**
+## Features
 
--   Trade Spectrobes with nearby players from the Prizmod, with offer
-    review, two-step confirmation and the awakener recorded as origin
--   Private or shared (+3) excavation tables; each specimen belongs to the
-    player who placed it, and shared credit goes only to real helpers
--   Incubators reserved while in use; hoppers can no longer bypass tables
-    or incubators
--   New "Better together" multiplayer advancement branch
+| | |
+|---|---|
+| ⛏️ **Excavate** | Fossil ores in many biomes, depth-based rarity, ancient ruins and meteor craters. Clean specimens at the excavation table with ten field tools, alone or together. |
+| 🔊 **Awaken** | Power an incubator with redstone. The sounds around it, or your microphone, decide your Spectrobe's color. |
+| 💙 **Raise** | 22 Child species with their own temperament, cries and colors. Companions follow you, scan for fossils and grow by eating minerals. |
+| 📟 **Prizmod** | Store your collection, track every species in the index, follow the explorer's guide and trade with nearby players. |
+| 🌀 **Krawl vortices** | Dark vortices roam the surface. Touch one to fight a Krawl wave alone or as a group raid. |
+| 🌍 **Six languages** | English, Spanish, French, German, Italian and Brazilian Portuguese, in the mod and on the wiki. |
 
-**Companions**
+## Install
 
--   Species index in the Prizmod with discovered species and colors
--   Fifteen species with their own designs (nine new), including an
-    animated Inkana texture
--   Child greetings, short safe detours and per-species temperament,
-    reactions, cry and carrying pose (defined in each species JSON)
+1. Install **Minecraft 1.21.1** with **NeoForge 21.1.219** or newer.
+2. Add **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4.8.3+** and **Spectrobes Reforged** to your `mods` folder.
+3. Optional: [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) for an extra Prizmod slot, [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) and [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) for recipes and tooltips.
 
-**Exploration**
+The mod is needed on **both the server and every client**, with the same version. Back up your world before updating. The [getting started guide](https://jvprz.github.io/SpectrobesReforged/getting-started.html) walks you through your first fossil.
 
--   Personal scanner recharge shown on the HUD (`scanCooldownSeconds`)
--   Vortices keep 48 blocks away from respawn points and are half as
-    frequent by day (`safeRadius`, `dayDiscoveryMultiplier`)
--   Mineral ores mine like the stone or deepslate around them
+## Roadmap
 
-**Integrations and polish**
+| Chapter | Status |
+|---|---|
+| **1 · Awakening:** fossils, excavation, awakening, companions, multiplayer | 🟢 Almost done (0.9.0-beta) |
+| **2:** evolution and Spectrobe combat | 🔒 To be revealed |
+| **3** | 🔒 To be revealed |
 
--   Optional JEI (excavation, awakening and info pages) and Jade
-    (incubator and Spectrobe tooltips)
--   Lighter network sync for excavation and the Prizmod, cheaper rendering,
-    Krawl reload fixes and request rate limits
--   Network protocol 22: servers and clients must update together
+Next on the way to **1.0**: rewards for completing the species index, original designs for the remaining species, and balance and polish.
 
-Full details: [upcoming features](docs/upcoming.md) and
-[release notes](releases/0.9.0-beta.md).
+## Community
 
-------------------------------------------------------------------------
+- 💬 **[Discord](https://discord.gg/zCSxWk4CtJ):** share discoveries, get help and follow development.
+- 🐦 **[X / Twitter](https://x.com/SpectrobesMod):** news and Spectrobe of the week.
+- 🐞 **[Issues](https://github.com/jvprz/SpectrobesReforged/issues):** bug reports and suggestions. See [CONTRIBUTING](CONTRIBUTING.md) before opening one.
 
-# Current Progress
+## For developers
 
-## Implemented
+<details>
+<summary><b>Build, run and test</b></summary>
 
--   Fossil generation and environmental deposits
--   Excavation table with ten tools and cooperative play
--   Fossil items, rarity and quality medals
--   Prizmod storage, species index and trading
--   Team and child companion slot management
--   Sound- and microphone-based incubator awakening
--   Mineral feeding, levels and training
--   Small vortex encounters and cooperative raids
--   JSON-based Krawl and Spectrobe systems
--   Custom entities using GeckoLib
--   Persistent data using Minecraft Codecs
+Requires Java 21.
 
-## In Progress
+```bash
+git clone https://github.com/jvprz/SpectrobesReforged.git
+cd SpectrobesReforged
+./gradlew build            # builds the jar in build/libs and runs unit tests
+./gradlew runClient        # launches a development client
+./gradlew runGameTestServer  # in-game GameTests (not shipped in the jar)
+```
 
--   Remaining Child designs (seven still use temporary art)
--   Evolution system (phase 2)
--   Combat balancing
--   Krawl nests
--   Laboratory mechanics
+Add `-PwithIntegrations=true` to load JEI and Jade in the client or GameTests. CI builds with and without Curios, runs the GameTests and checks that the jar contains no development files.
 
-------------------------------------------------------------------------
+The player wiki lives in [`docs/`](docs) and is built by [`tools/wiki`](tools/wiki) into the website on GitHub Pages. See [docs/README.md](docs/README.md).
 
-# Project Architecture
+</details>
 
-``` text
+<details>
+<summary><b>Project structure</b></summary>
+
+```text
 common
-├── compat        (optional JEI / Jade plugins)
+├── compat        optional JEI / Jade plugins
 ├── config
-├── content
-├── event
+├── content       blocks, items, entities
 ├── feature
-│   ├── audio
-│   ├── excavation
-│   ├── fieldtools
-│   ├── incubator
-│   ├── krawl
-│   ├── mineral
-│   ├── prizmod   (storage, sync, trade)
-│   ├── progression
-│   ├── scanner
-│   ├── spectrobe
-│   ├── trading
-│   ├── training
-│   └── vortex
+│   ├── excavation, fieldtools, incubator, mineral, scanner
+│   ├── prizmod    storage, sync, trade, guide, index
+│   ├── spectrobe  species data, companions, animation
+│   ├── krawl, vortex, training, trading, progression
 ├── gametest
 ├── network
 ├── registry
-└── worldgen
+└── worldgen      fossil sites, ruins, craters, ores
 ```
 
-Each gameplay system contains its own data models, loaders, parsers and
-logic to keep the project modular and scalable.
+Most content is data-driven: Spectrobes (with their companion profiles), Krawl, fossils, minerals and excavation deposits are defined in JSON, so adding a species usually means adding files rather than code.
 
-------------------------------------------------------------------------
+**Stack:** Java 21 · NeoForge 21.1.219 · GeckoLib 4.8.3 · Minecraft Codecs · JUnit 5 · Gradle.
 
-# Data-Driven Design
+</details>
 
-Most game content is loaded from JSON resources.
+## License and credits
 
-Current JSON systems include:
+Code released under the [MIT License](LICENSE). Developed by **JPrimee ([@jvprz](https://github.com/jvprz))**.
 
--   Krawls
--   Spectrobes, including each species' companion profile
--   Fossils
--   Minerals and excavation deposits
-
-Adding new content usually requires only creating a new JSON definition
-rather than modifying gameplay code.
-
-------------------------------------------------------------------------
-
-# Technology Stack
-
--   Java 21
--   NeoForge 21.1.219 for Minecraft 1.21.1
--   GeckoLib 4.8.3
--   Optional: Curios API **9.5.1+1.21.1 for NeoForge**, for the extra Prizmod slot. Without it, inventory/offhand + G and right-click still work.
--   Optional: JEI **19.x** and Jade **15.x**
--   Minecraft Codec API
--   Gradle
--   IntelliJ IDEA
--   JUnit 5
-
-------------------------------------------------------------------------
-
-# Testing
-
-Run all tests with:
-
-``` bash
-gradlew test
-```
-
-In-game GameTests (excluded from the released jar) run with:
-
-``` bash
-gradlew runGameTestServer
-```
-
-Add `-PwithIntegrations=true` to run the client or GameTests with JEI and
-Jade loaded. CI builds with and without Curios, runs the GameTests and
-checks that the jar contains no development files.
-
-------------------------------------------------------------------------
-
-# Development Setup
-
-``` bash
-git clone https://github.com/jvprz/SpectrobesReforged.git
-cd SpectrobesReforged
-gradlew genIntellijRuns
-```
-
-Open the project in IntelliJ IDEA and launch the Minecraft Client run
-configuration.
-
-------------------------------------------------------------------------
-
-# Roadmap
-
-## Alpha (complete)
-
--   [x] Fossil system
--   [x] Prizmod
--   [x] JSON loaders
--   [x] Krawls
--   [x] Spectrobe revival
--   [x] Incubator
-
-## Beta (current: 0.9.0-beta on CurseForge)
-
--   [x] Excavation
--   [x] Multiplayer polish
--   [ ] Own designs for every Child
--   [ ] Evolution
--   [ ] Combat
--   [ ] World structures
-
-## 1.0
-
--   [ ] Phase 1 complete: awakening to evolution
--   [ ] Full Spectrobe roster
--   [ ] Boss encounters
--   [ ] Story progression
-
-------------------------------------------------------------------------
-
-# License
-
-MIT License. See [LICENSE](LICENSE).
-
-------------------------------------------------------------------------
-
-# Credits
-
-Original Spectrobes intellectual property belongs to Disney and Jupiter
-Corporation.
-
-Fan project developed by **JPrimee (@jvprz)**.
-
-
-## Player wiki
-
-Read the [player guide](docs/index.md) for installation, fossils, awakening, companions, scanning, minerals and current beta limitations. See [wiki maintenance and publishing](docs/README.md) to preview or deploy the website.
+*Spectrobes Reforged is a free, unofficial fan project. The Spectrobes name and franchise belong to their respective owners, who are not affiliated with or endorse this mod. No part of the original games is included. Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.*
