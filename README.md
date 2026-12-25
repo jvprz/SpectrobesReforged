@@ -19,9 +19,9 @@ adapting them to Minecraft's sandbox gameplay.
 Rather than being a direct port, the mod is designed as a faithful
 reinterpretation built specifically around Minecraft mechanics.
 
-> **Release status:** the version on CurseForge is **0.7.0-beta**. This
-> branch is **0.9.0-beta**, the last big step before **1.0**. It is not
-> published yet; see [what's coming](#coming-in-090-beta).
+> **Release status:** **0.9.0-beta** is out on
+> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged),
+> the last big step before **1.0**; see [what's new](#new-in-090-beta).
 
 ------------------------------------------------------------------------
 
@@ -40,7 +40,7 @@ reinterpretation built specifically around Minecraft mechanics.
 
 ------------------------------------------------------------------------
 
-# Coming in 0.9.0-beta
+# New in 0.9.0-beta
 
 The road to 1.0 is **phase 1**: everything from finding a fossil to
 raising a Child, up to (not including) evolution. 0.9.0-beta completes
@@ -217,7 +217,7 @@ configuration.
 -   [x] Spectrobe revival
 -   [x] Incubator
 
-## Beta (current: 0.7.0 on CurseForge, 0.9.0 in development)
+## Beta (current: 0.9.0-beta on CurseForge)
 
 -   [x] Excavation
 -   [x] Multiplayer polish

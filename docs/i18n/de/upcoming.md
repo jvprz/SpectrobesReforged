@@ -1,6 +1,6 @@
-# Demnächst
+# Neu in 0.9.0-beta
 
-Alles auf dieser Seite ist in der Entwicklung fertig und erscheint mit **0.9.0-beta**, dem letzten großen Schritt vor 1.0. Es ist **noch nicht in der Version auf CurseForge (0.7.0-beta)** enthalten, und Details können sich noch ändern.
+Alles auf dieser Seite kam mit **0.9.0-beta**, dem letzten großen Schritt vor 1.0, jetzt [auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged) verfügbar.
 
 !!! warning "Vor dem Update"
     Deine Welten und Spectrobes werden übernommen. Das Netzwerkprotokoll ändert sich, daher **müssen der Server und alle Spieler gemeinsam aktualisieren**.
