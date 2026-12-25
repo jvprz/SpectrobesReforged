@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 1600x900 post image: a Spectrobe blueprint (sketch | model). Needs a wiki build for the concept sheets.
+     ?key=aoi&no=25&name=Aoi&el=flash&home=Taiga&kicker=Spectrobe%20of%20the%20week -->
+<style>
+@font-face{font-family:Lexend;src:url('Lexend-Variable.ttf') format('truetype');font-weight:100 900}
+html,body{margin:0;width:1600px;height:900px;overflow:hidden}
+body{position:relative;background:#060b1f;font-family:Lexend;color:#dde6fa}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(92,200,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(92,200,255,.07) 1px,transparent 1px);background-size:40px 40px}
+.glow{position:absolute;width:1100px;height:1100px;left:620px;top:-180px;background:radial-gradient(circle,rgba(31,120,209,.32),transparent 60%)}
+.glow.pink{left:980px;top:260px;width:800px;height:800px;background:radial-gradient(circle,rgba(240,122,174,.16),transparent 60%)}
+.info{position:absolute;left:96px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:18px;letter-spacing:.28em;text-transform:uppercase;color:#f07aae}
+.no{margin-top:26px;font-size:22px;color:#7f8fb5;letter-spacing:.08em}
+h1{margin:6px 0 0;font-size:112px;line-height:1;font-weight:600;letter-spacing:-.04em;color:#f2f5fb}
+.tags{display:flex;gap:12px;margin-top:30px}
+.tags span{font-size:20px;padding:9px 18px;border-radius:999px;border:1px solid rgba(221,230,250,.22);color:#c8d4ef}
+.tags .el{border:0;color:#06102a;font-weight:600}
+.corona{background:#ff9f5a}.aurora{background:#7be39a}.flash{background:#ffd84d}
+.home{margin-top:34px;font-size:22px;color:#9fb0d6}.home b{color:#dde6fa;font-weight:500}
+.brand{position:absolute;left:96px;bottom:64px;display:flex;align-items:center;gap:14px}
+.brand img{width:52px;height:52px}
+.brand b{display:block;font-size:24px;font-weight:600;letter-spacing:-.03em;color:#eef0f3}
+.brand small{display:block;font-size:10px;letter-spacing:.42em;margin-top:5px;color:#f07aae}
+.sheet{position:absolute;right:96px;top:110px;width:820px;height:680px;border:1px solid rgba(92,200,255,.28);border-radius:22px;background:rgba(10,21,52,.55)}
+.sheet:before,.sheet:after{content:"";position:absolute;width:26px;height:26px;border:2px solid #5cc8ff}
+.sheet:before{left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:22px 0 0 0}
+.sheet:after{right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 22px 0}
+.half{position:absolute;top:60px;bottom:70px;width:380px}
+.half.l{left:20px}.half.r{right:20px}
+.ink{position:absolute;inset:0;background:rgba(92,200,255,.8);-webkit-mask:var(--l) center/contain no-repeat;mask:var(--l) center/contain no-repeat}
+.paint{position:absolute;inset:0;background:var(--c) center/contain no-repeat;image-rendering:pixelated}
+.split{position:absolute;left:50%;top:40px;bottom:40px;width:1px;background:linear-gradient(transparent,rgba(240,122,174,.8),transparent)}
+.lab{position:absolute;bottom:26px;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:#7f8fb5}
+.lab.l{left:36px}.lab.r{right:36px}
+.url{position:absolute;right:96px;bottom:64px;font-size:20px;color:#7f8fb5}
+</style></head>
+<body><div class="glow"></div><div class="glow pink"></div><div class="grid"></div>
+<div class="info"><span class="kicker" id="kicker"></span><span class="no" id="no"></span><h1 id="name"></h1>
+<div class="tags"><span class="el" id="el"></span><span>Child</span></div><div class="home" id="home"></div></div>
+<div class="sheet"><div class="half l"><i class="ink"></i></div><div class="split"></div><div class="half r"><i class="paint"></i></div><span class="lab l">Sketch</span><span class="lab r">Model</span></div>
+<div class="brand"><img src="icon.png" alt=""><span><b>Spectrobes</b><small>REFORGED</small></span></div>
+<div class="url">jvprz.github.io/SpectrobesReforged</div>
+<script>
+const q=new URLSearchParams(location.search),k=q.get('key');
+const base='../../build/wiki/assets/concept/'+k+'/';
+document.body.style.setProperty('--l',`url(${base}lines.png)`);document.body.style.setProperty('--c',`url(${base}${q.get('variant')||0}.png)`);
+document.getElementById('kicker').textContent=q.get('kicker')||'Spectrobe of the week';
+document.getElementById('no').textContent='No. '+String(q.get('no')).padStart(3,'0');
+document.getElementById('name').textContent=q.get('name');
+const el=document.getElementById('el');el.textContent=q.get('el').replace(/^./,c=>c.toUpperCase());el.classList.add(q.get('el'));
+document.getElementById('home').innerHTML='Favourite biome: <b>'+q.get('home')+'</b>';
+</script></body></html>
