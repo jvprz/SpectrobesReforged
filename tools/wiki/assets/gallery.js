@@ -10,7 +10,8 @@
   const element = viewer.querySelector('[data-bp-element]');
   const profile = viewer.querySelector('[data-bp-profile]');
   const cards = [...document.querySelectorAll('.bp-card[data-key]')];
-  const base = model.style.getPropertyValue('--lines').replace(/url\(|\)/g, '').replace(/[^/]+\/lines\.png$/, '');
+  // Absolute, because url() inside custom properties would otherwise resolve against the stylesheet folder.
+  const base = new URL(model.style.getPropertyValue('--lines').replace(/url\(|\)|["']/g, '').replace(/[^/]+\/lines\.png$/, ''), document.baseURI).href;
   let current = null;
 
   function setReveal(value) { stage.style.setProperty('--reveal', value + '%'); }

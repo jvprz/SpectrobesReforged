@@ -3,6 +3,12 @@
 (function () {
   'use strict';
   const root = document.documentElement;
+  // Inline custom properties like --lines:url(assets/...) are resolved against the stylesheet that uses them
+  // (assets/*.css) in Chromium, which doubles the folder. Make them absolute against the page instead.
+  document.querySelectorAll('[style*="url("]').forEach(el => {
+    el.setAttribute('style', el.getAttribute('style').replace(/url\((['"]?)(?![a-z][a-z0-9+.-]*:|\/|#)([^'")]+)['"]?\)/gi,
+      (match, quote, path) => 'url(' + new URL(path, document.baseURI).href + ')'));
+  });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   root.classList.add('motion');
 
