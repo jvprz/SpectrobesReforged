@@ -5,27 +5,27 @@
       "href": "upcoming.html#multiplayer",
       "visual": "hud",
       "en": [
-        "Coming soon: trading",
+        "New: trading",
         "Swap Spectrobes with nearby players from the Prizmod."
       ],
       "es": [
-        "Próximamente: intercambios",
+        "Nuevo: intercambios",
         "Intercambia Spectrobes con jugadores cercanos desde el Prizmod."
       ],
       "fr": [
-        "Bientôt : échanges",
+        "Nouveau : échanges",
         "Échangez des Spectrobes avec les joueurs proches depuis le Prizmod."
       ],
       "de": [
-        "Demnächst: Tauschen",
+        "Neu: Tauschen",
         "Tausche Spectrobes über das Prizmod mit Spielern in der Nähe."
       ],
       "it": [
-        "In arrivo: scambi",
+        "Novità: scambi",
         "Scambia Spectrobe con i giocatori vicini dal Prizmod."
       ],
       "pt-BR": [
-        "Em breve: trocas",
+        "Novo: trocas",
         "Troque Spectrobes com jogadores próximos pelo Prizmod."
       ]
     },
@@ -33,27 +33,27 @@
       "href": "upcoming.html#vortices",
       "visual": "raid",
       "en": [
-        "Coming soon: safe home",
+        "New: safe home",
         "No vortex appears near your bed, and days are calmer."
       ],
       "es": [
-        "Próximamente: hogar seguro",
+        "Nuevo: hogar seguro",
         "Ningún vórtice aparece cerca de tu cama y los días son más tranquilos."
       ],
       "fr": [
-        "Bientôt : foyer sûr",
+        "Nouveau : foyer sûr",
         "Aucun vortex près de votre lit, et des journées plus calmes."
       ],
       "de": [
-        "Demnächst: sicheres Zuhause",
+        "Neu: sicheres Zuhause",
         "Kein Vortex nahe deinem Bett und ruhigere Tage."
       ],
       "it": [
-        "In arrivo: casa sicura",
+        "Novità: casa sicura",
         "Nessun vortice vicino al tuo letto e giornate più tranquille."
       ],
       "pt-BR": [
-        "Em breve: lar seguro",
+        "Novo: lar seguro",
         "Nenhum vórtice perto da sua cama e dias mais calmos."
       ]
     },
@@ -61,27 +61,27 @@
       "href": "upcoming.html#multiplayer",
       "visual": "excavation",
       "en": [
-        "Coming soon: protected tables",
+        "New: protected tables",
         "Private or shared excavation, and your specimen stays yours."
       ],
       "es": [
-        "Próximamente: mesas protegidas",
+        "Nuevo: mesas protegidas",
         "Excavación privada o compartida, y tu pieza sigue siendo tuya."
       ],
       "fr": [
-        "Bientôt : tables protégées",
+        "Nouveau : tables protégées",
         "Excavation privée ou partagée, et votre spécimen reste à vous."
       ],
       "de": [
-        "Demnächst: geschützte Tische",
+        "Neu: geschützte Tische",
         "Privat oder geteilt ausgraben, dein Fund bleibt deiner."
       ],
       "it": [
-        "In arrivo: tavoli protetti",
+        "Novità: tavoli protetti",
         "Scavo privato o condiviso, e il tuo reperto resta tuo."
       ],
       "pt-BR": [
-        "Em breve: mesas protegidas",
+        "Novo: mesas protegidas",
         "Escavação privada ou compartilhada, e sua peça continua sua."
       ]
     }
