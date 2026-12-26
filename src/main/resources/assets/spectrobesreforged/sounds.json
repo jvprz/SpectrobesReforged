@@ -4,11 +4,6 @@
       "spectrobesreforged:scanner_open"
     ]
   },
-  "scanner_found": {
-    "sounds": [
-      "spectrobesreforged:scanner_found"
-    ]
-  },
   "entity.krawl.idle": {
     "sounds": [
       "spectrobesreforged:entity/krawl/idle_1",
@@ -41,18 +36,6 @@
       "spectrobesreforged:entity/krawl/death_4"
     ]
   },
-  "battle_start": {
-    "subtitle": "subtitles.spectrobesreforged.battle_start",
-    "sounds": [
-      "spectrobesreforged:cues/battle_start"
-    ]
-  },
-  "battle_end": {
-    "subtitle": "subtitles.spectrobesreforged.battle_end",
-    "sounds": [
-      "spectrobesreforged:cues/battle_end"
-    ]
-  },
   "awakening_cue": {
     "subtitle": "subtitle.spectrobesreforged.awakening_cue",
     "sounds": [
@@ -60,12 +43,6 @@
         "name": "minecraft:block.note_block.pling",
         "type": "event"
       }
-    ]
-  },
-  "vortex_ambient": {
-    "subtitle": "subtitle.spectrobesreforged.vortex_ambient",
-    "sounds": [
-      "spectrobesreforged:cues/vortex_wind"
     ]
   },
   "entity.aoi.cry": {
@@ -563,5 +540,248 @@
       }
     ],
     "subtitle": "subtitles.spectrobesreforged.field_tool.blast_trigger"
+  },
+  "excavation.dig_soil": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_dig_soil",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.dig_soil"
+  },
+  "excavation.dig_rock": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_dig_rock",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.dig_rock"
+  },
+  "excavation.layer_break": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_layer_break",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.layer_break"
+  },
+  "excavation.crack": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_crack",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.crack"
+  },
+  "excavation.shatter": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_shatter",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.shatter"
+  },
+  "excavation.repair": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_repair",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.repair"
+  },
+  "excavation.blast": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_blast",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.blast"
+  },
+  "excavation.warning": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_warning",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.warning"
+  },
+  "excavation.complete": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_complete",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.complete"
+  },
+  "excavation.perfect": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/excavation_perfect",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.excavation.perfect"
+  },
+  "mineral.feed": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/mineral_feed",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.mineral.feed"
+  },
+  "mineral.chroma": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/mineral_chroma",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.mineral.chroma"
+  },
+  "spectrobe.stat_up": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_stat_up",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.stat_up"
+  },
+  "vortex.deflect": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_deflect",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.deflect"
+  },
+  "prizmod.open": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/prizmod_open",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.prizmod.open"
+  },
+  "prizmod.close": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/prizmod_close",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.prizmod.close"
+  },
+  "prizmod.page": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/prizmod_page",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.prizmod.page"
+  },
+  "villager.excavator_work": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/villager_excavator_work",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.villager.excavator_work"
+  },
+  "vortex.appear": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_appear",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.appear"
+  },
+  "vortex.hum": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_hum",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.hum"
+  },
+  "vortex.approach": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_approach",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.approach"
+  },
+  "vortex.raid_start": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_raid_start",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.raid_start"
+  },
+  "vortex.cleared": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_cleared",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.cleared"
+  },
+  "vortex.failed": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_failed",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.failed"
+  },
+  "vortex.vanish": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/vortex_vanish",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.vortex.vanish"
+  },
+  "scanner.fossil": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/scanner_fossil",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.scanner.fossil"
+  },
+  "scanner.mineral": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/scanner_mineral",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.scanner.mineral"
   }
 }

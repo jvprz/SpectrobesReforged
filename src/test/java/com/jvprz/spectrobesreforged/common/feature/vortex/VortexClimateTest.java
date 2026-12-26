@@ -7,6 +7,13 @@ import org.junit.jupiter.api.Test;
 class VortexClimateTest {
 
     @Test
+    void manualKrawlsAreEggOnly() {
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("zepi"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swar"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("bagrax"));
+    }
+
+    @Test
     void untaggedTemperateBiomesNoLongerDefaultToBlue() {
         assertEquals("viblova", VortexRules.krawl(false, false, false, 0.8F));
         assertEquals("viblova", VortexRules.krawl(false, false, false, 0.2F));

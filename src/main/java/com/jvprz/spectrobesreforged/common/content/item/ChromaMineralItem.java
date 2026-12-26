@@ -14,7 +14,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -77,7 +76,7 @@ public class ChromaMineralItem extends Item {
         sl.playSound(
             null,
             spectrobe.blockPosition(),
-            SoundEvents.ENCHANTMENT_TABLE_USE,
+            com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("mineral.chroma"),
             SoundSource.PLAYERS,
             1.0F,
             1.2F

@@ -21,7 +21,7 @@ Ela precisa de um sinal de redstone em qualquer uma das metades, não de combust
     2. Espere alguns segundos: um companheiro sumido é trazido de volta automaticamente.
     3. Mova-o para o armazém e de volta para atualizá-lo.
 
-Não use `/givespectrobe` para recuperá-lo: isso cria uma nova entrada.
+Não use `/spectrobes give` para recuperá-lo: isso cria uma nova entrada.
 
 ## O scanner não faz nada
 

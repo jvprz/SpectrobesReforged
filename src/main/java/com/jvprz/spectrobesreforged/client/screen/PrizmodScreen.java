@@ -152,8 +152,16 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         return button;
     }
 
+    private void uiSound(String name) {
+        if (minecraft != null) minecraft.getSoundManager().play(
+            net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(name), 1F, .7F));
+    }
+
     private void changePage(int destination) {
+        int before = page;
         page = Math.clamp(destination, 0, pages() - 1);
+        if (page != before) uiSound("prizmod.page");
         if (editingPageNumber()) {
             jumpPage.setVisible(false);
             jumpPage.setFocused(false);
@@ -228,7 +236,10 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         String query = search == null ? "" : search.getValue();
         super.init();
         // Kept across re-inits (window resize) so the 3D preview is not rebuilt.
-        if (details == null) details = new PrizmodDetailsPanel(font);
+        if (details == null) {
+            details = new PrizmodDetailsPanel(font);
+            uiSound("prizmod.open");
+        }
         feedButtons.clear();
         var trade=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.trade.title"),
                 leftPos+92,topPos+6,76,16,b->tradePanel=new PrizmodTradePanel(()->tradePanel=null)));
@@ -437,6 +448,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public void removed() {
+        uiSound("prizmod.close");
         if(tradePanel!=null)tradePanel.close();
         indexPanel=null;
         guidePanel=null;

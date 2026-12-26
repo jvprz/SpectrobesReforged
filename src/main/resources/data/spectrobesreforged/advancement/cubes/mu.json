@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "spectrobesreforged:cube_mu"
+    },
+    "title": {
+      "translate": "item.spectrobesreforged.cube_mu"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.cube.description",
+      "with": [
+        {
+          "translate": "tooltip.spectrobesreforged.cube.mu"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spectrobesreforged:cube_mu"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "parent": "spectrobesreforged:ancient_ruins"
+}

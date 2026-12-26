@@ -242,6 +242,11 @@ public final class ExcavationPuzzle {
         return (value & COVER) == 0 ? 0 : 1 + ((value >>> 6) & 3);
     }
 
+    /** Rho cube: a quarter less damage from the last stroke, rounding in the specimen's favour. */
+    public void softenDamage(int before) {
+        if (integrity < before) integrity = before - (before - integrity) * 3 / 4;
+    }
+
     public int integrity() {
         return integrity;
     }

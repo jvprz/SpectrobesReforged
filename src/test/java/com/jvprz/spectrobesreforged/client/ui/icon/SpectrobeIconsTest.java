@@ -11,7 +11,7 @@ class SpectrobeIconsTest {
 
     @Test
     void knownSpeciesResolveDistinctValid16PixelVariants() throws Exception {
-        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda" }) {
+        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto", "samukabu", "kasumi", "mossari", "harumi", "gejio", "danawa", "mesa" }) {
             var paths = new HashSet<String>();
             int[] baseAlpha = null;
             var palettes = new HashSet<Integer>();
@@ -41,8 +41,8 @@ class SpectrobeIconsTest {
     }
 
     @Test
-    void placeholdersRetainTheirBaseIconAndVariantsClamp() {
-        assertEquals("textures/gui/icons/harumi.png", SpectrobeIcons.icon("harumi", 2).getPath());
+    void variantsClamp() {
+        assertEquals("textures/gui/icons/mesa_color_2.png", SpectrobeIcons.icon("mesa", 2).getPath());
         assertEquals(SpectrobeIcons.icon("komainu", 0), SpectrobeIcons.icon(" Komainu ", -1));
         assertEquals(SpectrobeIcons.icon("shakin", 2), SpectrobeIcons.icon("SHAKIN", 99));
     }

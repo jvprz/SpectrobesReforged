@@ -43,7 +43,7 @@ public final class SpectrobeTraining {
             );
             player
                 .serverLevel()
-                .playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .45F, 1.4F);
+                .playSound(null, player.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("spectrobe.stat_up"), SoundSource.PLAYERS, .55F, 1F);
         }
     }
 

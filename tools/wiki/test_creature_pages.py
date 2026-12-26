@@ -15,7 +15,7 @@ class CreatureProfilesTest(unittest.TestCase):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             pages=detail_pages(ROOT,language)
-            self.assertEqual(25,len(pages))
+            self.assertEqual(28,len(pages))
             search=next((folder/'assets').glob('search-data.*.js')).read_text(encoding='utf-8')
             for page in pages:
                 html=(folder/(page['slug']+'.html')).read_text(encoding='utf-8')
@@ -31,15 +31,23 @@ class CreatureProfilesTest(unittest.TestCase):
             data=json.loads((ROOT/'src/main/resources/data/spectrobesreforged/entity/spectrobe'/(key+'.json')).read_text(encoding='utf-8'))
             html=(self.output/'es'/('spectrobe-'+key+'.html')).read_text(encoding='utf-8')
             self.assertEqual(len(variants(ROOT,data,'spectrobe')),html.count('class="profile-variant"'))
+            if key=='harumi':
+                self.assertEqual(3,html.count('class="profile-variant"'))
             for stat in ['hp','attack','defense']:
                 values=data['stats'][stat]
                 sequence=''.join('<td'+(' class="numeric"' if str(values[field])[0].isdigit() else '')+'>'+str(values[field])+'</td>' for field in ['base','max','increment'])
                 # Ignore whitespace and let the renderer retain its semantic numeric cells.
                 self.assertIn(sequence,re.sub(r'\s+(?=<)','',html))
             self.assertIn('id="evolution"',html)
-        temporary=(self.output/'es/spectrobe-harumi.html').read_text(encoding='utf-8')
-        self.assertIn('Diseño provisional',temporary)
-        self.assertEqual(1,temporary.count('class="profile-variant"'))
+        mesa=(self.output/'es/spectrobe-mesa.html').read_text(encoding='utf-8')
+        self.assertNotIn('Diseño provisional',mesa)
+        self.assertEqual(3,mesa.count('class="profile-variant"'))
+        bagrax=(self.output/'es/krawl-bagrax.html').read_text(encoding='utf-8')
+        self.assertIn('Usa un huevo generador para invocar a Bagrax',bagrax)
+        swar=(self.output/'es/krawl-swar.html').read_text(encoding='utf-8')
+        self.assertIn('Usa un huevo generador para invocar a Swar',swar)
+        zepi=(self.output/'es/krawl-zepi.html').read_text(encoding='utf-8')
+        self.assertIn('Usa un huevo generador para invocar a Zepi',zepi)
         krawl=(self.output/'es/krawl-blova.html').read_text(encoding='utf-8')
         self.assertEqual(1,krawl.count('class="profile-variant"'))
         self.assertIn('krawl-viblova.html',krawl)

@@ -337,8 +337,15 @@ public final class MineralExpansionTests {
             ModMineralLoot.LOOT.size() == 30 && ModMineralLoot.MATERIALS.size() == 3,
             "20 cubes, two relics, eight mysteries and three materials"
         );
-        for (var item : ModMineralLoot.LOOT.values())
-            h.assertTrue(item.get() instanceof PreparedLootItem, "Prepared objects have no loot-opening behavior");
+        for (var entry : ModMineralLoot.LOOT.entrySet()) {
+            var item = entry.getValue().get();
+            if (entry.getKey().startsWith("cube_")) h.assertTrue(
+                item instanceof net.minecraft.world.item.BlockItem block &&
+                    block.getBlock() instanceof com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock,
+                "Cubes are placeable prism blocks: " + entry.getKey()
+            );
+            else h.assertTrue(item instanceof PreparedLootItem, "Prepared objects have no loot-opening behavior");
+        }
         h.succeed();
     }
 }

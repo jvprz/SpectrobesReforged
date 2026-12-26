@@ -27,9 +27,14 @@ public final class MeteorCraterFeature extends Feature<NoneFeatureConfiguration>
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         var level = context.level();
         var origin = context.origin();
-        if (FossilSites.element(level.getBiome(origin)) == null) return false;
+        if (FossilSites.element(level.getBiome(origin)) == null) {
+            FossilSiteLedger.record(level, FossilSiteLocator.Kind.CRATER, origin, false);
+            return false;
+        }
         var random = context.random();
-        return place(level, origin, random, 6 + random.nextInt(4));
+        boolean placed = place(level, origin, random, 6 + random.nextInt(4));
+        FossilSiteLedger.record(level, FossilSiteLocator.Kind.CRATER, origin, placed);
+        return placed;
     }
 
     private static BlockState lining(RandomSource random) {

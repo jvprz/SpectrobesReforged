@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "spectrobesreforged:komainu_fossil"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.properties.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.properties.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "corona": {
+      "trigger": "minecraft:impossible"
+    },
+    "aurora": {
+      "trigger": "minecraft:impossible"
+    },
+    "flash": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "corona"
+    ],
+    [
+      "aurora"
+    ],
+    [
+      "flash"
+    ]
+  ],
+  "parent": "spectrobesreforged:awakened"
+}

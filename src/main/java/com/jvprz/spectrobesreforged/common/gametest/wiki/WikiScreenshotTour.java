@@ -41,7 +41,7 @@ public final class WikiScreenshotTour {
     private static final Deque<Step> STEPS = new ArrayDeque<>();
     private static boolean started, worldRequested;
     private static int wait, worldTicks;
-    private static BlockPos origin;
+    private static BlockPos origin, tablePos;
 
     private record Step(int ticks, Runnable action) {}
 
@@ -173,6 +173,13 @@ public final class WikiScreenshotTour {
             camera(80, 2, 5, 80, 1, -4);
         });
         then(40, () -> shot("vortex"));
+        // The same vortex at night, where its glowing rims and ground ring carry it.
+        then(5, () -> command("time set 18000"));
+        then(20, () -> shot("vortex-night"));
+        then(5, () -> command("time set 6000"));
+        // Next to a Komainu, to compare pixel size and scale with the creatures.
+        then(5, () -> summon(82, -3, "komainu", true));
+        then(40, () -> shot("vortex-scale"));
         // Companion, HUD and scan, with buried ores to find.
         then(5, () -> {
             command("kill @e[type=spectrobesreforged:krawl_vortex]");
@@ -207,6 +214,59 @@ public final class WikiScreenshotTour {
         });
         then(20, () -> PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2STriggerSpectrobeRangeScan()));
         then(30, () -> shot("scan"));
+        // The excavation table part-way through a dig, to show its interface (dev check, not used by the wiki).
+        then(5, () -> {
+            var server = mc().getSingleplayerServer();
+            var id = mc().player.getUUID();
+            server.execute(() -> {
+                var player = server.getPlayerList().getPlayer(id);
+                tablePos = player.blockPosition().relative(player.getDirection(), 2);
+                player.serverLevel().setBlockAndUpdate(tablePos,
+                    com.jvprz.spectrobesreforged.common.registry.ModBlocks.EXCAVATION_TABLE.get().defaultBlockState());
+                if (player.serverLevel().getBlockEntity(tablePos)
+                        instanceof com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity table
+                        && table.claim(player)) {
+                    table.setItem(0, new net.minecraft.world.item.ItemStack(
+                        com.jvprz.spectrobesreforged.common.registry.ModItems.RAW_CORONA_FOSSIL.get()));
+                    table.insertedBy(player);
+                    player.openMenu(table);
+                }
+            });
+        });
+        then(20, () -> {
+            if (mc().screen != null) mc().screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_I, 0, 0);
+        });
+        for (int i = 0; i < 60; i++) {
+            int step = i;
+            then(3, () -> {
+                var server = mc().getSingleplayerServer();
+                var id = mc().player.getUUID();
+                server.execute(() -> {
+                    var player = server.getPlayerList().getPlayer(id);
+                    if (tablePos != null && player.serverLevel().getBlockEntity(tablePos)
+                            instanceof com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity table) {
+                        // Break the cover layers first, then drill a band across the board.
+                        int tool = step < 8 ? com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle.TAP
+                            : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle.HEAVY;
+                        table.work(player, 6 + (step * 7) % 40, 8 + (step / 6) % 16, tool);
+                    }
+                });
+            });
+        }
+        then(20, () -> shot("excavation-ui"));
+        // Prism cubes: a row of placed cubes, then their effects in the HUD and the inventory.
+        then(10, () -> {
+            mc().setScreen(null);
+            hideHud(false);
+            var p = mc().player.blockPosition();
+            String[] cubes = { "kappa", "lambda", "nu", "pi", "delta", "tau", "upsilon", "eta" };
+            for (int i = 0; i < cubes.length; i++)
+                command("setblock " + (p.getX() - 4 + i) + " " + p.getY() + " " + (p.getZ() + 3) + " spectrobesreforged:cube_" + cubes[i]);
+            command("tp @s " + (p.getX() + .5) + " " + (p.getY() + 1) + " " + (p.getZ() - 1.5) + " facing " + (p.getX() + .5) + " " + p.getY() + " " + (p.getZ() + 3));
+        });
+        then(110, () -> shot("cubes"));
+        then(10, () -> mc().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc().player)));
+        then(20, () -> shot("cubes-effects"));
         then(40, () -> mc().stop());
     }
 

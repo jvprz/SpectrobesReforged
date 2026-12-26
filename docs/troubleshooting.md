@@ -21,7 +21,7 @@ It needs a redstone signal on either half, not fuel or energy cables. Both halve
     2. Wait a few seconds: a missing companion is brought back automatically.
     3. Move it to storage and back to refresh it.
 
-Do not use `/givespectrobe` to recover it: that creates a new entry instead.
+Do not use `/spectrobes give` to recover it: that creates a new entry instead.
 
 ## The scanner does nothing
 

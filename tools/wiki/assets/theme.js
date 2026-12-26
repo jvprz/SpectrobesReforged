@@ -23,12 +23,25 @@
     apply(root.dataset.theme);
     const button = document.querySelector('#theme-toggle');
     if (!button) return;
+    // Two states: follow the system, or its opposite. Choosing the scheme the system already uses
+    // clears the override, so the site keeps following later system changes.
     button.addEventListener('click', function () {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      manual = true;
+      const system = preference.matches ? 'dark' : 'light';
+      manual = next !== system;
       apply(next);
-      try { localStorage.setItem('spectrobes-wiki-theme', next); } catch (_) {}
+      try {
+        if (manual) localStorage.setItem('spectrobes-wiki-theme', next);
+        else localStorage.removeItem('spectrobes-wiki-theme');
+      } catch (_) {}
     });
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key !== null && event.key !== 'spectrobes-wiki-theme') return;
+    let value = null;
+    try { value = localStorage.getItem('spectrobes-wiki-theme'); } catch (_) {}
+    manual = value === 'light' || value === 'dark';
+    apply(manual ? value : (preference.matches ? 'dark' : 'light'));
   });
   preference.addEventListener('change', function (event) {
     if (!manual) apply(event.matches ? 'dark' : 'light');

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:crying_obsidian"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.meteor_crater.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.meteor_crater.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "opened": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "spectrobesreforged:chests/meteor_crater"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "opened"
+    ]
+  ],
+  "parent": "spectrobesreforged:ancient_ruins"
+}

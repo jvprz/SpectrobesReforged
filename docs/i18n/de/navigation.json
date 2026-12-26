@@ -40,6 +40,11 @@
     "label": "5 · Trainieren"
   },
   {
+    "slug": "cubes",
+    "title": "Prismenwürfel",
+    "label": "Prismenwürfel"
+  },
+  {
     "slug": "spectrobes",
     "title": "Spectrobes",
     "label": "Spectrobes"

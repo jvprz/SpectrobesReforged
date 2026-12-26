@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.neoforged.bus.api.IEventBus;
@@ -33,7 +32,7 @@ public final class ModVillagers {
                 holder -> holder.is(EXCAVATION_SITE.getKey()),
                 ImmutableSet.of(),
                 ImmutableSet.of(),
-                SoundEvents.VILLAGER_WORK_MASON
+                ModSounds.sfx("villager.excavator_work")
             )
     );
 

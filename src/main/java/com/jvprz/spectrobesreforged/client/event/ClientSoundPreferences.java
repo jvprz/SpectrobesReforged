@@ -21,7 +21,7 @@ public final class ClientSoundPreferences {
 
     private static long muteVortexUntil;
     private static final com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown SCANNER_PINGS =
-        new com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown(6);
+        new com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown(2);
 
     @SubscribeEvent
     public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
@@ -34,7 +34,7 @@ public final class ClientSoundPreferences {
         SoundInstance sound = event.getSound();
         if (sound == null || !sound.getLocation().getNamespace().equals(SpectrobesReforged.MODID)) return;
         String path = sound.getLocation().getPath();
-        if (path.equals("scanner_found")) {
+        if (path.equals("scanner.fossil") || path.equals("scanner.mineral")) {
             var level = net.minecraft.client.Minecraft.getInstance().level;
             if (level != null) {
                 if (!SCANNER_PINGS.accept(level.getGameTime())) {
@@ -45,7 +45,7 @@ public final class ClientSoundPreferences {
         }
         if (
             ClientConfig.volume() <= 0 ||
-            (sound.getLocation().getPath().startsWith("scanner_") && !ClientConfig.scanSounds())
+            (sound.getLocation().getPath().startsWith("scanner") && !ClientConfig.scanSounds())
         ) {
             event.setSound(null);
             return;
@@ -53,15 +53,15 @@ public final class ClientSoundPreferences {
         var minecraft = net.minecraft.client.Minecraft.getInstance();
         if (minecraft.level != null) {
             long tick = minecraft.level.getGameTime();
-            if (path.equals("battle_start")) {
+            if (path.equals("vortex.raid_start")) {
                 muteVortexUntil = tick + 36;
                 minecraft
                     .getSoundManager()
                     .stop(
-                        ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "vortex_ambient"),
+                        ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "vortex.hum"),
                         SoundSource.HOSTILE
                     );
-            } else if (path.equals("vortex_ambient") && tick < muteVortexUntil) {
+            } else if (path.equals("vortex.hum") && tick < muteVortexUntil) {
                 event.setSound(null);
                 return;
             }
@@ -114,7 +114,7 @@ public final class ClientSoundPreferences {
                 source.getVolume() *
                 ClientConfig.volume() *
                 com.jvprz.spectrobesreforged.common.feature.audio.ModSoundBalance.gain(source.getLocation().getPath()) *
-                (source.getLocation().getPath().startsWith("scanner_") ? ClientConfig.scannerVolume() : 1)
+                (source.getLocation().getPath().startsWith("scanner") ? ClientConfig.scannerVolume() : 1)
             );
         }
 

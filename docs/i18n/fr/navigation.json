@@ -40,6 +40,11 @@
     "label": "5 · Entraîner"
   },
   {
+    "slug": "cubes",
+    "title": "Cubes prisme",
+    "label": "Cubes prisme"
+  },
+  {
     "slug": "spectrobes",
     "title": "Spectrobes",
     "label": "Spectrobes"

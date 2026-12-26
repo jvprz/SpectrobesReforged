@@ -52,10 +52,6 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         KrawlVortexEntity.class,
         EntityDataSerializers.BOOLEAN
     );
-    private static final DustParticleOptions SHADOW_MOTE = new DustParticleOptions(
-        new Vector3f(0.12F, 0.08F, 0.19F),
-        0.65F
-    );
     private static final DustParticleOptions VIOLET_MOTE = new DustParticleOptions(
         new Vector3f(0.42F, 0.16F, 0.62F),
         0.5F
@@ -89,15 +85,6 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         );
     }
 
-    private static final DustParticleOptions KRAWL_BLACK_DUST = new DustParticleOptions(
-        new Vector3f(0.02F, 0.0F, 0.03F),
-        1.8F
-    );
-    private static final DustParticleOptions KRAWL_PURPLE_DUST = new DustParticleOptions(
-        new Vector3f(0.45F, 0.05F, 0.85F),
-        1.5F
-    );
-    private int deathMoteCooldown = 20;
     private int idleTicks;
     private int dissolveTicks;
     private int contactCooldown;
@@ -116,6 +103,11 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
     );
     private static final DustParticleOptions FLASH_TRAIL = new DustParticleOptions(new Vector3f(.32F, .69F, 1F), .8F);
     private String krawlKey = "";
+
+    /** Forces the Krawl this vortex releases (blovant, viblova or blova) instead of the one of its biome. */
+    public void setKrawlKey(String key) {
+        if (VortexRules.supported(key)) krawlKey = key;
+    }
     private int warningCooldown;
     private int interpolationSteps;
     private Vec3 interpolationTarget = Vec3.ZERO;
@@ -169,7 +161,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             level().playSound(
                 null,
                 blockPosition(),
-                net.minecraft.sounds.SoundEvents.SHIELD_BLOCK,
+                ModSounds.sfx("vortex.deflect"),
                 SoundSource.HOSTILE,
                 .85F,
                 .9F + random.nextFloat() * .2F
@@ -242,7 +234,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         setDeltaMovement(Vec3.ZERO);
         chaseTarget = null;
         entityData.set(ACTIVE, true);
-        level.playSound(null, player.blockPosition(), ModSounds.BATTLE_START.get(), SoundSource.HOSTILE, 0.9F, 1.0F);
+        level.playSound(null, player.blockPosition(), ModSounds.sfx("vortex.raid_start"), SoundSource.HOSTILE, 0.9F, 1.0F);
         player.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.started"), false);
         joinNearby(level, progress);
         raidBar.addPlayer(player);
@@ -379,11 +371,15 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             if (player == null) continue;
             VortexEvents.restAfterEncounter(player);
             if (progress.status() == VortexProgress.Status.COMPLETED) VortexEncounters.payPending(player);
-            else player.displayClientMessage(
-                Component.translatable("message.spectrobesreforged.vortex.cancelled"),
-                false
-            );
+            else {
+                player.displayClientMessage(
+                    Component.translatable("message.spectrobesreforged.vortex.cancelled"),
+                    false
+                );
+                player.playNotifySound(ModSounds.sfx("vortex.failed"), SoundSource.HOSTILE, .8F, 1F);
+            }
         }
+        level.playSound(null, blockPosition(), ModSounds.sfx("vortex.vanish"), SoundSource.HOSTILE, .9F, 1F);
         if (progress.status() == VortexProgress.Status.COMPLETED) {
             level.sendParticles(ParticleTypes.END_ROD, getX(), getY() + .55, getZ(), 22, .65, .45, .65, .04);
             level.sendParticles(trailColor(), getX(), getY() + .3, getZ(), 18, .52, .25, .52, .025);
@@ -413,10 +409,10 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                     getX(),
                     getY(),
                     getZ(),
-                    ModSounds.VORTEX_AMBIENT.get(),
+                    ModSounds.sfx("vortex.hum"),
                     SoundSource.HOSTILE,
-                    0.12F,
-                    0.65F,
+                    0.35F,
+                    0.95F + random.nextFloat() * 0.1F,
                     false
                 );
             }
@@ -426,7 +422,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             if (!entityData.get(ACTIVE)) {
                 spawnGroundDust();
                 if (tickCount % 2 == 0) {
-                    double angle = tickCount * .35;
+                    double angle = particlePhase;
                     level().addParticle(
                         trailColor(),
                         getX() + Math.cos(angle) * .66,
@@ -454,6 +450,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             }
             idleTicks++;
             if (idleTicks >= 24000) {
+                level.playSound(null, blockPosition(), ModSounds.sfx("vortex.vanish"), SoundSource.HOSTILE, .9F, 1F);
                 discard();
                 return;
             }
@@ -497,62 +494,51 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         }
     }
 
+    // The exported negative Y turn becomes a positive Y rotation in GeckoLib.
+    // In the X/Z plane that means decreasing atan2(z, x).
+    public double particleTurn() {
+        return -2 * Math.PI / (entityData.get(ACTIVE) ? 16 : entityData.get(CHASING) ? 60 : 120);
+    }
+
+    private double particlePhase;
+
     private void spawnSurfaceMotes() {
-        // Emission is tick-based and client-only; particle settings still control density.
+        particlePhase = (particlePhase + particleTurn()) % (2 * Math.PI);
         var viewer = level().getNearestPlayer(this, 48);
-        if (viewer == null) return;
-        double scale = 1 - dissolveProgress(0);
-        if (!entityData.get(ACTIVE) && --deathMoteCooldown <= 0) {
-            spawnKrawlGasBurst(scale);
-            deathMoteCooldown = 20 + random.nextInt(31);
-        }
-        int baseCount = viewer.distanceToSqr(this) < 24 * 24 ? 24 : 6;
-        int count = ClientConfig.particles(baseCount);
+        if (viewer == null || entityData.get(ACTIVE)) return;
+        boolean nearby = viewer.distanceToSqr(this) < 24 * 24;
+        int count = ClientConfig.particles(nearby ? 6 : 2);
         for (int i = 0; i < count; i++) {
             double height = (i + random.nextDouble()) / count;
-            double angle = random.nextDouble() * Math.PI * 2;
-            double radius = (0.06 + Math.pow(height, 1.4) * 1.28) * scale;
-            // The custom provider interprets these three parameters as owner id, height and angle.
+            double angle = particlePhase + 2 * Math.PI * ((tickCount + i) % 3 / 3.0 + height * .74);
+            double radius = .09 + Math.pow(height, 1.4) * .98;
             level().addParticle(
-                ModParticles.VORTEX_GAS.get(),
+                (tickCount + i) % 3 == 0 ? ModParticles.VORTEX_SHADOW_GAS.get() : ModParticles.VORTEX_GAS.get(),
                 getX() + Math.cos(angle) * radius,
-                getY() + height * 2.62 * scale + (1 - scale) * 0.6,
+                getY() + height * 2.62,
                 getZ() + Math.sin(angle) * radius,
-                getId(),
-                height,
-                angle
+                getId(), height, angle
             );
         }
-        int shadowCount = ClientConfig.particles(baseCount == 24 ? 36 : 8);
-        for (int i = 0; i < shadowCount; i++) {
-            double height = (i + random.nextDouble()) / shadowCount;
-            double angle = random.nextDouble() * Math.PI * 2;
-            double radius = (0.06 + Math.pow(height, 1.4) * 1.28) * 0.86 * scale;
-            level().addParticle(
-                ModParticles.VORTEX_SHADOW_GAS.get(),
-                getX() + Math.cos(angle) * radius,
-                getY() + height * 2.62 * scale + (1 - scale) * 0.6,
-                getZ() + Math.sin(angle) * radius,
-                getId(),
-                height,
-                angle
-            );
-        }
-        if (tickCount % 2 == 0) {
-            double height = random.nextDouble();
-            double angle = tickCount * 0.25 + height * Math.PI * 6;
-            double radius = (0.08 + height * 1.2) * scale;
-            level().addParticle(
-                tickCount % 4 == 0 ? SHADOW_MOTE : VIOLET_MOTE,
-                getX() + Math.cos(angle) * radius,
-                getY() + height * 2.62 * scale,
-                getZ() + Math.sin(angle) * radius,
-                -Math.sin(angle) * 0.04,
-                0.03,
-                Math.cos(angle) * 0.04
-            );
+        if (nearby || tickCount % 4 == 0) spawnSuction();
+    }
+
+    private void spawnSuction() {
+        boolean chase = entityData.get(CHASING);
+        if (!chase && tickCount % 2 != 0) return;
+        int count = ClientConfig.particles(3);
+        for (int i = 0; i < count; i++) {
+            double angle = particlePhase + (tickCount + i) % 3 * (2 * Math.PI / 3) + random.nextDouble() * .32;
+            double radius = (chase ? 3.0 : 2.25) + random.nextDouble() * .85;
+            double x = getX() + Math.cos(angle) * radius;
+            double z = getZ() + Math.sin(angle) * radius;
+            double y = getY() + .12 + random.nextDouble() * .32;
+            if (!level().getBlockState(BlockPos.containing(x, y, z)).isAir()) continue;
+            // Local provider parameters: negative height selects intake and carries the launch radius.
+            level().addParticle(ModParticles.VORTEX_GAS.get(), x, y, z, getId(), -radius, angle);
         }
     }
+
 
     private void spawnGroundDust() {
         double dx = getX() - xo;
@@ -576,33 +562,6 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 0.06 + random.nextDouble() * 0.04,
                 -dz * 2 + Math.sin(angle) * 0.05
             );
-        }
-    }
-
-    private void spawnKrawlGasBurst(double scale) {
-        // Small intermittent versions of the black/purple dust, portal and smoke death effect.
-        for (int i = 0; i < ClientConfig.particles(15); i++) {
-            double height = 0.2 + random.nextDouble() * 0.8;
-            double angle = random.nextDouble() * Math.PI * 2;
-            double radius = (0.1 + height * 1.2) * scale;
-            double x = getX() + Math.cos(angle) * radius;
-            double y = getY() + height * 2.62 * scale;
-            double z = getZ() + Math.sin(angle) * radius;
-            double dx = -Math.sin(angle) * 0.04;
-            double dz = Math.cos(angle) * 0.04;
-            if (i < 8) {
-                level().addParticle(
-                    i % 2 == 0 ? KRAWL_BLACK_DUST : KRAWL_PURPLE_DUST,
-                    x,
-                    y,
-                    z,
-                    dx,
-                    0.04 + random.nextDouble() * 0.05,
-                    dz
-                );
-            } else {
-                level().addParticle(i < 13 ? ParticleTypes.PORTAL : ParticleTypes.LARGE_SMOKE, x, y, z, dx, 0.06, dz);
-            }
         }
     }
 
@@ -676,6 +635,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 ),
                 true
             );
+            chaseTarget.playNotifySound(ModSounds.sfx("vortex.approach"), SoundSource.HOSTILE, .8F, 1F);
             warningCooldown = 200;
         }
         entityData.set(CHASING, true);

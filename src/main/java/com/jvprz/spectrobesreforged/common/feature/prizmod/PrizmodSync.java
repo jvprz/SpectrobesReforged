@@ -28,6 +28,7 @@ public final class PrizmodSync {
     public static void sync(ServerPlayer player, PrizmodData data) {
         data.restoreProtectedChildren();
         data.recordDiscoveries();
+        com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.collections(player, data.discovered());
 
         var legacy = player.getData(ModAttachments.EXCAVATION.get());
         var all = new java.util.ArrayList<SpectrobeEntry>(data.getBox());

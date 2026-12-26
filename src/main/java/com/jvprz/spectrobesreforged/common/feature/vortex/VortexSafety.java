@@ -15,6 +15,7 @@ public final class VortexSafety {
 
     /** Whether {@code pos} lies inside {@code player}'s safe zone around their bed or respawn anchor. */
     public static boolean inSafeZone(ServerPlayer player, BlockPos pos) {
+        if (com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(player.level(), pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.UPSILON)) return true;
         int radius = Config.safeRadius();
         if (radius <= 0) return false;
         var home = player.getRespawnPosition();
@@ -25,6 +26,7 @@ public final class VortexSafety {
 
     /** Whether {@code pos} lies inside any player's safe zone in this level. */
     public static boolean inAnySafeZone(ServerLevel level, BlockPos pos) {
+        if (com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.UPSILON)) return true;
         for (var player : level.players()) if (inSafeZone(player, pos)) return true;
         return false;
     }

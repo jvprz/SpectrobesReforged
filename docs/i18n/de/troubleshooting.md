@@ -21,7 +21,7 @@ Er braucht ein Redstone-Signal an einer der beiden Hälften, keinen Brennstoff u
     2. Warte ein paar Sekunden: Ein fehlender Begleiter wird automatisch zurückgeholt.
     3. Verschiebe ihn ins Lager und wieder zurück, um ihn zu aktualisieren.
 
-Benutze nicht `/givespectrobe`, um ihn zurückzuholen: Das erstellt stattdessen einen neuen Eintrag.
+Benutze nicht `/spectrobes give`, um ihn zurückzuholen: Das erstellt stattdessen einen neuen Eintrag.
 
 ## Der Scanner tut nichts
 

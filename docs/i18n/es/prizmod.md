@@ -30,7 +30,7 @@ Pon una cría viva en el hueco del compañero y aparecerá a tu lado.
 - [Escanea el suelo](fossils.md#scanning) cuando pulsas **R**.
 - Cada especie tiene su temperamento, su grito, sus reacciones y su forma de llevar los minerales.
 - Recoge los minerales que hay cerca y te los trae; si no se lo coges, al rato se lo come.
-- **Aoi, Kubaku y Shakin vuelan**: flotan bajo, a una altura que va cambiando, y bajan planeando a aterrizar antes de escanear.
+- **Aoi, Kubaku, Shakin y Kasumi vuelan**: flotan bajo, a una altura que va cambiando, y bajan planeando a aterrizar antes de escanear.
 - Dos crías tranquilas cerca de sus dueños pueden acercarse a saludarse unos segundos.
 - Las crías **nunca reciben daño**: ni de criaturas, fuego, lava, caídas o ahogamiento. Durante una incursión de vórtice esperan guardadas y vuelven al terminar.
 

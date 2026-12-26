@@ -15,7 +15,9 @@ Abre la pantalla de Progresos de Minecraft: la pestaña **Spectrobes Reforged** 
 | Dieta mineral | Da un mineral que cambie las estadísticas de tu compañero |
 | Un toque de color | Cambia el color de un Spectrobe con Chroma |
 | Completa un vórtice | Gana una incursión de vórtice como participante |
-| Seis nuevos comienzos | Despierta a Inkana, Komainu, Segu, Shakin, Spiko y Vilar |
+| La colección completa | Consigue las 22 especies de cría |
+| Tres propiedades | Consigue un Spectrobe Corona, uno Aurora y uno Flash |
+| Paleta completa | Registra los tres colores de una misma especie en el Prizmod |
 
 ## Excavación
 
@@ -32,6 +34,19 @@ Abre la pantalla de Progresos de Minecraft: la pestaña **Spectrobes Reforged** 
 | Un compañero con medalla | Despierta un fósil con medalla perfecta |
 
 Las extracciones con Giga o explosivo no cuentan. Cuando excaváis varios, todos los que usaron una herramienta en la pieza y están cerca al extraerla reciben el progreso.
+
+## Exploración
+
+| Logro | Cómo conseguirlo |
+| --- | --- |
+| Ecos del pasado | Abre el cofre enterrado de unas ruinas antiguas |
+| Caído del cielo | Abre el cofre de un cráter de meteorito |
+
+Usa `/spectrobes locate` para encontrarlos.
+
+## Cubos prisma
+
+Cada uno de los 18 cubos que da el capítulo 1 tiene su propio logro, que se consigue la primera vez que llega a tu inventario. Cuelgan del logro que entrega cada cubo; los comunes cuelgan de Ecos del pasado. [Cubos prisma](cubes.md).
 
 ## Entrenamiento
 
@@ -55,4 +70,4 @@ Esta rama permanece oculta hasta que **hay dos jugadores conectados a la vez**, 
 | Equipo de expedición | Consigue los tres objetivos anteriores |
 
 !!! note "Qué no cuenta"
-    Los objetos de `/give` cuentan para los logros de objetos, pero `/givespectrobe` no cuenta como despertar. Mirar, los intercambios cancelados y las incursiones perdidas nunca cuentan. Los mundos antiguos no reciben los logros de acciones con efecto retroactivo.
+    Los objetos de `/give` cuentan para los logros de objetos, pero `/spectrobes give` no cuenta como despertar. Los tres logros de colección leen el índice del Prizmod, así que también cuentan los Spectrobes que ya tenías, los intercambiados y los de `/spectrobes give`. Mirar, los intercambios cancelados y las incursiones perdidas nunca cuentan. Los mundos antiguos no reciben los logros de acciones con efecto retroactivo.

@@ -50,7 +50,7 @@ The integrity you finish with becomes a permanent bonus on the awakened Spectrob
 | 85–94 | +2% |
 | 95–100 | +3% |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Perfect medal**: 100% exposed, no damage, within 60 active seconds. The crown stays on the fossil and on the Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Perfect medal**: 100% exposed, no damage, within 60 active seconds. The crown stays on the fossil and on the Spectrobe. At the table, a star beside the progress bar counts down the seconds left and turns grey once the medal is lost; the bar has a notch at 90%.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Cooperative medal**: two different players worked on the specimen with their tools.
 
 Medals are keepsakes: they never change stats or rewards. Manual excavations also raise your **excavation skill**, which you keep when you die.

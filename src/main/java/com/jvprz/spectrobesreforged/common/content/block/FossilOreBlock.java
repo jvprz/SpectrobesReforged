@@ -13,6 +13,10 @@ public class FossilOreBlock extends Block {
 
     private final SpectrobeType type;
 
+    public SpectrobeType type() {
+        return type;
+    }
+
     public FossilOreBlock(SpectrobeType type, Properties properties) {
         super(properties);
         this.type = type;

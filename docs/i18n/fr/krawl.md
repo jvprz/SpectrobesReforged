@@ -1,12 +1,15 @@
 # Krawl
 
-Les Krawl sont les créatures corrompues qui sortent des [vortex](vortices.md). Cette version en compte trois, un par propriété.
+Seuls Blova, Viblova et Blovant sortent des vortex. Zepi, Bagrax et Swar sont de nouveaux designs qui, pour l’instant, n’apparaissent qu’avec leur œuf d’apparition.
 
 !!! glance "En bref"
     - **Blovant** Corona · biomes chauds
     - **Viblova** Aurora · biomes tempérés
     - **Blova** Flash · biomes froids
-    - **Où** Uniquement pendant les raids de vortex
+    - **Zepi** Corona · œuf uniquement
+    - **Bagrax** Aurora · œuf uniquement
+    - **Swar** Flash · œuf uniquement
+    - **Où** Raids de vortex ; les trois nouveaux, uniquement par œuf
 
 ## Designs {#krawl-designs}
 
@@ -31,4 +34,7 @@ En Créatif, utilisez les œufs d’apparition de l’onglet Spectrobes, ou :
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
+/give @s spectrobesreforged:swar_spawn_egg
+/give @s spectrobesreforged:bagrax_spawn_egg
+/give @s spectrobesreforged:zepi_spawn_egg
 ```

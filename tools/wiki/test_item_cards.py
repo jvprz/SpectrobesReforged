@@ -61,9 +61,9 @@ class IllustratedRecipesTest(unittest.TestCase):
             folder=self.output if language=='en' else self.output/language
             page=(folder/'gallery.html').read_text(encoding='utf-8')
             self.assertEqual(22,len(re.findall(r'class="bp-card( bp-temporary)?"',page)))
-            self.assertEqual(7,page.count('class="bp-card bp-temporary"'))
+            self.assertEqual(0,page.count('class="bp-card bp-temporary"'))
             self.assertNotIn('__WIKI_ASSETS__',page)
-            for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda']:
+            for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda','samukabu','kasumi','mossari','harumi','gejio','danawa','mesa']:
                 self.assertIn(f'id="species-{key}" href="spectrobe-{key}.html"',page)
                 self.assertRegex(page,f'data-key="{key}"[^>]*data-variants="3"')
                 for file in ['lines.png','0.png','2.png']:
@@ -77,15 +77,15 @@ class IllustratedRecipesTest(unittest.TestCase):
             nav=re.search(r'<nav class="guide-nav".*?</nav>',page,re.S)[0]
             self.assertEqual(4,nav.count('class="nav-group"'))
             self.assertEqual(1,nav.count('aria-current="page"'))
-            self.assertEqual(17,len(re.findall('<a href=',nav)))
+            self.assertEqual(18,len(re.findall('<a href=',nav)))
             self.assertIn('gallery.html" aria-current="page"',nav)
 
-    def test_krawl_gallery_uses_all_three_real_designs_in_every_language(self):
+    def test_krawl_gallery_uses_all_six_real_designs_in_every_language(self):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             page=(folder/'krawl.html').read_text(encoding='utf-8')
-            self.assertEqual(3,page.count('data-krawl="'))
-            for key in ['blova','blovant','viblova']:
+            self.assertEqual(6,page.count('data-krawl="'))
+            for key in ['blova','blovant','viblova','zepi','bagrax','swar']:
                 self.assertIn('/concept/krawl-'+key+'/lines.png',page)
                 self.assertTrue((self.output/'assets/concept'/('krawl-'+key)/'0.png').is_file())
 

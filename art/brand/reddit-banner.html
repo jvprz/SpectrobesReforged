@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Reddit profile/community banner, 1920x384. Phones crop the sides, so everything sits in the central ~1100px. Needs a wiki build for the concept sheets. -->
+<style>
+@font-face{font-family:Lexend;src:url('Lexend-Variable.ttf') format('truetype');font-weight:100 900}
+html,body{margin:0;width:1920px;height:384px;overflow:hidden}
+body{position:relative;background:#060b1f;font-family:Lexend;color:#dde6fa}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(92,200,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(92,200,255,.07) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 60% 100% at 50% 50%,#000 30%,transparent 90%)}
+.glow{position:absolute;width:1000px;height:1000px;left:460px;top:-480px;background:radial-gradient(circle,rgba(31,120,209,.33),transparent 60%)}
+.glow2{position:absolute;width:700px;height:700px;left:1080px;top:-160px;background:radial-gradient(circle,rgba(240,122,174,.16),transparent 60%)}
+.title{position:absolute;left:410px;top:112px;display:flex;flex-direction:column}
+.t1{font-weight:600;font-size:84px;line-height:1;letter-spacing:-.04em;color:#eef0f3}
+.t2{font-weight:500;font-size:24px;line-height:1;letter-spacing:.42em;margin-top:16px;padding-left:4px;color:#f07aae}
+.tag{position:absolute;left:414px;top:262px;font-size:22px;font-weight:300;color:#9fb0d6}
+.tag b{font-weight:500;color:#dde6fa}
+.parade{position:absolute;left:1000px;bottom:64px;display:flex;align-items:flex-end;gap:6px}
+.mon{width:120px;height:120px;background:rgba(92,200,255,.55);-webkit-mask:var(--l) center bottom/contain no-repeat;mask:var(--l) center bottom/contain no-repeat}
+.mon.s{width:90px;height:90px}
+.base{position:absolute;left:990px;bottom:64px;width:540px;height:1px;background:linear-gradient(90deg,transparent,rgba(92,200,255,.6) 30%,rgba(240,122,174,.6) 80%,transparent)}
+</style></head>
+<body>
+<div class="glow"></div><div class="glow2"></div><div class="grid"></div>
+<div class="title"><span class="t1">Spectrobes</span><span class="t2">REFORGED</span></div>
+<div class="tag">Dig up the past. <b>Awaken your companions.</b></div>
+<div class="parade" id="p"></div><div class="base"></div>
+<script>
+const keys=['aoi','zoza','komainu','nagu','vilar'];
+document.getElementById('p').innerHTML=keys.map((k,i)=>`<i class="mon${i%2?' s':''}" style="--l:url(../../build/wiki/assets/concept/${k}/lines.png)"></i>`).join('');
+</script>
+</body></html>

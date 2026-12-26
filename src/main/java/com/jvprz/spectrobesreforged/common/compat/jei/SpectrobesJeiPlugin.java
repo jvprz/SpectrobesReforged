@@ -46,6 +46,17 @@ public final class SpectrobesJeiPlugin implements IModPlugin {
         registration.addItemStackInfo(JeiRecipes.prizmods(), Component.translatable("jei.spectrobesreforged.prizmod_info"));
     }
 
+    /** Delta and Zeta cannot be obtained in Chapter 1, so JEI hides them like the creative tab does. */
+    @Override
+    public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
+        var dormant = new ArrayList<net.minecraft.world.item.ItemStack>();
+        for (var cube : com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.values())
+            if (!cube.obtainable())
+                dormant.add(com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT.get(cube.id()).get().getDefaultInstance());
+        if (!dormant.isEmpty())
+            runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, dormant);
+    }
+
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(ModItems.EXCAVATION_TABLE.get(), ExcavationCategory.TYPE);

@@ -93,19 +93,12 @@ public final class ModMineralLoot {
             );
         for (String id : List.of("metalium", "titanium", "marble"))
             MATERIALS.put(id, items.register(id, TradeMaterialItem::new));
-        for (String cube : CUBES)
-            LOOT.put(
-                "cube_" + cube,
-                items.register("cube_" + cube, () ->
-                    new PreparedLootItem(
-                        new net.minecraft.world.item.Item.Properties().component(
-                            net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE,
-                            true
-                        ),
-                        false
-                    )
-                )
-            );
+        for (String cube : CUBES) {
+            String id = "cube_" + cube;
+            var cubeKind = com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.byId(id);
+            LOOT.put(id, items.register(id, () -> new com.jvprz.spectrobesreforged.common.content.item.PrismCubeItem(
+                ModBlocks.PRISM_CUBES.get(id).get(), cubeKind)));
+        }
         for (String id : List.of("relic_crystal", "neo"))
             LOOT.put(id, items.register(id, () -> new PreparedLootItem(true)));
         for (String shape : MYSTERIES) {

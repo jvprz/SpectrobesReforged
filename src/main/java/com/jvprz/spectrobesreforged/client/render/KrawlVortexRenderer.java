@@ -6,12 +6,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 public final class KrawlVortexRenderer extends GeoEntityRenderer<KrawlVortexEntity> {
 
     public KrawlVortexRenderer(EntityRendererProvider.Context context) {
         super(context, new KrawlVortexModel());
         shadowRadius = 0;
+        // Rims, streaks and the ground ring marked in vortex_glowmask.png stay lit in the dark.
+        addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     @Override

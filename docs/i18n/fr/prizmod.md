@@ -30,7 +30,7 @@ Placez un Enfant vivant dans l’emplacement de compagnon et il apparaît à vos
 - Il [scanne le sol](fossils.md#scanning) quand vous appuyez sur **R**.
 - Chaque espèce a son propre tempérament, son cri, ses réactions et sa façon de porter les minéraux.
 - Il ramasse les minéraux qui traînent à proximité et vous les rapporte ; si vous n’en prenez pas un, il le mange au bout d’un moment.
-- **Aoi, Kubaku et Shakin volent** : ils planent près du sol à une hauteur qui varie doucement, et descendent en planant pour se poser avant de scanner.
+- **Aoi, Kubaku, Shakin et Kasumi volent** : ils planent près du sol à une hauteur qui varie doucement, et descendent en planant pour se poser avant de scanner.
 - Deux enfants inactifs près de leurs propriétaires peuvent s’approcher et se saluer pendant quelques secondes.
 - Les enfants **ne subissent jamais de dégâts** : ni des créatures, ni du feu, de la lave, des chutes ou de la noyade. Pendant un raid de vortex, ils attendent rangés en sécurité et reviennent ensuite.
 

@@ -30,7 +30,7 @@ Coloque um Filhote vivo no espaço de companheiro e ele aparece ao seu lado.
 - Ele [escaneia o solo](fossils.md#scanning) quando você pressiona **R**.
 - Cada espécie tem seu próprio temperamento, grito, reações e jeito de carregar minerais.
 - Ele pega minerais caídos por perto e os traz para você; se você não pegar um, ele o come depois de um tempo.
-- **Aoi, Kubaku e Shakin voam**: pairam baixo a uma altura que muda suavemente e planam até pousar antes de escanear.
+- **Aoi, Kubaku, Shakin e Kasumi voam**: pairam baixo a uma altura que muda suavemente e planam até pousar antes de escanear.
 - Dois filhotes parados perto dos donos podem se aproximar e se cumprimentar por alguns segundos.
 - Os filhotes **nunca sofrem dano**: nem de criaturas, fogo, lava, quedas ou afogamento. Durante uma incursão de vórtice, eles esperam guardados em segurança e voltam depois.
 

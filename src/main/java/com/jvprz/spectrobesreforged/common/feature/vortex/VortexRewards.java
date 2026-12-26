@@ -113,6 +113,6 @@ public final class VortexRewards {
         );
         player
             .serverLevel()
-            .playSound(null, player.blockPosition(), ModSounds.BATTLE_END.get(), SoundSource.PLAYERS, .9F, 1);
+            .playSound(null, player.blockPosition(), ModSounds.sfx("vortex.cleared"), SoundSource.PLAYERS, .9F, 1);
     }
 }

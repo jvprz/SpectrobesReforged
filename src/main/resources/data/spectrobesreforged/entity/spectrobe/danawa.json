@@ -39,13 +39,15 @@
     "entity/spectrobe/danawa/danawa_color_1",
     "entity/spectrobe/danawa/danawa_color_2"
   ],
-  "model_status": "temporary_individual",
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Danawa",
     "evolution": "https://spectrobes.fandom.com/wiki/Danawa",
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
-    "cry": "danawa"
+    "cry": "danawa",
+    "rig": "extended",
+    "reaction_ticks": { "happy": 29, "eat": 29 },
+    "carry": { "bone": "body", "point": [0, 12, -7.5] }
   }
 }

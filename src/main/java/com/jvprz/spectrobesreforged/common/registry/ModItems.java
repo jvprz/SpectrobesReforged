@@ -507,6 +507,18 @@ public final class ModItems {
         new KrawlSpawnEggItem("blovant", new Item.Properties().stacksTo(64))
     );
 
+    public static final DeferredItem<Item> SWAR_SPAWN_EGG = ITEMS.register("swar_spawn_egg", () ->
+        new KrawlSpawnEggItem("swar", new Item.Properties().stacksTo(64))
+    );
+
+    public static final DeferredItem<Item> BAGRAX_SPAWN_EGG = ITEMS.register("bagrax_spawn_egg", () ->
+        new KrawlSpawnEggItem("bagrax", new Item.Properties().stacksTo(64))
+    );
+
+    public static final DeferredItem<Item> ZEPI_SPAWN_EGG = ITEMS.register("zepi_spawn_egg", () ->
+        new KrawlSpawnEggItem("zepi", new Item.Properties().stacksTo(64))
+    );
+
     public static final java.util.Map<String, DeferredItem<Item>> ENVIRONMENTAL_RAWS = environmentalRaws();
 
     private static java.util.Map<String, DeferredItem<Item>> environmentalRaws() {

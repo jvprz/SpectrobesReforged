@@ -7,6 +7,9 @@ import com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock;
 import com.jvprz.spectrobesreforged.common.content.block.MineralOreBlock;
 import com.jvprz.spectrobesreforged.common.feature.mineral.MineralTier;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -20,6 +23,18 @@ public final class ModBlocks {
     private ModBlocks() {}
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SpectrobesReforged.MODID);
+
+    public static final Map<String, DeferredBlock<PrismCubeBlock>> PRISM_CUBES = new LinkedHashMap<>();
+
+    static {
+        for (String cube : ModMineralLoot.CUBES) {
+            String id = "cube_" + cube;
+            PRISM_CUBES.put(id, BLOCKS.register(id, () -> new PrismCubeBlock(
+                BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.AMETHYST).noOcclusion()
+                    .lightLevel(state -> 6).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(state -> 5)
+            )));
+        }
+    }
 
     public static final DeferredBlock<com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock> EXCAVATION_TABLE =
         BLOCKS.register("excavation_table", () ->

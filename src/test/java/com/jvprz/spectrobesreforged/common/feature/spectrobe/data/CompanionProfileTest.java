@@ -34,7 +34,7 @@ class CompanionProfileTest {
 
     private static Rig legacyRig(String k) {
         if (Set.of("komainu", "spiko", "nagu", "dongor").contains(k)) return Rig.DETAILED;
-        if (Set.of("shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto").contains(k))
+        if (Set.of("shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto", "samukabu", "kasumi", "mossari", "harumi", "gejio", "danawa", "mesa").contains(k))
             return Rig.EXTENDED;
         if (Set.of("vilar", "zoza").contains(k)) return Rig.EXPRESSIVE; // only non-extended members of EXPRESSIVE matter
         return Rig.BASIC;
@@ -43,7 +43,7 @@ class CompanionProfileTest {
     private static int legacyReaction(String k, boolean eating) {
         return switch (k) {
             case "nagu", "zoza" -> eating ? 29 : 33;
-            case "shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto" -> 29;
+            case "shakin", "segu", "inkana", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto", "samukabu", "kasumi", "mossari", "harumi", "gejio", "danawa", "mesa" -> 29;
             case "komainu", "spiko", "dongor", "vilar" -> eating ? 29 : 25;
             default -> eating ? 24 : 20;
         };
@@ -66,6 +66,7 @@ class CompanionProfileTest {
         return switch (k) {
             case "komainu", "spiko", "nagu", "dongor", "aoi", "bartor", "tenkro", "kubaku", "grilda" -> "item";
             case "vilar", "zoza" -> "head";
+            case "mossari" -> "tip";
             default -> "body";
         };
     }
@@ -79,6 +80,13 @@ class CompanionProfileTest {
             case "segu" -> new float[] { 0, 6, -5.4F };
             case "inkana" -> new float[] { 0, 15, -5.8F };
             case "shakin" -> new float[] { 6, 9.5F, -1.5F };
+            case "samukabu" -> new float[] { 0, 3.8F, -8.5F };
+            case "kasumi" -> new float[] { 0, 7.5F, -7.5F };
+            case "mossari" -> new float[] { 0, 5.9F, -15.5F };
+            case "harumi" -> new float[] { 0, 6.3F, -9F };
+            case "gejio" -> new float[] { 0, 8F, -7.3F };
+            case "danawa" -> new float[] { 0, 12F, -7.5F };
+            case "mesa" -> new float[] { 0, 11F, -14F };
             case "masetto" -> new float[] { 0, 5, -6.5F };
             default -> new float[] { 0, 6, -4 };
         };
@@ -184,7 +192,7 @@ class CompanionProfileTest {
     void onlyAoiKubakuAndShakinHoverAndOnlyALittle() throws Exception {
         for (var entry : shipped().entrySet()) {
             var hover = entry.getValue().hover();
-            boolean flyer = java.util.Set.of("aoi", "kubaku", "shakin").contains(entry.getKey());
+            boolean flyer = java.util.Set.of("aoi", "kubaku", "shakin", "kasumi").contains(entry.getKey());
             assertEquals(flyer, hover != null, entry.getKey());
             if (hover != null) assertTrue(hover.min() >= .5 && hover.max() <= 2.5 && hover.max() > hover.min(), entry.getKey());
         }

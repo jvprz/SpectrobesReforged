@@ -1,12 +1,15 @@
 # Krawl
 
-Die Krawl sind verdorbene Kreaturen, die aus [Wirbeln](vortices.md) kommen. In dieser Version gibt es drei, eine pro Eigenschaft.
+Nur Blova, Viblova und Blovant kommen aus Wirbeln. Zepi, Bagrax und Swar sind neue Designs, die vorerst nur aus ihren Spawn-Eiern erscheinen.
 
 !!! glance "Auf einen Blick"
     - **Blovant** Corona · heiße Biome
     - **Viblova** Aurora · gemäßigte Biome
     - **Blova** Flash · kalte Biome
-    - **Wo** Nur bei Wirbel-Überfällen
+    - **Zepi** Corona · nur per Spawn-Ei
+    - **Bagrax** Aurora · nur per Spawn-Ei
+    - **Swar** Flash · nur per Spawn-Ei
+    - **Wo** Wirbel-Überfälle; die drei neuen nur per Ei
 
 ## Designs {#krawl-designs}
 
@@ -31,4 +34,7 @@ Benutze im Kreativmodus die Spawn-Eier aus dem Spectrobes-Tab oder:
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
+/give @s spectrobesreforged:swar_spawn_egg
+/give @s spectrobesreforged:bagrax_spawn_egg
+/give @s spectrobesreforged:zepi_spawn_egg
 ```

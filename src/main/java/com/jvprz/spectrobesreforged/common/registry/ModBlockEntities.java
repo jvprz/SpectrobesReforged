@@ -32,6 +32,13 @@ public final class ModBlockEntities {
         ).build(null)
     );
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity>> PRISM_CUBE =
+        BLOCK_ENTITIES.register("prism_cube", () -> BlockEntityType.Builder.of(
+            com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity::new,
+            ModBlocks.PRISM_CUBES.values().stream().map(net.neoforged.neoforge.registries.DeferredBlock::get)
+                .toArray(net.minecraft.world.level.block.Block[]::new)
+        ).build(null));
+
     public static void register(IEventBus bus) {
         BLOCK_ENTITIES.register(bus);
     }

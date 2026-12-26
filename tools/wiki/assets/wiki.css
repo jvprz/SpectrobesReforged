@@ -50,6 +50,14 @@ p{margin:0 0 14px}article{overflow-wrap:break-word}article strong{font-weight:60
 .drawer-scroll{min-height:0;flex:1;overflow-y:auto;padding:17px 14px 8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--badge-border) transparent}
 .wiki-enhanced .sidebar{display:flex;flex-direction:column;position:fixed;z-index:40;inset:0 auto 0 0;width:320px;max-width:calc(100vw - 28px);margin:0;border:0;border-right:1px solid var(--line);border-radius:0 18px 18px 0;box-shadow:16px 0 55px #08111e55;transform:translateX(-105%);visibility:hidden;pointer-events:none;transition:transform .2s ease,visibility 0s .2s}
 .wiki-enhanced body[data-menu-open="true"] .sidebar{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .2s ease}body[data-menu-open="true"]{overflow:hidden}
+.wiki-enhanced .sidebar[popover]{height:auto;max-height:none;padding:0;color:inherit;visibility:visible;pointer-events:auto;transition-property:transform,display,overlay;transition-duration:.2s;transition-timing-function:ease;transition-behavior:allow-discrete}
+.wiki-enhanced .sidebar[popover]:not(:popover-open){display:none}
+.wiki-enhanced .sidebar:popover-open:not([data-closing]){transform:translateX(0)}
+@starting-style{.wiki-enhanced .sidebar:popover-open:not([data-closing]){transform:translateX(-105%)}}
+.wiki-enhanced .sidebar[popover]::backdrop{background-color:transparent;transition-property:background-color,display,overlay;transition-duration:.2s;transition-behavior:allow-discrete}
+.wiki-enhanced .sidebar:popover-open:not([data-closing])::backdrop{background-color:#08131f80;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+@starting-style{.wiki-enhanced .sidebar:popover-open:not([data-closing])::backdrop{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.wiki-enhanced .sidebar[popover],.wiki-enhanced .sidebar[popover]::backdrop{transition-duration:0s}}
 .nav-backdrop{position:fixed;inset:0;z-index:35;border:0;background:#08131f80;backdrop-filter:blur(2px);cursor:pointer}
 .guide-menu{margin:0}.guide-menu>summary{display:none}.nav-group{margin:0 0 17px}.nav-group h2{font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--muted);border:0;margin:0 0 5px;padding:0 11px;text-transform:none}
 .guide-nav a{display:flex;align-items:center;min-height:36px;font-size:13px;line-height:1.5;padding:7px 11px;border:1px solid transparent;border-radius:9px;margin:2px 0}.guide-nav a:hover{background:var(--hover);text-decoration:none}.guide-nav a[aria-current="page"]{color:var(--strong);background:var(--selected);border-color:var(--line);font-weight:500}
@@ -423,7 +431,7 @@ article a.bp-card.bp-temporary{border-style:dashed}
 article a.bp-profile,article a.bp-card{text-decoration:none!important}
 
 /* ===== Motion (enabled by motion.js only when the reader allows it). ===== */
-@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-group(brand-logo){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 .motion [data-r]{transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
@@ -434,10 +442,11 @@ article a.bp-profile,article a.bp-card{text-decoration:none!important}
 .motion .will-draw .plot{position:absolute;left:6%;right:6%;top:6%;height:1.5px;background:linear-gradient(90deg,transparent,var(--pink),transparent);opacity:0;pointer-events:none;z-index:3}
 .motion .will-draw.is-drawn .plot{animation:plot 1.5s cubic-bezier(.65,0,.25,1) .1s}
 @keyframes plot{0%{top:6%;opacity:0}10%{opacity:.9}90%{opacity:.9}100%{top:94%;opacity:0}}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 .brand-icon{view-transition-name:brand-logo}
 .topbar{transition:background .35s,box-shadow .35s}
 .topbar.is-scrolled{box-shadow:0 8px 24px -18px var(--shadow)}
+@supports ((animation-timeline:scroll()) and (animation-range:0% 100%)){.topbar{animation:topbar-settle linear both;animation-timeline:scroll(block root);animation-range:0px 24px}}
+@keyframes topbar-settle{to{box-shadow:0 8px 24px -18px var(--shadow)}}
 main#main{animation:page-in .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes page-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .guide-nav a{transition:background .2s,color .2s,box-shadow .25s}

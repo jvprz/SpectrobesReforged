@@ -1,12 +1,15 @@
 # Krawl
 
-I Krawl sono le creature corrotte che escono dai [vortici](vortices.md). In questa versione ce ne sono tre, uno per proprietà.
+Solo Blova, Viblova e Blovant escono dai vortici. Zepi, Bagrax e Swar sono nuovi design che, per ora, compaiono solo dal loro uovo generatore.
 
 !!! glance "In breve"
     - **Blovant** Corona · biomi caldi
     - **Viblova** Aurora · biomi temperati
     - **Blova** Flash · biomi freddi
-    - **Dove** Solo nelle incursioni dei vortici
+    - **Zepi** Corona · solo con l’uovo
+    - **Bagrax** Aurora · solo con l’uovo
+    - **Swar** Flash · solo con l’uovo
+    - **Dove** Incursioni dei vortici; i tre nuovi, solo con l’uovo
 
 ## Design {#krawl-designs}
 
@@ -31,4 +34,7 @@ In Creativa, usa le uova generatrici della scheda Spectrobes, oppure:
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
+/give @s spectrobesreforged:swar_spawn_egg
+/give @s spectrobesreforged:bagrax_spawn_egg
+/give @s spectrobesreforged:zepi_spawn_egg
 ```

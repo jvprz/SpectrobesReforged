@@ -15,7 +15,9 @@ Ouvrez l’écran des progrès de Minecraft : l’onglet **Spectrobes Reforged**
 | Régime minéral | Donner un minéral qui modifie les statistiques de votre compagnon |
 | Une touche de couleur | Changer la couleur d’un Spectrobe avec Chroma |
 | Terminez un vortex | Gagner un raid de vortex en tant que participant |
-| Six nouveaux départs | Éveiller Inkana, Komainu, Segu, Shakin, Spiko et Vilar |
+| La collection complète | Obtenir les 22 espèces Enfant |
+| Trois propriétés | Obtenir un Spectrobe Corona, un Aurora et un Flash |
+| Palette complète | Enregistrer les trois couleurs d’une même espèce dans le Prizmod |
 
 ## Fouille
 
@@ -32,6 +34,19 @@ Ouvrez l’écran des progrès de Minecraft : l’onglet **Spectrobes Reforged**
 | Un compagnon couronné | Éveiller un fossile avec une médaille parfaite |
 
 Les extractions avec l’outil Giga et l’outil explosif ne comptent pas. Quand plusieurs joueurs fouillent ensemble, tous ceux qui ont utilisé un outil sur le spécimen et sont à proximité lors de l’extraction obtiennent la progression de fouille.
+
+## Exploration
+
+| Progrès | Comment l’obtenir |
+| --- | --- |
+| Échos du passé | Ouvrir le coffre enfoui de ruines anciennes |
+| Tombé du ciel | Ouvrir le coffre d’un cratère de météorite |
+
+Utilisez `/spectrobes locate` pour les trouver.
+
+## Cubes prisme
+
+Chacun des 18 cubes du chapitre 1 a son propre progrès, obtenu la première fois qu’il arrive dans votre inventaire. Ils suivent le progrès qui donne chaque cube ; les communs suivent Échos du passé. [Cubes prisme](cubes.md).
 
 ## Entraînement
 
@@ -55,4 +70,4 @@ Cette branche reste cachée jusqu’à ce que **deux joueurs soient en ligne en 
 | Équipe d’expédition | Obtenir les trois objectifs ci-dessus |
 
 !!! note "Ce qui ne compte pas"
-    Les objets obtenus avec `/give` comptent pour les objectifs d’objets, mais `/givespectrobe` ne compte pas comme un éveil. Regarder, les échanges annulés et les raids perdus ne comptent jamais. Les anciens mondes n’obtiennent pas rétroactivement les progrès liés à des actions.
+    Les objets obtenus avec `/give` comptent pour les objectifs d’objets, mais `/spectrobes give` ne compte pas comme un éveil. Les trois progrès de collection lisent l’index du Prizmod : ils comptent aussi les Spectrobes que vous aviez déjà, échangés ou obtenus avec `/spectrobes give`. Regarder, les échanges annulés et les raids perdus ne comptent jamais. Les anciens mondes n’obtiennent pas rétroactivement les progrès liés à des actions.

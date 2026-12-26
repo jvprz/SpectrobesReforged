@@ -94,16 +94,22 @@ class ProgressionResourcesTest {
             );
         }
         var collection = load(DATA + "advancement/collection.json");
-        Set<String> expected = Set.of(
-            "species_inkana",
-            "species_komainu",
-            "species_segu",
-            "species_shakin",
-            "species_spiko",
-            "species_vilar"
-        );
+        // One criterion per Child species: the 22 lines of the roster.
+        var expected = new java.util.HashSet<String>();
+        for (String key : new String[] {
+            "aoi", "bartor", "danawa", "dongor", "gejio", "grilda", "harumi", "inkana", "kasumi", "komainu", "kubaku",
+            "masetto", "mesa", "mossari", "nagu", "samukabu", "segu", "shakin", "spiko", "tenkro", "vilar", "zoza"
+        }) expected.add("species_" + key);
         assertEquals(expected, collection.getAsJsonObject("criteria").keySet());
-        assertEquals(6, collection.getAsJsonArray("requirements").size());
+        assertEquals(22, collection.getAsJsonArray("requirements").size());
+        var properties = load(DATA + "advancement/properties.json");
+        assertEquals(Set.of("corona", "aurora", "flash"), properties.getAsJsonObject("criteria").keySet());
+        assertEquals(3, properties.getAsJsonArray("requirements").size(), "All three properties are required");
+        for (String action : new String[] { "properties", "colors" }) {
+            var advancement = load(DATA + "advancement/" + action + ".json");
+            for (var criterion : advancement.getAsJsonObject("criteria").entrySet())
+                assertEquals("minecraft:impossible", criterion.getValue().getAsJsonObject().get("trigger").getAsString());
+        }
         for (var requirement : collection.getAsJsonArray("requirements")) {
             assertEquals(1, requirement.getAsJsonArray().size(), "Each species must be required, not OR-ed");
         }

@@ -267,7 +267,7 @@ class ChildRosterTest {
             var baked = gson.fromJson(clips, software.bernie.geckolib.loading.object.BakedAnimations.class);
             for (String action : Set.of("blink", "eat")) {
                 boolean eating = action.equals("eat");
-                if (eating && Set.of("shakin", "segu", "kubaku", "masetto").contains(key)) {
+                if (eating && Set.of("shakin", "segu", "kubaku", "masetto", "samukabu", "kasumi", "mossari").contains(key)) {
                     assertTrue(java.util.Arrays.stream(model.minecraftGeometry()[0].bones())
                         .noneMatch(b -> "mouth".equals(b.name())), key);
                     assertFalse(clips.getAsJsonObject(action).getAsJsonObject("bones").has("mouth"));
@@ -284,7 +284,7 @@ class ChildRosterTest {
                 }
                 String target = !eating ? ("kubaku".equals(key) ? "tuft" : "eyes") : switch (key) {
                     case "vilar" -> "r";
-                    case "shakin", "segu", "masetto" -> "body";
+                    case "shakin", "segu", "masetto", "samukabu", "kasumi", "mossari" -> "body";
                     case "kubaku" -> "disc";
                     case "grilda" -> "jawC";
                     default -> "mouth";

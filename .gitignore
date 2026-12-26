@@ -39,3 +39,9 @@ __pycache__/
 
 # Assets extracted from the original games: never distribute them
 *.original.*
+
+# Local Claude Code launch settings (machine-specific paths)
+.claude/
+
+# Generated local sound preview (embeds every OGG); rebuild with art/sfx-synth/synth_sfx.py
+art/sfx-synth/preview.html

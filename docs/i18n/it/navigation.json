@@ -40,6 +40,11 @@
     "label": "5 · Allena"
   },
   {
+    "slug": "cubes",
+    "title": "Cubi prisma",
+    "label": "Cubi prisma"
+  },
+  {
     "slug": "spectrobes",
     "title": "Spectrobes",
     "label": "Spectrobes"

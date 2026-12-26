@@ -7,11 +7,11 @@ public final class ModSoundBalance {
 
     public static float gain(String event) {
         return switch (event) {
-            case "scanner_found" -> .24F;
+            case "scanner.fossil", "scanner.mineral" -> .35F;
             case "scanner_open" -> .60F;
             case "awakening_cue" -> .45F;
             case "awakening_complete" -> .50F;
-            case "battle_start", "battle_end" -> .60F;
+            case "vortex.raid_start", "vortex.cleared" -> .60F;
             case "entity.krawl.idle", "entity.krawl.hurt", "entity.krawl.death" -> .85F;
             case "entity.krawl.attack" -> .90F;
             default -> 1F;

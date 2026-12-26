@@ -39,13 +39,15 @@
     "entity/spectrobe/samukabu/samukabu_color_1",
     "entity/spectrobe/samukabu/samukabu_color_2"
   ],
-  "model_status": "temporary_individual",
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Samukabu",
     "evolution": "https://spectrobes.fandom.com/wiki/Samukabu",
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
-    "cry": "samukabu"
+    "cry": "samukabu",
+    "rig": "extended",
+    "reaction_ticks": { "happy": 29, "eat": 29 },
+    "carry": { "bone": "body", "point": [0, 3.8, -8.5] }
   }
 }
