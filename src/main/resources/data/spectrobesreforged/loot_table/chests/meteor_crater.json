@@ -177,6 +177,36 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:cube_eta",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:cube_theta",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:cube_mu",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:cube_xi",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:cube_omicron",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

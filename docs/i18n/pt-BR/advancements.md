@@ -15,7 +15,9 @@ Abra a tela de Progressos do Minecraft: a aba **Spectrobes Reforged** aparece qu
 | Dieta mineral | Dê um mineral que mude os atributos do seu companheiro |
 | Um toque de cor | Mude a cor de um Spectrobe com Chroma |
 | Conclua um vórtice | Vença uma incursão de vórtice como participante |
-| Seis novos começos | Desperte Inkana, Komainu, Segu, Shakin, Spiko e Vilar |
+| A coleção completa | Consiga as 22 espécies Filhote |
+| Três propriedades | Consiga um Spectrobe Corona, um Aurora e um Flash |
+| Paleta completa | Registre as três cores de uma mesma espécie no Prizmod |
 
 ## Escavação
 
@@ -32,6 +34,19 @@ Abra a tela de Progressos do Minecraft: a aba **Spectrobes Reforged** aparece qu
 | Um companheiro coroado | Desperte um fóssil com medalha perfeita |
 
 As extrações com Giga e explosiva não contam. Quando vários jogadores escavam juntos, todos que usaram uma ferramenta na peça e estão por perto na extração recebem o progresso de escavação.
+
+## Exploração
+
+| Progresso | Como obter |
+| --- | --- |
+| Ecos do passado | Abra o baú enterrado de umas ruínas antigas |
+| Caído do céu | Abra o baú de uma cratera de meteorito |
+
+Use `/spectrobes locate` para encontrá-los.
+
+## Cubos prisma
+
+Cada um dos 18 cubos do capítulo 1 tem seu próprio progresso, obtido na primeira vez que chega ao seu inventário. Eles seguem o progresso que dá cada cubo; os comuns seguem Ecos do passado. [Cubos prisma](cubes.md).
 
 ## Treino
 
@@ -55,4 +70,4 @@ Este ramo fica oculto até que **dois jogadores estejam online ao mesmo tempo**,
 | Equipe de expedição | Conquiste os três objetivos acima |
 
 !!! note "O que não conta"
-    Itens de `/give` contam para os objetivos de itens, mas `/givespectrobe` não conta como despertar. Assistir, trocas canceladas e incursões perdidas nunca contam. Mundos antigos não recebem retroativamente os progressos de ações.
+    Itens de `/give` contam para os objetivos de itens, mas `/spectrobes give` não conta como despertar. Os três progressos de coleção leem o índice do Prizmod, então também contam Spectrobes que você já tinha, trocou ou obteve com `/spectrobes give`. Assistir, trocas canceladas e incursões perdidas nunca contam. Mundos antigos não recebem retroativamente os progressos de ações.

@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "spectrobesreforged:cube_upsilon"
+    },
+    "title": {
+      "translate": "item.spectrobesreforged.cube_upsilon"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.cube.description",
+      "with": [
+        {
+          "translate": "tooltip.spectrobesreforged.cube.upsilon"
+        }
+      ]
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spectrobesreforged:cube_upsilon"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "parent": "spectrobesreforged:collection"
+}

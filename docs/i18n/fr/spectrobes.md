@@ -4,7 +4,7 @@ Les **22 espèces Enfant** peuvent toutes être trouvées, éveillées et élev�
 
 !!! glance "En bref"
     - **Jouables** 22 espèces Enfant
-    - **Designs propres** 15 · **modèles provisoires** 7
+    - **Designs propres** 22
     - **Propriétés** Corona, Aurora et Flash
     - **Évolution** Les formes Adulte et Évolué arrivent au chapitre 2
 
@@ -16,7 +16,7 @@ Les statistiques indiquent base → maximum avant le bonus de qualité. Le rayon
 
 {{SPECIES}}
 
-**Designs propres :** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda et Masetto. Les sept autres utilisent un modèle provisoire qui sera remplacé par son design définitif. Retrouvez-les tous dans la [galerie des designs](gallery.md).
+**Designs propres :** les 22. Chaque Enfant a désormais son modèle et ses couleurs définitifs. Retrouvez-les tous dans la [galerie des designs](gallery.md).
 
 ## Lignées d’évolution {#evolution-lines}
 

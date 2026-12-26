@@ -40,6 +40,11 @@
     "label": "5 · Train"
   },
   {
+    "slug": "cubes",
+    "title": "Prism cubes",
+    "label": "Prism cubes"
+  },
+  {
     "slug": "spectrobes",
     "title": "Spectrobes",
     "label": "Spectrobes"

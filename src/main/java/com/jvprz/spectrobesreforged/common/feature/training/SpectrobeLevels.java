@@ -14,6 +14,13 @@ public final class SpectrobeLevels {
         return level >= MAX_LEVEL ? 0 : 100 + 25 * (Math.max(1, level) - 1);
     }
 
+    /** Experience a Spectrobe has earned in total, counting the levels it already gained. */
+    public static long totalXp(SpectrobeEntry entry) {
+        long total = Math.max(0, entry.xp());
+        for (int level = 1; level < Math.min(entry.level(), MAX_LEVEL); level++) total += required(level);
+        return total;
+    }
+
     public static int qualityPercent(int quality) {
         return quality >= 95 ? 3 : quality >= 85 ? 2 : quality >= 70 ? 1 : 0;
     }

@@ -18,6 +18,21 @@ public final class ModProgression {
         award(player, "collection", "species_" + species);
     }
 
+    /**
+     * Collection milestones from the Prizmod index (species key to a mask of the colors seen). Runs on every
+     * Prizmod sync, so species owned before these advancements existed count too.
+     */
+    public static void collections(ServerPlayer player, java.util.Map<String, Integer> discovered) {
+        for (var seen : discovered.entrySet()) {
+            if (seen.getValue() == 0) continue;
+            var species = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(seen.getKey());
+            if (species == null) continue;
+            award(player, "collection", "species_" + species.key());
+            award(player, "properties", species.type().name().toLowerCase(java.util.Locale.ROOT));
+            if ((seen.getValue() & 7) == 7) award(player, "colors");
+        }
+    }
+
     public static void excavated(ServerPlayer player, boolean crown, int terrain, int skillLevel, int count) {
         award(player, "excavate");
         if (crown) award(player, "excavation_perfect");
@@ -41,7 +56,7 @@ public final class ModProgression {
         for (var player : workers) {
             if (!seen.add(player.getUUID()) || !player.isAlive() || player.isSpectator()) continue;
             var skill = player.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get());
-            skill.complete(result, earned);
+            skill.complete(result, com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.TAU) ? earned + Math.max(1, earned / 10) : earned);
             player.setData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get(), skill);
             excavated(player, crown, terrain, skill.level(), skill.completed());
         }

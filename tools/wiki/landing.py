@@ -200,7 +200,7 @@ def render_landing(language, asset, asset_url, version, sizes, editions_for_lang
     <div class="actions"><a class="btn btn-solid" href="{CURSEFORGE}">{ICONS["download"]}{escape(t["cta"])}</a><a class="btn btn-line" href="guide.html">{escape(t["read"])}</a></div>
     <p class="specs">{escape(t["specs"])}</p>
   </div>
-  <div class="hero-art"><img src="{asset}/concept/komainu/0.png" alt="{escape(t["komainu"])}" width="640" height="640"></div>
+  <div class="hero-art"><img src="{asset}/concept/komainu/0.png" alt="{escape(t["komainu"])}" width="640" height="640" fetchpriority="high"></div>
 </section>
 <section class="block">
   <p class="label">{escape(t["how"])}</p><h2>{escape(t["how_title"])}</h2>

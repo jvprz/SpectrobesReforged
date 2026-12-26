@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "spectrobesreforged:cube_iota"
+    },
+    "title": {
+      "translate": "item.spectrobesreforged.cube_iota"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.cube.description",
+      "with": [
+        {
+          "translate": "tooltip.spectrobesreforged.cube.iota"
+        }
+      ]
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spectrobesreforged:cube_iota"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "parent": "spectrobesreforged:colors"
+}

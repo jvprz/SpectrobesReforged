@@ -15,7 +15,9 @@ Apri la schermata Progressi di Minecraft: la scheda **Spectrobes Reforged** comp
 | Dieta minerale | Dai un minerale che cambia le statistiche del tuo compagno |
 | Un tocco di colore | Ricolora uno Spectrobe con Chroma |
 | Completa un vortice | Vinci un’incursione del vortice come partecipante |
-| Sei nuovi inizi | Risveglia Inkana, Komainu, Segu, Shakin, Spiko e Vilar |
+| La collezione completa | Ottieni tutte le 22 specie di Cucciolo |
+| Tre proprietà | Ottieni uno Spectrobe Corona, uno Aurora e uno Flash |
+| Tavolozza completa | Registra i tre colori di una stessa specie nel Prizmod |
 
 ## Scavo
 
@@ -32,6 +34,19 @@ Apri la schermata Progressi di Minecraft: la scheda **Spectrobes Reforged** comp
 | Un compagno incoronato | Risveglia un fossile con una medaglia perfetta |
 
 Le estrazioni con Giga ed esplosivo non contano. Quando più giocatori scavano insieme, chiunque abbia usato uno strumento sul reperto e sia vicino al momento dell’estrazione ottiene il progresso di scavo.
+
+## Esplorazione
+
+| Progresso | Come ottenerlo |
+| --- | --- |
+| Echi del passato | Apri il forziere sepolto di alcune rovine antiche |
+| Caduto dal cielo | Apri il forziere di un cratere di meteorite |
+
+Usa `/spectrobes locate` per trovarli.
+
+## Cubi prisma
+
+Ognuno dei 18 cubi del capitolo 1 ha il proprio progresso, ottenuto la prima volta che arriva nel tuo inventario. Seguono il progresso che dà ogni cubo; i comuni seguono Echi del passato. [Cubi prisma](cubes.md).
 
 ## Allenamento
 
@@ -55,4 +70,4 @@ Questo ramo resta nascosto finché **due giocatori non sono online contemporanea
 | Squadra di spedizione | Ottieni i tre obiettivi qui sopra |
 
 !!! note "Cosa non conta"
-    Gli oggetti ottenuti con `/give` contano per gli obiettivi sugli oggetti, ma `/givespectrobe` non conta come risveglio. Guardare, scambi annullati e incursioni perse non contano mai. I vecchi mondi non ricevono retroattivamente i progressi legati alle azioni.
+    Gli oggetti ottenuti con `/give` contano per gli obiettivi sugli oggetti, ma `/spectrobes give` non conta come risveglio. I tre progressi di collezione leggono l’indice del Prizmod, quindi contano anche gli Spectrobe che avevi già, quelli scambiati e quelli ottenuti con `/spectrobes give`. Guardare, scambi annullati e incursioni perse non contano mai. I vecchi mondi non ricevono retroattivamente i progressi legati alle azioni.

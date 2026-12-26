@@ -50,7 +50,7 @@ A integridade com que você termina vira um bônus permanente nos atributos base
 | 85–94 | +2% |
 | 95–100 | +3% |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medalha perfeita**: 100% exposto, sem danos, em até 60 segundos ativos. A coroa fica no fóssil e no Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medalha perfeita**: 100% exposto, sem danos, em até 60 segundos ativos. A coroa fica no fóssil e no Spectrobe. Na mesa, uma estrela ao lado da barra de progresso conta os segundos restantes e fica cinza se a medalha não for mais possível; a barra marca os 90%.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Medalha cooperativa**: dois jogadores diferentes trabalharam na peça com suas ferramentas.
 
 As medalhas são lembranças: nunca mudam atributos nem recompensas. As escavações manuais também aumentam sua **habilidade de escavação**, que você mantém ao morrer.

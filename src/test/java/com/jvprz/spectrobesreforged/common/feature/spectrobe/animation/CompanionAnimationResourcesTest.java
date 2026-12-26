@@ -17,7 +17,7 @@ class CompanionAnimationResourcesTest {
 
     @Test
     void contextualClipsBakeAndOnlyReferenceRealBones() throws Exception {
-        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto" }) {
+        for (String species : new String[] { "komainu", "spiko", "vilar", "segu", "inkana", "shakin", "zoza", "aoi", "bartor", "tenkro", "kubaku", "grilda", "masetto", "samukabu", "kasumi", "mossari", "harumi", "gejio", "danawa", "mesa" }) {
             var geometry = json(ASSETS.resolve("geo/entity/spectrobe/" + species + ".geo.json"))
                 .getAsJsonArray("minecraft:geometry")
                 .get(0)
@@ -60,6 +60,77 @@ class CompanionAnimationResourcesTest {
                 assertTrue(baked.animations().keySet().containsAll(Set.of("run", "jump", "blink")));
                 assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("jawL", "jawC", "jawR")));
                 assertTrue(clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet().containsAll(Set.of("eyesL", "eyes", "eyesR")));
+            }
+            if ("samukabu".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "hornL", "hornR", "bladeL", "bladeR", "fan")));
+                assertFalse(names.contains("mouth"));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("body", "bladeL", "bladeR")));
+                assertTrue(clips.getAsJsonObject("walk").getAsJsonObject("bones").keySet().containsAll(Set.of("footLF", "footRF", "footLB", "footRB")));
+            }
+            if ("kasumi".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "earL", "earR", "armL", "armR", "cloud", "tail", "shardL", "shardR")));
+                assertFalse(names.contains("mouth"));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("body", "head", "armL", "armR")));
+                assertTrue(clips.getAsJsonObject("walk").getAsJsonObject("bones").keySet().containsAll(Set.of("cloud", "tail", "shardL", "shardR")));
+            }
+            if ("mossari".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "antennaL", "antennaR", "armL", "armR", "legL", "legR", "footL", "footR")));
+                assertFalse(names.contains("mouth"));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("body", "head", "trunk", "bend", "tip")));
+                assertTrue(clips.getAsJsonObject("walk").getAsJsonObject("bones").keySet().containsAll(Set.of("legL", "legR", "footL", "footR")));
+            }
+            if ("harumi".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "antennaL", "antennaR", "tail", "mouth", "clawL", "clawR", "armL", "armR")));
+                var digging = clips.getAsJsonObject("sniff").getAsJsonObject("bones");
+                assertNotEquals(digging.get("armL"), digging.get("armR"));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("mouth", "clawL", "clawR", "armL", "armR")));
+                assertTrue(clips.getAsJsonObject("sniff").getAsJsonObject("bones").keySet().containsAll(Set.of("clawL", "clawR", "armL", "armR")));
+            }
+            if ("gejio".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "sensorL", "sensorR", "tail", "mouth", "fingersL", "fingersR", "armL", "armR")));
+                var scan = clips.getAsJsonObject("sniff").getAsJsonObject("bones");
+                assertNotEquals(scan.get("sensorL"), scan.get("sensorR"));
+                assertEquals(Set.of("eyes"), clips.getAsJsonObject("blink").getAsJsonObject("bones").keySet());
+                assertTrue(clips.getAsJsonObject("eat").getAsJsonObject("bones").keySet().containsAll(Set.of("mouth", "fingersL", "fingersR", "armL", "armR")));
+                assertTrue(clips.getAsJsonObject("sniff").getAsJsonObject("bones").keySet().containsAll(Set.of("head", "focus", "gleamL", "gleamR", "pulse")));
+            }
+            if ("danawa".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "mouth", "head", "armL", "armR", "footL", "footR")));
+                for (String action : Set.of("idle", "sniff", "happy")) {
+                    var motion = clips.getAsJsonObject(action).getAsJsonObject("bones");
+                    var turn = motion.getAsJsonObject("head").getAsJsonObject("rotation");
+                    var left = motion.getAsJsonObject("armL").getAsJsonObject("rotation");
+                    var right = motion.getAsJsonObject("armR").getAsJsonObject("rotation");
+                    assertEquals(turn.keySet(), left.keySet());
+                    assertEquals(turn.keySet(), right.keySet());
+                    boolean braked = false;
+                    for (String time : turn.keySet()) {
+                        double z = right.getAsJsonArray(time).get(2).getAsDouble();
+                        assertEquals(-z, left.getAsJsonArray(time).get(2).getAsDouble(), .001);
+                        if (z > 73) {
+                            assertEquals(-360, turn.getAsJsonArray(time).get(1).getAsDouble(), .001);
+                            braked = true;
+                        }
+                    }
+                    assertTrue(braked, action);
+                }
+            }
+            if ("mesa".equals(species)) {
+                assertTrue(names.containsAll(Set.of("body", "eyes", "mouth", "head", "frontL", "frontR", "backL", "backR", "tail")));
+                for (String action : Set.of("walk", "run")) {
+                    var motion = clips.getAsJsonObject(action).getAsJsonObject("bones");
+                    var leg = motion.getAsJsonObject("frontL");
+                    var turn = leg.getAsJsonObject("rotation");
+                    var times = new java.util.ArrayList<>(turn.keySet());
+                    assertTrue(turn.getAsJsonArray(times.get(0)).get(0).getAsDouble() < 0);
+                    var heights = leg.getAsJsonObject("position");
+                    assertTrue(heights.getAsJsonArray(times.get(times.size()*3/4)).get(1).getAsDouble()
+                        > heights.getAsJsonArray(times.get(times.size()/4)).get(1).getAsDouble());
+                }
             }
             if ("masetto".equals(species)) {
                 // No mouth: the shoulders carry the crystals and the eyes sit on the shell.

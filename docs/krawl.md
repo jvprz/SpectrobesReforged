@@ -1,12 +1,15 @@
 # Krawl
 
-The Krawl are the corrupted creatures that come out of [vortices](vortices.md). This version has three of them, one per property.
+Only Blova, Viblova and Blovant emerge from vortices. Zepi, Bagrax and Swar are new designs that, for now, only appear from their spawn eggs.
 
 !!! glance "At a glance"
     - **Blovant** Corona · hot biomes
     - **Viblova** Aurora · temperate biomes
     - **Blova** Flash · cold biomes
-    - **Where** Only inside vortex raids
+    - **Zepi** Corona · spawn egg only
+    - **Bagrax** Aurora · spawn egg only
+    - **Swar** Flash · spawn egg only
+    - **Where** Vortex raids; the new three, only from eggs
 
 ## Designs {#krawl-designs}
 
@@ -31,4 +34,7 @@ In Creative, use the spawn eggs from the Spectrobes tab, or:
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
+/give @s spectrobesreforged:swar_spawn_egg
+/give @s spectrobesreforged:bagrax_spawn_egg
+/give @s spectrobesreforged:zepi_spawn_egg
 ```

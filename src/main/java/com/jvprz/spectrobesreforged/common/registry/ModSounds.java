@@ -29,14 +29,8 @@ public final class ModSounds {
 
     public static final Supplier<SoundEvent> AWAKENING_COMPLETE = registerSound("awakening_complete");
     public static final Supplier<SoundEvent> AWAKENING_CUE = registerSound("awakening_cue");
-    public static final Supplier<SoundEvent> VORTEX_AMBIENT = registerSound("vortex_ambient");
-
-    public static final Supplier<SoundEvent> BATTLE_START = registerSound("battle_start");
-    public static final Supplier<SoundEvent> BATTLE_END = registerSound("battle_end");
 
     public static final Supplier<SoundEvent> SCANNER_OPEN = registerSound("scanner_open");
-
-    public static final Supplier<SoundEvent> SCANNER_FOUND = registerSound("scanner_found");
 
     /** Field excavation tools: drill, piton, blower, recovery, fire, water, vacuum, giga, blast_arm, blast_trigger. */
     public static final java.util.Map<String, Supplier<SoundEvent>> FIELD_TOOL = fieldTools();
@@ -50,6 +44,26 @@ public final class ModSounds {
 
     public static SoundEvent fieldTool(String tool) {
         return FIELD_TOOL.get(tool).get();
+    }
+
+    /** Synthesized effects from art/sfx-synth/synth_sfx.py, keyed by event name (e.g. "excavation.crack"). */
+    public static final java.util.Map<String, Supplier<SoundEvent>> SFX = effects();
+
+    private static java.util.Map<String, Supplier<SoundEvent>> effects() {
+        var result = new java.util.HashMap<String, Supplier<SoundEvent>>();
+        for (String name : java.util.List.of(
+            "excavation.dig_soil", "excavation.dig_rock", "excavation.layer_break", "excavation.crack",
+            "excavation.shatter", "excavation.repair", "excavation.blast", "excavation.warning",
+            "excavation.complete", "excavation.perfect", "mineral.feed", "mineral.chroma",
+            "spectrobe.stat_up", "vortex.deflect", "vortex.appear", "vortex.hum", "vortex.approach",
+            "vortex.raid_start", "vortex.cleared", "vortex.failed", "vortex.vanish", "scanner.fossil", "scanner.mineral",
+            "prizmod.open", "prizmod.close", "prizmod.page", "villager.excavator_work"
+        )) result.put(name, registerSound(name));
+        return java.util.Map.copyOf(result);
+    }
+
+    public static SoundEvent sfx(String name) {
+        return java.util.Objects.requireNonNull(SFX.get(name), name).get();
     }
 
     public static final Supplier<SoundEvent> KRAWL_IDLE = registerSound("entity.krawl.idle");

@@ -50,7 +50,7 @@ Die Integrität am Ende wird zu einem dauerhaften Bonus auf die Basiswerte des e
 | 85–94 | +2% |
 | 95–100 | +3% |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Perfekt-Medaille**: 100 % freigelegt, kein Schaden, innerhalb von 60 aktiven Sekunden. Die Krone bleibt am Fossil und am Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Perfekt-Medaille**: 100 % freigelegt, kein Schaden, innerhalb von 60 aktiven Sekunden. Die Krone bleibt am Fossil und am Spectrobe. Am Tisch zählt ein Stern neben dem Fortschrittsbalken die verbleibenden Sekunden herunter und wird grau, sobald die Medaille verloren ist; der Balken hat eine Markierung bei 90 %.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Koop-Medaille**: Zwei verschiedene Spieler haben mit ihren Werkzeugen am Fund gearbeitet.
 
 Medaillen sind Andenken: Sie ändern nie Werte oder Belohnungen. Manuelle Ausgrabungen steigern außerdem deine **Ausgrabungsfertigkeit**, die du beim Tod behältst.

@@ -21,7 +21,7 @@ Necesita una señal de redstone en cualquiera de sus mitades, no combustible ni 
     2. Espera unos segundos: un compañero perdido vuelve solo.
     3. Guárdalo en el almacén y vuelve a sacarlo para refrescarlo.
 
-No uses `/givespectrobe` para recuperarlo: eso crea una entrada nueva.
+No uses `/spectrobes give` para recuperarlo: eso crea una entrada nueva.
 
 ## El escáner no hace nada
 

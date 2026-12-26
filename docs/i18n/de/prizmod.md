@@ -30,7 +30,7 @@ Setze ein lebendes Jungtier in den Begleiterplatz, und es erscheint neben dir.
 - Es [scannt den Boden](fossils.md#scanning), wenn du **R** drückst.
 - Jede Art hat ihr eigenes Temperament, ihren Ruf, ihre Reaktionen und ihre Art, Mineralien zu tragen.
 - Es hebt herumliegende Mineralien in der Nähe auf und bringt sie dir; nimmst du eines nicht an, frisst es dieses nach einer Weile.
-- **Aoi, Kubaku und Shakin fliegen**: Sie schweben in sanft wechselnder Höhe knapp über dem Boden und gleiten vor dem Scannen zur Landung hinab.
+- **Aoi, Kubaku, Shakin und Kasumi fliegen**: Sie schweben in sanft wechselnder Höhe knapp über dem Boden und gleiten vor dem Scannen zur Landung hinab.
 - Zwei untätige Jungtiere in der Nähe ihrer Besitzer gehen manchmal aufeinander zu und begrüßen sich für ein paar Sekunden.
 - Jungtiere **nehmen nie Schaden**: weder durch Kreaturen noch durch Feuer, Lava, Stürze oder Ertrinken. Während eines Wirbel-Überfalls warten sie sicher verstaut und kommen danach zurück.
 

@@ -15,10 +15,52 @@
     "hidden": false
   },
   "criteria": {
+    "species_aoi": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_bartor": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_danawa": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_dongor": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_gejio": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_grilda": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_harumi": {
+      "trigger": "minecraft:impossible"
+    },
     "species_inkana": {
       "trigger": "minecraft:impossible"
     },
+    "species_kasumi": {
+      "trigger": "minecraft:impossible"
+    },
     "species_komainu": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_kubaku": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_masetto": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_mesa": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_mossari": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_nagu": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_samukabu": {
       "trigger": "minecraft:impossible"
     },
     "species_segu": {
@@ -30,16 +72,64 @@
     "species_spiko": {
       "trigger": "minecraft:impossible"
     },
+    "species_tenkro": {
+      "trigger": "minecraft:impossible"
+    },
     "species_vilar": {
+      "trigger": "minecraft:impossible"
+    },
+    "species_zoza": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
+      "species_aoi"
+    ],
+    [
+      "species_bartor"
+    ],
+    [
+      "species_danawa"
+    ],
+    [
+      "species_dongor"
+    ],
+    [
+      "species_gejio"
+    ],
+    [
+      "species_grilda"
+    ],
+    [
+      "species_harumi"
+    ],
+    [
       "species_inkana"
     ],
     [
+      "species_kasumi"
+    ],
+    [
       "species_komainu"
+    ],
+    [
+      "species_kubaku"
+    ],
+    [
+      "species_masetto"
+    ],
+    [
+      "species_mesa"
+    ],
+    [
+      "species_mossari"
+    ],
+    [
+      "species_nagu"
+    ],
+    [
+      "species_samukabu"
     ],
     [
       "species_segu"
@@ -51,7 +141,13 @@
       "species_spiko"
     ],
     [
+      "species_tenkro"
+    ],
+    [
       "species_vilar"
+    ],
+    [
+      "species_zoza"
     ]
   ],
   "parent": "spectrobesreforged:awakened"

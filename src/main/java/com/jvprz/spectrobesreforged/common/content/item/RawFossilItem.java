@@ -38,9 +38,9 @@ public final class RawFossilItem extends Item {
             .toList();
         if (!loaded.isEmpty()) return loaded;
         return switch (element) {
-            case CORONA -> List.of("komainu", "inkana", "vilar", "tenkro");
-            case AURORA -> List.of("segu", "spiko", "bartor", "kubaku", "grilda");
-            case FLASH -> List.of("shakin", "aoi");
+            case CORONA -> List.of("komainu", "inkana", "vilar", "tenkro", "danawa", "mesa");
+            case AURORA -> List.of("segu", "spiko", "bartor", "kubaku", "grilda", "masetto", "gejio");
+            case FLASH -> List.of("shakin", "aoi", "samukabu", "kasumi", "mossari", "harumi");
         };
     }
 

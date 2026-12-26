@@ -129,7 +129,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
                 case 1 -> awakeningProgress;
                 case 2 -> capturedFrequency;
                 case 3 -> selectedColor;
-                case 4 -> isPowered(getBlockState()) ? 1 : 0;
+                case 4 -> energized(getBlockState()) ? 1 : 0;
                 case 5 -> signalSource;
                 case 6 -> deliveringSpectrobe ? deliveredFossilId + 1 : 0;
                 default -> 0;
@@ -178,6 +178,11 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         return state.hasProperty(IncubatorBlock.POWERED) && state.getValue(IncubatorBlock.POWERED);
     }
 
+    /** Redstone power, or a placed Iota cube nearby, which runs incubators without it. */
+    private boolean energized(BlockState state) {
+        return isPowered(state) || com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, worldPosition, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.IOTA);
+    }
+
     // ---------------------------------------------------------------------------------------------
     // Ticking
     // ---------------------------------------------------------------------------------------------
@@ -197,7 +202,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             incubator.tickSpectrobeDelivery(level);
             return;
         }
-        if (!incubator.awakening || !isPowered(state)) {
+        if (!incubator.awakening || !incubator.energized(state)) {
             return;
         }
         // Finished: keep retrying delivery every tick (e.g. while the owner is offline).
@@ -206,7 +211,9 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             return;
         }
 
-        incubator.awakeningProgress++;
+        // A placed Alpha cube nearby makes awakening 50% faster (one extra step every other tick).
+        boolean alpha = com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.ALPHA);
+        incubator.awakeningProgress += alpha && incubator.awakeningProgress % 2 == 0 ? 2 : 1;
         if(!incubator.microphoneMode)incubator.updateActiveJukebox(level);
         incubator.setCapturedFrequency(incubator.currentSoundFrequency(level));
 
@@ -491,7 +498,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             Vec3 emitterPosition
         ) {
             // Only listen while awakening and powered, and stop once waiting for delivery.
-            if (!awakening || awakeningProgress >= MAX_PROGRESS || !isPowered(getBlockState())) {
+            if (!awakening || awakeningProgress >= MAX_PROGRESS || !energized(getBlockState())) {
                 return false;
             }
             // Opening this machine or changing its own redstone must not feed its meter.

@@ -50,7 +50,7 @@ L’intégrité finale devient un bonus permanent sur les statistiques de base d
 | 85–94 | +2 % |
 | 95–100 | +3 % |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Médaille parfaite** : 100 % dégagé, aucun dégât, en 60 secondes actives au plus. La couronne reste sur le fossile et sur le Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Médaille parfaite** : 100 % dégagé, aucun dégât, en 60 secondes actives au plus. La couronne reste sur le fossile et sur le Spectrobe. À la table, une étoile à côté de la barre de progression décompte les secondes restantes et devient grise si la médaille n’est plus possible ; la barre marque les 90 %.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Médaille coopérative** : deux joueurs différents ont travaillé sur le spécimen avec leurs outils.
 
 Les médailles sont des souvenirs : elles ne changent jamais les statistiques ni les récompenses. Les fouilles manuelles augmentent aussi votre **compétence de fouille**, que vous conservez en mourant.

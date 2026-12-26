@@ -4,7 +4,7 @@ Tutte le **22 specie di Cucciolo** si possono trovare, risvegliare e crescere. C
 
 !!! glance "In breve"
     - **Giocabili** 22 specie di Cucciolo
-    - **Design propri** 15 · **modelli provvisori** 7
+    - **Design propri** 22
     - **Proprietà** Corona, Aurora e Flash
     - **Evoluzione** Le forme Adulto ed Evoluto arrivano nel capitolo 2
 
@@ -16,7 +16,7 @@ Le statistiche mostrano base → massimo prima del bonus di qualità. Il raggio 
 
 {{SPECIES}}
 
-**Design propri:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda e Masetto. Gli altri sette usano un modello provvisorio che sarà sostituito dal design definitivo. Guardali tutti nella [galleria dei design](gallery.md).
+**Design propri:** tutti e 22. Ogni Cucciolo ha ora il suo modello e i suoi colori definitivi. Guardali tutti nella [galleria dei design](gallery.md).
 
 ## Linee evolutive {#evolution-lines}
 

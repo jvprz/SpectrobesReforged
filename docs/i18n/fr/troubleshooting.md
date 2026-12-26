@@ -21,7 +21,7 @@ Il a besoin d’un signal de redstone sur l’une des deux moitiés, pas de comb
     2. Attendez quelques secondes : un compagnon disparu est ramené automatiquement.
     3. Rangez-le dans la réserve puis remettez-le pour l’actualiser.
 
-N’utilisez pas `/givespectrobe` pour le récupérer : cela crée une nouvelle entrée.
+N’utilisez pas `/spectrobes give` pour le récupérer : cela crée une nouvelle entrée.
 
 ## Le scanner ne fait rien
 

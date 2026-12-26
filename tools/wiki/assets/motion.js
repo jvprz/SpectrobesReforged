@@ -9,6 +9,13 @@
     el.setAttribute('style', el.getAttribute('style').replace(/url\((['"]?)(?![a-z][a-z0-9+.-]*:|\/|#)([^'")]+)['"]?\)/gi,
       (match, quote, path) => 'url(' + new URL(path, document.baseURI).href + ')'));
   });
+  // Headers gain a hairline and blur once the page moves: a scroll-driven animation in CSS,
+  // with this listener only for browsers that lack one.
+  const header = document.querySelector('.l-header, .topbar');
+  if (header && !(window.CSS && CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)'))) {
+    const update = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    update(); window.addEventListener('scroll', update, { passive: true });
+  }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   root.classList.add('motion');
 
@@ -44,10 +51,4 @@
   }), { threshold: 0.25 });
   sheets.forEach(sheet => { sheet.classList.add('will-draw'); draw.observe(sheet); });
 
-  // Headers gain a hairline and blur only once the page moves.
-  const header = document.querySelector('.l-header, .topbar');
-  if (header) {
-    const update = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
-    update(); window.addEventListener('scroll', update, { passive: true });
-  }
 })();

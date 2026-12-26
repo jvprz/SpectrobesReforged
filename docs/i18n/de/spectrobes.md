@@ -4,7 +4,7 @@ Alle **22 Jungtier-Arten** können gefunden, erweckt und großgezogen werden. Kl
 
 !!! glance "Auf einen Blick"
     - **Spielbar** 22 Jungtier-Arten
-    - **Eigene Designs** 15 · **vorläufige Modelle** 7
+    - **Eigene Designs** 22
     - **Eigenschaften** Corona, Aurora und Flash
     - **Entwicklung** Ausgewachsene und entwickelte Formen kommen in Kapitel 2
 
@@ -16,7 +16,7 @@ Die Werte zeigen Basis → Maximum vor dem Qualitätsbonus. Der Scanradius gibt 
 
 {{SPECIES}}
 
-**Eigene Designs:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda und Masetto. Die übrigen sieben verwenden ein vorläufiges Modell, das durch ihr endgültiges Design ersetzt wird. Sieh sie dir alle in der [Designgalerie](gallery.md) an.
+**Eigene Designs:** alle 22. Jedes Jungtier hat jetzt sein endgültiges Modell und seine Farben. Sieh sie dir alle in der [Designgalerie](gallery.md) an.
 
 ## Entwicklungslinien {#evolution-lines}
 

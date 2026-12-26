@@ -1,0 +1,40 @@
+{
+  "display": {
+    "icon": {
+      "id": "spectrobesreforged:cube_pi"
+    },
+    "title": {
+      "translate": "item.spectrobesreforged.cube_pi"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.cube.description",
+      "with": [
+        {
+          "translate": "tooltip.spectrobesreforged.cube.pi"
+        }
+      ]
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spectrobesreforged:cube_pi"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obtained"
+    ]
+  ],
+  "parent": "spectrobesreforged:meteor_crater"
+}

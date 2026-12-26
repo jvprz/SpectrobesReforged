@@ -4,7 +4,7 @@ All **22 Child species** can be found, awakened and raised. Click a name to open
 
 !!! glance "At a glance"
     - **Playable** 22 Child species
-    - **Own designs** 15 · **temporary models** 7
+    - **Own designs** 22
     - **Properties** Corona, Aurora and Flash
     - **Evolution** Adult and Evolved forms arrive in Chapter 2
 
@@ -16,7 +16,7 @@ Stats show base → maximum before the quality bonus. The scan radius is how far
 
 {{SPECIES}}
 
-**Own designs:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda and Masetto. The other seven use a temporary model that will be replaced by its final design. See them all in the [design gallery](gallery.md).
+**Own designs:** all 22. Every Child now has its final model and colors. See them all in the [design gallery](gallery.md).
 
 ## Evolution lines {#evolution-lines}
 

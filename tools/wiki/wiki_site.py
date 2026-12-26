@@ -26,7 +26,7 @@ NAV_LABELS = {
 NAV_SECTIONS = [
 ['guide','index','getting-started','upcoming'],
 ['fossils','excavation','awakening','prizmod','minerals'],
-['spectrobes','gallery','krawl','vortices'],
+['spectrobes','gallery','krawl','vortices','cubes'],
 ['advancements','settings','commands','troubleshooting','about']]
 
 def news_visual(kind, asset):
@@ -196,7 +196,7 @@ def render(root, docs, output, references, validate):
 <nav class="site-nav" aria-label="Spectrobes Reforged"><a class="text-link" href="{footer_base}guide.html">{escape(LT[language]['guide'])}</a><a class="text-link" href="{footer_base}gallery.html">{escape(LT[language]['gallery'])}</a>
 <a class="icon-link" href="https://discord.gg/zCSxWk4CtJ" aria-label="Discord" title="Discord">{ICONS['discord']}</a><a class="icon-link" href="https://github.com/jvprz/SpectrobesReforged" aria-label="GitHub" title="GitHub">{ICONS['github']}</a><a class="icon-link" href="https://x.com/SpectrobesMod" aria-label="X (Twitter)" title="X · @SpectrobesMod">{ICONS['x']}</a>
 <button id="theme-toggle" class="icon-link" type="button" data-icon hidden>{ICONS['theme']}</button><a class="btn btn-line" href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged">{escape(LT[language]['download'])}</a></nav></div></div></header>
-<button id="wiki-nav-backdrop" class="nav-backdrop" type="button" aria-label="{escape(close_label)}" hidden></button><div class="shell"><aside class="sidebar" id="wiki-navigation" role="dialog" aria-modal="true" aria-label="{escape(NAV_LABELS[language][4])}"><div class="drawer-heading"><div class="drawer-title"><img src="{asset_url('icon.png')}" alt="" width="32" height="32"><span><strong>{escape(NAV_LABELS[language][4])}</strong><small>Spectrobes Reforged</small></span></div><button id="wiki-menu-close" type="button" aria-label="{escape(close_label)}">{close_icon}</button></div>
+<button id="wiki-nav-backdrop" class="nav-backdrop" type="button" aria-label="{escape(close_label)}" hidden></button><div class="shell"><aside class="sidebar" id="wiki-navigation" aria-label="{escape(NAV_LABELS[language][4])}"><div class="drawer-heading"><div class="drawer-title"><img src="{asset_url('icon.png')}" alt="" width="32" height="32"><span><strong>{escape(NAV_LABELS[language][4])}</strong><small>Spectrobes Reforged</small></span></div><button id="wiki-menu-close" type="button" aria-label="{escape(close_label)}">{close_icon}</button></div>
 <div class="drawer-scroll"><details class="guide-menu" open><summary><span aria-hidden="true">☰</span> {escape(NAV_LABELS[language][4])}<small>{escape(page['label'])}</small></summary>{nav}</details></div>
 <div class="reading-options"><span class="version">{escape(edition['version'])} · Minecraft 1.21.1</span><p class="edition-help">{escape(ui['editions_note'])}</p></div></aside>
 <main id="main"><div class="page-context">{breadcrumb}<span class="page-edition">{escape(edition['version'])} · Minecraft 1.21.1</span></div>{banner}{introduction}{spotlight}<article{article_attributes}>{display_body}</article><nav class="pager" aria-label="{escape(ui['pager'])}">{pager}</nav><p class="beta-note">{escape(ui['footer'])}</p></main>

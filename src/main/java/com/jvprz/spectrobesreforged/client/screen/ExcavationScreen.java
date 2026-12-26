@@ -36,7 +36,9 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
     private int tool,
         sendDelay,
         confirmation;
-    private boolean scanning, working;
+    private boolean scanning, working, danger;
+    /** Seconds a dig may take and still earn the perfect medal (same rule as ExcavationPuzzle.crowned()). */
+    private static final int MEDAL_SECONDS = 60;
     private int cursorDelay;
     private com.jvprz.spectrobesreforged.common.network.C2SExcavationCursor lastCursor;
     private long lastCursorTick=Long.MIN_VALUE;
@@ -221,6 +223,31 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
             scanning = false;
         }
         effects.tick(menu);
+        boolean nowDanger = menu.value(3) == 1 && (menu.value(5) >= 75 || menu.value(6) >= 85 || menu.value(7) >= 85);
+        if (nowDanger && !danger) uiSound("excavation.warning", .7F);
+        danger = nowDanger;
+    }
+
+    private void uiSound(String name, float volume) {
+        if (minecraft != null) minecraft.getSoundManager().play(
+            net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+                com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(name), 1F, volume));
+    }
+
+    /** 0 = still possible, 1 = earned, 2 = lost for this specimen. */
+    private int medalState() {
+        if (menu.value(16) == 1) return 1;
+        boolean possible = menu.value(1) == 100 && menu.value(2) < MEDAL_SECONDS && menu.value(15) == 0
+            && menu.value(3) == 1;
+        return possible ? 0 : 2;
+    }
+
+    private boolean blink() {
+        return minecraft != null && minecraft.level != null && (minecraft.level.getGameTime() / 5) % 2 == 0;
+    }
+
+    private static int integrityColor(int value) {
+        return value > 60 ? 0xff70d6ae : value > 30 ? 0xffe0bb61 : 0xffdf625a;
     }
 
     private boolean onBoard(double x, double y) {
@@ -399,7 +426,7 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
         String title = status == 2 ? "broken" : status == 3 ? "finished" : "insert";
         String hint = status == 2 ? "lost_hint" : status == 3 ? "collected_hint" : "inventory_hint";
         var lines = font.split(text(hint), Math.min(BOARD_WIDTH - 32, 180));
-        int height = 34 + lines.size() * 10 + (status == 3 ? 14 : 0);
+        int height = 34 + lines.size() * 10 + (status == 3 ? 26 : 0);
         int top = by + (BOARD_HEIGHT - height) / 2;
         g.fill(bx + 6, top, bx + BOARD_WIDTH - 6, top + height, 0xff17262e);
         g.renderOutline(bx + 6, top, BOARD_WIDTH - 12, height, 0xff405b62);
@@ -416,6 +443,9 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
                 top + 26 + lines.size() * 10,
                 0xffa7df92
             );
+            var summary = text("summary", menu.value(1), timeLabel(menu.value(2)).getString());
+            g.drawCenteredString(font, font.plainSubstrByWidth(summary.getString(), BOARD_WIDTH - 24), cx,
+                top + 38 + lines.size() * 10, 0xffc6d1d3);
         }
     }
 
@@ -494,16 +524,32 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
             for (int gx = 82; gx < 252; gx += 8) g.fill(x + gx, y + 27, x + gx + 1, y + 64, 0x183bbd9b);
             for (int gy = 27; gy < 65; gy += 8) g.fill(x + 82, y + gy, x + 252, y + gy + 1, 0x183bbd9b);
             drawSkill(g);
-            meter(g, 85, 39, "integrity", menu.value(1), 0xff70d6ae);
-            meter(g, 169, 39, "stress", menu.value(5), menu.value(5) >= 75 ? 0xffdf625a : 0xffe0bb61);
-            meter(g, 85, 52, "heat", menu.value(6), 0xffe38b54);
-            meter(g, 169, 52, "gas", menu.value(7), 0xffb2b9be);
+            boolean flash = blink();
+            meter(g, 85, 39, "integrity", menu.value(1), integrityColor(menu.value(1)));
+            meter(g, 169, 39, "stress", menu.value(5),
+                menu.value(5) >= 75 ? (flash ? 0xffff8a80 : 0xffdf625a) : 0xffe0bb61);
+            meter(g, 85, 52, "heat", menu.value(6), menu.value(6) >= 85 && flash ? 0xffffc08a : 0xffe38b54);
+            meter(g, 169, 52, "gas", menu.value(7), menu.value(7) >= 85 && flash ? 0xffe8ecef : 0xffb2b9be);
+            int percent = menu.value(0);
             g.pose().pushPose();
-            g.pose().translate(x + 266, y + 28, 0);
+            g.pose().translate(x + 262, y + 28, 0);
             g.pose().scale(1.5f, 1.5f, 1);
-            g.drawString(font, percentLabel(menu.value(0)), 0, 0, 0xffa0efd5, false);
+            g.drawString(font, percentLabel(percent), 0, 0, percent >= 90 ? 0xffd6ffe9 : 0xffa0efd5, false);
             g.pose().popPose();
-            g.drawString(font, timeLabel(menu.value(2)), x + 272, y + 49, 0xffc3d5d1, false);
+            // Progress bar: the notch marks where extraction unlocks (90%); the end is a full clean (100%).
+            int barX = x + 262, barY = y + 43, barW = 64;
+            g.fill(barX, barY, barX + barW, barY + 4, 0xff0a141a);
+            g.fill(barX, barY, barX + percent * barW / 100, barY + 4, percent >= 90 ? 0xff9ff0c8 : 0xff4fb796);
+            g.fill(barX + barW * 9 / 10, barY - 1, barX + barW * 9 / 10 + 1, barY + 5, 0xffe6cf9a);
+            g.drawString(font, timeLabel(menu.value(2)), x + 262, y + 51, 0xffc3d5d1, false);
+            int medal = medalState();
+            int medalColor = medal == 1 ? 0xffffd75c : medal == 0 ? 0xffe9c766 : 0xff5d6b70;
+            g.drawString(font, Component.literal("\u2605"), x + 316, y + 29, medalColor, false);
+            if (medal == 0) {
+                String left = Integer.toString(MEDAL_SECONDS - menu.value(2));
+                g.drawString(font, left, x + 320 - font.width(left) / 2, y + 51,
+                    MEDAL_SECONDS - menu.value(2) <= 10 && blink() ? 0xffffe9a8 : 0xffd8c27a, false);
+            }
         } else {
             if (!inventoryVisible) g.fill(x + 81, y + 26, x + 330, y + 65, 0xff22343c);
             drawSkill(g);
@@ -593,14 +639,6 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
             g.fill(bx + 13, by + BOARD_HEIGHT - 20, bx + BOARD_WIDTH - 13, by + BOARD_HEIGHT - 3, 0xd91a2d2a);
             g.drawCenteredString(font, text("layer_broken"), bx + BOARD_WIDTH / 2, by + BOARD_HEIGHT - 16, 0xffb4f0d5);
         }
-        if (digging && menu.value(16) == 1) g.drawString(
-            font,
-            Component.literal("★"),
-            x + 315,
-            y + 49,
-            0xffffd75c,
-            false
-        );
     }
 
     @Override
@@ -643,6 +681,22 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
             );
             g.renderTooltip(font, lines, mouseX, mouseY);
             return;
+        }
+        if (menu.value(3) == 1 && !menu.playerInventoryVisible()) {
+            int px = leftPos + 258, py = topPos + 26;
+            if (mouseX >= px + 52 && mouseX < px + 72 && mouseY >= py && mouseY < py + 39) {
+                int medal = medalState();
+                var lines = new ArrayList<>(font.split(text("medal"), 210));
+                lines.addAll(font.split(text("medal_hint"), 210));
+                lines.addAll(font.split(medal == 1 ? text("medal_won")
+                    : medal == 0 ? text("medal_left", MEDAL_SECONDS - menu.value(2)) : text("medal_lost"), 210));
+                g.renderTooltip(font, lines, mouseX, mouseY);
+                return;
+            }
+            if (mouseX >= px && mouseX < px + 52 && mouseY >= py && mouseY < py + 39) {
+                g.renderTooltip(font, font.split(text("progress_hint"), 210), mouseX, mouseY);
+                return;
+            }
         }
         for (int row = 0; row < tools.size(); row++) if (tools.get(row).visible && tools.get(row).isHovered()) {
             int id = TOOL_ORDER[row];

@@ -29,7 +29,7 @@ class KrawlVortexAssetsTest {
         var model = KeyFramesAdapter.GEO_GSON.fromJson(geometry, Model.class);
         var bones = model.minecraftGeometry()[0].bones();
         assertEquals(
-            12,
+            25,
             Arrays.stream(bones)
                 .mapToInt(b -> b.cubes().length)
                 .sum()
@@ -37,7 +37,7 @@ class KrawlVortexAssetsTest {
         var names = Arrays.stream(bones)
             .map(b -> b.name())
             .collect(Collectors.toSet());
-        assertTrue(names.containsAll(Set.of("vortex_root", "spiral_body", "cloud_crown")));
+        assertTrue(names.containsAll(Set.of("vortex_root", "spiral_body", "cloud_crown", "ground_ring")));
         var json = load("animations/entity/krawl/vortex.animation.json");
         var animations = KeyFramesAdapter.GEO_GSON.fromJson(json.getAsJsonObject("animations"), BakedAnimations.class);
         assertEquals(Set.of("idle", "chase", "catch"), animations.animations().keySet());
@@ -71,12 +71,13 @@ class KrawlVortexAssetsTest {
                         case "up", "down" -> z;
                         default -> y;
                     };
-                    assertEquals(2, Math.abs(uv.get(0).getAsDouble()) / w, 0.00001);
-                    assertEquals(2, Math.abs(uv.get(1).getAsDouble()) / h, 0.00001);
+                    // One texel per unit on every face, as in the creature models.
+                    if (w > 0) assertEquals(1, Math.abs(uv.get(0).getAsDouble()) / w, 0.00001);
+                    if (h > 0) assertEquals(1, Math.abs(uv.get(1).getAsDouble()) / h, 0.00001);
                     count++;
                 }
             }
         }
-        assertEquals(72, count);
+        assertEquals(145, count);
     }
 }

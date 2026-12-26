@@ -15,7 +15,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -229,6 +228,13 @@ public class MineralItem extends Item {
         SpectrobeEntity spectrobe
     ) {
         if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(sp))return false;
+        if (com.jvprz.spectrobesreforged.common.registry.ModEffects.has(sp, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.GAMMA)) {
+            long gained = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.totalXp(updated)
+                - com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.totalXp(entry);
+            if (gained >= 5) updated = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.award(
+                updated, (int) Math.min(Integer.MAX_VALUE, gained / 5),
+                com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(updated.species()));
+        }
         var data = sp.getData(ModAttachments.PRIZMOD.get());
         data.replaceEntry(entry.id(), updated);
         if (spectrobe != null && com.jvprz.spectrobesreforged.common.config.Config.livingCompanions()) {
@@ -245,7 +251,7 @@ public class MineralItem extends Item {
             // sonido de comer
             float pitch = 1.15F + sl.random.nextFloat() * 0.2F;
 
-            sl.playSound(null, sp.blockPosition(), SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.9F, pitch);
+            sl.playSound(null, sp.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("mineral.feed"), SoundSource.PLAYERS, 0.9F, pitch);
 
             // partículas del mineral
             sl.sendParticles(
@@ -264,9 +270,12 @@ public class MineralItem extends Item {
             sl.sendParticles(ParticleTypes.GLOW, fx, fy + 0.8, fz, 4, 0.25, 0.25, 0.25, 0.01);
         }
 
-        if (!sp.getAbilities().instabuild) {
+        boolean kept = com.jvprz.spectrobesreforged.common.registry.ModEffects.has(sp, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.BETA) && sp.getRandom().nextInt(10) == 0;
+        if (!sp.getAbilities().instabuild && !kept) {
             stack.shrink(1);
         }
+        if (kept && sp.level() instanceof ServerLevel keptLevel)
+            keptLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, fx, fy + 0.9, fz, 6, 0.25, 0.2, 0.25, 0.01);
 
         com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync.sync(sp, data);
         com.jvprz.spectrobesreforged.common.feature.training.SpectrobeTraining.levelled(sp, entry, updated);

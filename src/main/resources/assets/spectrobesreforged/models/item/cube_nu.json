@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "spectrobesreforged:item/minerals/cube"
-  }
+  "parent": "spectrobesreforged:block/cubo_prisma"
 }

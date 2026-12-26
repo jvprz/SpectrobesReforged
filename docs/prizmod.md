@@ -30,7 +30,7 @@ Put a living Child in the companion slot and it appears beside you.
 - It [scans the ground](fossils.md#scanning) when you press **R**.
 - Each species has its own temperament, cry, reactions and way of carrying minerals.
 - It picks up minerals lying nearby and brings them to you; if you do not take one, it eats it after a while.
-- **Aoi, Kubaku and Shakin fly**: they hover low at a gently changing height, and glide down to land before scanning.
+- **Aoi, Kubaku, Shakin and Kasumi fly**: they hover low at a gently changing height, and glide down to land before scanning.
 - Two idle children near their owners may walk up and greet each other for a few seconds.
 - Children **never take damage**: not from mobs, fire, lava, falls or drowning. During a vortex raid they wait safely stored and come back afterwards.
 

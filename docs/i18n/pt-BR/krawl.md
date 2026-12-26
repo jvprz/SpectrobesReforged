@@ -1,12 +1,15 @@
 # Krawl
 
-Os Krawl são as criaturas corrompidas que saem dos [vórtices](vortices.md). Esta versão tem três deles, um por propriedade.
+Apenas Blova, Viblova e Blovant saem dos vórtices. Zepi, Bagrax e Swar são designs novos que, por enquanto, só aparecem com o ovo gerador.
 
 !!! glance "Visão geral"
     - **Blovant** Corona · biomas quentes
     - **Viblova** Aurora · biomas temperados
     - **Blova** Flash · biomas frios
-    - **Onde** Só dentro das incursões de vórtice
+    - **Zepi** Corona · só com ovo
+    - **Bagrax** Aurora · só com ovo
+    - **Swar** Flash · só com ovo
+    - **Onde** Incursões de vórtice; os três novos, só com ovo
 
 ## Designs {#krawl-designs}
 
@@ -31,4 +34,7 @@ No Criativo, use os ovos geradores da aba Spectrobes ou:
 /give @s spectrobesreforged:blova_spawn_egg
 /give @s spectrobesreforged:viblova_spawn_egg
 /give @s spectrobesreforged:blovant_spawn_egg
+/give @s spectrobesreforged:swar_spawn_egg
+/give @s spectrobesreforged:bagrax_spawn_egg
+/give @s spectrobesreforged:zepi_spawn_egg
 ```

@@ -50,7 +50,7 @@ L’integrità con cui finisci diventa un bonus permanente sulle statistiche bas
 | 85–94 | +2% |
 | 95–100 | +3% |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medaglia perfetta**: 100% scoperto, nessun danno, entro 60 secondi attivi. La corona resta sul fossile e sullo Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medaglia perfetta**: 100% scoperto, nessun danno, entro 60 secondi attivi. La corona resta sul fossile e sullo Spectrobe. Al tavolo, una stella accanto alla barra di avanzamento conta i secondi rimasti e diventa grigia se la medaglia non è più ottenibile; la barra segna il 90%.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Medaglia cooperativa**: due giocatori diversi hanno lavorato sul reperto con i loro strumenti.
 
 Le medaglie sono ricordi: non cambiano mai statistiche o ricompense. Gli scavi manuali aumentano anche la tua **abilità di scavo**, che conservi quando muori.

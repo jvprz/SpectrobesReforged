@@ -33,6 +33,15 @@ public final class ModAttachments {
             .build()
     );
 
+    /** Prism cubes already handed out for advancements, so each one arrives once even after death. */
+    public static final Supplier<AttachmentType<java.util.Set<String>>> CUBE_GRANTS = ATTACHMENT_TYPES.register("cube_grants", () ->
+        AttachmentType.<java.util.Set<String>>builder(() -> new java.util.HashSet<>())
+            .serialize(com.mojang.serialization.Codec.STRING.listOf()
+                .xmap(list -> (java.util.Set<String>) new java.util.HashSet<>(list), set -> new java.util.ArrayList<>(set)))
+            .copyOnDeath()
+            .build()
+    );
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
     }

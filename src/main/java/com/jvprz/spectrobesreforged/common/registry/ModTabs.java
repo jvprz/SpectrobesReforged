@@ -135,8 +135,9 @@ public final class ModTabs {
                 .displayItems((parameters, output) -> {
                     ModMineralLoot.MATERIALS.values().forEach(item -> output.accept(item.get()));
                     for (String id : List.of("relic_crystal", "neo")) output.accept(ModMineralLoot.LOOT.get(id).get());
-                    for (String cube : ModMineralLoot.CUBES)
-                        output.accept(ModMineralLoot.LOOT.get("cube_" + cube).get());
+                    // Only the cubes Chapter 1 can hand out; Delta and Zeta wait for evolution.
+                    for (var cube : com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.values())
+                        if (cube.obtainable()) output.accept(ModMineralLoot.LOOT.get(cube.id()).get());
                     for (String shape : ModMineralLoot.MYSTERIES)
                         output.accept(ModMineralLoot.LOOT.get("mystery_stone_" + shape).get());
                 })
@@ -186,6 +187,9 @@ public final class ModTabs {
                     output.accept(ModItems.BLOVA_SPAWN_EGG.get());
                     output.accept(ModItems.VIBLOVA_SPAWN_EGG.get());
                     output.accept(ModItems.BLOVANT_SPAWN_EGG.get());
+                    output.accept(ModItems.SWAR_SPAWN_EGG.get());
+                    output.accept(ModItems.BAGRAX_SPAWN_EGG.get());
+                    output.accept(ModItems.ZEPI_SPAWN_EGG.get());
                 })
                 .build()
         );

@@ -50,6 +50,8 @@ public final class ModNetwork {
             com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmodDelta(packet)
         );
 
+        toClient(registrar, S2CCubeBonuses.TYPE, S2CCubeBonuses.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses.applyClient(packet.mask()));
         toClient(registrar,S2CScanCooldown.TYPE,S2CScanCooldown.STREAM_CODEC,packet->
                 com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.apply(packet.remaining(),packet.duration()));
 

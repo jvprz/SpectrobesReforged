@@ -4,7 +4,7 @@ As **22 espécies Filhote** podem ser encontradas, despertadas e criadas. Clique
 
 !!! glance "Visão geral"
     - **Jogáveis** 22 espécies Filhote
-    - **Designs próprios** 15 · **modelos provisórios** 7
+    - **Designs próprios** 22
     - **Propriedades** Corona, Aurora e Flash
     - **Evolução** As formas Adulto e Evoluído chegam no Capítulo 2
 
@@ -16,7 +16,7 @@ Os atributos mostram base → máximo antes do bônus de qualidade. O raio do sc
 
 {{SPECIES}}
 
-**Designs próprios:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda e Masetto. As outras sete usam um modelo provisório que será substituído pelo design final. Veja todas na [galeria de designs](gallery.md).
+**Designs próprios:** todas as 22. Cada Filhote já tem seu modelo e suas cores definitivos. Veja todas na [galeria de designs](gallery.md).
 
 ## Linhas evolutivas {#evolution-lines}
 

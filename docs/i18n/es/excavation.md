@@ -50,7 +50,7 @@ La integridad con la que termines se convierte en una bonificación permanente a
 | 85–94 | +2 % |
 | 95–100 | +3 % |
 
-- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medalla perfecta**: 100 % descubierto, sin daños y en menos de 60 segundos activos. La corona se queda en el fósil y en el Spectrobe.
+- <img class="medal-icon" src="__GALLERY_ASSETS__/medals/crown.png" alt="" width="16" height="16"> **Medalla perfecta**: 100 % descubierto, sin daños y en menos de 60 segundos activos. La corona se queda en el fósil y en el Spectrobe. En la mesa, una estrella junto a la barra de progreso cuenta los segundos que quedan y se vuelve gris si ya no se puede conseguir; la barra marca el 90 %.
 - <img class="medal-icon" src="__GALLERY_ASSETS__/medals/coop.png" alt="" width="16" height="16"> **Medalla cooperativa**: dos jugadores distintos trabajaron en la pieza con sus herramientas.
 
 Las medallas son recuerdos: nunca cambian estadísticas ni recompensas. Las excavaciones a mano también suben tu **habilidad de excavación**, que conservas al morir.

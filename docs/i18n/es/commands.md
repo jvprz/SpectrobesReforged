@@ -1,27 +1,55 @@
 # Comandos
 
-Dos comandos de prueba para operadores o mundos con trucos activados. Ejecútalos como jugador, no desde la consola del servidor.
+Todo está bajo `/spectrobes`. `info` lo puede usar cualquier jugador; el resto necesita permisos de operador o trucos activados. Ejecútalos como jugador, no desde la consola del servidor.
+
+## Informe del compañero
+
+```text
+/spectrobes info
+```
+
+Muestra tu compañero (especie, color, nivel, estadísticas e id), el tamaño de tu equipo y las versiones del mod, Minecraft y NeoForge. **Pulsa la primera línea para copiarlo** y pégalo en un reporte de errores.
 
 ## Dar un Spectrobe
 
 ```text
-/givespectrobe <species> [color]
+/spectrobes give <species> [color]
 ```
 
-Añade a tu **almacén** una entrada de nivel 1 con estadísticas base. El color es 0, 1 o 2 (por defecto 0). Muévela al hueco del compañero en el Prizmod para usarla.
+Añade a tu **almacén** una entrada de nivel 1 con estadísticas base. El color es 0, 1 o 2 (por defecto 0). Muévela al hueco del compañero en el Prizmod para usarla. Queda registrada en el índice del Prizmod, así que cuenta para los logros de colección.
 
 ```text
-/givespectrobe komainu
-/givespectrobe segu 2
+/spectrobes give komainu
+/spectrobes give segu 2
 ```
 
-## Curar los Spectrobes equipados
+## Curar a los Spectrobes equipados
 
 ```text
-/spectrobehealth
+/spectrobes heal
 ```
 
 Recupera toda la vida del hueco del compañero y de los seis huecos del equipo. No afecta al almacén.
+
+## Encontrar ruinas y cráteres
+
+```text
+/spectrobes locate ruins
+/spectrobes locate crater
+```
+
+Muestra las ruinas antiguas o el cráter de meteorito más cercanos en unos 1600 bloques. Pulsa las coordenadas para rellenar un comando de teletransporte. `/locate` no los encuentra porque no son estructuras. Si ese terreno aún no se ha generado, el resultado es una predicción: el lugar solo aparece si el suelo allí es lo bastante llano y seco.
+
+## Vórtices
+
+```text
+/spectrobes vortex spawn [blovant|viblova|blova]
+/spectrobes vortex clear [radius]
+```
+
+`spawn` crea un vórtice seis bloques delante de ti; añade `blovant` (Corona), `viblova` (Aurora) o `blova` (Flash) para elegir su Krawl, o usará el del bioma. `clear` elimina todos los vórtices en 64 bloques, o en el radio que indiques; si había una incursión en curso, se cancela.
+
+`/givespectrobe` y `/spectrobehealth` siguen funcionando como atajos.
 
 ## Comandos de Minecraft útiles
 
@@ -30,7 +58,6 @@ Recupera toda la vida del hueco del compañero y de los seis huecos del equipo. 
 /give @s spectrobesreforged:incubator
 /give @s spectrobesreforged:excavation_table
 /give @s spectrobesreforged:komainu_fossil
-/summon spectrobesreforged:krawl_vortex ~10 ~ ~
 /place feature spectrobesreforged:ancient_ruins
 /place feature spectrobesreforged:meteor_crater
 ```

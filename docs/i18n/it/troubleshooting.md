@@ -21,7 +21,7 @@ Le serve un segnale redstone su una delle due metà, non carburante né cavi di 
     2. Aspetta qualche secondo: un compagno sparito viene riportato automaticamente.
     3. Spostalo nel deposito e poi di nuovo nello slot per aggiornarlo.
 
-Non usare `/givespectrobe` per recuperarlo: crea invece una nuova voce.
+Non usare `/spectrobes give` per recuperarlo: crea invece una nuova voce.
 
 ## Lo scanner non fa nulla
 

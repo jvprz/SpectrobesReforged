@@ -30,7 +30,10 @@ public final class PrizmodTrades {
     private static boolean eligible(ServerPlayer p) {
         return p.isAlive() &&!p.isSpectator() &&!p.hasDisconnected() &&PrizmodAccess.canUse(p) &&!VortexEncounters.inActiveRaid(p);
     }
-    private static boolean nearby(ServerPlayer a,ServerPlayer b) {return a!=b &&a.level()==b.level() &&a.distanceToSqr(b)<=64;}
+    private static boolean nearby(ServerPlayer a,ServerPlayer b) {
+        double reach=com.jvprz.spectrobesreforged.common.registry.ModEffects.has(a,com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.SIGMA)||com.jvprz.spectrobesreforged.common.registry.ModEffects.has(b,com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.SIGMA)?16:8;
+        return a!=b &&a.level()==b.level() &&a.distanceToSqr(b)<=reach*reach;
+    }
     private static boolean valid(Session s) {
         return eligible(s.a) &&eligible(s.b) &&nearby(s.a,s.b) &&clock(s.a)<s.until
             &&s.a.containerMenu instanceof PrizmodMenu

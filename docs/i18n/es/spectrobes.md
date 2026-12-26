@@ -4,7 +4,7 @@ Las **22 especies de cría** se pueden encontrar, despertar y criar. Pulsa un no
 
 !!! glance "De un vistazo"
     - **Jugables** 22 especies de cría
-    - **Diseños propios** 15 · **modelos provisionales** 7
+    - **Diseños propios** 22
     - **Propiedades** Corona, Aurora y Flash
     - **Evolución** Las formas adulta y evolucionada llegan en el Capítulo 2
 
@@ -16,7 +16,7 @@ Las estadísticas van de base → máximo, antes de la bonificación de calidad.
 
 {{SPECIES}}
 
-**Diseños propios:** Komainu, Spiko, Vilar, Segu, Inkana, Shakin, Zoza, Nagu, Dongor, Aoi, Bartor, Tenkro, Kubaku, Grilda y Masetto. Las otras siete usan un modelo provisional que se sustituirá por su diseño final. Míralas todas en la [galería de diseños](gallery.md).
+**Diseños propios:** las 22. Todas las crías tienen ya su modelo y sus colores definitivos. Míralas todas en la [galería de diseños](gallery.md).
 
 ## Líneas evolutivas {#evolution-lines}
 

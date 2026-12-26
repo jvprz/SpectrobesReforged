@@ -1,5 +1,8 @@
 {
   "textures": [
-    "spectrobesreforged:vortex_gas"
+    "spectrobesreforged:vortex_gas",
+    "spectrobesreforged:vortex_streak",
+    "spectrobesreforged:vortex_chip",
+    "spectrobesreforged:vortex_spark"
   ]
 }

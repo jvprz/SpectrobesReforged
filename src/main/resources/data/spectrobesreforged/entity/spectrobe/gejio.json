@@ -39,13 +39,15 @@
     "entity/spectrobe/gejio/gejio_color_1",
     "entity/spectrobe/gejio/gejio_color_2"
   ],
-  "model_status": "temporary_individual",
   "sources": {
     "stats": "https://spectrobes.fandom.com/wiki/Gejio",
     "evolution": "https://spectrobes.fandom.com/wiki/Gejio",
     "range": "wiki infobox Search; existing ranges are not recalculated"
   },
   "companion": {
-    "cry": "gejio"
+    "cry": "gejio",
+    "rig": "extended",
+    "reaction_ticks": { "happy": 29, "eat": 29 },
+    "carry": { "bone": "body", "point": [0, 8, -7.3] }
   }
 }

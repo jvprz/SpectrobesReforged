@@ -56,6 +56,23 @@ public final class SpectrobeRangeRenderer {
 
     private static final Vector3f FOSSIL_HINT_COLOR = new Vector3f(1.0f, 0.55f, 0.1f);
     private static final Vector3f MINERAL_HINT_COLOR = new Vector3f(0.45f, 0.85f, 1.0f);
+    private static final Vector3f CORONA_HINT_COLOR = new Vector3f(1.0f, 0.32f, 0.12f),
+        AURORA_HINT_COLOR = new Vector3f(0.35f, 1.0f, 0.42f),
+        FLASH_HINT_COLOR = new Vector3f(1.0f, 0.93f, 0.3f);
+
+    /** Lambda cube: fossil hints show their property (Corona red, Aurora green, Flash yellow). */
+    private static Vector3f hintColor(ClientLevel level, BlockPos pos, ScanTargetType type) {
+        if (type == ScanTargetType.MINERAL) return MINERAL_HINT_COLOR;
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.LAMBDA) &&
+            level.getBlockState(pos).getBlock() instanceof com.jvprz.spectrobesreforged.common.content.block.FossilOreBlock fossil)
+            return switch (fossil.type()) {
+                case CORONA -> CORONA_HINT_COLOR;
+                case AURORA -> AURORA_HINT_COLOR;
+                case FLASH -> FLASH_HINT_COLOR;
+            };
+        return FOSSIL_HINT_COLOR;
+    }
 
     private static final Map<UUID, Integer> RANGE_START_TICK = new HashMap<>();
     private static final Map<UUID, FossilScan> SCANS = new HashMap<>();
@@ -268,7 +285,7 @@ public final class SpectrobeRangeRenderer {
         for (var hint : active.entrySet()) {
             var type = getTrackedTargetType(level.getBlockState(hint.getKey()));
             if (type == null) continue;
-            var color = type == ScanTargetType.MINERAL ? MINERAL_HINT_COLOR : FOSSIL_HINT_COLOR;
+            var color = hintColor(level, hint.getKey(), type);
             float fade = Mth.clamp((hint.getValue() - partial) / 18F, 0, 1);
             float pulse = ClientConfig.reducedMotion()
                 ? 1F
@@ -475,12 +492,14 @@ public final class SpectrobeRangeRenderer {
                     other -> other.getX() == target.getX() && other.getZ() == target.getZ() && !other.equals(target)
                 );
             active.put(target, ACTIVE_HINT_HOLD_TICKS);
-            float pitch = getTrackedTargetType(level.getBlockState(target)) == ScanTargetType.MINERAL ? 1.2F : 1F;
+            // One ping per marker: fossils and minerals sound different, and nearer markers ring higher.
+            boolean mineral = getTrackedTargetType(level.getBlockState(target)) == ScanTargetType.MINERAL;
+            float pitch = (float) (1.1 - distanceFraction * 0.2);
             level.playLocalSound(
                 point.x,
                 point.y,
                 point.z,
-                ModSounds.SCANNER_FOUND.get(),
+                ModSounds.sfx(mineral ? "scanner.mineral" : "scanner.fossil"),
                 SoundSource.PLAYERS,
                 .75F,
                 pitch,
@@ -497,7 +516,7 @@ public final class SpectrobeRangeRenderer {
             if (type == null) continue;
             var point = surface(level, companion, entry.getKey().getX() + .5, entry.getKey().getZ() + .5).orElse(null);
             if (point == null) continue;
-            var color = type == ScanTargetType.MINERAL ? MINERAL_HINT_COLOR : FOSSIL_HINT_COLOR;
+            var color = hintColor(level, entry.getKey(), type);
             for (int i = 0; i < 4; i++) {
                 double angle = level.random.nextDouble() * Math.PI * 2;
                 double pulse = .75 + .25 * Math.sin(companion.tickCount * .24 + entry.getKey().getX());

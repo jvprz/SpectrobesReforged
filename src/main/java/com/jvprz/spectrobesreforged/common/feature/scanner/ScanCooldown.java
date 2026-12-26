@@ -26,6 +26,7 @@ public final class ScanCooldown {
     public static boolean begin(ServerPlayer player) {
         if(remaining(player)>0)return false;
         int ticks=Config.scanCooldownTicks();
+        if(com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player,com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.KAPPA))ticks=ticks*3/4;
         player.getPersistentData().putLong(READY,player.server.overworld().getGameTime()+ticks);
         player.getPersistentData().putInt(DURATION,ticks);
         return true;

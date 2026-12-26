@@ -31,8 +31,9 @@ public final class AncientRuinsFeature extends Feature<NoneFeatureConfiguration>
         var level = context.level();
         var origin = context.origin();
         String element = FossilSites.element(level.getBiome(origin));
-        if (element == null) return false;
-        return place(level, origin, context.random(), element);
+        boolean placed = element != null && place(level, origin, context.random(), element);
+        FossilSiteLedger.record(level, FossilSiteLocator.Kind.RUINS, origin, placed);
+        return placed;
     }
 
     static BlockState symbol(String element) {

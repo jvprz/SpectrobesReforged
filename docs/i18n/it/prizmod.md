@@ -30,7 +30,7 @@ Metti un Cucciolo vivo nello slot del compagno e comparirà accanto a te.
 - [Scansiona il terreno](fossils.md#scanning) quando premi **R**.
 - Ogni specie ha il proprio temperamento, verso, reazioni e modo di trasportare i minerali.
 - Raccoglie i minerali vicini e te li porta; se non ne prendi uno, dopo un po’ lo mangia.
-- **Aoi, Kubaku e Shakin volano**: fluttuano bassi a un’altezza che varia dolcemente, e planano per atterrare prima di scansionare.
+- **Aoi, Kubaku, Shakin e Kasumi volano**: fluttuano bassi a un’altezza che varia dolcemente, e planano per atterrare prima di scansionare.
 - Due cuccioli inattivi vicini ai loro proprietari possono avvicinarsi e salutarsi per qualche secondo.
 - I cuccioli **non subiscono mai danni**: né da mob, fuoco, lava, cadute o annegamento. Durante un’incursione del vortice aspettano al sicuro nel deposito e tornano dopo.
 

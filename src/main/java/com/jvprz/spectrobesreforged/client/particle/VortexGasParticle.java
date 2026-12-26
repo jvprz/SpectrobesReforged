@@ -1,7 +1,10 @@
 package com.jvprz.spectrobesreforged.client.particle;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import org.joml.Vector3f;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 
@@ -12,9 +15,10 @@ public final class VortexGasParticle extends TextureSheetParticle {
     private final boolean inner;
     private final float initialSize;
     private final double initialHeight;
-    private final double initialAngle;
-    private final double orbitSpeed;
-    private final double radialDepth;
+    private final boolean intake;
+    private final boolean streak;
+    private final double launchRadius;
+    private double angle;
 
     private VortexGasParticle(
         ClientLevel level,
@@ -30,19 +34,21 @@ public final class VortexGasParticle extends TextureSheetParticle {
         super(level, x, y, z, 0, 0, 0);
         this.owner = owner;
         this.inner = inner;
-        radialDepth = random.nextDouble();
-        initialHeight = height;
-        initialAngle = angle;
-        orbitSpeed = 0.09 + random.nextDouble() * 0.045;
-        initialSize = inner ? 0.34F + random.nextFloat() * 0.18F : 0.23F + random.nextFloat() * 0.17F;
+        intake = height < 0;
+        launchRadius = intake ? -height : 0;
+        initialHeight = intake ? y - owner.getY() : height;
+        this.angle = angle;
+        double drift = random.nextDouble();
+        streak = intake && drift < .38;
+        initialSize = intake ? (streak ? .19F : .085F) : (inner ? .19F : .13F) + random.nextFloat() * .09F;
         quadSize = initialSize;
-        lifetime = 30 + random.nextInt(15);
+        lifetime = intake ? 36 + random.nextInt(9) : 18 + random.nextInt(9);
         hasPhysics = false;
-        gravity = 0;
-        pickSprite(sprites);
-        float tint = random.nextFloat();
-        if (inner) setColor(0.018F + tint * 0.025F, 0.008F + tint * 0.012F, 0.028F + tint * 0.035F);
-        else setColor(0.18F + tint * 0.27F, 0.07F + tint * 0.10F, 0.27F + tint * 0.34F);
+        int frame = !intake ? 0 : streak ? 1 : drift < .74 ? 2 : 3;
+        setSprite(sprites.get(frame, 3));
+        if (inner) setColor(.12F, .065F, .19F);
+        else if (!intake) setColor(.50F, .22F, .76F);
+        else if (frame == 2) setColor(.72F, .55F, .88F);
         alpha = 0;
     }
 
@@ -51,37 +57,59 @@ public final class VortexGasParticle extends TextureSheetParticle {
         xo = x;
         yo = y;
         zo = z;
-        if (++age >= lifetime || owner.isRemoved()) {
-            remove();
-            return;
-        }
         double dissolve = owner.dissolveProgress(0);
-        if (dissolve >= 1) {
+        if (++age >= lifetime || owner.isRemoved() || dissolve >= 1) {
             remove();
             return;
         }
+        double t = age / (double) lifetime;
         double scale = 1 - dissolve;
-        double height = Math.min(1.08, initialHeight + age * 0.003);
-        double angle = initialAngle + age * orbitSpeed;
-        double funnel = 0.06 + Math.pow(Math.min(height, 1), 1.4) * 1.15;
-        // Keep the dense gas close to the model; the sprite edges cover the crown.
-        double crown = height > 0.88 ? 1.10 : 0;
-        double envelope = Math.max(funnel, crown);
-        // A thick turbulent volume instead of one thin orbital surface.
-        double depth = inner ? 0.86 + radialDepth * 0.12 : 0.96 + radialDepth * 0.12;
-        double radius = envelope * depth * scale;
-        radius += Math.sin(age * 0.18 + initialAngle * 2) * 0.015 * scale;
+        double radius;
+        double height;
+        if (intake) {
+            // Fall inward first, then climb the narrow throat. The last quarter turns fastest.
+            double remaining = Math.max(0, 1 - t / .84);
+            radius = .09 + (launchRadius - .09) * remaining * remaining;
+            height = initialHeight + .24 * t + 1.48 * t * t * t;
+            angle += owner.particleTurn() * (.62 + 1.55 * t);
+        } else {
+            double h = Math.min(1.04, initialHeight + .12 * t);
+            height = h * 2.62;
+            radius = (.09 + Math.pow(h, 1.4) * .98) * (inner ? .86 : 1);
+            // The cloud crown counter-rotates.
+            angle += owner.particleTurn() * (initialHeight > .89 ? -1 : 1);
+        }
+        radius *= scale;
         setPos(
             owner.getX() + Math.cos(angle) * radius,
-            owner.getY() + height * 2.62 * scale + dissolve * 0.6,
+            owner.getY() + height * scale + dissolve * .68,
             owner.getZ() + Math.sin(angle) * radius
         );
-        float life = age / (float) lifetime;
-        // Almost opaque through most of its life; only the edges and final ticks fade.
-        float fadeOut = Math.min(1.0F, (1 - life) / 0.25F);
-        alpha = (float) (Math.min(1, age / 2.0) * fadeOut * 0.96 * scale);
-        quadSize = initialSize * (0.8F + life * 0.6F) * (float) scale;
+        double fade = Math.min(1, Math.min(t * 7, (1 - t) * 5));
+        alpha = (float) (fade * scale * (intake ? .94 : inner ? .52 : .38));
+        quadSize = initialSize * (float) (scale * (intake ? 1 - .38 * t : .8 + .35 * t));
+        if (!streak) {
+            oRoll = roll;
+            roll += (float) owner.particleTurn();
+        }
     }
+
+    @Override
+    public int getLightColor(float partialTick) {
+        return streak ? 0xF000F0 : super.getLightColor(partialTick);
+    }
+
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partialTick) {
+        if (streak) {
+            // Aim the bright end of the billboard along its projected velocity.
+            Vector3f motion = new Vector3f((float) (x - xo), (float) (y - yo), (float) (z - zo));
+            camera.rotation().transformInverse(motion);
+            roll = oRoll = (float) Math.atan2(motion.y, motion.x);
+        }
+        super.render(buffer, camera, partialTick);
+    }
+
 
     @Override
     public ParticleRenderType getRenderType() {

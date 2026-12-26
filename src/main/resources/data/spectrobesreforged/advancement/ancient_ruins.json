@@ -1,0 +1,45 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:cracked_stone_bricks"
+    },
+    "title": {
+      "translate": "advancement.spectrobesreforged.ancient_ruins.title"
+    },
+    "description": {
+      "translate": "advancement.spectrobesreforged.ancient_ruins.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "corona": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "spectrobesreforged:chests/ancient_ruins_corona"
+      }
+    },
+    "aurora": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "spectrobesreforged:chests/ancient_ruins_aurora"
+      }
+    },
+    "flash": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "spectrobesreforged:chests/ancient_ruins_flash"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "corona",
+      "aurora",
+      "flash"
+    ]
+  ],
+  "parent": "spectrobesreforged:first_fossil"
+}

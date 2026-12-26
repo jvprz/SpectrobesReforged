@@ -175,6 +175,10 @@ public final class VortexEvents {
                     ) &&
                 level.addFreshEntity(vortex)
             ) {
+                level.playSound(
+                    null, pos, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("vortex.appear"),
+                    net.minecraft.sounds.SoundSource.HOSTILE, 1F, 1F
+                );
                 restAfterEncounter(player);
                 return;
             }

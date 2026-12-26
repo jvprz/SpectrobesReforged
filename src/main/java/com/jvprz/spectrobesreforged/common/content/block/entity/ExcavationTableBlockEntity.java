@@ -13,7 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
@@ -458,7 +457,9 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         feedback = 0;
         int before = puzzle.integrity(),
             beforeOpening = puzzle.overburden();
+        int integrityBefore = puzzle.integrity();
         if (!puzzle.work(x, y, tool, skill.level(), skill.knows(resultPath))) return;
+        if (com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.RHO)) puzzle.softenDamage(integrityBefore);
         if (contributors.size() < 64) contributors.add(player.getUUID());
         setChanged();
         if (puzzle.integrity() == 0) {
@@ -466,23 +467,19 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             inputOwner=null;
             status = 2;
             setChanged();
-            level.playSound(null, worldPosition, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, .5F, .6F);
+            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.shatter"), SoundSource.BLOCKS, .8F, 1F);
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.excavation_broken"), true);
         } else if (beforeOpening > puzzle.overburden()) {
-            var sound =
-                puzzle.terrain() == ExcavationPuzzle.ICE
-                    ? SoundEvents.GLASS_BREAK
-                    : puzzle.terrain() == ExcavationPuzzle.SAND
-                      ? SoundEvents.SAND_BREAK
-                      : SoundEvents.STONE_BREAK;
-            level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, .45F, 1.1F + (4 - beforeOpening) * .12F);
+            // Each layer sounds a little higher as the board opens up.
+            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.layer_break"), SoundSource.BLOCKS, .6F,
+                .9F + (4 - beforeOpening) * .08F);
         } else if (tool == ExcavationPuzzle.RECOVERY) {
             com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.award(player, "excavation_repair");
-            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, .35F, 1.5F);
+            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.repair"), SoundSource.BLOCKS, .6F, 1F);
         } else if (puzzle.integrity() < before) {
-            level.playSound(null, worldPosition, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, .5F, .6F);
+            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.crack"), SoundSource.BLOCKS, .6F, .95F + level.random.nextFloat() * .1F);
         } else if (tool == ExcavationPuzzle.BLAST) {
-            level.playSound(null, worldPosition, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, .35F, 1.2F);
+            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.blast"), SoundSource.BLOCKS, .7F, 1F);
         } else if (level.getGameTime() % 4 == 0) {
             boolean drill =
                 tool == ExcavationPuzzle.DRILL ||
@@ -493,10 +490,10 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             level.playSound(
                 null,
                 worldPosition,
-                drill ? SoundEvents.STONE_HIT : SoundEvents.SAND_BREAK,
+                com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(drill ? "excavation.dig_rock" : "excavation.dig_soil"),
                 SoundSource.BLOCKS,
-                .15F,
-                drill ? 1.5F : .8F
+                .3F,
+                .9F + level.random.nextFloat() * .2F
             );
         }
     }
@@ -551,10 +548,10 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         if (level != null) level.playSound(
             null,
             worldPosition,
-            SoundEvents.PLAYER_LEVELUP,
+            com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(crown ? "excavation.perfect" : "excavation.complete"),
             SoundSource.BLOCKS,
-            .45F,
-            1.4F
+            .7F,
+            1F
         );
         player.displayClientMessage(
             Component.translatable(
