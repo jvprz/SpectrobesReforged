@@ -1,68 +1,51 @@
-# Neu in 0.9.0-beta
+# Neu in 1.0.0
 
-Alles auf dieser Seite kam mit **0.9.0-beta**, dem letzten großen Schritt vor 1.0, jetzt [auf CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged) verfügbar.
+Alles auf dieser Seite kommt mit **1.0.0**, das Kapitel 1 abschließt: Finde Fossilien, grabe sie aus, erwecke deine Spectrobes, ziehe sie groß und verteidige dich gegen die Krawl. [Auf CurseForge herunterladen](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged).
 
 !!! warning "Vor dem Update"
-    Deine Welten und Spectrobes werden übernommen. Das Netzwerkprotokoll ändert sich, daher **müssen der Server und alle Spieler gemeinsam aktualisieren**.
+    Deine Welten und Spectrobes bleiben erhalten. Das Netzwerkprotokoll ändert sich, daher **müssen der Server und alle Spieler gleichzeitig aktualisieren**. Drei Wirbel-Einstellungen wurden umbenannt, damit bestehende Welten das neue, ruhigere Tempo übernehmen; wenn du sie auf einem Server geändert hattest, stelle sie erneut ein.
 
-## Erkunden {#exploration}
+## Die Krawl {#krawl}
 
-### Seltenere Funde in größerer Tiefe {#rarity}
+### Zwölf neue Krawl {#new-krawl}
 
-Die Art eines Fossils wird jetzt beim Abbauen festgelegt. Arten, die zur Entwicklung mehr Mineralien brauchen, sind seltener, und je tiefer du gräbst, desto besser stehen deine Chancen. Neue **flache Taschen** liegen 3–10 Blöcke unter der Oberfläche. [Tiefe und Seltenheit](fossils.md#rarity).
+Sechzehn Krawl in zwei Familien: **Blova** (Blova, Viblova, Blovant, Petrova, Pildova, Plasova, Moldova) und **Swar** (Swar, Swar Flash, Swatrap, Swatrap Flash, Swatwig, Swarmec, Cacswar, Bagrax). Zepi erscheint vorerst nur aus seinem Spawn-Ei. [Krawl](krawl.md).
 
-### Jede Art hat ein Zuhause {#habitats}
+### Jeder kämpft auf seine Weise {#attacks}
 
-Fossilien erscheinen jetzt in viel mehr Biomen, und jede Art taucht in ihren Lieblingsbiomen dreimal so oft auf: Zoza in der Wüste, Mesa in den Tafelbergen, Aoi in der Taiga … [Lieblingsbiome](fossils.md#favorite-biomes).
+Petrova und Pildova schlagen auf den Boden, Moldova setzt Sporen frei und Swatwig schlägt dreimal hintereinander zu. **Plasova** hält Abstand und schießt aus der Ferne, und **Swarmec** wirft Bomben, die blinken und ihren Radius am Boden markieren, bevor sie explodieren: Verlasse den Kreis. Krawl verletzen sich nie gegenseitig. [So greifen sie an](krawl.md#attacks).
 
-### Uralte Ruinen und Meteoritenkrater {#sites}
+### Wellenanführer {#leaders}
 
-Halb vergrabene Ruinen verbergen eine Truhe unter ihrem Altar und Fossilien ringsum. Seltene Meteoritenkrater enthalten Fossilien aller Eigenschaften, gute Mineralien und das Wrack eines Schiffes. [Ruinen und Krater](fossils.md#fossil-sites).
+Jede Wirbelwelle stammt aus einer Familie: ein größerer, zäherer **Anführer** mit der Eigenschaft des Bioms und zwei Begleiter, jedes Mal anders gemischt. Außerdem hat jede Art ihre eigene Stimme.
 
-### Scanner-Aufladung {#scanner}
+## Wirbel {#vortices}
 
-Der Scanner lädt nach jedem Scan **8 Sekunden** lang auf, und das HUD zeigt, wann er bereit ist. Serverbetreiber können das mit `scanCooldownSeconds` ändern.
+### Ein ruhigeres Tempo {#pace}
 
-### Feldwerkzeuge, die sich lohnen {#field-tools}
+Nachts etwa ein Wirbel alle 6–8 Minuten, tagsüber halb so viele, und eine Meldung, wenn einer in der Nähe erscheint. Keiner erscheint, während du AFK, unter der Erde oder unter einem Dach bist, und in der Nähe deines Zuhauses gibt es weniger. [Wie Wirbel erscheinen](vortices.md#discovery-in-survival).
 
-Jedes Ausgrabungswerkzeug hat jetzt einen eigenen Klang und eine klarere Aufgabe: Der Bohrer bohrt mit Funkenflug, statt zu schwingen, der Meißel lässt Erze stehen, die Gebläse räumen Pflanzen weg, das Reparatur-Werkzeug repariert deine Ausrüstung und der Sauger schluckt Lava und zieht Gegenstände an. Die vier fortgeschrittenen Werkzeuge verkaufen Ausgräber-Dorfbewohner gegen Metalium, Marble und Titan, und du musst sie bei dir tragen, um sie am Tisch zu benutzen. [Feldwerkzeuge](excavation.md#field-tools).
+### Lagerfeuer und Seelenlagerfeuer {#campfires}
 
-### Sicheres Zuhause, ruhige Tage {#vortices}
+Ein brennendes Lagerfeuer im Umkreis von 32 Blöcken macht Wirbel **75 % seltener**. Ein brennendes **Seelenlagerfeuer** bewirkt das Gegenteil und lockt sie an, bei Tag und Nacht. [Sicheres Zuhause](vortices.md#safe-home).
 
-Innerhalb von **48 Blöcken** um dein Bett erscheint kein Wirbel, und tagsüber werden sie nur halb so oft gefunden. [Sicheres Zuhause](vortices.md#safe-home).
+### Eine Verfolgung, der man entkommt {#chase}
 
-## Deine Begleiter {#companions}
+Wirbel bewegen sich mit 3,5 Blöcken pro Sekunde, sodass du ihnen im Sprint davonläufst, und sie geben nach 30 Sekunden auf. Beginnt ein Überfall, tauchen die Krawl ein paar Blöcke entfernt auf und warten **3 Sekunden**, bevor sie angreifen. [Wirbel](vortices.md).
 
-### Ein Leitfaden für Entdecker im Prizmod {#guide}
+## Prismenwürfel {#cubes}
 
-Ein neuer Knopf **Hilfe** führt neue Spieler durch den Spielablauf, hakt jeden Schritt anhand ihres Fortschritts ab und zeigt den nächsten. [Leitfaden für Entdecker](prizmod.md#guide).
+Zwanzig Würfel, benannt nach griechischen Buchstaben. Platziere einen, und er wirkt wie ein Leuchtfeuer für alle Spieler im Umkreis von 16 Blöcken. Gewöhnliche Würfel stecken in Truhen von Ruinen und Kratern; seltene und epische belohnen Fortschritte. [Prismenwürfel](cubes.md).
 
-### Ein neuer Artenindex {#species-index}
+## Leichterer Einstieg {#progression}
 
-Der **Index** des Prizmods zeigt eine Zeile pro Entwicklungslinie, mit dem Jungtier, das du finden kannst, und Silhouetten seiner ausgewachsenen und entwickelten Form, die in späteren Kapiteln kommen. [Artenindex](prizmod.md#species-index).
+- **Inkubator:** aus frühen Materialien hergestellt, mit Amethyst und Redstone statt eines kalibrierten Sculk-Sensors. [Erste Schritte](getting-started.md).
+- **Kreativ-Tab und JEI:** zeigen nur, was du in diesem Kapitel bekommen kannst.
+- **Chroma-Mineralien:** ein seltener Fund in Truhen von Meteoritenkratern. [Mineralien](minerals.md).
 
-### Eigene Stimmen {#cries}
+## Außerdem {#more}
 
-Alle 22 Arten haben eigene Rufe, mit jeweils drei Varianten.
-
-### Aoi, Kubaku und Shakin fliegen {#flying}
-
-Sie schweben in sanft wechselnder Höhe knapp über dem Boden und gleiten vor dem Scannen zur Landung hinab.
-
-### Neun weitere Designs und lebhaftere Jungtiere {#designs}
-
-**Fünfzehn Arten** haben jetzt ein eigenes Modell und eigene Animationen. Jungtiere begrüßen sich, machen kleine Umwege und haben ihr eigenes Temperament. Auch das Folgen ist klüger: Ein Begleiter, der zurückbleibt, wenn du fliegst oder kletterst, findet einen sicheren Platz neben dir. [Artenliste](spectrobes.md) · [Designgalerie](gallery.md).
-
-## Gemeinsam spielen {#multiplayer}
-
-- **Tauschen:** Tausche über den Prizmod Spectrobes mit einem Spieler in der Nähe. [Tauschen](prizmod.md#trading).
-- **Geschützte Ausgrabungstische:** privates oder geteiltes Graben, und dein Fund bleibt immer deiner. [Gemeinsam graben](excavation.md#cooperative-excavation).
-- **Reservierte Inkubatoren:** Niemand sonst kann einen Inkubator öffnen oder abbauen, den du gerade benutzt.
-- **Gemeinsam stärker:** ein eigener Mehrspieler-Fortschrittszweig. [Fortschritte](advancements.md#multiplayer-branch).
-
-## Optionale Mods und Fehlerbehebungen {#fixes}
-
-- Unterstützung für **JEI** und **Jade**. [Optionale Mods](getting-started.md#integrations).
-- Mineralerze brauchen zum Abbauen so lange wie das Gestein um sie herum.
-- Weniger Netzwerkverkehr, leichteres Rendering und viele kleinere Fehlerbehebungen.
-- Dieses Wiki wurde rund um den Spielkreislauf neu geordnet.
+- Finale Designs für Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto und ein überarbeiteter Dongor. [Designgalerie](gallery.md).
+- 27 neue Soundeffekte für Ausgrabung, Mineralien, Wirbel, den Scanner und das Prizmod.
+- Ein übersichtlicherer Ausgrabungsbildschirm mit 90-%-Marke, Countdown für die perfekte Medaille und Gefahrenwarnungen. [Ausgraben](excavation.md).
+- Der Befehl `/spectrobes` und neue Fortschritte. [Befehle](commands.md) · [Fortschritte](advancements.md).

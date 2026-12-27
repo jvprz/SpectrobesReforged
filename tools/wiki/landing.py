@@ -8,7 +8,7 @@ CURSEFORGE = 'https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged'
 DISCORD = 'https://discord.gg/zCSxWk4CtJ'
 GITHUB = 'https://github.com/jvprz/SpectrobesReforged'
 X_URL = 'https://x.com/SpectrobesMod'
-RELEASE_NAME = 'Together Update'
+RELEASE_NAME = 'Awakening'
 
 T = {
 'en': dict(guide='Guide', gallery='Gallery', new='New', h1a='Dig up the past.', h1b='Awaken your companions.',
@@ -21,11 +21,11 @@ T = {
           ('Together','Better with friends.','Dig at the same table, trade Spectrobes and seal vortices as a group.','Play together','prizmod')],
   hint='Hover to color', child='Child', blocks='bl.',
   cards=[('Better together','Trades, shared tables and reserved incubators.'),('In 6 languages','The mod and the guide in English, Spanish, French, German, Italian and Portuguese.'),('Original designs','Every model, texture and sound is made from scratch.')],
-  road='Roadmap', road_title='A story in three chapters.', road_count='<b>Chapter 1</b> of 3 · almost ready', chapter='Chapter', now='Now', soon='Coming soon', later='Later on',
+  road='Roadmap', road_title='A story in three chapters.', road_count='<b>Chapter 1</b> of 3 · complete', chapter='Chapter', now='Now', soon='Coming soon', later='Later on',
   ch1='Awakening', ch1_text='From fossil to companion: find, excavate, awaken and raise all 22 Children.',
-  ch1_items=['Fossils, ruins and craters','Excavation and awakening','Companions and Prizmod','Playing together'], ch1_todo='Complete the Child index',
+  ch1_items=['Fossils, ruins and craters','Excavation and awakening','Companions and Prizmod','Playing together','Krawl and vortices'], ch1_todo='',
   locked='To be revealed', ch2='Your Children won’t stay small forever.', ch3='What comes next… is still a secret.',
-  news='What’s new', changes='See changes', summary='Trading, cooperative excavation, the explorer’s guide, ruins and craters.',
+  news='What’s new', changes='See changes', summary='Twelve new Krawl, calmer vortices, prism cubes and an easier incubator.',
   closing='Start your expedition.', download='Download', about='About the project', license='MIT license', komainu='Komainu, one of the mod’s Children'),
 'es': dict(guide='Guía', gallery='Galería', new='Nuevo', h1a='Desentierra el pasado.', h1b='Despierta a tus compañeros.',
   lead='Un mod de Minecraft inspirado en Spectrobes. Excava fósiles, despiértalos con sonido y explora el mundo a su lado.',
@@ -37,11 +37,11 @@ T = {
           ('En compañía','Mejor con amigos.','Excava en la misma mesa, intercambia Spectrobes y sella vórtices en grupo.','Jugar juntos','prizmod')],
   hint='Pasa el ratón', child='Cría', blocks='bl.',
   cards=[('Mejor en compañía','Intercambios, mesas compartidas e incubadoras reservadas.'),('En 6 idiomas','El mod y la guía, en español, inglés, francés, alemán, italiano y portugués.'),('Diseños originales','Todos los modelos, texturas y sonidos están hechos desde cero.')],
-  road='Hoja de ruta', road_title='Una historia en tres capítulos.', road_count='<b>Capítulo 1</b> de 3 · casi listo', chapter='Capítulo', now='Ahora', soon='Próximamente', later='Más adelante',
+  road='Hoja de ruta', road_title='Una historia en tres capítulos.', road_count='<b>Capítulo 1</b> de 3 · completo', chapter='Capítulo', now='Ahora', soon='Próximamente', later='Más adelante',
   ch1='Despertar', ch1_text='Del fósil al compañero: encontrar, excavar, despertar y criar a las 22 crías.',
-  ch1_items=['Fósiles, ruinas y cráteres','Excavación y despertar','Compañeros y Prizmod','Jugar en compañía'], ch1_todo='Completar el índice de crías',
+  ch1_items=['Fósiles, ruinas y cráteres','Excavación y despertar','Compañeros y Prizmod','Jugar en compañía','Krawl y vórtices'], ch1_todo='',
   locked='Por desvelar', ch2='Tus crías no se quedarán pequeñas para siempre.', ch3='Lo que viene después… aún es un secreto.',
-  news='Novedades', changes='Ver cambios', summary='Intercambios, excavación en compañía, guía del explorador, ruinas y cráteres.',
+  news='Novedades', changes='Ver cambios', summary='Doce Krawl nuevos, vórtices más tranquilos, cubos prisma y una incubadora más fácil.',
   closing='Empieza tu expedición.', download='Descargar', about='Sobre el proyecto', license='Licencia MIT', komainu='Komainu, una de las crías del mod'),
 'fr': dict(guide='Guide', gallery='Galerie', new='Nouveau', h1a='Déterrez le passé.', h1b='Éveillez vos compagnons.',
   lead='Un mod Minecraft inspiré de Spectrobes. Fouillez des fossiles, éveillez-les par le son et explorez le monde à leurs côtés.',
@@ -53,11 +53,11 @@ T = {
           ('À plusieurs','Mieux entre amis.','Fouillez à la même table, échangez des Spectrobes et scellez des vortex en groupe.','Jouer ensemble','prizmod')],
   hint='Survolez pour colorer', child='Enfant', blocks='bl.',
   cards=[('Mieux à plusieurs','Échanges, tables partagées et incubateurs réservés.'),('En 6 langues','Le mod et le guide en français, anglais, espagnol, allemand, italien et portugais.'),('Designs originaux','Chaque modèle, texture et son est créé de zéro.')],
-  road='Feuille de route', road_title='Une histoire en trois chapitres.', road_count='<b>Chapitre 1</b> sur 3 · presque prêt', chapter='Chapitre', now='Maintenant', soon='Bientôt', later='Plus tard',
+  road='Feuille de route', road_title='Une histoire en trois chapitres.', road_count='<b>Chapitre 1</b> sur 3 · terminé', chapter='Chapitre', now='Maintenant', soon='Bientôt', later='Plus tard',
   ch1='Éveil', ch1_text='Du fossile au compagnon : trouver, fouiller, éveiller et élever les 22 Enfants.',
-  ch1_items=['Fossiles, ruines et cratères','Fouille et éveil','Compagnons et Prizmod','Jouer à plusieurs'], ch1_todo='Compléter l’index des Enfants',
+  ch1_items=['Fossiles, ruines et cratères','Fouille et éveil','Compagnons et Prizmod','Jouer à plusieurs','Krawl et vortex'], ch1_todo='',
   locked='À dévoiler', ch2='Vos Enfants ne resteront pas petits pour toujours.', ch3='La suite… reste un secret.',
-  news='Nouveautés', changes='Voir les changements', summary='Échanges, fouille coopérative, guide de l’explorateur, ruines et cratères.',
+  news='Nouveautés', changes='Voir les changements', summary='Douze nouveaux Krawl, des vortex plus calmes, des cubes prisme et un incubateur plus simple.',
   closing='Commencez votre expédition.', download='Télécharger', about='À propos du projet', license='Licence MIT', komainu='Komainu, l’un des Enfants du mod'),
 'de': dict(guide='Leitfaden', gallery='Galerie', new='Neu', h1a='Grab die Vergangenheit aus.', h1b='Erwecke deine Begleiter.',
   lead='Ein Minecraft-Mod, inspiriert von Spectrobes. Grabe Fossilien aus, erwecke sie mit Klang und erkunde die Welt an ihrer Seite.',
@@ -69,11 +69,11 @@ T = {
           ('Gemeinsam','Besser mit Freunden.','Grabt am selben Tisch, tauscht Spectrobes und versiegelt Wirbel als Gruppe.','Zusammen spielen','prizmod')],
   hint='Zum Einfärben überfahren', child='Kind', blocks='Bl.',
   cards=[('Gemeinsam besser','Tauschen, geteilte Tische und reservierte Inkubatoren.'),('In 6 Sprachen','Mod und Leitfaden auf Deutsch, Englisch, Spanisch, Französisch, Italienisch und Portugiesisch.'),('Eigene Designs','Jedes Modell, jede Textur und jeder Sound ist selbst gemacht.')],
-  road='Fahrplan', road_title='Eine Geschichte in drei Kapiteln.', road_count='<b>Kapitel 1</b> von 3 · fast fertig', chapter='Kapitel', now='Jetzt', soon='Demnächst', later='Später',
+  road='Fahrplan', road_title='Eine Geschichte in drei Kapiteln.', road_count='<b>Kapitel 1</b> von 3 · abgeschlossen', chapter='Kapitel', now='Jetzt', soon='Demnächst', later='Später',
   ch1='Erwachen', ch1_text='Vom Fossil zum Begleiter: alle 22 Kinder finden, ausgraben, erwecken und aufziehen.',
-  ch1_items=['Fossilien, Ruinen und Krater','Ausgrabung und Erwecken','Begleiter und Prizmod','Gemeinsam spielen'], ch1_todo='Den Kinder-Index vervollständigen',
+  ch1_items=['Fossilien, Ruinen und Krater','Ausgrabung und Erwecken','Begleiter und Prizmod','Gemeinsam spielen','Krawl und Wirbel'], ch1_todo='',
   locked='Noch geheim', ch2='Deine Kinder bleiben nicht für immer klein.', ch3='Was danach kommt … ist noch ein Geheimnis.',
-  news='Neuigkeiten', changes='Änderungen ansehen', summary='Tauschen, gemeinsames Ausgraben, Leitfaden für Entdecker, Ruinen und Krater.',
+  news='Neuigkeiten', changes='Änderungen ansehen', summary='Zwölf neue Krawl, ruhigere Wirbel, Prismenwürfel und ein einfacherer Inkubator.',
   closing='Beginne deine Expedition.', download='Herunterladen', about='Über das Projekt', license='MIT-Lizenz', komainu='Komainu, eines der Kinder des Mods'),
 'it': dict(guide='Guida', gallery='Galleria', new='Novità', h1a='Dissotterra il passato.', h1b='Risveglia i tuoi compagni.',
   lead='Una mod di Minecraft ispirata a Spectrobes. Scava fossili, risvegliali con il suono ed esplora il mondo al loro fianco.',
@@ -85,11 +85,11 @@ T = {
           ('Insieme','Meglio con gli amici.','Scavate allo stesso tavolo, scambiate Spectrobes e sigillate vortici in gruppo.','Giocare insieme','prizmod')],
   hint='Passa sopra per colorare', child='Cucciolo', blocks='bl.',
   cards=[('Meglio insieme','Scambi, tavoli condivisi e incubatrici riservate.'),('In 6 lingue','La mod e la guida in italiano, inglese, spagnolo, francese, tedesco e portoghese.'),('Design originali','Ogni modello, texture e suono è creato da zero.')],
-  road='Tabella di marcia', road_title='Una storia in tre capitoli.', road_count='<b>Capitolo 1</b> di 3 · quasi pronto', chapter='Capitolo', now='Ora', soon='Prossimamente', later='Più avanti',
+  road='Tabella di marcia', road_title='Una storia in tre capitoli.', road_count='<b>Capitolo 1</b> di 3 · completato', chapter='Capitolo', now='Ora', soon='Prossimamente', later='Più avanti',
   ch1='Risveglio', ch1_text='Dal fossile al compagno: trovare, scavare, risvegliare e allevare tutti i 22 cuccioli.',
-  ch1_items=['Fossili, rovine e crateri','Scavo e risveglio','Compagni e Prizmod','Giocare insieme'], ch1_todo='Completare l’indice dei cuccioli',
+  ch1_items=['Fossili, rovine e crateri','Scavo e risveglio','Compagni e Prizmod','Giocare insieme','Krawl e vortici'], ch1_todo='',
   locked='Da svelare', ch2='I tuoi cuccioli non resteranno piccoli per sempre.', ch3='Quello che viene dopo… è ancora un segreto.',
-  news='Novità', changes='Vedi le modifiche', summary='Scambi, scavo cooperativo, guida dell’esploratore, rovine e crateri.',
+  news='Novità', changes='Vedi le modifiche', summary='Dodici nuovi Krawl, vortici più tranquilli, cubi prisma e un’incubatrice più facile.',
   closing='Inizia la tua spedizione.', download='Scarica', about='Il progetto', license='Licenza MIT', komainu='Komainu, uno dei cuccioli della mod'),
 'pt-BR': dict(guide='Guia', gallery='Galeria', new='Novo', h1a='Desenterre o passado.', h1b='Desperte seus companheiros.',
   lead='Um mod de Minecraft inspirado em Spectrobes. Escave fósseis, desperte-os com som e explore o mundo ao lado deles.',
@@ -101,11 +101,11 @@ T = {
           ('Em grupo','Melhor com amigos.','Escavem na mesma mesa, troquem Spectrobes e selem vórtices em grupo.','Jogar junto','prizmod')],
   hint='Passe o mouse para colorir', child='Filhote', blocks='bl.',
   cards=[('Melhor em grupo','Trocas, mesas compartilhadas e incubadoras reservadas.'),('Em 6 idiomas','O mod e o guia em português, inglês, espanhol, francês, alemão e italiano.'),('Designs originais','Todos os modelos, texturas e sons são feitos do zero.')],
-  road='Roteiro', road_title='Uma história em três capítulos.', road_count='<b>Capítulo 1</b> de 3 · quase pronto', chapter='Capítulo', now='Agora', soon='Em breve', later='Mais adiante',
+  road='Roteiro', road_title='Uma história em três capítulos.', road_count='<b>Capítulo 1</b> de 3 · completo', chapter='Capítulo', now='Agora', soon='Em breve', later='Mais adiante',
   ch1='Despertar', ch1_text='Do fóssil ao companheiro: encontrar, escavar, despertar e criar os 22 filhotes.',
-  ch1_items=['Fósseis, ruínas e crateras','Escavação e despertar','Companheiros e Prizmod','Jogar em grupo'], ch1_todo='Completar o índice de filhotes',
+  ch1_items=['Fósseis, ruínas e crateras','Escavação e despertar','Companheiros e Prizmod','Jogar em grupo','Krawl e vórtices'], ch1_todo='',
   locked='A revelar', ch2='Seus filhotes não vão ficar pequenos para sempre.', ch3='O que vem depois… ainda é segredo.',
-  news='Novidades', changes='Ver mudanças', summary='Trocas, escavação cooperativa, guia do explorador, ruínas e crateras.',
+  news='Novidades', changes='Ver mudanças', summary='Doze Krawl novos, vórtices mais calmos, cubos prisma e uma incubadora mais fácil.',
   closing='Comece sua expedição.', download='Baixar', about='Sobre o projeto', license='Licença MIT', komainu='Komainu, um dos filhotes do mod'),
 }
 
@@ -163,11 +163,11 @@ def render_landing(language, asset, asset_url, version, sizes, editions_for_lang
                    f'<p>{escape(text)}</p><a class="more" href="{href}.html">{escape(link)}{ICONS["arrow"]}</a></div></div>')
     cards = ''.join(f'<div class="card"><span class="card-icon">{ICONS[ic]}</span><b>{escape(a)}</b><span>{escape(b)}</span></div>'
                     for (a, b), ic in zip(t['cards'], ['users', 'globe', 'pen']))
-    done = ''.join(f'<li>{ICONS["check"]}{escape(item)}</li>' for item in t['ch1_items']) + f'<li class="todo">{ICONS["dot"]}{escape(t["ch1_todo"])}</li>'
+    done = ''.join(f'<li>{ICONS["check"]}{escape(item)}</li>' for item in t['ch1_items']) + (f'<li class="todo">{ICONS["dot"]}{escape(t["ch1_todo"])}</li>' if t['ch1_todo'] else '')
     locked = lambda n, tag, tease: (f'<div class="chapter"><div class="chapter-bar"></div><div class="chapter-num">{escape(t["chapter"])} {n} <em>{escape(tag)}</em></div>'
                                     f'<h3 class="chapter-locked">{ICONS["lock"]}{escape(t["locked"])}</h3><p>{escape(tease)}</p>'
                                     '<span class="redact" style="width:72%"></span><span class="redact" style="width:54%"></span><span class="redact" style="width:63%"></span></div>')
-    roadmap = (f'<div class="chapter now"><div class="chapter-bar"><i style="width:90%"></i></div><div class="chapter-num">{escape(t["chapter"])} 1 <em>{escape(t["now"])} · 0.9 → 1.0</em></div>'
+    roadmap = (f'<div class="chapter now"><div class="chapter-bar"><i style="width:100%"></i></div><div class="chapter-num">{escape(t["chapter"])} 1 <em>1.0</em></div>'
                f'<h3>{escape(t["ch1"])}</h3><p>{escape(t["ch1_text"])}</p><ul>{done}</ul></div>'
                + locked(2, t['soon'], t['ch2']) + locked(3, t['later'], t['ch3']))
     disclaimer = escape(ui['disclaimer'])

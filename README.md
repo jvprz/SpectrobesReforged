@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged"><img src="https://img.shields.io/curseforge/dt/1473034?label=CurseForge&logo=curseforge&color=f16436" alt="CurseForge downloads"></a>
-  <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged/files"><img src="https://img.shields.io/badge/version-0.9.0--beta-1f78d1" alt="Version 0.9.0-beta"></a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged/files"><img src="https://img.shields.io/badge/version-1.0.0-1f78d1" alt="Version 1.0.0"></a>
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62b47a" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1.219%2B-e06c2c" alt="NeoForge 21.1.219+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
@@ -31,7 +31,7 @@
 
 It is a reinterpretation built around Minecraft's own mechanics rather than a port: every model, texture and sound is original, and the mod will always be free.
 
-> **0.9.0-beta "Together Update"** is out, the last big step before 1.0. It completes Chapter 1, from fossil to awakened Child, for multiplayer. [What's new](https://jvprz.github.io/SpectrobesReforged/upcoming.html) · [Release notes](releases/0.9.0-beta.md)
+> **1.0.0 "Awakening"** completes Chapter 1: find fossils, excavate them, awaken your Spectrobes, raise them and defend yourself from the Krawl, alone or with friends. [Release notes](releases/1.0.0.md) · [Changelog](CHANGELOG.md)
 
 ## Gallery
 
@@ -67,11 +67,11 @@ The mod is needed on **both the server and every client**, with the same version
 
 | Chapter | Status |
 |---|---|
-| **1 · Awakening:** fossils, excavation, awakening, companions, multiplayer | 🟢 Almost done (0.9.0-beta) |
+| **1 · Awakening:** fossils, excavation, awakening, companions, multiplayer, Krawl | ✅ Done (1.0.0) |
 | **2:** evolution and Spectrobe combat | 🔒 To be revealed |
 | **3** | 🔒 To be revealed |
 
-Next on the way to **1.0**: rewards for completing the species index, original designs for the remaining species, and balance and polish.
+Next: evolution and Spectrobe combat in Chapter 2, along with original designs for the remaining species and rewards for completing the species index.
 
 ## Community
 

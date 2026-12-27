@@ -1,5 +1,98 @@
 # Spectrobes Reforged
 
+Full notes for each version are in [`releases/`](releases/).
+
+## v1.0.0 - Awakening
+
+Completes phase 1: fossils, excavation, awakening, companions and defence against the Krawl. Evolution and Spectrobe battles come in the next chapter. Full notes: [releases/1.0.0.md](releases/1.0.0.md).
+
+- **Krawl:**
+  - Twelve new Krawl (sixteen in all) in two families, Blova and Swar. Zepi only appears from its spawn egg.
+  - Each Krawl has its own attack:
+    - Petrova and Pildova slam the ground.
+    - Moldova releases spores.
+    - Swatwig strikes three times in a row.
+    - Plasova fires from range and backs away.
+    - Swarmec throws bombs that blink and mark their blast ring, with less damage towards the edge.
+  - No friendly fire between Krawl. Each species has its own voice pitch.
+- **Vortex waves:**
+  - Each wave is one family, with a bigger, tougher leader of the biome's property.
+- **Vortex pacing:**
+  - A check every 60 s, with 5 min of quiet time after each vortex, and half as many by day.
+  - None for AFK players, underground or under a roof, or within 48 blocks of the respawn point. Half as many up to 128 blocks.
+  - Campfires calm vortices and soul campfires attract them.
+  - A message announces each new vortex.
+- **Vortex chase and raids:**
+  - The chase runs at 3.5 blocks/s and gives up after 30 s.
+  - Krawl emerge 5–6 blocks away and hold their attacks for 3 s.
+  - Reworked vortex model and particles.
+- **Prism cubes:** twenty cubes, eighteen of which act as 16-block beacons. Common cubes come from site chests; Rare and Epic cubes are advancement rewards.
+- **Progression:**
+  - The incubator is crafted from early materials (amethyst and redstone instead of a calibrated sculk sensor).
+  - The creative tab and JEI only list what this chapter can obtain.
+  - Chroma minerals are a rare meteorite crater find.
+  - Evolve M no longer drops from vortices.
+- **New content:**
+  - Final models for Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu and Masetto, and a Dongor rework.
+  - 27 synthesized sound effects.
+  - Clearer excavation screen.
+  - `/spectrobes` command tree.
+  - New collection, property, color and site advancements.
+- **Compatibility:**
+  - Network protocol 23.
+  - Renamed vortex settings (`discoveryIntervalSeconds`, `discoveryCooldownSeconds`, `chaseSpeed`), so existing worlds use the new defaults.
+
+## v0.9.0-beta - 2026-12-25 - Together Update
+
+The last big step before 1.0, completing phase 1 for multiplayer. Full notes: [releases/0.9.0-beta.md](releases/0.9.0-beta.md).
+
+- **Multiplayer:**
+  - Prizmod trading between nearby players.
+  - Private or shared excavation tables, with per-specimen ownership.
+  - Reserved incubators.
+  - A "Better together" advancement branch.
+- **Prizmod:**
+  - An explorer's guide.
+  - A species index.
+  - Original cries for all 22 species.
+- **Companions:**
+  - Hovering companions.
+  - Nine new designs.
+  - Children greet each other and roam safely.
+- **Exploration:**
+  - Fossil rarity decided at mining, by depth.
+  - Favorite biomes.
+  - Ancient ruins and meteorite craters.
+  - Scanner recharge.
+  - Field tools with their own sounds.
+  - Advanced tools sold by excavator villagers.
+- **Vortices:** safe home around the respawn point and calmer days.
+- **Integrations:** optional JEI and Jade.
+- **Performance and protocol:** diff-based syncing and cheaper rendering. Network protocol 22.
+
+## v0.7.0-beta - 2026-10-28 - Excavation Update
+
+Full notes: [releases/0.7.0-beta.md](releases/0.7.0-beta.md).
+
+- **Excavation:**
+  - Fossil and mineral ores yield raw specimens, which you clean at the new excavation table.
+  - Ten tools, persistent progress and cooperative digging with medals.
+- **Collection:**
+  - Levels up to 100 and mineral feeding.
+  - Individual quality.
+  - A redesigned Prizmod.
+  - Data for all 22 Child species.
+- **World:**
+  - New deposits in blue ice, sandstone, red sandstone and mud.
+  - Cooperative vortex raids with a boss bar and three Krawl per player.
+- **Equipment and HUD:**
+  - A polished incubator interface.
+  - An optional Curios slot.
+  - A companion HUD with a visual editor.
+  - A handheld blower.
+  - Client preferences.
+- **Wiki and protocol:** six-language wiki with historical editions. Network protocol 6.
+
 ## v0.6.1-beta - 2026-10-23
 
 - Replaced the procedural vortex funnel with an animated 12-cube model and a purple texture atlas with consistent square texels.

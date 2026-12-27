@@ -36,6 +36,10 @@ def news_visual(kind, asset):
         artwork='<span class="news-hud-preview">'+image('items/item/prizmod/white_prizmod.png','news-prizmod',40)+'<span class="news-hud-lines"><i></i><i></i><i></i></span><span class="news-hud-slots">'+('<i></i>'*6)+'</span></span>'+image('gallery/komainu/0.png','news-companion',160)
     elif kind=='raid':
         artwork='<span class="news-raid-bar"><i></i></span>'+image('gallery/krawl/viblova.png','news-krawl-left',160)+image('gallery/krawl/blovant.png','news-krawl-right',160)+image('gallery/krawl/blova.png','news-krawl-center',160)
+    elif kind=='krawl':
+        artwork=image('gallery/krawl/plasova.png','news-krawl-left',160)+image('gallery/krawl/swatwig.png','news-krawl-right',160)+image('gallery/krawl/swarmec.png','news-krawl-center',160)
+    elif kind=='cubes':
+        artwork=image('items/rendered/spectrobesreforged/cube_alpha.png','news-cube-left',64)+image('items/rendered/spectrobesreforged/cube_lambda.png','news-cube-right',64)+image('items/rendered/spectrobesreforged/cube_iota.png','news-cube-center',64)
     elif kind=='excavation':
         artwork=image('items/rendered/spectrobesreforged/excavation_table.png','news-table',64)+image('items/item/excavation/drill.png','news-tool-left',32)+image('items/item/excavation/blower.png','news-tool-right',32)+image('gallery/medals/coop.png','news-coop',24)
     else:
@@ -135,6 +139,10 @@ def render(root, docs, output, references, validate):
             md = markdown.Markdown(extensions=['tables','fenced_code','toc','attr_list','admonition','md_in_html'],extension_configs={'toc':{'permalink':True}})
             body = md.convert(source)
             body = re.sub(r'href="([a-z0-9-]+)\.md([^"]*)"',r'href="\1.html\2"',body)
+            if edition['archived']:
+                # Generated pages (each Spectrobe, each Krawl) are not frozen: link to the current guide's copy.
+                current = relative(next(e for e in editions if e['language']==language and not e['archived'])['folder'],folder)+'/'
+                body = re.sub(r'href="([a-z0-9-]+)\.html',lambda m: m[0] if m[1] in edition['pages'] else f'href="{current}{m[1]}.html',body)
             # Keep semantic tables intact; the wrapper owns horizontal scrolling on phones.
             def table_region(match):
                 content = match[0].replace('<th>', '<th scope="col">')
@@ -175,8 +183,10 @@ def render(root, docs, output, references, validate):
             if slug=='spectrobes' and not edition['archived']:
                 figure=f'<a class="article-illustration" href="gallery.html#species-komainu"><img src="{asset}/gallery/komainu/0.png" alt="Komainu" width="160" height="160"></a>'
                 display_body=display_body.replace(page_tools,page_tools+figure,1)
+            # Archived editions have no landing page: their home is 'index' (up to 0.7) or 'guide' (0.9 onwards).
+            home_page = 'index' if not edition['archived'] or 'index' in edition['pages'] else 'guide'
             if edition['archived']:
-                breadcrumb = escape(ui['home']) if slug=='index' else f'<a href="index.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
+                breadcrumb = escape(ui['home']) if slug==home_page else f'<a href="{home_page}.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
             else:
                 breadcrumb = f'<a href="index.html">{escape(ui["home"])}</a><span aria-hidden="true">/</span><span>{escape(page["label"])}</span>'
             footer_base=''
@@ -191,7 +201,7 @@ def render(root, docs, output, references, validate):
 <script>window.WIKI_UI={ui_json};</script><script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('wiki.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}">
 <script src="assets/search-data.__SEARCH_HASH__.js" defer></script><script src="{asset_url('search.js')}" defer></script><script src="{asset_url('navigation.js')}" defer></script><script src="{asset_url('creatures.js')}" defer></script><script src="{asset_url('gallery.js')}" defer></script><script src="{asset_url('motion.js')}" defer></script></head>
 <body data-archived="{str(edition['archived']).lower()}" class="{'home-page' if is_home else 'guide-page'}"><a class="skip" href="#main">{escape(ui['skip'])}</a>
-<header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="index.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span class="brand-title" aria-label="Spectrobes Reforged"><b>Spectrobes</b><small>Reforged</small></span></a>
+<header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="{home_page}.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span class="brand-title" aria-label="Spectrobes Reforged"><b>Spectrobes</b><small>Reforged</small></span></a>
 <div class="header-search"><label class="sr-only" for="search">{escape(ui['search'])}</label><input id="search" type="search" placeholder="{escape(ui['search'])}" autocomplete="off" aria-controls="search-results"><div id="search-status" role="status" aria-live="polite"></div><ul id="search-results" hidden></ul></div>
 <nav class="site-nav" aria-label="Spectrobes Reforged"><a class="text-link" href="{footer_base}guide.html">{escape(LT[language]['guide'])}</a><a class="text-link" href="{footer_base}gallery.html">{escape(LT[language]['gallery'])}</a>
 <a class="icon-link" href="https://discord.gg/zCSxWk4CtJ" aria-label="Discord" title="Discord">{ICONS['discord']}</a><a class="icon-link" href="https://github.com/jvprz/SpectrobesReforged" aria-label="GitHub" title="GitHub">{ICONS['github']}</a><a class="icon-link" href="https://x.com/SpectrobesMod" aria-label="X (Twitter)" title="X · @SpectrobesMod">{ICONS['x']}</a>
@@ -212,6 +222,9 @@ def render(root, docs, output, references, validate):
             from landing import render_landing
             current=[(e['language'],relative(e['folder']/'index.html',folder)) for e in editions if not e['archived']]
             (folder/'index.html').write_text(render_landing(language,asset,asset_url,version,concept_sizes,current),encoding='utf-8')
+        elif 'index' not in rendered_pages:
+            # From 0.9 the home page is the guide; archived editions keep index.html as their entry point.
+            (folder/'index.html').write_text(rendered_pages['guide'].replace('__SEARCH_HASH__', search_hash),encoding='utf-8')
         manifest.append(dict(version=edition['version'],language=language,archived=edition['archived'],url=relative(folder/'index.html',output),commit=edition.get('commit')))
     (output/'editions.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     (output/'.nojekyll').write_text('')

@@ -138,7 +138,7 @@ def references(root, language="en"):
     krawl_rows = []
     for file in sorted((resources / 'entity/krawl').glob('*.json')):
         k = load(file)
-        krawl_rows.append(['<a href="krawl-'+k['key']+'.html">'+k['name']+'</a>', k['element'].capitalize(), k['rank'].capitalize(),
+        krawl_rows.append(['<a href="krawl-'+k['key'].replace('_','-')+'.html">'+k['name']+'</a>', k['element'].capitalize(), k['rank'].capitalize(),
                            k['stats']['hp'], k['stats']['attack'], k['stats']['defense']])
     result = {
         'BIOMES': table(['Element', 'Included biomes'], biomes),
