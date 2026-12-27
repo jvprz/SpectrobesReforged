@@ -11,5 +11,7 @@ public record KrawlDefinition(
     KrawlAiData ai,
     KrawlSpawnData spawn,
     KrawlCombatData combat,
-    KrawlEggData egg
+    KrawlEggData egg,
+    /** Species that share a vortex wave; defaults to the Krawl's own key. */
+    String family
 ) {}

@@ -1,6 +1,6 @@
 # Primeros pasos
 
-De la instalación a tu primer compañero en unos diez minutos.
+De la instalación a tu primer compañero en tu primera partida: solo hacen falta materiales de los primeros días, una geoda y un fósil.
 
 !!! glance "De un vistazo"
     - **Minecraft** 1.21.1 con NeoForge 21.1.219 o superior
@@ -18,7 +18,7 @@ De la instalación a tu primer compañero en unos diez minutos.
     5. Abre el juego y crea un mundo.
 
 !!! warning "Antes de actualizar"
-    Deja solo una versión de Spectrobes Reforged en la carpeta `mods` y haz copia de tus mundos antes de actualizar una beta. En un servidor, el servidor y todos los jugadores deben usar la misma versión.
+    Deja solo una versión de Spectrobes Reforged en la carpeta `mods` y haz copia de tus mundos antes de actualizar. En un servidor, el servidor y todos los jugadores deben usar la misma versión.
 
 ## Fabrica tu equipo
 
@@ -40,7 +40,7 @@ Aquí se limpian los fósiles en bruto antes de poder despertarlos. Consulta [Ex
 
 ### Incubadora
 
-Da vida a un fósil limpio. Lleva un **sensor de sculk calibrado**, no uno normal, y necesita una señal de redstone para funcionar.
+Da vida a un fósil limpio. Se fabrica con materiales de los primeros días (cristal, fragmentos de amatista de una geoda, redstone, hierro y cobre) y necesita una señal de redstone para funcionar.
 
 {{INCUBATOR_RECIPE}}
 

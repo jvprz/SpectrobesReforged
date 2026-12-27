@@ -1,6 +1,6 @@
 # Erste Schritte
 
-Von der frischen Installation zu deinem ersten Begleiter in etwa zehn Minuten.
+Von der frischen Installation zu deinem ersten Begleiter schon in deiner ersten Spielsitzung: Du brauchst nur frühe Materialien, eine Geode und ein Fossil.
 
 !!! glance "Auf einen Blick"
     - **Minecraft** 1.21.1 mit NeoForge 21.1.219 oder neuer
@@ -18,7 +18,7 @@ Von der frischen Installation zu deinem ersten Begleiter in etwa zehn Minuten.
     5. Starte das Spiel und erstelle eine Welt.
 
 !!! warning "Vor dem Update"
-    Behalte nur eine Version von Spectrobes Reforged im `mods`-Ordner und sichere deine Welten, bevor du eine Beta aktualisierst. Auf einem Server müssen der Server und alle Spieler dieselbe Version verwenden.
+    Behalte nur eine Version von Spectrobes Reforged im `mods`-Ordner und sichere deine Welten vor jedem Update. Auf einem Server müssen der Server und alle Spieler dieselbe Version verwenden.
 
 ## Ausrüstung herstellen
 
@@ -40,7 +40,7 @@ Hier müssen rohe Fossilien gereinigt werden, bevor sie erweckt werden können. 
 
 ### Inkubator
 
-Erweckt ein sauberes Fossil zum Leben. Er braucht einen **kalibrierten Sculk-Sensor**, keinen normalen, und zum Betrieb ein Redstone-Signal.
+Erweckt ein sauberes Fossil zum Leben. Er wird aus frühen Materialien hergestellt (Glas, Amethystscherben aus einer Geode, Redstone, Eisen und Kupfer) und braucht zum Betrieb ein Redstone-Signal.
 
 {{INCUBATOR_RECIPE}}
 

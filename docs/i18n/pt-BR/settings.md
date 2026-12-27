@@ -32,10 +32,10 @@ No modo um jogador, seu mundo é o próprio servidor. Em um servidor dedicado, e
 | Configuração | Padrão | Efeito |
 | --- | --- | --- |
 | Vórtices naturais | Ativado | Os vórtices aparecem sozinhos. Vórtices invocados sempre funcionam. |
-| Intervalo de busca | 20 s | Tempo entre as verificações de descoberta |
+| Intervalo de busca | 60 s | Tempo entre as verificações de descoberta |
 | Probabilidade de tentativa | 0.5 | Chance de uma verificação tentar colocar um vórtice |
-| Pausa pessoal | 60 s | Tempo de calma após encontrar um vórtice ou terminar uma incursão |
-| Velocidade do vórtice | 5 blocos/s | A velocidade com que os vórtices perseguem |
+| Pausa pessoal | 5 min | Tempo de calma após encontrar um vórtice ou terminar uma incursão |
+| Velocidade do vórtice | 3,5 blocos/s | A velocidade com que os vórtices perseguem |
 | Limite de vórtices | 32 | Máximo de vórtices carregados por dimensão |
 | `safeRadius` | 48 | Nenhum vórtice a esta distância de um ponto de renascimento. 0 desativa. |
 | `dayDiscoveryMultiplier` | 0.5 | Chance de descoberta durante o dia. 1 a mantém igual à da noite. |

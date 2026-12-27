@@ -211,7 +211,7 @@ def krawl_gallery(root, language):
     for p in sorted((root / 'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json')):
         species = load(p); key = species['key']; element = species['element']; info = sizes.get('krawl-' + key)
         if not info: continue
-        cards.append(f'<a class="bp-card bp-krawl" data-krawl="{key}" href="krawl-{key}.html"><span class="bp-sheet">{_model("krawl-" + key)}'
+        cards.append(f'<a class="bp-card bp-krawl" data-krawl="{key}" href="krawl-{key.replace('_', '-')}.html"><span class="bp-sheet">{_model("krawl-" + key)}'
                      f'<span class="bp-card-h">{_number(info["height"], language)} {escape(g["short"])}</span></span>'
                      f'<span class="bp-card-foot"><b>{escape(species["name"])}</b><span class="bp-dot {element}" title="{element.capitalize()}"></span></span></a>')
     return '<div class="bp-grid bp-grid-krawl">' + ''.join(cards) + '</div>'

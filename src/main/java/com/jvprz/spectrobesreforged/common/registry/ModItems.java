@@ -510,6 +510,37 @@ public final class ModItems {
     public static final DeferredItem<Item> SWAR_SPAWN_EGG = ITEMS.register("swar_spawn_egg", () ->
         new KrawlSpawnEggItem("swar", new Item.Properties().stacksTo(64))
     );
+    public static final DeferredItem<Item> SWAR_FLASH_SPAWN_EGG = ITEMS.register("swar_flash_spawn_egg", () ->
+        new KrawlSpawnEggItem("swar_flash", new Item.Properties().stacksTo(64))
+    );
+
+    public static final DeferredItem<Item> SWATRAP_SPAWN_EGG = ITEMS.register("swatrap_spawn_egg", () ->
+        new KrawlSpawnEggItem("swatrap", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> SWATWIG_SPAWN_EGG = ITEMS.register("swatwig_spawn_egg", () ->
+        new KrawlSpawnEggItem("swatwig", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> SWARMEC_SPAWN_EGG = ITEMS.register("swarmec_spawn_egg", () ->
+        new KrawlSpawnEggItem("swarmec", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> MOLDOVA_SPAWN_EGG = ITEMS.register("moldova_spawn_egg", () ->
+        new KrawlSpawnEggItem("moldova", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> SWATRAP_FLASH_SPAWN_EGG = ITEMS.register("swatrap_flash_spawn_egg", () ->
+        new KrawlSpawnEggItem("swatrap_flash", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> CACSWAR_SPAWN_EGG = ITEMS.register("cacswar_spawn_egg", () ->
+        new KrawlSpawnEggItem("cacswar", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> PETROVA_SPAWN_EGG = ITEMS.register("petrova_spawn_egg", () ->
+        new KrawlSpawnEggItem("petrova", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> PILDOVA_SPAWN_EGG = ITEMS.register("pildova_spawn_egg", () ->
+        new KrawlSpawnEggItem("pildova", new Item.Properties().stacksTo(64))
+    );
+    public static final DeferredItem<Item> PLASOVA_SPAWN_EGG = ITEMS.register("plasova_spawn_egg", () ->
+        new KrawlSpawnEggItem("plasova", new Item.Properties().stacksTo(64))
+    );
 
     public static final DeferredItem<Item> BAGRAX_SPAWN_EGG = ITEMS.register("bagrax_spawn_egg", () ->
         new KrawlSpawnEggItem("bagrax", new Item.Properties().stacksTo(64))

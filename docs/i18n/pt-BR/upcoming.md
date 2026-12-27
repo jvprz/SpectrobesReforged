@@ -1,68 +1,51 @@
-# Novidades da 0.9.0-beta
+# Novidades da 1.0.0
 
-Tudo nesta página chegou com a **0.9.0-beta**, o último grande passo antes da 1.0, já disponível [no CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged).
+Tudo nesta página chega com a **1.0.0**, que completa o capítulo 1: encontre fósseis, escave-os, desperte seus Spectrobes, crie-os e defenda-se dos Krawl. [Baixar no CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged).
 
 !!! warning "Antes de atualizar"
-    Seus mundos e Spectrobes são mantidos. O protocolo de rede muda, então **o servidor e todos os jogadores devem atualizar juntos**.
+    Seus mundos e Spectrobes são mantidos. O protocolo de rede muda, então **o servidor e todos os jogadores precisam atualizar juntos**. Três configurações dos vórtices foram renomeadas para que os mundos existentes adotem o novo ritmo, mais calmo; se você as tinha mudado em um servidor, configure-as de novo.
 
-## Exploração {#exploration}
+## Os Krawl {#krawl}
 
-### Achados mais raros, mais fundo {#rarity}
+### Doze Krawl novos {#new-krawl}
 
-A espécie de um fóssil agora é decidida quando você o minera. Espécies que precisam de mais minerais para evoluir são mais raras, e quanto mais fundo você cava, melhores são suas chances. Novos **bolsões rasos** ficam de 3 a 10 blocos abaixo da superfície. [Profundidade e raridade](fossils.md#rarity).
+Dezesseis Krawl em duas famílias: **Blova** (Blova, Viblova, Blovant, Petrova, Pildova, Plasova, Moldova) e **Swar** (Swar, Swar Flash, Swatrap, Swatrap Flash, Swatwig, Swarmec, Cacswar, Bagrax). Por enquanto, Zepi só aparece pelo ovo. [Krawl](krawl.md).
 
-### Cada espécie tem seu lar {#habitats}
+### Cada um luta do seu jeito {#attacks}
 
-Os fósseis agora aparecem em muito mais biomas, e cada espécie surge três vezes mais nos seus favoritos: Zoza no deserto, Mesa nas terras áridas, Aoi na taiga… [Biomas favoritos](fossils.md#favorite-biomes).
+Petrova e Pildova golpeiam o chão, Moldova solta esporos e Swatwig ataca três vezes seguidas. **Plasova** mantém distância e atira de longe, e **Swarmec** lança bombas que piscam e marcam o raio no chão antes de explodir: saia do círculo. Os Krawl nunca se ferem entre si. [Como atacam](krawl.md#attacks).
 
-### Ruínas antigas e crateras de meteorito {#sites}
+### Líderes de onda {#leaders}
 
-Ruínas meio enterradas escondem um baú sob o altar e fósseis por toda a volta. Raras crateras de meteorito guardam fósseis de todas as propriedades, bons minerais e os destroços de uma nave. [Ruínas e crateras](fossils.md#fossil-sites).
+Cada onda de um vórtice é de uma família: um **líder** maior e mais resistente, da propriedade do bioma, e dois seguidores, misturados de um jeito diferente a cada vez. Além disso, cada espécie tem sua própria voz.
 
-### Recarga do scanner {#scanner}
+## Vórtices {#vortices}
 
-O scanner recarrega por **8 segundos** após cada escaneamento, e o HUD mostra quando está pronto. Donos de servidor podem alterar isso com `scanCooldownSeconds`.
+### Um ritmo mais calmo {#pace}
 
-### Ferramentas de campo que valem a pena {#field-tools}
+Cerca de um vórtice a cada 6–8 minutos à noite, metade durante o dia, e um aviso quando um aparece por perto. Nenhum aparece enquanto você está AFK, no subsolo ou sob um teto, e eles são mais raros perto da sua casa. [Como aparecem](vortices.md#discovery-in-survival).
 
-Cada ferramenta de escavação agora tem seu próprio som e uma função mais clara: a broca perfura soltando faíscas em vez de golpear, o ponteiro deixa os minérios no lugar, os sopradores afastam plantas, o Reparador conserta seu equipamento e o aspirador engole lava e puxa itens. As quatro ferramentas avançadas são vendidas pelos aldeões escavadores em troca de Metalium, Marble e Titânio, e você precisa levá-las com você para usá-las na mesa. [Ferramentas de campo](excavation.md#field-tools).
+### Fogueiras e fogueiras das almas {#campfires}
 
-### Lar seguro, dias calmos {#vortices}
+Uma fogueira acesa a até 32 blocos deixa os vórtices **75% mais raros**. Uma **fogueira das almas** acesa faz o contrário e os atrai, de dia e de noite. [Lar seguro](vortices.md#safe-home).
 
-Nenhum vórtice aparece a menos de **48 blocos** da sua cama, e durante o dia eles são encontrados com a metade da frequência. [Lar seguro](vortices.md#safe-home).
+### Uma perseguição da qual se escapa {#chase}
 
-## Seus companheiros {#companions}
+Os vórtices andam a 3,5 blocos por segundo, então correndo você os deixa para trás, e eles desistem após 30 segundos. Quando uma incursão começa, os Krawl surgem a alguns blocos e esperam **3 segundos** antes de atacar. [Vórtices](vortices.md).
 
-### Um guia do explorador no Prizmod {#guide}
+## Cubos prisma {#cubes}
 
-Um novo botão **Guia** acompanha os novos jogadores pelo ciclo do jogo, marcando cada passo de acordo com o progresso e indicando o próximo. [Guia do explorador](prizmod.md#guide).
+Vinte cubos com nomes de letras gregas. Coloque um e ele funciona como um sinalizador para todos os jogadores a até 16 blocos. Os comuns ficam nos baús de ruínas e crateras; os raros e épicos são recompensas de conquistas. [Cubos prisma](cubes.md).
 
-### Um novo índice de espécies {#species-index}
+## Mais fácil começar {#progression}
 
-O **Índice** do Prizmod mostra uma linha por linha evolutiva, com o Filhote que você pode encontrar e as silhuetas das formas Adulto e Evoluído, que chegam em capítulos futuros. [Índice de espécies](prizmod.md#species-index).
+- **Incubadora:** feita com materiais do começo do jogo, com ametista e redstone no lugar de um sensor de sculk calibrado. [Primeiros passos](getting-started.md).
+- **Aba criativa e JEI:** mostram só o que você pode obter neste capítulo.
+- **Minerais Chroma:** um achado raro nos baús das crateras de meteorito. [Minerais](minerals.md).
 
-### Vozes próprias {#cries}
+## E também {#more}
 
-As 22 espécies têm seus próprios gritos, com três variações cada.
-
-### Aoi, Kubaku e Shakin voam {#flying}
-
-Eles pairam baixo sobre o solo, a uma altura que muda suavemente, e planam até pousar antes de escanear.
-
-### Mais nove designs e filhotes mais animados {#designs}
-
-**Quinze espécies** agora têm modelo e animações próprios. Os filhotes se cumprimentam, fazem pequenos desvios e têm temperamento próprio. Seguir você também ficou mais inteligente: um companheiro deixado para trás quando você voa ou escala encontra um lugar seguro ao seu lado. [Espécies](spectrobes.md) · [galeria de designs](gallery.md).
-
-## Jogando juntos {#multiplayer}
-
-- **Trocas:** troque Spectrobes com um jogador próximo pelo Prizmod. [Trocas](prizmod.md#trading).
-- **Mesas de escavação protegidas:** escavação privada ou compartilhada, e sua peça sempre continua sua. [Escavando juntos](excavation.md#cooperative-excavation).
-- **Incubadoras reservadas:** ninguém mais pode abrir ou quebrar uma incubadora que você está usando.
-- **Melhor juntos:** um ramo de progressos multijogador. [Progressos](advancements.md#multiplayer-branch).
-
-## Mods opcionais e correções {#fixes}
-
-- Suporte a **JEI** e **Jade**. [Mods opcionais](getting-started.md#integrations).
-- Os minérios de mineral levam o mesmo tempo para minerar que a rocha ao redor.
-- Tráfego de rede e renderização mais leves, e muitas correções menores.
-- Esta wiki foi reorganizada em torno do ciclo de jogo.
+- Designs definitivos para Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, e um Dongor renovado. [Galeria de designs](gallery.md).
+- 27 novos efeitos sonoros para escavação, minerais, vórtices, scanner e Prizmod.
+- Uma tela de escavação mais clara, com a marca de 90%, a contagem regressiva da medalha perfeita e avisos de perigo. [Escavar](excavation.md).
+- O comando `/spectrobes` e novas conquistas. [Comandos](commands.md) · [Conquistas](advancements.md).

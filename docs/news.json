@@ -1,88 +1,88 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-27",
   "items": [
     {
-      "href": "upcoming.html#multiplayer",
-      "visual": "hud",
+      "href": "upcoming.html#krawl",
+      "visual": "krawl",
       "en": [
-        "New: trading",
-        "Swap Spectrobes with nearby players from the Prizmod."
+        "New: twelve Krawl",
+        "Two families, each Krawl with its own attack, and bigger wave leaders."
       ],
       "es": [
-        "Nuevo: intercambios",
-        "Intercambia Spectrobes con jugadores cercanos desde el Prizmod."
+        "Nuevo: doce Krawl",
+        "Dos familias, cada Krawl con su ataque y jefes de oleada más grandes."
       ],
       "fr": [
-        "Nouveau : échanges",
-        "Échangez des Spectrobes avec les joueurs proches depuis le Prizmod."
+        "Nouveau : douze Krawl",
+        "Deux familles, chaque Krawl avec son attaque, et des chefs de vague plus grands."
       ],
       "de": [
-        "Neu: Tauschen",
-        "Tausche Spectrobes über das Prizmod mit Spielern in der Nähe."
+        "Neu: zwölf Krawl",
+        "Zwei Familien, jeder Krawl mit eigenem Angriff und größere Wellenanführer."
       ],
       "it": [
-        "Novità: scambi",
-        "Scambia Spectrobe con i giocatori vicini dal Prizmod."
+        "Novità: dodici Krawl",
+        "Due famiglie, ogni Krawl con il suo attacco e capi d’ondata più grandi."
       ],
       "pt-BR": [
-        "Novo: trocas",
-        "Troque Spectrobes com jogadores próximos pelo Prizmod."
+        "Novo: doze Krawl",
+        "Duas famílias, cada Krawl com seu ataque e líderes de onda maiores."
       ]
     },
     {
       "href": "upcoming.html#vortices",
       "visual": "raid",
       "en": [
-        "New: safe home",
-        "No vortex appears near your bed, and days are calmer."
+        "Calmer vortices",
+        "Fewer and escapable, never in caves, calmed by campfires."
       ],
       "es": [
-        "Nuevo: hogar seguro",
-        "Ningún vórtice aparece cerca de tu cama y los días son más tranquilos."
+        "Vórtices más tranquilos",
+        "Menos y esquivables, nunca en cuevas, y las hogueras los calman."
       ],
       "fr": [
-        "Nouveau : foyer sûr",
-        "Aucun vortex près de votre lit, et des journées plus calmes."
+        "Des vortex plus calmes",
+        "Moins nombreux et évitables, jamais dans les grottes, apaisés par les feux de camp."
       ],
       "de": [
-        "Neu: sicheres Zuhause",
-        "Kein Vortex nahe deinem Bett und ruhigere Tage."
+        "Ruhigere Wirbel",
+        "Seltener und abzuhängen, nie in Höhlen, Lagerfeuer beruhigen sie."
       ],
       "it": [
-        "Novità: casa sicura",
-        "Nessun vortice vicino al tuo letto e giornate più tranquille."
+        "Vortici più tranquilli",
+        "Più rari ed evitabili, mai nelle grotte, calmati dai falò."
       ],
       "pt-BR": [
-        "Novo: lar seguro",
-        "Nenhum vórtice perto da sua cama e dias mais calmos."
+        "Vórtices mais calmos",
+        "Mais raros e evitáveis, nunca em cavernas, acalmados por fogueiras."
       ]
     },
     {
-      "href": "upcoming.html#multiplayer",
-      "visual": "excavation",
+      "href": "upcoming.html#cubes",
+      "visual": "cubes",
       "en": [
-        "New: protected tables",
-        "Private or shared excavation, and your specimen stays yours."
+        "New: prism cubes",
+        "Twenty cubes that work like beacons for everyone nearby."
       ],
       "es": [
-        "Nuevo: mesas protegidas",
-        "Excavación privada o compartida, y tu pieza sigue siendo tuya."
+        "Nuevo: cubos prisma",
+        "Veinte cubos que funcionan como faros para todos los que estén cerca."
       ],
       "fr": [
-        "Nouveau : tables protégées",
-        "Excavation privée ou partagée, et votre spécimen reste à vous."
+        "Nouveau : cubes prisme",
+        "Vingt cubes qui agissent comme des balises pour tous les joueurs proches."
       ],
       "de": [
-        "Neu: geschützte Tische",
-        "Privat oder geteilt ausgraben, dein Fund bleibt deiner."
+        "Neu: Prismenwürfel",
+        "Zwanzig Würfel, die wie Leuchtfeuer für alle in der Nähe wirken."
       ],
       "it": [
-        "Novità: tavoli protetti",
-        "Scavo privato o condiviso, e il tuo reperto resta tuo."
+        "Novità: cubi prisma",
+        "Venti cubi che funzionano come fari per tutti i vicini."
       ],
       "pt-BR": [
-        "Novo: mesas protegidas",
-        "Escavação privada ou compartilhada, e sua peça continua sua."
+        "Novo: cubos prisma",
+        "Vinte cubos que funcionam como sinalizadores para todos por perto."
       ]
     }
   ]

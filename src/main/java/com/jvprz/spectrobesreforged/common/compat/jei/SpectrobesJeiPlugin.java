@@ -46,15 +46,16 @@ public final class SpectrobesJeiPlugin implements IModPlugin {
         registration.addItemStackInfo(JeiRecipes.prizmods(), Component.translatable("jei.spectrobesreforged.prizmod_info"));
     }
 
-    /** Delta and Zeta cannot be obtained in Chapter 1, so JEI hides them like the creative tab does. */
+    /** JEI hides what Chapter 1 cannot hand out yet, like the creative tabs do. */
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
-        var dormant = new ArrayList<net.minecraft.world.item.ItemStack>();
-        for (var cube : com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.values())
-            if (!cube.obtainable())
-                dormant.add(com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT.get(cube.id()).get().getDefaultInstance());
-        if (!dormant.isEmpty())
-            runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, dormant);
+        var hidden = new ArrayList<net.minecraft.world.item.ItemStack>();
+        for (String id : com.jvprz.spectrobesreforged.common.feature.progression.ChapterOne.UNAVAILABLE)
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jvprz.spectrobesreforged.SpectrobesReforged.MODID, id)
+            ).ifPresent(item -> hidden.add(item.getDefaultInstance()));
+        if (!hidden.isEmpty())
+            runtime.getIngredientManager().removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, hidden);
     }
 
     @Override

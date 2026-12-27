@@ -1,68 +1,51 @@
-# Nouveautés de la 0.9.0-beta
+# Nouveautés de la 1.0.0
 
-Tout ce qui figure sur cette page est arrivé avec la **0.9.0-beta**, la dernière grande étape avant la 1.0, désormais disponible [sur CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged).
+Tout ce qui figure sur cette page arrive avec la **1.0.0**, qui termine le chapitre 1 : trouvez des fossiles, fouillez-les, éveillez vos Spectrobes, élevez-les et défendez-vous contre les Krawl. [Télécharger sur CurseForge](https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged).
 
 !!! warning "Avant de mettre à jour"
-    Vos mondes et vos Spectrobes sont conservés. Le protocole réseau change : **le serveur et tous les joueurs doivent mettre à jour en même temps**.
+    Vos mondes et vos Spectrobes sont conservés. Le protocole réseau change, donc **le serveur et tous les joueurs doivent mettre à jour en même temps**. Trois réglages des vortex ont été renommés pour que les mondes existants adoptent le nouveau rythme, plus calme ; si vous les aviez modifiés sur un serveur, réglez-les à nouveau.
 
-## Exploration {#exploration}
+## Les Krawl {#krawl}
 
-### Des trouvailles plus rares, plus en profondeur {#rarity}
+### Douze nouveaux Krawl {#new-krawl}
 
-L’espèce d’un fossile est désormais décidée au moment où vous le minez. Les espèces qui ont besoin de plus de minéraux pour évoluer sont plus rares, et plus vous creusez profond, meilleures sont vos chances. De nouvelles **poches peu profondes** se trouvent 3–10 blocs sous la surface. [Profondeur et rareté](fossils.md#rarity).
+Seize Krawl en deux familles : **Blova** (Blova, Viblova, Blovant, Petrova, Pildova, Plasova, Moldova) et **Swar** (Swar, Swar Flash, Swatrap, Swatrap Flash, Swatwig, Swarmec, Cacswar, Bagrax). Pour l’instant, Zepi n’apparaît que par son œuf. [Krawl](krawl.md).
 
-### Chaque espèce a son habitat {#habitats}
+### Chacun combat à sa façon {#attacks}
 
-Les fossiles apparaissent maintenant dans bien plus de biomes, et chaque espèce est trois fois plus fréquente dans ses biomes favoris : Zoza dans le désert, Mesa dans les badlands, Aoi dans la taïga… [Biomes favoris](fossils.md#favorite-biomes).
+Petrova et Pildova frappent le sol, Moldova libère des spores et Swatwig frappe trois fois de suite. **Plasova** garde ses distances et tire de loin, et **Swarmec** lance des bombes qui clignotent et marquent leur rayon au sol avant d’exploser : sortez du cercle. Les Krawl ne se blessent jamais entre eux. [Comment ils attaquent](krawl.md#attacks).
 
-### Ruines anciennes et cratères de météorite {#sites}
+### Chefs de vague {#leaders}
 
-Des ruines à moitié enterrées cachent un coffre sous leur autel et des fossiles tout autour. De rares cratères de météorite renferment des fossiles de toutes les propriétés, de bons minéraux et l’épave d’un vaisseau. [Ruines et cratères](fossils.md#fossil-sites).
+Chaque vague de vortex vient d’une seule famille : un **chef** plus grand et plus robuste, de la propriété du biome, et deux suivants, mélangés différemment à chaque fois. Chaque espèce a aussi sa propre voix.
 
-### Recharge du scanner {#scanner}
+## Vortex {#vortices}
 
-Le scanner se recharge pendant **8 secondes** après chaque scan, et le HUD indique quand il est prêt. Les propriétaires de serveur peuvent le modifier avec `scanCooldownSeconds`.
+### Un rythme plus calme {#pace}
 
-### Des outils de terrain qui valent le coup {#field-tools}
+Environ un vortex toutes les 6 à 8 minutes la nuit, deux fois moins le jour, et un message quand l’un d’eux apparaît près de vous. Aucun n’apparaît si vous êtes AFK, sous terre ou sous un toit, et ils sont plus rares près de chez vous. [Apparition des vortex](vortices.md#discovery-in-survival).
 
-Chaque outil de fouille a désormais son propre son et un rôle plus net : la foreuse perce dans une gerbe d’étincelles au lieu de frapper, le piton laisse les minerais en place, les souffleurs dégagent les plantes, l’outil Réparation remet votre équipement en état et l’aspirateur avale la lave et attire les objets. Les quatre outils avancés sont vendus par les villageois excavateurs contre du Metalium, du Marble et du Titane, et vous devez les porter sur vous pour les utiliser à la table. [Outils de terrain](excavation.md#field-tools).
+### Feux de camp et feux des âmes {#campfires}
 
-### Foyer sûr, journées calmes {#vortices}
+Un feu de camp allumé à moins de 32 blocs rend les vortex **75 % plus rares**. Un **feu de camp des âmes** allumé fait l’inverse et les attire, de jour comme de nuit. [Foyer sûr](vortices.md#safe-home).
 
-Aucun vortex n’apparaît à moins de **48 blocs** de votre lit, et ils sont deux fois moins fréquents le jour. [Foyer sûr](vortices.md#safe-home).
+### Une poursuite à laquelle on échappe {#chase}
 
-## Vos compagnons {#companions}
+Les vortex avancent à 3,5 blocs par seconde, donc un sprint les distance, et ils abandonnent au bout de 30 secondes. Au début d’un raid, les Krawl surgissent à quelques blocs et attendent **3 secondes** avant d’attaquer. [Vortex](vortices.md).
 
-### Un guide de l’explorateur dans le Prizmod {#guide}
+## Cubes prisme {#cubes}
 
-Un nouveau bouton **Guide** accompagne les nouveaux joueurs dans la boucle de jeu, coche chaque étape selon leur progression et indique la suivante. [Guide de l’explorateur](prizmod.md#guide).
+Vingt cubes aux noms de lettres grecques. Posez-en un et il agit comme une balise pour tous les joueurs à 16 blocs. Les cubes communs se cachent dans les coffres des ruines et des cratères ; les rares et épiques récompensent des progrès. [Cubes prisme](cubes.md).
 
-### Un nouvel index des espèces {#species-index}
+## Plus simple pour commencer {#progression}
 
-L’**Index** du Prizmod affiche une ligne par lignée d’évolution, avec l’Enfant que vous pouvez trouver et les silhouettes de ses formes Adulte et Évolué, prévues pour des chapitres ultérieurs. [Index des espèces](prizmod.md#species-index).
+- **Incubateur :** fabriqué avec des matériaux du début de partie, avec de l’améthyste et de la redstone au lieu d’un capteur sculk calibré. [Premiers pas](getting-started.md).
+- **Onglet créatif et JEI :** ils ne montrent que ce que vous pouvez obtenir dans ce chapitre.
+- **Minéraux Chroma :** une trouvaille rare dans les coffres des cratères de météorite. [Minéraux](minerals.md).
 
-### Leurs propres voix {#cries}
+## Et aussi {#more}
 
-Les 22 espèces ont leurs propres cris, avec trois variantes chacune.
-
-### Aoi, Kubaku et Shakin volent {#flying}
-
-Ils planent près du sol à une hauteur qui varie doucement, et descendent en planant pour se poser avant de scanner.
-
-### Neuf nouveaux designs et des enfants plus vivants {#designs}
-
-**Quinze espèces** ont désormais leur propre modèle et leurs animations. Les enfants se saluent, font de petits détours et ont leur propre tempérament. Ils vous suivent aussi plus intelligemment : un compagnon distancé quand vous volez ou grimpez trouve un endroit sûr près de vous. [Liste des espèces](spectrobes.md) · [galerie des designs](gallery.md).
-
-## Jouer ensemble {#multiplayer}
-
-- **Échanges :** échangez des Spectrobes avec un joueur proche depuis le Prizmod. [Échanges](prizmod.md#trading).
-- **Tables de fouille protégées :** fouille privée ou partagée, et votre spécimen reste toujours le vôtre. [Fouiller ensemble](excavation.md#cooperative-excavation).
-- **Incubateurs réservés :** personne d’autre ne peut ouvrir ou casser un incubateur que vous utilisez.
-- **Mieux à plusieurs :** une branche de progrès multijoueur. [Progrès](advancements.md#multiplayer-branch).
-
-## Mods facultatifs et corrections {#fixes}
-
-- Prise en charge de **JEI** et **Jade**. [Mods facultatifs](getting-started.md#integrations).
-- Les minerais de minéraux prennent autant de temps à miner que la roche qui les entoure.
-- Trafic réseau et rendu plus légers, et de nombreuses petites corrections.
-- Ce wiki a été réorganisé autour de la boucle de jeu.
+- Designs définitifs pour Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, et un Dongor retravaillé. [Galerie des designs](gallery.md).
+- 27 nouveaux effets sonores pour la fouille, les minéraux, les vortex, le scanner et le Prizmod.
+- Un écran de fouille plus clair, avec le repère des 90 %, le compte à rebours de la médaille parfaite et des alertes de danger. [Fouiller](excavation.md).
+- La commande `/spectrobes` et de nouveaux progrès. [Commandes](commands.md) · [Progrès](advancements.md).

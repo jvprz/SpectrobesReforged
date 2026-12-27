@@ -1,6 +1,6 @@
 # Premiers pas
 
-D’une installation neuve à votre premier compagnon en une dizaine de minutes.
+D’une installation neuve à votre premier compagnon dès votre première session : il suffit de matériaux de début de partie, d’une géode et d’un fossile.
 
 !!! glance "En bref"
     - **Minecraft** 1.21.1 avec NeoForge 21.1.219 ou plus récent
@@ -18,7 +18,7 @@ D’une installation neuve à votre premier compagnon en une dizaine de minutes.
     5. Lancez le jeu et créez un monde.
 
 !!! warning "Avant une mise à jour"
-    Ne gardez qu’une seule version de Spectrobes Reforged dans le dossier `mods` et sauvegardez vos mondes avant de mettre à jour une bêta. Sur un serveur, le serveur et tous les joueurs doivent utiliser la même version.
+    Ne gardez qu’une seule version de Spectrobes Reforged dans le dossier `mods` et sauvegardez vos mondes avant chaque mise à jour. Sur un serveur, le serveur et tous les joueurs doivent utiliser la même version.
 
 ## Fabriquer votre équipement
 
@@ -40,7 +40,7 @@ Les fossiles bruts doivent y être nettoyés avant de pouvoir s’éveiller. Voi
 
 ### Incubateur
 
-Donne vie à un fossile propre. Il faut un **capteur sculk calibré**, pas un capteur ordinaire, et un signal de redstone pour le faire fonctionner.
+Donne vie à un fossile propre. Il se fabrique avec des matériaux du début de partie (verre, éclats d’améthyste d’une géode, redstone, fer et cuivre) et il faut un signal de redstone pour le faire fonctionner.
 
 {{INCUBATOR_RECIPE}}
 

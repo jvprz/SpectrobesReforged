@@ -15,7 +15,9 @@ class CreatureProfilesTest(unittest.TestCase):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             pages=detail_pages(ROOT,language)
-            self.assertEqual(28,len(pages))
+            entity=ROOT/'src/main/resources/data/spectrobesreforged/entity'
+            # One profile per Spectrobe and Krawl definition, however many there are.
+            self.assertEqual(len(list((entity/'spectrobe').glob('*.json')))+len(list((entity/'krawl').glob('*.json'))),len(pages))
             search=next((folder/'assets').glob('search-data.*.js')).read_text(encoding='utf-8')
             for page in pages:
                 html=(folder/(page['slug']+'.html')).read_text(encoding='utf-8')
@@ -44,6 +46,9 @@ class CreatureProfilesTest(unittest.TestCase):
         self.assertEqual(3,mesa.count('class="profile-variant"'))
         bagrax=(self.output/'es/krawl-bagrax.html').read_text(encoding='utf-8')
         self.assertIn('Usa un huevo generador para invocar a Bagrax',bagrax)
+        for key in ('swatrap','cacswar'):
+            page=(self.output/f'es/krawl-{key}.html').read_text(encoding='utf-8')
+            self.assertIn('Usa un huevo generador para invocar a '+key.capitalize(),page)
         swar=(self.output/'es/krawl-swar.html').read_text(encoding='utf-8')
         self.assertIn('Usa un huevo generador para invocar a Swar',swar)
         zepi=(self.output/'es/krawl-zepi.html').read_text(encoding='utf-8')

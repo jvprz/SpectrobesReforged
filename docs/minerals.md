@@ -42,7 +42,7 @@ Power, Defense and Health train stats only and give no XP. They come from comple
 ## Seeds and Evolve minerals
 
 - **Seeds**: ATK +1, DEF +1 or HP +10. A Spectrobe can take one seed per level it has reached, up to 100 in total.
-- **Evolve M / L / B** complete the minerals, level or battles requirement for a future evolution. Nothing is used if the requirement is missing or already met. **None of them evolves a Spectrobe yet.**
+- **Evolve M / L / B** complete the minerals, level or battles requirement for a future evolution. Nothing is used if the requirement is missing or already met. **None of them evolves a Spectrobe yet.** They cannot be obtained until evolution arrives.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Use Chroma on a Spectrobe you own to change its color variant:
 | `chroma_2` | Variant 2 |
 
 It is only used if the color actually changes.
+
+Chroma is a **rare find**: about one meteorite crater chest in ten holds one. Variants 1 and 2 turn up twice as often as the original-colors one.
 
 ## Mineral ores {#ores}
 

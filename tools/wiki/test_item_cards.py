@@ -40,7 +40,7 @@ class IllustratedRecipesTest(unittest.TestCase):
 
     def test_block_recipes_use_local_transparent_model_renders(self):
         from PIL import Image
-        for namespace, key in [('spectrobesreforged','excavation_table'),('minecraft','glass'),('minecraft','calibrated_sculk_sensor'),('minecraft','oak_planks')]:
+        for namespace, key in [('spectrobesreforged','excavation_table'),('minecraft','glass'),('minecraft','oak_planks')]:
             with Image.open(self.output/'assets/items/rendered'/namespace/(key+'.png')) as icon:
                 self.assertEqual((64,64),icon.size)
                 self.assertEqual('RGBA',icon.mode)
@@ -52,7 +52,7 @@ class IllustratedRecipesTest(unittest.TestCase):
                 self.assertIn('/rendered/spectrobesreforged/'+key+'.png',page)
             self.assertIn('/item/incubator.png',page)
             self.assertNotIn('/rendered/spectrobesreforged/incubator.png',page)
-            self.assertIn('/rendered/minecraft/calibrated_sculk_sensor.png',page)
+            self.assertNotIn('calibrated_sculk_sensor',page)
             self.assertIn('/rendered/minecraft/glass.png',page)
 
     def test_gallery_separates_current_and_temporary_designs(self):
@@ -80,12 +80,14 @@ class IllustratedRecipesTest(unittest.TestCase):
             self.assertEqual(18,len(re.findall('<a href=',nav)))
             self.assertIn('gallery.html" aria-current="page"',nav)
 
-    def test_krawl_gallery_uses_all_six_real_designs_in_every_language(self):
+    def test_krawl_gallery_uses_all_eight_real_designs_in_every_language(self):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             page=(folder/'krawl.html').read_text(encoding='utf-8')
-            self.assertEqual(6,page.count('data-krawl="'))
-            for key in ['blova','blovant','viblova','zepi','bagrax','swar']:
+            keys=[f.stem for f in sorted((Path(__file__).resolve().parents[2]/'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json'))]
+            # Every Krawl in the mod has a card with its real design.
+            self.assertEqual(len(keys),page.count('data-krawl="'))
+            for key in keys:
                 self.assertIn('/concept/krawl-'+key+'/lines.png',page)
                 self.assertTrue((self.output/'assets/concept'/('krawl-'+key)/'0.png').is_file())
 

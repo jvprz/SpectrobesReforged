@@ -3,21 +3,21 @@
   "category": "misc",
   "pattern": [
     "GGG",
-    "ISI",
-    "OCO"
+    "ARA",
+    "ICI"
   ],
   "key": {
     "G": {
       "item": "minecraft:glass"
     },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
     "I": {
       "item": "minecraft:iron_ingot"
-    },
-    "S": {
-      "item": "minecraft:calibrated_sculk_sensor"
-    },
-    "O": {
-      "item": "minecraft:gold_ingot"
     },
     "C": {
       "item": "minecraft:copper_ingot"

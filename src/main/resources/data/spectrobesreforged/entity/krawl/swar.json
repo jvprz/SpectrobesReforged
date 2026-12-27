@@ -2,7 +2,8 @@
   "id": 6,
   "key": "swar",
   "name": "Swar",
-  "element": "flash",
+  "family": "swar",
+  "element": "corona",
   "rank": "basic",
   "entity": {
     "width": 1.2,

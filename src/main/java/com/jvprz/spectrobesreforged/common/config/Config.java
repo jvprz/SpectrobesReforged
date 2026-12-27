@@ -9,6 +9,8 @@ public final class Config {
 
     private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
 
+    // After 0.9.0-beta: renamed discoverySeconds, cooldownSeconds and vortexSpeed so that existing worlds drop the old,
+    // much faster pacing (20 s checks, 1 min pause, 5 blocks/s) and pick up the new defaults.
     static {
         B.translation("spectrobesreforged.configuration.vortices").push("vortices");
     }
@@ -22,7 +24,7 @@ public final class Config {
         "spectrobesreforged.configuration.discoverySeconds"
     )
         .comment("Seconds between eligible discovery checks, at 20 TPS.")
-        .defineInRange("discoverySeconds", 20, 5, 600);
+        .defineInRange("discoveryIntervalSeconds", 60, 5, 600);
     public static final ModConfigSpec.DoubleValue DISCOVERY_CHANCE = B.translation(
         "spectrobesreforged.configuration.discoveryChance"
     )
@@ -32,10 +34,10 @@ public final class Config {
         "spectrobesreforged.configuration.cooldownSeconds"
     )
         .comment("Personal pause after discovery or a finished/cancelled encounter.")
-        .defineInRange("cooldownSeconds", 60, 0, 3600);
+        .defineInRange("discoveryCooldownSeconds", 300, 0, 3600);
     public static final ModConfigSpec.DoubleValue SPEED = B.translation("spectrobesreforged.configuration.vortexSpeed")
         .comment("Vortex speed in blocks per second on clear level terrain, at 20 TPS.")
-        .defineInRange("vortexSpeed", 5.0, 0.5, 10.0);
+        .defineInRange("chaseSpeed", 3.5, 0.5, 10.0);
     public static final ModConfigSpec.IntValue MAX_VORTICES = B.translation(
         "spectrobesreforged.configuration.maxVortices"
     )

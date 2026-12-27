@@ -182,17 +182,17 @@
   {
     "id": "evolve_m",
     "category": "evolve",
-    "prepared": false
+    "prepared": true
   },
   {
     "id": "evolve_l",
     "category": "evolve",
-    "prepared": false
+    "prepared": true
   },
   {
     "id": "evolve_b",
     "category": "evolve",
-    "prepared": false
+    "prepared": true
   },
   {
     "id": "metalium",

@@ -4,7 +4,7 @@ Vortici Krawl neri e viola vagano in superficie. Toccane uno e inizia un’incur
 
 !!! glance "In breve"
     - **Dove** All’aperto nell’Overworld, mai vicino al tuo letto
-    - **Inseguimento** Ti rileva a 64 blocchi, si muove a 5 blocchi/s
+    - **Inseguimento** Ti rileva a 40 blocchi, si muove a 3,5 blocchi/s e si arrende dopo 30 s
     - **Incursione** Tre Krawl per giocatore, fino a 16 giocatori
     - **Ricompensa** Minerali delle statistiche e XP per ogni partecipante
 
@@ -14,29 +14,33 @@ Vortici Krawl neri e viola vagano in superficie. Toccane uno e inizia un’incur
 
 ## Come compaiono i vortici {#discovery-in-survival}
 
-Mentre sei all’aperto, il gioco controlla ogni **20 secondi**, con il **50% di probabilità**, se tentare di piazzare un vortice a **32–48 blocchi** di distanza su terreno naturale aperto. Un controllo non garantisce un vortice: il terreno, altri giocatori e vortici vicini possono impedirlo.
+Mentre sei all’aperto, il gioco controlla ogni **60 secondi**, con il **50% di probabilità**, se piazzare un vortice a **26–36 blocchi** su terreno naturale sgombro. Di notte è circa un vortice ogni 6–8 minuti. Un controllo non garantisce un vortice: il terreno, altri giocatori e vortici vicini possono impedirlo.
 
 - Richiede la difficoltà Facile, Normale o Difficile e `doMobSpawning` attivo.
-- Non succede mentre sei sottoterra, in Creativa o in modalità spettatore.
-- Dopo averne trovato uno, o finito un’incursione, hai **60 secondi di tranquillità**.
+- Non mentre sei sottoterra o sotto un tetto, in Creativa o da spettatore.
+- Dopo averne trovato uno, o finito un’incursione, hai **5 minuti di calma**.
+- Se non premi niente da un minuto (AFK), non ti compaiono nuovi vortici.
 - Un vortice inattivo scompare dopo 20 minuti.
 
 ## Casa sicura e giornate tranquille {#safe-home}
 
 Finché gli Spectrobe non potranno combattere, i vortici restano lontani da dove vivi:
 
-- **Casa sicura:** nessun vortice compare entro **48 blocchi** dal tuo punto di rinascita (letto o ancora della rinascita), e un vortice che ti insegue rinuncia mentre sei in quella zona.
+- **Casa sicura:** nessun vortice compare entro **48 blocchi** dal tuo punto di rinascita (letto o ancora della rinascita), e solo **la metà** fino a 128 blocchi. Un vortice che ti insegue si arrende finché sei entro i 48 blocchi.
 - **Giornate tranquille:** di giorno i vortici si trovano **la metà delle volte**. Le notti e i temporali mantengono la probabilità piena.
+- **Falò:** un falò acceso entro **32 blocchi** rende i vortici **più rari del 75%**. Più falò non si sommano, e spenti non contano.
+- **Falò delle anime:** un falò delle anime acceso entro **32 blocchi** fa il contrario: i vortici diventano **tre volte più probabili**, di giorno come di notte, e la tua pausa dopo un vortice si riduce a un terzo. Un falò normale e uno delle anime accesi insieme si annullano.
+- **Grotte:** sottoterra o sotto un tetto non ti compaiono mai vortici, e uno che ti insegue si arrende quando ci arrivi.
 
 ## Krawl per bioma {#krawl-by-biome}
 
-Il bioma in cui compare un vortice stabilisce quali Krawl contiene, per tutte le ondate.
+Il bioma in cui compare un vortice ne stabilisce la proprietà. Ogni ondata è di una famiglia di Krawl scelta a caso, e il suo capo ha quella proprietà.
 
-| Clima | Krawl | Esempi |
+| Clima | Capo | Esempi |
 | --- | --- | --- |
-| Caldo | Blovant · Corona | Deserto, savana, calanchi, giungle |
-| Temperato | Viblova · Aurora | Pianure, foreste, paludi |
-| Freddo | Blova · Flash | Biomi innevati, taighe, picchi ghiacciati |
+| Caldo | Corona · Blovant, Swar, Swarmec | Deserto, savana, calanchi, giungle |
+| Temperato | Aurora · Viblova, Petrova, Swatrap, Bagrax, Cacswar | Pianure, foreste, paludi |
+| Freddo | Flash · Blova, Pildova, Plasova, Moldova, Swar Flash, Swatrap Flash, Swatwig | Biomi innevati, taighe, picchi ghiacciati |
 
 I biomi che non sono negli elenchi dei biomi dei fossili usano la loro temperatura: **1.0 o più → Corona**, **sotto 0.2 → Flash**, altrimenti Aurora. Questo include i biomi aggiunti da altri mod.
 
@@ -44,13 +48,14 @@ I biomi che non sono negli elenchi dei biomi dei fossili usano la loro temperatu
 
 ## L’inseguimento
 
-Un vortice ti segue a circa **5 blocchi al secondo**: camminare non basta, correre sì. Supera gradini di un blocco, lastre e scale, ma muri alti, acqua e scogliere possono fermarlo. Continua a inseguirti fino a **80 blocchi** di distanza se nessun altro è più vicino. Le frecce rimbalzano su un vortice inattivo.
+Un vortice ti segue a circa **3,5 blocchi al secondo**: correndo lo semini. Ti avvisa quando compare e quando inizia a inseguirti. Supera gradini di un blocco, lastre e scale, ma muri alti, acqua e scogliere possono fermarlo. Se ti allontani oltre **48 blocchi** ti perde, e dopo **30 secondi** di inseguimento si arrende e si dissolve. Le frecce rimbalzano su un vortice inattivo.
 
 ## Incursioni {#encounter-rules}
 
 Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimasti.
 
 - Ogni giocatore vivo entro **32 blocchi** si unisce e aggiunge **tre Krawl**, fino a 16 giocatori e 48 Krawl.
+- I Krawl emergono a **5–6 blocchi** in una nube di gas del vortice e trattengono gli attacchi per **3 secondi**, per darti il tempo di prepararti.
 - Sconfiggi **tutti i Krawl di tutte le ondate** per vincere. I Krawl non rilasciano nulla da soli; le ricompense vengono date alla fine.
 - Da solo, morire termina l’incursione senza ricompense. In gruppo, continua finché qualcuno è vivo, ma la tua penalità per la morte resta.
 - Il tuo Cucciolo aspetta al sicuro nel deposito durante l’incursione e torna dopo.
@@ -62,7 +67,7 @@ Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimast
 | 3 | 3 | 1 | 25 |
 | 4–16 | 3 | 1 | 30 |
 
-I minerali sono Potenza, Difesa o Salute casuali. Ogni morte ti toglie i minerali B, un minerale C (lasciandone almeno uno) e divide la tua XP. Un’incursione senza morti può dare anche cibo A o A+, un seme (10%) o un Evolve M (1%). I giocatori offline alla fine ricevono la ricompensa la prossima volta che sono online.
+I minerali sono Potenza, Difesa o Salute casuali. Ogni morte ti toglie i minerali B, un minerale C (lasciandone almeno uno) e divide la tua XP. Un’incursione senza morti può dare anche cibo A o A+ o un seme (10%). I giocatori offline alla fine ricevono la ricompensa la prossima volta che sono online.
 
 ## Prova rapida {#quick-test}
 

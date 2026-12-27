@@ -42,7 +42,7 @@ class MineralCatalogResourcesTest {
             }
         }
         assertEquals(
-            30,
+            33, // includes the three Evolve minerals, held back until evolution
             entries
                 .asList()
                 .stream()

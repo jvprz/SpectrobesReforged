@@ -1,6 +1,6 @@
 # Getting started
 
-From a fresh install to your first companion in about ten minutes.
+From a fresh install to your first companion in your first play session: all it takes is early materials, a geode and a fossil.
 
 !!! glance "At a glance"
     - **Minecraft** 1.21.1 with NeoForge 21.1.219 or newer
@@ -18,7 +18,7 @@ From a fresh install to your first companion in about ten minutes.
     5. Launch the game and create a world.
 
 !!! warning "Before updating"
-    Keep only one version of Spectrobes Reforged in the `mods` folder, and back up your worlds before updating a beta. On a server, the server and every player must use the same version.
+    Keep only one version of Spectrobes Reforged in the `mods` folder, and back up your worlds before updating. On a server, the server and every player must use the same version.
 
 ## Craft your equipment
 
@@ -40,7 +40,7 @@ Raw fossils must be cleaned here before they can awaken. See [Excavate](excavati
 
 ### Incubator
 
-Brings a clean fossil to life. It needs a **calibrated sculk sensor**, not a regular one, and a redstone signal to run.
+Brings a clean fossil to life. It is made from early materials (glass, amethyst shards from a geode, redstone, iron and copper) and needs a redstone signal to run.
 
 {{INCUBATOR_RECIPE}}
 

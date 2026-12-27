@@ -6,6 +6,7 @@ import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -114,16 +115,21 @@ public final class VortexEvents {
             !player.isAlive()
         ) return;
         ServerLevel level = player.serverLevel();
+        if (VortexSafety.afk(player) || VortexSafety.enclosed(player)) return;
+        var fires = VortexSafety.fires(level, player.blockPosition());
+        // A lit soul campfire shortens the personal pause to a third.
+        long pause = player.getPersistentData().getLong(VortexRules.NEXT_DISCOVERY);
+        if (fires.attracting()) pause -= Config.cooldownTicks() * 2L / 3;
         if (
             !Config.naturalVortices() ||
             !level.dimension().equals(Level.OVERWORLD) ||
             level.getDifficulty() == Difficulty.PEACEFUL ||
             !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
-            level.getGameTime() < player.getPersistentData().getLong(VortexRules.NEXT_DISCOVERY) ||
+            level.getGameTime() < pause ||
             VortexEncounters.companionSuppressed(player) ||
             !level.canSeeSky(player.blockPosition()) ||
             VortexSafety.inSafeZone(player, player.blockPosition()) ||
-            level.random.nextDouble() >= VortexSafety.discoveryChance(level)
+            level.random.nextDouble() >= VortexSafety.discoveryChance(level, player)
         ) return;
         if (
             !level
@@ -179,6 +185,7 @@ public final class VortexEvents {
                     null, pos, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("vortex.appear"),
                     net.minecraft.sounds.SoundSource.HOSTILE, 1F, 1F
                 );
+                player.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.appeared"), true);
                 restAfterEncounter(player);
                 return;
             }

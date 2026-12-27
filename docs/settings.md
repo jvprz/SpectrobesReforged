@@ -32,10 +32,10 @@ In singleplayer your world is its own server. On a dedicated server, edit the wo
 | Setting | Default | Effect |
 | --- | --- | --- |
 | Natural vortices | On | Vortices appear on their own. Summoned vortices always work. |
-| Discovery interval | 20 s | Time between discovery checks |
+| Discovery interval | 60 s | Time between discovery checks |
 | Attempt chance | 0.5 | Chance that a check tries to place a vortex |
-| Personal cooldown | 60 s | Quiet time after finding a vortex or finishing a raid |
-| Vortex speed | 5 blocks/s | How fast vortices chase |
+| Personal cooldown | 5 min | Quiet time after finding a vortex or finishing a raid |
+| Vortex speed | 3.5 blocks/s | How fast vortices chase |
 | Vortex limit | 32 | Most loaded vortices per dimension |
 | `safeRadius` | 48 | No vortices within this distance of a respawn point. 0 turns it off. |
 | `dayDiscoveryMultiplier` | 0.5 | Daytime discovery chance. 1 keeps it the same as at night. |
