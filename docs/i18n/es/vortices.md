@@ -4,7 +4,7 @@ Por la superficie vagan vórtices Krawl negros y violetas. Si tocas uno empieza 
 
 !!! glance "De un vistazo"
     - **Dónde** Al aire libre en el mundo normal, nunca cerca de tu cama
-    - **Persecución** Te detecta a 64 bloques y se mueve a 5 bloques/s
+    - **Persecución** Te detecta a 40 bloques, va a 3,5 bloques/s y se rinde a los 30 s
     - **Incursión** Tres Krawl por jugador, hasta 16 jugadores
     - **Recompensa** Minerales de estadísticas y XP para cada participante
 
@@ -14,29 +14,33 @@ Por la superficie vagan vórtices Krawl negros y violetas. Si tocas uno empieza 
 
 ## Cómo aparecen {#discovery-in-survival}
 
-Mientras estás al aire libre, el juego comprueba cada **20 segundos**, con un **50 % de probabilidad**, si coloca un vórtice a **32–48 bloques** en terreno natural despejado. Una comprobación no garantiza un vórtice: el terreno, otros jugadores y los vórtices cercanos pueden impedirlo.
+Mientras estás al aire libre, el juego comprueba cada **60 segundos**, con un **50 % de probabilidad**, si coloca un vórtice a **26–36 bloques** sobre suelo natural despejado. De noche sale más o menos uno cada 6–8 minutos. Una comprobación no garantiza un vórtice: el terreno, otros jugadores y los vórtices cercanos pueden impedirlo.
 
 - Hace falta dificultad Fácil, Normal o Difícil y `doMobSpawning` activado.
-- No aparecen si estás bajo tierra, en Creativo o como espectador.
-- Tras encontrar uno o terminar una incursión tienes **60 segundos de calma**.
+- No mientras estás bajo tierra o bajo techo, en creativo o como espectador.
+- Después de encontrar uno, o de terminar una incursión, tienes **5 minutos de calma**.
+- Si llevas un minuto sin tocar nada (AFK), no te aparecen vórtices nuevos.
 - Un vórtice sin usar desaparece a los 20 minutos.
 
 ## Hogar seguro y días tranquilos {#safe-home}
 
 Hasta que los Spectrobes puedan luchar, los vórtices se mantienen lejos de donde vives:
 
-- **Hogar seguro:** no aparece ningún vórtice a menos de **48 bloques** de tu punto de reaparición (cama o nexo de reaparición), y un vórtice que te persigue se rinde mientras estés dentro de esa zona.
+- **Hogar seguro:** no aparece ningún vórtice a menos de **48 bloques** de tu punto de reaparición (cama o nexo de reaparición), y solo **la mitad** hasta 128 bloques. Un vórtice que te persigue se rinde mientras estés dentro de los 48 bloques.
 - **Días tranquilos:** de día los vórtices aparecen **la mitad** de veces. Las noches y las tormentas mantienen la probabilidad completa.
+- **Hogueras:** una hoguera encendida a **32 bloques** hace los vórtices un **75 % más raros**. Varias no se suman, y apagadas no cuentan.
+- **Hogueras de almas:** una hoguera de almas encendida a **32 bloques** hace lo contrario: los vórtices salen **el triple**, de día igual que de noche, y tu pausa tras un vórtice se reduce a un tercio. Una hoguera normal y una de almas encendidas a la vez se anulan.
+- **Cuevas:** bajo tierra o bajo techo nunca te aparecen vórtices, y uno que te persigue se rinde cuando llegas.
 
 ## Krawl según el bioma {#krawl-by-biome}
 
-El bioma donde aparece un vórtice decide qué Krawl lleva, en todas sus oleadas.
+El bioma donde aparece un vórtice decide su propiedad. Cada oleada es de una familia de Krawl elegida al azar, y su jefe es de esa propiedad.
 
-| Clima | Krawl | Ejemplos |
+| Clima | Jefe | Ejemplos |
 | --- | --- | --- |
-| Cálido | Blovant · Corona | Desierto, sabana, badlands, junglas |
-| Templado | Viblova · Aurora | Llanuras, bosques, pantanos |
-| Frío | Blova · Flash | Biomas nevados, taigas, picos helados |
+| Cálido | Corona · Blovant, Swar, Swarmec | Desierto, sabana, badlands, junglas |
+| Templado | Aurora · Viblova, Petrova, Swatrap, Bagrax, Cacswar | Llanuras, bosques, pantanos |
+| Frío | Flash · Blova, Pildova, Plasova, Moldova, Swar Flash, Swatrap Flash, Swatwig | Biomas nevados, taigas, picos helados |
 
 Los biomas que no están en las listas de biomas con fósiles usan su temperatura: **1,0 o más → Corona**, **menos de 0,2 → Flash** y si no, Aurora. Esto incluye biomas de otros mods.
 
@@ -44,13 +48,14 @@ Los biomas que no están en las listas de biomas con fósiles usan su temperatur
 
 ## La persecución
 
-Un vórtice te sigue a unos **5 bloques por segundo**: andando no escapas, esprintando sí. Sube escalones de un bloque, losas y escaleras, pero los muros altos, el agua y los acantilados pueden pararlo. Te sigue hasta **80 bloques** si no hay nadie más cerca. Las flechas rebotan en un vórtice inactivo.
+Un vórtice te sigue a unos **3,5 bloques por segundo**: corriendo lo dejas atrás. Te avisa cuando aparece y cuando empieza a perseguirte. Sube escalones de un bloque, losas y escaleras, pero los muros altos, el agua y los acantilados pueden frenarlo. Si te alejas más de **48 bloques** te pierde, y tras **30 segundos** persiguiéndote se rinde y se disipa. Las flechas rebotan en un vórtice inactivo.
 
 ## Incursiones {#encounter-rules}
 
 Al tocar un vórtice empieza una incursión con una barra que muestra los Krawl que quedan.
 
 - Todo jugador vivo a menos de **32 bloques** se une y añade **tres Krawl**, hasta 16 jugadores y 48 Krawl.
+- Los Krawl salen a **5–6 bloques** en una nube de gas del vórtice y no atacan durante **3 segundos**, para que te prepares.
 - Derrota **todos los Krawl de todas las oleadas** para ganar. Los Krawl no sueltan nada por sí solos; las recompensas se reparten al final.
 - Si estás solo y mueres, la incursión acaba sin recompensas. En grupo sigue mientras quede alguien vivo, pero tu penalización por morir se mantiene.
 - Tu cría espera guardada y a salvo durante la incursión y vuelve al terminar.
@@ -62,7 +67,7 @@ Al tocar un vórtice empieza una incursión con una barra que muestra los Krawl 
 | 3 | 3 | 1 | 25 |
 | 4–16 | 3 | 1 | 30 |
 
-Los minerales son Power, Defense o Health al azar. Cada muerte te quita los minerales B, un mineral C (siempre te queda al menos uno) y divide tu XP. Una incursión sin muertes puede dar además comida A o A+, una semilla (10 %) o un Evolve M (1 %). Los jugadores desconectados al final reciben su recompensa la próxima vez que entren.
+Los minerales son Power, Defense o Health al azar. Cada muerte te quita los minerales B, un mineral C (siempre te queda al menos uno) y divide tu XP. Una incursión sin muertes puede dar además comida A o A+ o una semilla (10 %). Los jugadores desconectados al final reciben su recompensa la próxima vez que entren.
 
 ## Prueba rápida {#quick-test}
 

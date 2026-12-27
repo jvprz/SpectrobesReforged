@@ -10,6 +10,16 @@ class VortexClimateTest {
     void manualKrawlsAreEggOnly() {
         org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("zepi"));
         org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swar"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swar_flash"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swatrap"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swatwig"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swarmec"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("moldova"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("swatrap_flash"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("cacswar"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("petrova"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("pildova"));
+        org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("plasova"));
         org.junit.jupiter.api.Assertions.assertFalse(VortexRules.supported("bagrax"));
     }
 

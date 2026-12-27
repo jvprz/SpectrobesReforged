@@ -32,10 +32,10 @@ Im Einzelspielermodus ist deine Welt ihr eigener Server. Auf einem dedizierten S
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |
 | Natürliche Wirbel | An | Wirbel erscheinen von selbst. Beschworene Wirbel funktionieren immer. |
-| Suchintervall | 20 s | Zeit zwischen den Suchprüfungen |
+| Suchintervall | 60 s | Zeit zwischen den Suchprüfungen |
 | Versuchswahrscheinlichkeit | 0.5 | Chance, dass eine Prüfung versucht, einen Wirbel zu platzieren |
-| Persönliche Pause | 60 s | Ruhezeit, nachdem du einen Wirbel gefunden oder einen Überfall beendet hast |
-| Wirbelgeschwindigkeit | 5 Blöcke/s | Wie schnell Wirbel verfolgen |
+| Persönliche Pause | 5 Min. | Ruhezeit, nachdem du einen Wirbel gefunden oder einen Überfall beendet hast |
+| Wirbelgeschwindigkeit | 3,5 Blöcke/s | Wie schnell Wirbel verfolgen |
 | Geladene Wirbel pro Dimension | 32 | Höchstzahl geladener Wirbel pro Dimension |
 | `safeRadius` | 48 | Keine Wirbel innerhalb dieser Entfernung zu einem Wiedereinstiegspunkt. 0 schaltet es aus. |
 | `dayDiscoveryMultiplier` | 0.5 | Entdeckungschance am Tag. 1 belässt sie wie in der Nacht. |

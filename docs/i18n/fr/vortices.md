@@ -4,7 +4,7 @@ Des vortex Krawl noirs et violets parcourent la surface. Touchez-en un et un rai
 
 !!! glance "En bref"
     - **Où** En extérieur dans l’Overworld, jamais près de votre lit
-    - **Poursuite** Vous détecte à 64 blocs, se déplace à 5 blocs/s
+    - **Poursuite** Vous détecte à 40 blocs, se déplace à 3,5 blocs/s et abandonne après 30 s
     - **Raid** Trois Krawl par joueur, jusqu’à 16 joueurs
     - **Récompense** Minéraux de statistiques et XP pour chaque participant
 
@@ -14,29 +14,33 @@ Des vortex Krawl noirs et violets parcourent la surface. Touchez-en un et un rai
 
 ## Apparition des vortex {#discovery-in-survival}
 
-Quand vous êtes en extérieur, le jeu vérifie toutes les **20 secondes**, avec **50 % de chances**, s’il peut placer un vortex à **32–48 blocs** sur un terrain naturel dégagé. Une vérification ne garantit pas un vortex : le terrain, les autres joueurs et les vortex proches peuvent l’empêcher.
+Quand vous êtes en extérieur, le jeu vérifie toutes les **60 secondes**, avec **50 % de chances**, s’il place un vortex à **26–36 blocs** sur un sol naturel dégagé. La nuit, cela fait environ un vortex toutes les 6 à 8 minutes. Une vérification ne garantit pas un vortex : le terrain, les autres joueurs et les vortex proches peuvent l’empêcher.
 
 - Nécessite la difficulté Facile, Normale ou Difficile et `doMobSpawning` activé.
-- Pas quand vous êtes sous terre, en Créatif ou en spectateur.
-- Après en avoir trouvé un, ou après un raid, vous avez **60 secondes de calme**.
+- Pas quand vous êtes sous terre ou sous un toit, en Créatif ou en spectateur.
+- Après en avoir trouvé un, ou terminé un raid, vous avez **5 minutes de calme**.
+- Si vous n’avez touché à rien depuis une minute (AFK), aucun nouveau vortex n’apparaît pour vous.
 - Un vortex inactif disparaît au bout de 20 minutes.
 
 ## Foyer sûr et journées calmes {#safe-home}
 
 Tant que les Spectrobes ne peuvent pas combattre, les vortex restent loin de chez vous :
 
-- **Foyer sûr :** aucun vortex n’apparaît à moins de **48 blocs** de votre point de réapparition (lit ou ancre de réapparition), et un vortex qui vous poursuit abandonne tant que vous êtes dans cette zone.
+- **Foyer sûr :** aucun vortex n’apparaît à moins de **48 blocs** de votre point de réapparition (lit ou ancre de réapparition), et seulement **deux fois moins** jusqu’à 128 blocs. Un vortex qui vous poursuit abandonne tant que vous êtes dans la zone de 48 blocs.
 - **Journées calmes :** le jour, les vortex sont **deux fois moins fréquents**. La nuit et les orages gardent la chance complète.
+- **Feux de camp :** un feu de camp allumé à **32 blocs** rend les vortex **75 % plus rares**. Plusieurs ne se cumulent pas, et éteints ils ne font rien.
+- **Feux de camp des âmes :** un feu de camp des âmes allumé à **32 blocs** fait l’inverse : les vortex sont **trois fois plus probables**, de jour comme de nuit, et votre pause après un vortex est réduite au tiers. Un feu de camp et un feu des âmes allumés ensemble s’annulent.
+- **Grottes :** aucun vortex n’apparaît pour vous sous terre ou sous un toit, et un vortex qui vous poursuit abandonne quand vous y arrivez.
 
 ## Krawl par biome {#krawl-by-biome}
 
-Le biome où apparaît un vortex fixe les Krawl qu’il contient, pour toutes les vagues.
+Le biome où apparaît un vortex fixe sa propriété. Chaque vague vient d’une famille de Krawl tirée au hasard, et son chef a cette propriété.
 
-| Climat | Krawl | Exemples |
+| Climat | Chef | Exemples |
 | --- | --- | --- |
-| Chaud | Blovant · Corona | Désert, savane, badlands, jungles |
-| Tempéré | Viblova · Aurora | Plaines, forêts, marais |
-| Froid | Blova · Flash | Biomes enneigés, taïgas, pics gelés |
+| Chaud | Corona · Blovant, Swar, Swarmec | Désert, savane, badlands, jungles |
+| Tempéré | Aurora · Viblova, Petrova, Swatrap, Bagrax, Cacswar | Plaines, forêts, marais |
+| Froid | Flash · Blova, Pildova, Plasova, Moldova, Swar Flash, Swatrap Flash, Swatwig | Biomes enneigés, taïgas, pics gelés |
 
 Les biomes absents des listes de biomes à fossiles utilisent leur température : **1.0 ou plus → Corona**, **moins de 0.2 → Flash**, sinon Aurora. Cela inclut les biomes ajoutés par d’autres mods.
 
@@ -44,13 +48,14 @@ Les biomes absents des listes de biomes à fossiles utilisent leur température 
 
 ## La poursuite
 
-Un vortex vous suit à environ **5 blocs par seconde** : marcher ne suffit pas, sprinter oui. Il franchit les marches d’un bloc, les dalles et les escaliers, mais les grands murs, l’eau et les falaises peuvent l’arrêter. Il continue de vous poursuivre jusqu’à **80 blocs** si personne d’autre n’est plus proche. Les flèches rebondissent sur un vortex inactif.
+Un vortex vous suit à environ **3,5 blocs par seconde** : en sprintant, vous le distancez. Il vous prévient quand il apparaît et quand il commence à vous poursuivre. Il franchit les marches d’un bloc, les dalles et les escaliers, mais les grands murs, l’eau et les falaises peuvent l’arrêter. Au-delà de **48 blocs** il vous perd, et après **30 secondes** de poursuite il abandonne et se dissipe. Les flèches rebondissent sur un vortex inactif.
 
 ## Raids {#encounter-rules}
 
 Toucher un vortex lance un raid, avec une barre indiquant les Krawl restants.
 
 - Chaque joueur vivant à **32 blocs** ou moins rejoint le raid et ajoute **trois Krawl**, jusqu’à 16 joueurs et 48 Krawl.
+- Les Krawl surgissent à **5–6 blocs** dans un nuage de gaz du vortex et retiennent leurs attaques pendant **3 secondes**, le temps de vous préparer.
 - Battez **tous les Krawl de toutes les vagues** pour gagner. Les Krawl ne lâchent rien eux-mêmes ; les récompenses sont versées à la fin.
 - Seul, mourir met fin au raid sans récompense. En groupe, il continue tant que quelqu’un est en vie, mais votre pénalité de mort reste.
 - Votre Enfant attend rangé en sécurité pendant le raid et revient ensuite.
@@ -62,7 +67,7 @@ Toucher un vortex lance un raid, avec une barre indiquant les Krawl restants.
 | 3 | 3 | 1 | 25 |
 | 4–16 | 3 | 1 | 30 |
 
-Les minéraux sont Puissance, Défense ou Vitalité au hasard. Chaque mort retire vos minéraux B, un minéral C (en en gardant au moins un) et divise votre XP. Un raid sans aucune mort peut aussi donner de la nourriture A ou A+, une graine (10 %) ou un Evolve M (1 %). Les joueurs hors ligne à la fin reçoivent leur récompense à leur prochaine connexion.
+Les minéraux sont Puissance, Défense ou Vitalité au hasard. Chaque mort retire vos minéraux B, un minéral C (en en gardant au moins un) et divise votre XP. Un raid sans aucune mort peut aussi donner de la nourriture A ou A+ ou une graine (10 %). Les joueurs hors ligne à la fin reçoivent leur récompense à leur prochaine connexion.
 
 ## Test rapide {#quick-test}
 

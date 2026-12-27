@@ -34,6 +34,96 @@ public final class VortexSafety {
     /** The configured attempt chance, reduced during the day unless a thunderstorm darkens the sky. */
     public static double discoveryChance(ServerLevel level) {
         double chance = Config.discoveryChance();
-        return level.isDay() && !level.isThundering() ? chance * Config.dayDiscoveryMultiplier() : chance;
+        return calmDay(level) ? chance * Config.dayDiscoveryMultiplier() : chance;
+    }
+
+    private static boolean calmDay(ServerLevel level) {
+        return level.isDay() && !level.isThundering();
+    }
+
+    /** Beyond the no-vortex zone around home, discovery stays halved up to this distance from the respawn point. */
+    public static final int HOME_BAND = 128;
+    public static final double HOME_BAND_MULTIPLIER = 0.5;
+    /** Lit campfires calm vortices and lit soul campfires attract them within this radius. */
+    public static final int CAMPFIRE_RADIUS = 32;
+    public static final double CAMPFIRE_MULTIPLIER = 0.25;
+    public static final double SOUL_CAMPFIRE_MULTIPLIER = 3.0;
+    /** Players idle for this long get no new vortices. */
+    public static final long AFK_MILLIS = 60_000;
+    /** Sky light at the eyes at or below this counts as being under a roof or in a cave. */
+    public static final int ENCLOSED_SKY_LIGHT = 7;
+
+    /** Lit campfires near a position: normal ones calm vortices, soul ones attract them. */
+    public record Fires(boolean campfire, boolean soul) {
+        /** Only soul campfires around: vortices are attracted. Both kinds cancel each other out. */
+        public boolean attracting() {
+            return soul && !campfire;
+        }
+
+        public boolean calming() {
+            return campfire && !soul;
+        }
+    }
+
+    /** Finds lit campfires within {@link #CAMPFIRE_RADIUS} through the loaded chunks' block entities. */
+    public static Fires fires(ServerLevel level, BlockPos center) {
+        boolean campfire = false, soul = false;
+        int chunks = (CAMPFIRE_RADIUS >> 4) + 1;
+        int cx = center.getX() >> 4, cz = center.getZ() >> 4;
+        double reach = (double) CAMPFIRE_RADIUS * CAMPFIRE_RADIUS;
+        for (int x = cx - chunks; x <= cx + chunks; x++)
+            for (int z = cz - chunks; z <= cz + chunks; z++) {
+                var chunk = level.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) continue;
+                for (var entity : chunk.getBlockEntities().values()) {
+                    if (!(entity instanceof net.minecraft.world.level.block.entity.CampfireBlockEntity)) continue;
+                    var state = entity.getBlockState();
+                    if (!state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT) || entity.getBlockPos().distSqr(center) > reach) continue;
+                    if (state.is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE)) soul = true;
+                    else campfire = true;
+                }
+            }
+        return new Fires(campfire, soul);
+    }
+
+    /** Discovery multiplier from the distance to home: halved in the band just outside the no-vortex zone. */
+    public static double homeMultiplier(ServerPlayer player) {
+        var home = player.getRespawnPosition();
+        if (home == null || !player.getRespawnDimension().equals(player.level().dimension())) return 1;
+        return home.distSqr(player.blockPosition()) <= (double) HOME_BAND * HOME_BAND ? HOME_BAND_MULTIPLIER : 1;
+    }
+
+    /**
+     * Chance of one discovery check: the configured chance, halved by day, cut by a lit campfire, tripled by a
+     * lit soul campfire (which also ignores the day), and halved near home. Pure, so it can be unit tested.
+     */
+    public static double chance(double base, boolean calmDay, double dayMultiplier, Fires fires, double home) {
+        double chance = base;
+        if (calmDay && !fires.attracting()) chance *= dayMultiplier;
+        if (fires.calming()) chance *= CAMPFIRE_MULTIPLIER;
+        if (fires.attracting()) chance *= SOUL_CAMPFIRE_MULTIPLIER;
+        return Math.min(1, chance * home);
+    }
+
+    /** The discovery chance for this player right now, with day, campfires and home taken into account. */
+    public static double discoveryChance(ServerLevel level, ServerPlayer player) {
+        return chance(Config.discoveryChance(), calmDay(level), Config.dayDiscoveryMultiplier(),
+            fires(level, player.blockPosition()), homeMultiplier(player));
+    }
+
+    /** Players who have not pressed anything for a minute get no new vortices. */
+    public static boolean afk(ServerPlayer player) {
+        return afk(net.minecraft.Util.getMillis() - player.getLastActionTime());
+    }
+
+    /** Whether this much idle time counts as AFK. */
+    public static boolean afk(long idleMillis) {
+        return idleMillis > AFK_MILLIS;
+    }
+
+    /** Under a roof or in a cave: vortices neither appear for nor chase this player. */
+    public static boolean enclosed(ServerPlayer player) {
+        return player.level().getBrightness(net.minecraft.world.level.LightLayer.SKY,
+            BlockPos.containing(player.getEyePosition())) <= ENCLOSED_SKY_LIGHT;
     }
 }

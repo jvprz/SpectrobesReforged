@@ -32,10 +32,10 @@ In giocatore singolo il tuo mondo è il proprio server. Su un server dedicato, m
 | Impostazione | Predefinito | Effetto |
 | --- | --- | --- |
 | Vortici naturali | Attivo | I vortici compaiono da soli. I vortici evocati funzionano sempre. |
-| Intervallo di ricerca | 20 s | Tempo tra un controllo di scoperta e l’altro |
+| Intervallo di ricerca | 60 s | Tempo tra un controllo di scoperta e l’altro |
 | Probabilità di tentativo | 0.5 | Probabilità che un controllo tenti di piazzare un vortice |
-| Pausa personale | 60 s | Tempo di tranquillità dopo aver trovato un vortice o finito un’incursione |
-| Velocità del vortice | 5 blocchi/s | Velocità con cui i vortici inseguono |
+| Pausa personale | 5 min | Tempo di tranquillità dopo aver trovato un vortice o finito un’incursione |
+| Velocità del vortice | 3,5 blocchi/s | Velocità con cui i vortici inseguono |
 | Limite vortici caricati per dimensione | 32 | Numero massimo di vortici caricati per dimensione |
 | `safeRadius` | 48 | Nessun vortice entro questa distanza da un punto di rinascita. 0 lo disattiva. |
 | `dayDiscoveryMultiplier` | 0.5 | Probabilità di scoperta di giorno. 1 la rende uguale a quella notturna. |

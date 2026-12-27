@@ -32,10 +32,10 @@ En solo, votre monde est son propre serveur. Sur un serveur dédié, modifiez le
 | Réglage | Par défaut | Effet |
 | --- | --- | --- |
 | Vortex naturels | Activé | Les vortex apparaissent d’eux-mêmes. Les vortex invoqués fonctionnent toujours. |
-| Intervalle de recherche | 20 s | Temps entre deux vérifications d’apparition |
+| Intervalle de recherche | 60 s | Temps entre deux vérifications d’apparition |
 | Probabilité de tentative | 0.5 | Chance qu’une vérification tente de placer un vortex |
-| Pause personnelle | 60 s | Temps de calme après avoir trouvé un vortex ou terminé un raid |
-| Vitesse des vortex | 5 blocs/s | Vitesse à laquelle les vortex poursuivent |
+| Pause personnelle | 5 min | Temps de calme après avoir trouvé un vortex ou terminé un raid |
+| Vitesse des vortex | 3,5 blocs/s | Vitesse à laquelle les vortex poursuivent |
 | Limite de vortex | 32 | Nombre maximal de vortex chargés par dimension |
 | `safeRadius` | 48 | Aucun vortex à cette distance d’un point de réapparition. 0 le désactive. |
 | `dayDiscoveryMultiplier` | 0.5 | Chance d’apparition le jour. 1 la rend identique à celle de la nuit. |

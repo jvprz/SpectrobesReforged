@@ -109,6 +109,8 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         if (VortexRules.supported(key)) krawlKey = key;
     }
     private int warningCooldown;
+    /** Ticks spent chasing, in total; past {@link VortexRules#CHASE_GIVE_UP_TICKS} the vortex gives up. */
+    private int chaseTicks;
     private int interpolationSteps;
     private Vec3 interpolationTarget = Vec3.ZERO;
 
@@ -180,6 +182,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         idleTicks = tag.getInt("IdleTicks");
         krawlKey = VortexRules.supported(tag.getString("KrawlKey")) ? tag.getString("KrawlKey") : "";
+        chaseTicks = tag.getInt("ChaseTicks");
         entityData.set(ACTIVE, tag.getBoolean("EncounterStarted"));
     }
 
@@ -187,6 +190,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("IdleTicks", idleTicks);
         tag.putString("KrawlKey", krawlKey);
+        tag.putInt("ChaseTicks", chaseTicks);
         tag.putBoolean("EncounterStarted", entityData.get(ACTIVE));
     }
 
@@ -244,12 +248,19 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
 
     private java.util.List<KrawlEntity> prepareWave(ServerLevel level, ServerPlayer player) {
         if (krawlKey.isEmpty()) krawlKey = VortexClimate.krawl(level.getBiome(blockPosition()));
-        var definition = KrawlRegistry.getByKey(krawlKey);
-        if (definition == null) return java.util.List.of();
+        if (KrawlRegistry.getByKey(krawlKey) == null) return java.util.List.of();
+        // One family per wave: a bigger leader and two followers, mixed differently every time.
+        var candidates = KrawlRegistry.all().stream()
+            .filter(k -> k.ai().aggressive())
+            .map(k -> new VortexRules.Candidate(k.key(), k.family(), k.element().name().toLowerCase(java.util.Locale.ROOT),
+                !com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlAttack.of(k.ai().type()).melee()))
+            .toList();
+        var keys = VortexRules.wave(krawlKey, candidates, level.random::nextInt).all();
         var wave = new ArrayList<KrawlEntity>();
         for (int attempt = 0; attempt < 24 && wave.size() < 3; attempt++) {
             double angle = (attempt * Math.PI * 2) / 8;
-            double radius = 3.5 + (attempt / 8) * 0.8;
+            // Far enough to see them coming, close enough to stay one fight.
+            double radius = 5.5 + (attempt / 8) * 0.8;
             BlockPos column = BlockPos.containing(
                 player.getX() + Math.cos(angle) * radius,
                 player.getY(),
@@ -261,6 +272,8 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 var ground = level.getBlockState(feet.below()).getCollisionShape(level, feet.below());
                 if (ground.isEmpty() || !level.getWorldBorder().isWithinBounds(feet)) continue;
                 double surface = feet.below().getY() + ground.max(Direction.Axis.Y);
+                var definition = KrawlRegistry.getByKey(keys.get(wave.size()));
+                if (definition == null) continue;
                 var mob = KrawlFactory.create(level, definition);
                 mob.moveTo(feet.getX() + 0.5, surface, feet.getZ() + 0.5, 0, 0);
                 if (
@@ -274,8 +287,12 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                         .stream()
                         .anyMatch(other -> other.getBoundingBox().inflate(0.3).intersects(mob.getBoundingBox()))
                 ) continue;
+                // The first Krawl placed is the wave's leader.
+                if (wave.isEmpty()) mob.setLeader(true);
+                if (!level.noCollision(mob)) continue;
                 mob.setPersistenceRequired();
                 mob.setTarget(player);
+                mob.holdAttacks(KrawlEntity.EMERGE_TICKS);
                 mob.getPersistentData().putUUID(ENCOUNTER_TAG, getUUID());
                 wave.add(mob);
                 break;
@@ -477,6 +494,10 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
 
     private void markWave(ServerLevel level, java.util.List<KrawlEntity> wave) {
         for (var mob : wave) {
+            // They emerge in a burst of vortex gas, then hold their attacks for a moment.
+            level.sendParticles(ParticleTypes.PORTAL, mob.getX(), mob.getY() + mob.getBbHeight() * .5, mob.getZ(), 40, .4, mob.getBbHeight() * .4, .4, .3);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY() + .2, mob.getZ(), 12, .35, .1, .35, .02);
+            level.playSound(null, mob.blockPosition(), ModSounds.sfx("vortex.appear"), SoundSource.HOSTILE, .6F, 1.3F);
             for (int i = 0; i < 10; i++) {
                 double angle = (i * Math.PI) / 5;
                 level.sendParticles(
@@ -602,6 +623,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                         !p.isCreative() &&
                         !p.isSpectator() &&
                         p.distanceToSqr(this) <= VortexRules.DETECTION_RADIUS * VortexRules.DETECTION_RADIUS &&
+                        !com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.enclosed(p) &&
                         !com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.inSafeZone(p, p.blockPosition())
                 )
                 .min(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(this)))
@@ -615,10 +637,11 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                 chaseTarget.distanceToSqr(this) > VortexRules.RETENTION_RADIUS * VortexRules.RETENTION_RADIUS
             ) chaseTarget = null;
         }
-        // A player who reaches home (their safe zone) is left alone until they come back out.
+        // A player who reaches home (their safe zone) or gets under a roof or into a cave is left alone.
         if (
             chaseTarget != null &&
-            com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.inSafeZone(chaseTarget, chaseTarget.blockPosition())
+            (com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.inSafeZone(chaseTarget, chaseTarget.blockPosition()) ||
+                com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety.enclosed(chaseTarget))
         ) chaseTarget = null;
         if (
             chaseTarget == null ||
@@ -639,6 +662,14 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
             warningCooldown = 200;
         }
         entityData.set(CHASING, true);
+        if (++chaseTicks >= VortexRules.CHASE_GIVE_UP_TICKS) {
+            // Outrun for long enough: the vortex gives up and dissipates.
+            chaseTarget.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.gave_up"), true);
+            level.playSound(null, blockPosition(), ModSounds.sfx("vortex.vanish"), SoundSource.HOSTILE, .9F, 1F);
+            level.sendParticles(trailColor(), getX(), getY() + .3, getZ(), 18, .52, .25, .52, .025);
+            discard();
+            return;
+        }
         if (contactCooldown == 0 && getBoundingBox().inflate(0.15).intersects(chaseTarget.getBoundingBox())) {
             start(chaseTarget);
             return;
