@@ -14,15 +14,20 @@ public final class ClientSessionEvents {
 
     private ClientSessionEvents() {}
 
-    // Beta-only local notice. Login fires once per connection, not on respawn or dimension travel.
+    // Local welcome with the current version and chapter. Login fires once per connection, not on respawn or
+    // dimension travel.
     @SubscribeEvent
     public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
         var mc = net.minecraft.client.Minecraft.getInstance();
+        String version = net.neoforged.fml.ModList.get()
+            .getModContainerById(SpectrobesReforged.MODID)
+            .map(container -> container.getModInfo().getVersion().toString())
+            .orElse("?");
         mc.gui.getChat().addMessage(
             net.minecraft.network.chat.Component.literal("[Spectrobes Reforged] ")
                 .withStyle(net.minecraft.ChatFormatting.AQUA)
                 .append(
-                    net.minecraft.network.chat.Component.translatable("spectrobesreforged.ui.betaFeedback").withStyle(
+                    net.minecraft.network.chat.Component.translatable("spectrobesreforged.ui.welcome", version).withStyle(
                         net.minecraft.ChatFormatting.GRAY
                     )
                 )
