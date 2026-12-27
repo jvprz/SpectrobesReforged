@@ -89,7 +89,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private EditBox search;
-    private Button filterButton, sortButton, previous, next, companion, store, team, feed, back, feedPrevious, feedNext;
+    private Button filterButton, sortButton, previous, next, companion, store, team, feed, evolve, back, feedPrevious, feedNext;
     private final List<PrizmodFeedButton> feedButtons = new ArrayList<>();
 
     public PrizmodScreen(PrizmodMenu menu, Inventory inventory, Component title) {
@@ -279,6 +279,10 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             int slot = freeTeam();
             if (slot >= 0) moveTo(1, slot);
         });
+        evolve = button("evolve", 10, 204, DETAILS_WIDTH, b -> {
+            var hit = selection();
+            if (hit != null) PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2SEvolveSpectrobe(hit.entry().id()));
+        });
         feed = button("feed", 90, 179, 76, b -> {
             feeding = true;
             feedPage = 0;
@@ -421,6 +425,17 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         team.active = selected != null && !child && selected.type() != 1 && freeTeam() >= 0 && selected.entry().hpCur() > 0;
         team.setTooltip(Tooltip.create(text("team_hint")));
         feed.active = selected != null && selected.entry().hpCur() > 0 && !minerals().isEmpty();
+        // A Child whose Adult form is playable can evolve from here once it meets its species' requirements.
+        String adult = child && selected != null ? com.jvprz.spectrobesreforged.common.network.SyncedGameData.playableAdult(selected.entry().species()) : null;
+        evolve.visible = !feeding && adult != null && holding.isEmpty() && marked.isEmpty();
+        if (adult != null) {
+            var e = selected.entry();
+            var rules = com.jvprz.spectrobesreforged.common.network.SyncedGameData.evolution(e.species());
+            boolean ready = rules == null || (e.mineralsFed() >= rules.minerals() && e.level() >= rules.level() && e.battles() >= rules.battles());
+            evolve.active = ready && freeTeam() >= 0;
+            evolve.setMessage(text("evolve", com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(adult, false)));
+            evolve.setTooltip(Tooltip.create(text(!ready ? "evolve_not_ready" : freeTeam() < 0 ? "evolve_team_full" : "evolve_hint")));
+        }
         back.visible = feedPrevious.visible = feedNext.visible = feeding;
         int count = minerals().size(),
             last = Math.max(0, (count - 1) / 6);
@@ -547,6 +562,32 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         return collection.equippableChild(holding);
     }
 
+    private int teamSlotAt(double x, double y) {
+        for (int i = 0; i < 6; i++) if (inside(x, y, GRID_X + i * 30, 232, 27, 18)) return i;
+        return -1;
+    }
+
+    /**
+     * Drag and drop for the team: a box Spectrobe goes into the slot it is dropped on (swapping with the one
+     * there), team members swap places, and a team member dropped on the box goes back to storage.
+     */
+    private boolean dropHeldOnTeam(double x, double y) {
+        if (holding.size() != 1) return false;
+        var hit = collection.find(holding.getFirst());
+        if (hit == null || hit.type() == PrizmodHit.BABY) return false;
+        int target = teamSlotAt(x, y);
+        if (target >= 0) {
+            if (hit.entry().stage().equalsIgnoreCase("CHILD") || (hit.type() == PrizmodHit.TEAM && hit.index() == target)) return false;
+            PacketDistributor.sendToServer(new C2SMoveSpectrobe(hit.type(), hit.index(), PrizmodHit.TEAM, target, hit.entry().id()));
+        } else if (hit.type() == PrizmodHit.TEAM && gridSlot(x, y) >= 0) {
+            PacketDistributor.sendToServer(new C2SMoveSpectrobe(PrizmodHit.TEAM, hit.index(), PrizmodHit.BOX, Integer.MAX_VALUE, hit.entry().id()));
+        } else return false;
+        holding = List.of();
+        marked.clear();
+        refresh();
+        return true;
+    }
+
     private boolean overCompanion(double x, double y) {
         return inside(x, y, DETAILS_X, 223, DETAILS_WIDTH, 27);
     }
@@ -582,7 +623,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 if (!marked.remove(selected) && marked.size() < PER_PAGE) marked.add(selected);
             } else {
                 marked.clear();
-                if (slot >= 0) {
+                if (slot >= 0 || hit.type() == PrizmodHit.TEAM) {
                     pressed = selected;
                     pressX = x;
                     pressY = y;
@@ -612,6 +653,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             if (dragging) {
                 dragging = false;
                 if (equipHeldChild(x, y)) return true;
+                if (dropHeldOnTeam(x, y)) return true;
                 int slot = gridSlot(x, y);
                 if (slot >= 0 && manual()) place(slot);
                 else {
@@ -858,6 +900,10 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 DeviceUi.ACCENT
             );
             icon(g, entry, leftPos + x + 5, topPos + 233, 16);
+            if (entry != null) com.jvprz.spectrobesreforged.client.feature.team.PartBadge.render(g, entry.progress().part(), leftPos + x + 18, topPos + 241);
+            // The member that is out wears a small light in the corner of its slot.
+            if (entry != null && com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.isOut(entry.id()))
+                g.fill(leftPos + x + 21, topPos + 233, leftPos + x + 25, topPos + 237, 0xff7fe0a0);
         }
     }
 

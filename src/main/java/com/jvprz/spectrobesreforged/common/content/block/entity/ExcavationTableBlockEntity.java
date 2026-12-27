@@ -514,8 +514,28 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         ) return false;
         ItemStack reward = result();
         if (reward.isEmpty()) return false;
+        // Mystery stones other than the skull open into several minerals, seeds or materials: the first stack
+        // goes to the output slot and the rest to the player who extracted it.
+        java.util.List<ItemStack> extras = java.util.List.of();
+        boolean stoneContents = false;
+        if (items.getFirst().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem stone &&
+            !stone.holdsParts() && level != null) {
+            var all = stone.contents(level.random);
+            if (!all.isEmpty()) {
+                stoneContents = true;
+                reward = all.getFirst();
+                extras = all.subList(1, all.size());
+            }
+        }
+        // A mystery stone always frees its custom part on a perfect excavation; otherwise it may crumble into a
+        // common mineral instead.
+        if (
+            com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(resultPath) != null &&
+            !puzzle.crowned() && level != null && level.random.nextFloat() >= PART_CHANCE
+        ) reward = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
+            SpectrobesReforged.MODID, java.util.List.of("power_c", "defense_c", "health_c").get(level.random.nextInt(3)))));
         boolean crown = puzzle.crowned() && resultPath.endsWith("_fossil");
-        CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> {
+        if (!stoneContents) CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> {
             tag.putBoolean("ExcavationCooperative", contributors.size() >= 2 && !puzzle.automatic());
             tag.putBoolean("ExcavationCrown", crown);
             tag.putInt("ExcavationIntegrity", puzzle.integrity());
@@ -527,6 +547,10 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         inputOwner=null;
         items.set(0, ItemStack.EMPTY);
         items.set(1, reward);
+        for (var extra : extras) {
+            var copy = extra.copy();
+            if (!player.getInventory().add(copy)) player.drop(copy, false);
+        }
         status = 3;
         lastReward = puzzle.experience();
         if (player instanceof ServerPlayer extractor) {
@@ -626,6 +650,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     }
 
     private static final int[] NO_AUTOMATION_SLOTS=new int[0];
+    /** Chance that an imperfectly cleaned mystery stone still frees its custom part. */
+    public static final float PART_CHANCE = 0.5F;
     @Override public int[] getSlotsForFace(Direction side) {return NO_AUTOMATION_SLOTS;}
     @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}
     @Override public boolean canTakeItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}

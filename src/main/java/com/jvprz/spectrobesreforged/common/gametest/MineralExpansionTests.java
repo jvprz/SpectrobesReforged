@@ -334,8 +334,9 @@ public final class MineralExpansionTests {
             "All mineral families registered"
         );
         h.assertTrue(
-            ModMineralLoot.LOOT.size() == 30 && ModMineralLoot.MATERIALS.size() == 3,
-            "20 cubes, two relics, eight mysteries and three materials"
+            ModMineralLoot.LOOT.size() == 30 + com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL.size() &&
+                ModMineralLoot.MATERIALS.size() == 3,
+            "20 cubes, two relics, eight mysteries, the custom parts and three materials"
         );
         for (var entry : ModMineralLoot.LOOT.entrySet()) {
             var item = entry.getValue().get();
@@ -343,6 +344,14 @@ public final class MineralExpansionTests {
                 item instanceof net.minecraft.world.item.BlockItem block &&
                     block.getBlock() instanceof com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock,
                 "Cubes are placeable prism blocks: " + entry.getKey()
+            );
+            else if (entry.getKey().startsWith("mystery_stone_")) h.assertTrue(
+                item instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem,
+                "Mystery stones are excavated for custom parts: " + entry.getKey()
+            );
+            else if (com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(entry.getKey()) != null) h.assertTrue(
+                item instanceof com.jvprz.spectrobesreforged.common.content.item.CustomPartItem,
+                "Custom parts are equippable items: " + entry.getKey()
             );
             else h.assertTrue(item instanceof PreparedLootItem, "Prepared objects have no loot-opening behavior");
         }

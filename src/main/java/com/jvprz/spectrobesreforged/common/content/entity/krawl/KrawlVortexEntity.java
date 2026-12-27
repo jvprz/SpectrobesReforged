@@ -234,6 +234,8 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         }
         markWave(level, wave);
         SpectrobeManager.despawnBabyEverywhere(player.server, player);
+        // The first team member able to fight comes out to help.
+        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.deployLead(player);
         moveTo(player.getX(), player.getY(), player.getZ(), 0, 0);
         setDeltaMovement(Vec3.ZERO);
         chaseTarget = null;
@@ -343,6 +345,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         }
         markWave(level, added);
         SpectrobeManager.despawnBabyEverywhere(candidate.server, candidate);
+        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.deployLead(candidate);
         candidate.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.joined"), false);
         VortexEncounters.get(level).setDirty();
         return true;
@@ -736,6 +739,11 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         for (var id : progress.members()) {
             var mob = level.getEntity(id);
             if (mob != null) mob.discard();
+        }
+        // However the raid ends, the team members that came out to help go back into the Prizmod.
+        for (var participant : progress.participants()) {
+            var player = level.getServer().getPlayerList().getPlayer(participant.id());
+            if (player != null) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.returnAfterRaid(player);
         }
     }
 

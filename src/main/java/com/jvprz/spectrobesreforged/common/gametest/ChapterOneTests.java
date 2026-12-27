@@ -25,7 +25,7 @@ public final class ChapterOneTests {
     public static void onlyObtainableItemsAreListed(GameTestHelper h) {
         h.assertFalse(ChapterOne.available(ModMineralLoot.EVOLVE.get("m").get()), "Evolve minerals wait for evolution");
         h.assertFalse(ChapterOne.available(ModItems.RUBY.get()), "Rare minerals have no source yet");
-        h.assertFalse(ChapterOne.available(ModMineralLoot.LOOT.get("mystery_stone_gift").get()), "Mystery stones are placeholders");
+        h.assertTrue(ChapterOne.available(ModMineralLoot.LOOT.get("mystery_stone_gift").get()), "Mystery stones hold custom parts");
         h.assertFalse(ChapterOne.available(ModMineralLoot.LOOT.get("cube_delta").get()), "Delta is dormant");
         h.assertTrue(ChapterOne.available(ModItems.CHROMA_1.get()), "Chroma is found in crater chests");
         h.assertTrue(ChapterOne.available(ModItems.EXCAVATION_TOOLS.get("giga").get()), "Advanced tools are sold by excavators");

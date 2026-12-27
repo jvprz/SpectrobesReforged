@@ -43,6 +43,12 @@ public final class SyncedGameData {
     }
 
     /** Every species the server knows, with its number and element, for the Prizmod index. */
+    /** The playable Adult this Child species evolves into, or null while its line is not playable yet. */
+    public static String playableAdult(String species) {
+        var line = state.index.get(species);
+        return line != null && !line.adult().isEmpty() && state.ranges.containsKey(line.adult()) ? line.adult() : null;
+    }
+
     public static Map<String, S2CGameData.IndexEntry> index() {
         return state.index;
     }

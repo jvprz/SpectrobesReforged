@@ -165,6 +165,55 @@
           "weight": 5
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_skull",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_plate",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_piggy_bank",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_seed_pod",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_saucer",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_chest",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_question_mark",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:mystery_stone_gift",
+          "weight": 1
+        }
+      ]
     }
   ]
 }

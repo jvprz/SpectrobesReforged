@@ -103,7 +103,8 @@ class CompanionProfileTest {
 
     @Test
     void shippedProfilesReproduceTheFormerHardCodedRules() throws Exception {
-        var profiles = shipped();
+        var profiles = new java.util.HashMap<>(shipped());
+        assertNotNull(profiles.remove("spikan"));
         assertEquals(22, profiles.size());
         profiles.forEach((k, p) -> {
             assertEquals(legacyRig(k), p.rig(), k);

@@ -24,4 +24,25 @@ public final class ModKeybinds {
         GLFW.GLFW_KEY_G,
         CATEGORY
     );
+    public static final KeyMapping TEAM_PREVIOUS = new KeyMapping(
+        "key.spectrobesreforged.team_previous",
+        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_LEFT,
+        CATEGORY
+    );
+    public static final KeyMapping TEAM_NEXT = new KeyMapping(
+        "key.spectrobesreforged.team_next",
+        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_RIGHT,
+        CATEGORY
+    );
+    public static final KeyMapping TEAM_DEPLOY = new KeyMapping(
+        "key.spectrobesreforged.team_deploy",
+        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_V,
+        CATEGORY
+    );
 }

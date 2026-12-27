@@ -56,9 +56,11 @@ public final class SpectrobeTraining {
         boolean changed = false;
         for (var entry : data.getTeamView())
             if (entry != null && !entry.isChild() && !entry.isDead()) {
+                // The team member that was out fighting earns half as much again.
+                boolean fought = com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.isOut(player, entry.id());
                 var updated = SpectrobeLevels.award(
                     entry.withProgress(entry.progress().won()),
-                    Math.clamp(xp, 0, 60),
+                    Math.clamp(fought ? xp * 3 / 2 : xp, 0, 90),
                     SpectrobeSpeciesRegistry.getByKey(entry.species())
                 );
                 data.replaceEntry(entry.id(), updated);

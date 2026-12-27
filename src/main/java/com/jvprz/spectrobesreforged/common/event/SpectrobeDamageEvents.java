@@ -23,7 +23,8 @@ public final class SpectrobeDamageEvents {
         if (spectrobe.level().isClientSide) return;
 
         var tag = spectrobe.getPersistentData();
-        if (!tag.getBoolean("PrizmodBaby")) return;
+        // A team member that is out fights from the team: its damage is kept in the Prizmod like the companion's.
+        if (!tag.getBoolean("PrizmodBaby") && !spectrobe.isFighter()) return;
         if (!tag.hasUUID("PrizmodOwner")) return;
         if (!tag.hasUUID("SpectrobeId")) return;
 

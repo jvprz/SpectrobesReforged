@@ -103,7 +103,9 @@ public final class ModMineralLoot {
             LOOT.put(id, items.register(id, () -> new PreparedLootItem(true)));
         for (String shape : MYSTERIES) {
             String id = "mystery_stone_" + shape;
-            LOOT.put(id, items.register(id, () -> new PreparedLootItem(true)));
+            LOOT.put(id, items.register(id, () -> new com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem(shape)));
         }
+        for (var part : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL)
+            LOOT.put(part.id(), items.register(part.id(), () -> new com.jvprz.spectrobesreforged.common.content.item.CustomPartItem(part.id())));
     }
 }

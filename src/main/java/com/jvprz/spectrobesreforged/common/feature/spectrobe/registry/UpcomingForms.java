@@ -40,6 +40,11 @@ public final class UpcomingForms {
 
     public static Line lineOf(SpectrobeSpecies child) {
         if (child == null || !child.canEvolve()) return Line.NONE;
+        var playable = SpectrobeSpeciesRegistry.getByKey(child.evolution().to());
+        if (playable != null && playable.initialStage() == SpectrobeStage.ADULT) {
+            var next = get(playable.evolution().to());
+            return new Line(playable.key(), next == null ? "" : next.key());
+        }
         var adult = get(child.evolution().to());
         if (adult == null || adult.stage() != SpectrobeStage.ADULT) return Line.NONE;
         var evolved = get(adult.evolvesTo());

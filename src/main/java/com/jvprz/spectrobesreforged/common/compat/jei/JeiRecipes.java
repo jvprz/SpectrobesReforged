@@ -66,7 +66,9 @@ public final class JeiRecipes {
             var raw = new ItemStack(item);
             if (!ExcavationSpecimen.accepts(raw)) continue;
             boolean fossil = item instanceof RawFossilItem;
-            var keys = fossil ? fossilCandidates((RawFossilItem) item) : ExcavationSpecimen.candidates(raw);
+            var keys = fossil ? fossilCandidates((RawFossilItem) item)
+                : item instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem stone ? stone.possibleContents()
+                : ExcavationSpecimen.candidates(raw);
             var results = keys.stream()
                 .filter(key -> !key.endsWith("_s")) // S grades are never rolled for a fresh specimen.
                 .map(key -> item(fossil ? key + "_fossil" : key))

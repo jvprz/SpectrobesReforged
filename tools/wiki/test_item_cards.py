@@ -60,7 +60,8 @@ class IllustratedRecipesTest(unittest.TestCase):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             page=(folder/'gallery.html').read_text(encoding='utf-8')
-            self.assertEqual(22,len(re.findall(r'class="bp-card( bp-temporary)?"',page)))
+            species=len(list((Path(__file__).resolve().parents[2]/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')))
+            self.assertEqual(species,len(re.findall(r'class="bp-card( bp-temporary)?"',page)))
             self.assertEqual(0,page.count('class="bp-card bp-temporary"'))
             self.assertNotIn('__WIKI_ASSETS__',page)
             for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda','samukabu','kasumi','mossari','harumi','gejio','danawa','mesa']:

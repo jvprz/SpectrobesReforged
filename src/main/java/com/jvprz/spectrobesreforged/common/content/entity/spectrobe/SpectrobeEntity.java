@@ -34,6 +34,43 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
+    static final EntityDataAccessor<Integer> PART = SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> STRIKE = SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.INT);
+    /** Ticks into the evolution scene, 0 outside it; drives the white glow on clients. */
+    static final EntityDataAccessor<Integer> EVOLVING = SynchedEntityData.defineId(SpectrobeEntity.class, EntityDataSerializers.INT);
+    private TeamCombat combat;
+
+    /** The deployed fighter's combat state, created on first use (server side). */
+    TeamCombat combat() {
+        if (combat == null && isFighter()) combat = new TeamCombat();
+        return combat;
+    }
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (SPECIES_KEY.equals(key) || STAGE.equals(key)) refreshDimensions();
+    }
+
+    public int part() { return entityData.get(PART); }
+    public void setPart(int model) { entityData.set(PART, model); }
+    /** The attack it is playing: 0 none, 1 the sweep, 2 the charged hammerlash. */
+    public int strike() { return entityData.get(STRIKE); }
+    public int evolutionTicks() { return entityData.get(EVOLVING); }
+    /** An Adult or Evolved form: it fights from the team with its species' moves. */
+    public boolean isFighter() { return getStage() != SpectrobeStage.CHILD; }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !(isFighter() && getPersistentData().hasUUID("SpectrobeId")) && !EvolutionShow.isShow(this) && super.shouldBeSaved();
+    }
+
+    @Override
+    protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
+        if (!isFighter()) return super.getDefaultDimensions(pose);
+        var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(getSpeciesKey());
+        return net.minecraft.world.entity.EntityDimensions.scalable(moves.width(), moves.height());
+    }
+
     private static final EntityDataAccessor<String> SPECIES_KEY = SynchedEntityData.defineId(
         SpectrobeEntity.class,
         EntityDataSerializers.STRING
@@ -171,7 +208,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     /** Children are exploration companions; only combat forms can take damage. */
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
-        return getStage() != SpectrobeStage.CHILD && super.hurt(source, amount);
+        // A team member out with its owner fights beside players: their swings, sweeps and arrows never hurt it.
+        if (getPersistentData().hasUUID("SpectrobeId") && source.getEntity() instanceof Player) return false;
+        return getStage() != SpectrobeStage.CHILD && super.hurt(source, part() == 2 ? amount * (1 - com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.DEFENSE_BONUS) : amount);
     }
 
     @Override
@@ -220,6 +259,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
+        builder.define(PART, 0);
+        builder.define(STRIKE, 0);
+        builder.define(EVOLVING, 0);
         builder.define(OWNER, Optional.empty());
         builder.define(SPECIES_KEY, safeKey(getDefaultSpeciesKey()));
         builder.define(TEXTURE_VARIANT, 0);
@@ -366,7 +408,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        configureStageGoals(getStage());
+        if (!isFighter()) configureStageGoals(getStage());
     }
 
     protected void configureStageGoals(SpectrobeStage stage) {
@@ -417,6 +459,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void tick() {
+        if (EvolutionShow.isShow(this)) {
+            super.tick();
+            if (level() instanceof ServerLevel server) EvolutionShow.tick(this, server);
+            return;
+        }
         if (level() instanceof ServerLevel serverLevel && SpectrobeManager.isStaleBaby(this, serverLevel)) {
             discard();
             return;
@@ -424,6 +471,14 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         if (getStage() == SpectrobeStage.CHILD) {
             clearFire();
             setAirSupply(getMaxAirSupply());
+        }
+        if (isFighter()) {
+            super.tick();
+            if (level() instanceof ServerLevel server && isAlive() && getPersistentData().hasUUID("SpectrobeId")) {
+                if (combat == null) combat = new TeamCombat();
+                combat.tick(this, server);
+            }
+            return;
         }
         if (!level().isClientSide) hover.tick();
         super.tick();
@@ -461,6 +516,16 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         Player player,
         net.minecraft.world.InteractionHand hand
     ) {
+        // Right-clicking the team member that is out with a custom part puts it on.
+        if (getStage() != SpectrobeStage.CHILD && hand == net.minecraft.world.InteractionHand.MAIN_HAND && getPersistentData().hasUUID("SpectrobeId")) {
+            var held = player.getItemInHand(hand);
+            boolean partClick = held.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.CustomPartItem || (held.isEmpty() && player.isShiftKeyDown());
+            if (partClick) {
+                if (player instanceof net.minecraft.server.level.ServerPlayer server)
+                    com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.interact(server, this, held);
+                return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
+            }
+        }
         if (hasCarriedMineral()) {
             if (
                 !level().isClientSide && player instanceof net.minecraft.server.level.ServerPlayer server

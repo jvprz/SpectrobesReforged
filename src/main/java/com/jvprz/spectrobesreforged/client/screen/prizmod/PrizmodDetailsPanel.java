@@ -96,6 +96,10 @@ public final class PrizmodDetailsPanel {
                 ? text("counters", e.mineralsFed(), e.battles())
                 : text("evolution_minerals", Math.min(e.mineralsFed(), rules.minerals()), rules.minerals());
         g.drawString(font, font.plainSubstrByWidth(progress.getString(), WIDTH - 10), x, y + 146, 0xff93a9b7, false);
+        // An Adult's custom part and what it does.
+        var part = com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(e.progress().part());
+        if (part != null) scaled(g, text(part.type() == com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.Type.ATTACK ? "part_attack" : "part_defense",
+            Component.translatable("item.spectrobesreforged." + part.id())), x, y + 170, WIDTH - 10F, 0xfff4e3a1);
     }
 
     /** Draws text shrunk to fit {@code maxWidth}. */
@@ -144,6 +148,7 @@ public final class PrizmodDetailsPanel {
         if (rules.battles() > 0) lines.add(
             text("evolution_battles", Math.min(entry.battles(), rules.battles()), rules.battles())
         );
-        lines.add(text("evolution_pending"));
+        // Only lines whose Adult is not playable yet are "coming in a later chapter".
+        if (SyncedGameData.playableAdult(entry.species()) == null) lines.add(text("evolution_pending"));
     }
 }

@@ -15,6 +15,12 @@ import software.bernie.geckolib.animation.RawAnimation;
  */
 final class SpectrobeAnimator {
 
+    /** One-shot clips by name, for the fighters' moves. */
+    private static final java.util.Map<String, RawAnimation> CLIPS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static RawAnimation clip(String name) {
+        return CLIPS.computeIfAbsent(name, n -> RawAnimation.begin().thenPlay(n));
+    }
     static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle"),
         WALK = RawAnimation.begin().thenLoop("walk"),
         RUN = RawAnimation.begin().thenLoop("run"),
@@ -63,6 +69,13 @@ final class SpectrobeAnimator {
     private PlayState main(AnimationState<SpectrobeEntity> state) {
         if (mob.isPreviewAnimationFrozen()) return PlayState.STOP;
         if (mob.isPrizmodPreview()) return state.setAndContinue(IDLE);
+        if (mob.isFighter()) {
+            var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(mob.getSpeciesKey());
+            if (mob.strike() == 1) return state.setAndContinue(clip(moves.basicAnimation()));
+            if (mob.strike() == 2) return state.setAndContinue(clip(moves.abilityAnimation()));
+            if (mob.hurtTime > 0) return state.setAndContinue(clip(moves.hurtAnimation()));
+            return state.setAndContinue(state.isMoving() ? (mob.getDeltaMovement().horizontalDistanceSqr() > .04 ? RUN : WALK) : IDLE);
+        }
         if (mob.hasExtendedMovement()) return extended(state);
         boolean sniffing = updateSniffing(state);
 

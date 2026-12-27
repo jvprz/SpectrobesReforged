@@ -444,7 +444,12 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        // They fight back against whoever hits them, and otherwise go for the nearest player or Spectrobe that is
+        // out fighting beside its owner.
+        targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this, KrawlEntity.class));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false,
+            target -> target instanceof Player || (target instanceof com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity spectrobe &&
+                spectrobe.isFighter() && spectrobe.getPersistentData().hasUUID("SpectrobeId"))));
     }
 
     @Override

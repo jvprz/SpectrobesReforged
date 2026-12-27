@@ -135,15 +135,22 @@ public final class SpectrobeHudOverlay {
             }
             else {
                 int remaining=com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining();
-                var label=scanning?Component.translatable("gui.spectrobesreforged.hud.scanning"):
+                int ability=com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.cooldown();
+                boolean combat=com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready();
+                var label=combat?(ability>0?Component.translatable("gui.spectrobesreforged.hud.ability_recharge",com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(),(ability+19)/20):
+                        Component.translatable("gui.spectrobesreforged.hud.ability_ready",com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(),ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage())):
+                        scanning?Component.translatable("gui.spectrobesreforged.hud.scanning"):
                         busy?Component.translatable("gui.spectrobesreforged.hud.scan_busy"):
                         remaining>0?Component.translatable("gui.spectrobesreforged.hud.scan_recharge",(remaining+19)/20):
                         Component.translatable("gui.spectrobesreforged.hud.scan_ready",ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
                 g.drawString(mc.font,mc.font.plainSubstrByWidth(label.getString(),87),x+49,y+41,
-                        scanning?0xffe7bd75:busy?MUTED:remaining>0?MUTED:0xff83d7d4,false);
+                        combat?(ability>0?MUTED:0xfff4e3a1):scanning?0xffe7bd75:busy?MUTED:remaining>0?MUTED:0xff83d7d4,false);
             }
             float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
-            drawScanIcon(g,x+143,y+38,
+            // In combat the icon shows the ability recharging instead of the scanner.
+            if (com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready())
+                drawAbilityIcon(g, x + 143, y + 38, com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityReady());
+            else drawScanIcon(g,x+143,y+38,
                     com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.ready(partial),scanning,busy);
         } else {
             g.drawString(mc.font, "—", x + 21, y + 34, MUTED, false);
@@ -155,6 +162,15 @@ public final class SpectrobeHudOverlay {
                 MUTED,
                 false
             );
+            // During raids the companion is stored, but the scan key still commands the team member that is out.
+            int ability = com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.cooldown();
+            if (com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready()) {
+                var label = ability > 0 ? Component.translatable("gui.spectrobesreforged.hud.ability_recharge", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), (ability + 19) / 20)
+                    : Component.translatable("gui.spectrobesreforged.hud.ability_ready", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
+                g.drawString(mc.font, mc.font.plainSubstrByWidth(label.getString(), 87), x + 49, y + 41,
+                    ability > 0 ? MUTED : 0xfff4e3a1, false);
+                drawAbilityIcon(g, x + 143, y + 38, com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityReady());
+            }
         }
 
         if (showTeam) {
@@ -173,10 +189,19 @@ public final class SpectrobeHudOverlay {
                 var member = team(i);
                 g.fill(sx, sy, sx + slotWidth, sy + 19, member == null ? 0x70303d48 : 0xd0203442);
                 g.renderOutline(sx, sy, slotWidth, 19, member == null ? 0x60465b69 : elementColor(member.element()));
+                // The slot the team keys point at, the one the send-out key acts on.
+                if (member != null && i == com.jvprz.spectrobesreforged.client.feature.team.ClientTeamSelection.selected())
+                    g.renderOutline(sx - 1, sy - 1, slotWidth + 2, 21, 0xfff4e3a1);
                 if (member == null) {
                     g.drawString(mc.font, Integer.toString(i + 1), sx + 8, sy + 5, 0xff697e8d, false);
                 } else {
                     portrait(g, member, sx + 3, sy + 1, 16);
+                    com.jvprz.spectrobesreforged.client.feature.team.PartBadge.render(g, member.progress().part(), sx + 13, sy + 9);
+                    // The member that is out wears a small light above its portrait.
+                    if (com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.isOut(member.id())) {
+                        g.fill(sx + slotWidth - 6, sy + 2, sx + slotWidth - 2, sy + 6, 0xff7fe0a0);
+                        g.renderOutline(sx + slotWidth - 7, sy + 1, 6, 6, 0xff1d4a33);
+                    }
                     if (ClientConfig.hudVertical()) g.drawString(
                         mc.font,
                         mc.font.plainSubstrByWidth(SpectrobeNames.name(member.species(), false).getString(), 116),
@@ -198,6 +223,18 @@ public final class SpectrobeHudOverlay {
             }
         }
         g.pose().popPose();
+    }
+
+    /** The ability's recharge: a diamond that fills from the bottom and glows when ready. */
+    public static void drawAbilityIcon(GuiGraphics g, int x, int y, float ready) {
+        g.fill(x, y, x + 14, y + 16, 0xff152732);
+        g.renderOutline(x, y, 14, 16, ready >= 1 ? 0xfff4e3a1 : 0xff405966);
+        int filled = Math.round(12 * ready);
+        for (int row = 0; row < 12; row++) {
+            int half = row < 6 ? row + 1 : 12 - row;
+            int color = (11 - row) < filled ? (ready >= 1 ? 0xfff4e3a1 : 0xffe78e85) : 0xff2a3d48;
+            g.fill(x + 7 - half / 2 - 1, y + 2 + row, x + 7 + (half + 1) / 2, y + 3 + row, color);
+        }
     }
 
     private static final int[][] SCAN_PIXELS={{4,2},{5,2},{6,2},{7,2},{3,3},{8,3},{2,4},{9,4},

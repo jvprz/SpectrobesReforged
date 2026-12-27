@@ -24,9 +24,8 @@ public final class ChapterOne {
         // Evolution minerals: evolution comes in a later chapter.
         Stream.of("evolve_m", "evolve_l", "evolve_b"),
         // Placeholder discoveries.
-        Stream.of("relic_crystal", "neo", "mystery_stone_skull", "mystery_stone_plate", "mystery_stone_piggy_bank",
-            "mystery_stone_seed_pod", "mystery_stone_saucer", "mystery_stone_chest", "mystery_stone_question_mark",
-            "mystery_stone_gift"),
+        // Mystery stones hold custom parts since Chapter 2.
+        Stream.of("relic_crystal", "neo"),
         // Delta and Zeta wait for evolution.
         Stream.of(PrismCube.values()).filter(cube -> !cube.obtainable()).map(PrismCube::id)
     ).flatMap(s -> s).collect(Collectors.toUnmodifiableSet());

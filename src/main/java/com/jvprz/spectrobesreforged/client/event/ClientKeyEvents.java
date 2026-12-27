@@ -16,5 +16,8 @@ public final class ClientKeyEvents {
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         event.register(ModKeybinds.RANGE_SCAN);
         event.register(ModKeybinds.OPEN_PRIZMOD);
+        event.register(ModKeybinds.TEAM_PREVIOUS);
+        event.register(ModKeybinds.TEAM_NEXT);
+        event.register(ModKeybinds.TEAM_DEPLOY);
     }
 }

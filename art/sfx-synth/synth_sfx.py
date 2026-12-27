@@ -13,6 +13,7 @@ Writes OGG files into src/main/resources/assets/spectrobesreforged/sounds/sfx/, 
 """
 import base64
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -352,6 +353,90 @@ def excavator_work():
     return norm(place(.7, (0, tap(1900), 1), (.16, tap(2100), .9), (.36, brush, 1)), .55)
 
 
+# ------------------------------------------------------------------ team combat (chapter 2)
+
+def spectrobe_swing():
+    # A heavy limb cutting the air: a short low whoosh that rises.
+    n = int(SR * .32)
+    sweep = band(noise(n), 300, 1800) * np.sin(np.pi * t(.32) / .32) ** 2
+    sweep = sweep * (0.6 + 0.4 * np.linspace(0, 1, n))
+    return norm(low(sweep, 2600), .55)
+
+
+def spectrobe_sweep():
+    # The spinning tail: a wide whoosh with a metallic ring as it completes the circle.
+    n = int(SR * .5)
+    whoosh = band(noise(n), 400, 3000) * np.sin(np.pi * t(.5) / .5) ** 1.5
+    ring = bell(880, .5, 7) * .25
+    return norm(reverb(place(.6, (0, whoosh, 1), (.18, ring, 1)), .2, .2), .7)
+
+
+def spectrobe_hit():
+    # A solid blow landing on a Krawl: a thump with a crisp snap on top.
+    thump = tone(110, .18, 22, ((1, 1), (2, .3))) * 1.2
+    snap = high(noise(int(SR * .07)), 2500) * decay(t(.07), 70)
+    return norm(place(.2, (0, thump, 1), (0, snap, .7)), .75)
+
+
+def spectrobe_smash():
+    # The anchor slamming into the ground: a deep boom, rumble and falling debris.
+    boom = tone(60, .7, 6, ((1, 1), (1.5, .4), (2, .2))) * 1.4
+    rumble = low(noise(int(SR * .8)), 220) * decay(t(.8), 4) * .8
+    debris = band(noise(int(SR * .6)), 1500, 6000) * decay(t(.6), 9) * .3
+    return norm(reverb(place(.9, (0, boom, 1), (0, rumble, 1), (.05, debris, 1)), .35, .25), .85)
+
+
+def spectrobe_charge():
+    # Energy gathering for one second: a rising, shimmering tone with crackles.
+    seconds = 1.0
+    x = t(seconds)
+    f = 220 * 2 ** (x * 1.6)
+    hum = tone(f, seconds, 0, ((1, 1), (2, .35), (3, .15))) * (x / seconds) ** .6
+    crackle = band(noise(len(x)), 3000, 8000) * (np.random.default_rng(7).random(len(x)) > .985) * .8
+    return norm(place(seconds, (0, hum, .7), (0, crackle, 1)), .55)
+
+
+def spectrobe_charged():
+    # Fully charged: a bright double chime.
+    return norm(reverb(place(.8, (0, bell(1320, .7, 5), 1), (.08, bell(1980, .6, 6), .7)), .3, .3), .6)
+
+
+def spectrobe_deploy():
+    # A team member comes out of the Prizmod: a quick rising sparkle.
+    up = lambda f: tone(f, .2, 14, ((1, 1), (2, .25)))
+    shimmer = band(noise(int(SR * .35)), 2500, 7000) * decay(t(.35), 10) * .25
+    return norm(place(.45, (0, up(523), .7), (.06, up(784), .7), (.12, up(1046), .7), (0, shimmer, 1)), .55)
+
+
+def spectrobe_recall():
+    # Back into the Prizmod: the same sparkle falling.
+    down = lambda f: tone(f, .2, 14, ((1, 1), (2, .25)))
+    return norm(place(.4, (0, down(1046), .6), (.06, down(784), .6), (.12, down(523), .6)), .5)
+
+
+def spectrobe_part():
+    # Fitting a custom part: a metal click and a short resonant ring.
+    click = high(noise(int(SR * .04)), 3000) * decay(t(.04), 120)
+    ring = tone(740, .5, 8, ((1, 1), (2.7, .3), (4.1, .1)))
+    return norm(place(.55, (0, click, 1), (.02, ring, .6)), .6)
+
+
+def spectrobe_evolve_glow():
+    # The light gathers around a Spectrobe that is about to evolve: a slow swelling choir-like pad.
+    seconds = 1.5
+    x = t(seconds)
+    pad = sum(tone(f * 2 ** (x * .4), seconds, 0, ((1, 1), (2, .2))) for f in (262, 330, 392)) * (x / seconds) ** 1.5
+    sparkle = band(noise(len(x)), 4000, 9000) * (x / seconds) * .15
+    return norm(reverb(place(seconds, (0, pad, .5), (0, sparkle, 1)), .4, .3), .6)
+
+
+def spectrobe_evolve_flash():
+    # The flash of evolution: a bright burst and a ringing major chord.
+    burst = band(noise(int(SR * .3)), 1000, 9000) * decay(t(.3), 12)
+    chord = sum(bell(f, 1.4, 2.5) for f in (523, 659, 784, 1046)) * .35
+    return norm(reverb(place(1.5, (0, burst, .7), (0, chord, 1)), .5, .35), .8)
+
+
 # ------------------------------------------------------------------ catalogue
 
 SOUNDS = [
@@ -382,6 +467,17 @@ SOUNDS = [
     ('prizmod', 'close', prizmod_close, 'Se cierra el Prizmod'),
     ('prizmod', 'page', prizmod_page, 'Cambiar de página en el Prizmod'),
     ('villager', 'excavator_work', excavator_work, 'El aldeano excavador trabaja en su mesa'),
+    ('spectrobe', 'swing', spectrobe_swing, 'Un Spectrobe adulto toma impulso para golpear'),
+    ('spectrobe', 'sweep', spectrobe_sweep, 'Barrido giratorio de Spikan'),
+    ('spectrobe', 'hit', spectrobe_hit, 'Un golpe de Spectrobe acierta a un Krawl'),
+    ('spectrobe', 'smash', spectrobe_smash, 'Golpe contra el suelo (ondas del martillazo)'),
+    ('spectrobe', 'charge', spectrobe_charge, 'Un Spectrobe carga su habilidad'),
+    ('spectrobe', 'charged', spectrobe_charged, 'La habilidad está cargada'),
+    ('spectrobe', 'deploy', spectrobe_deploy, 'Un miembro del equipo sale del Prizmod'),
+    ('spectrobe', 'recall', spectrobe_recall, 'Un miembro del equipo vuelve al Prizmod'),
+    ('spectrobe', 'part', spectrobe_part, 'Se equipa o quita una pieza'),
+    ('spectrobe', 'evolve_glow', spectrobe_evolve_glow, 'La luz se reúne antes de evolucionar'),
+    ('spectrobe', 'evolve_flash', spectrobe_evolve_flash, 'El destello de la evolución'),
 ]
 
 
@@ -391,7 +487,10 @@ def main():
     for group, name, make, description in SOUNDS:
         data = make().astype(np.float32)
         file = OUT / f'{group}_{name}.ogg'
-        sf.write(file, data, SR, format='OGG', subtype='VORBIS')
+        # Re-encoding changes an OGG's bytes even when it sounds the same: only write new sounds,
+        # or every sound when --all is given.
+        if not file.exists() or '--all' in sys.argv:
+            sf.write(file, data, SR, format='OGG', subtype='VORBIS')
         entries.append({
             'event': f'{group}.{name}',
             'group': group,

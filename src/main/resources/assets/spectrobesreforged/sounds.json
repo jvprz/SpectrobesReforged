@@ -783,5 +783,104 @@
       }
     ],
     "subtitle": "subtitles.spectrobesreforged.scanner.mineral"
+  },
+  "spectrobe.swing": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_swing",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.swing"
+  },
+  "spectrobe.sweep": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_sweep",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.sweep"
+  },
+  "spectrobe.hit": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_hit",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.hit"
+  },
+  "spectrobe.smash": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_smash",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.smash"
+  },
+  "spectrobe.charge": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_charge",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.charge"
+  },
+  "spectrobe.charged": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_charged",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.charged"
+  },
+  "spectrobe.deploy": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_deploy",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.deploy"
+  },
+  "spectrobe.recall": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_recall",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.recall"
+  },
+  "spectrobe.part": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_part",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.part"
+  },
+  "spectrobe.evolve_glow": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_evolve_glow",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.evolve_glow"
+  },
+  "spectrobe.evolve_flash": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/spectrobe_evolve_flash",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.spectrobe.evolve_flash"
   }
 }

@@ -15,7 +15,7 @@ public record S2CPrizmodSnapshot(
     Entry baby,
     PrizmodLayout layout
 ) implements CustomPacketPayload {
-    private static final int WIRE_VERSION = 8;
+    private static final int WIRE_VERSION = 9;
     /** Largest box the layout can address; decoders reject anything bigger. */
     public static final int MAX_ENTRIES = PrizmodLayout.MAX_PAGES * PrizmodLayout.PAGE_SIZE;
     public static final Type<S2CPrizmodSnapshot> TYPE = new Type<>(
@@ -60,7 +60,7 @@ public record S2CPrizmodSnapshot(
         public S2CPrizmodSnapshot decode(FriendlyByteBuf buf) {
             int start = buf.readerIndex(),
                 version = buf.readVarInt();
-            if (version == 4 || version == 5 || version == 6 || version == 7 || version == 8) return read(buf, version);
+            if (version >= 4 && version <= 9) return read(buf, version);
             try {
                 if (version == 2 || version == 3) return read(buf, version);
             } catch (RuntimeException malformedLegacy) {}
@@ -154,6 +154,7 @@ public record S2CPrizmodSnapshot(
         if (version >= 6) progress = progress.withSeeds(buf.readVarInt());
         if(version>=8)progress=new SpectrobeProgress(progress.xp(),progress.crown(),progress.quality(),
                 progress.battles(),progress.cooperative(),progress.seeds(),buf.readUtf(64),buf.readUtf(64));
+        if (version >= 9) progress = progress.withPart(buf.readUtf(64));
         return new Entry(
             id,
             species,
@@ -196,6 +197,7 @@ public record S2CPrizmodSnapshot(
         buf.writeVarInt(e.progress().seeds());
         buf.writeUtf(e.progress().awakenedById(),64);
         buf.writeUtf(e.progress().awakenedByName(),64);
+        buf.writeUtf(e.progress().part(), 64);
         buf.writeUtf(e.element());
     }
 

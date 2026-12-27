@@ -22,7 +22,8 @@ public final class IntegrationRecipeTests {
         int rawItems = 0;
         for (var item : BuiltInRegistries.ITEM)
             if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(SpectrobesReforged.MODID)
-                && (item instanceof RawFossilItem || item instanceof com.jvprz.spectrobesreforged.common.content.item.RawMineralItem))
+                && (item instanceof RawFossilItem || item instanceof com.jvprz.spectrobesreforged.common.content.item.RawMineralItem
+                    || item instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem))
                 rawItems++;
         helper.assertTrue(excavations.size() == rawItems, "Every raw specimen has an excavation entry: " + excavations.size() + "/" + rawItems);
         for (var recipe : excavations) {

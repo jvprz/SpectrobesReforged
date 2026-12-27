@@ -45,7 +45,7 @@ class ChildRosterTest {
         for (var d : definitions()) {
             var s = SpectrobeSpeciesRegistry.getByKey(d.get("key").getAsString());
             assertNotNull(s);
-            assertEquals(SpectrobeStage.CHILD, s.initialStage());
+            assertEquals(s.key().equals("spikan") ? SpectrobeStage.ADULT : SpectrobeStage.CHILD, s.initialStage());
             assertTrue(s.stats().hp().base() > 0);
         }
     }
@@ -55,6 +55,7 @@ class ChildRosterTest {
         Path assets = resources.resolve("assets/spectrobesreforged");
         for (var d : definitions()) {
             String key = d.get("key").getAsString();
+            if (!"child".equals(d.get("stage").getAsString())) continue;
             assertNotNull(ExcavationMasks.get(key), key);
             assertTrue(Files.isRegularFile(assets.resolve("textures/item/fossil/" + key + "_fossil.png")), key);
             assertTrue(Files.isRegularFile(assets.resolve("textures/gui/icons/" + key + ".png")), key);
@@ -121,6 +122,7 @@ class ChildRosterTest {
         for (var d : definitions()) {
             String key = d.get("key").getAsString(),
                 element = d.get("type").getAsString();
+            if (!"child".equals(d.get("stage").getAsString())) continue;
             var puzzle = new ExcavationPuzzle(ExcavationMasks.get(key), 42);
             for (int pass = 0; pass < 7; pass++) for (int y = 0; y < 32; y += 3) for (int x = 0; x < 32; x += 3) {
                 puzzle.work(x, y, 0);
@@ -286,6 +288,7 @@ class ChildRosterTest {
                     case "vilar" -> "r";
                     case "shakin", "segu", "masetto", "samukabu", "kasumi", "mossari" -> "body";
                     case "kubaku" -> "disc";
+                    case "spikan" -> "jaw";
                     case "grilda" -> "jawC";
                     default -> "mouth";
                 };

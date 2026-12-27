@@ -520,14 +520,16 @@ public final class CooperativeGameplayTests {
             var expected = deposit.fossil()
                 ? ModItems.ENVIRONMENTAL_RAWS.get(rawId).get()
                 : ModItems.RAW_ELEMENTAL_MINERALS.get(rawId).get();
-            var drops = net.minecraft.world.level.block.Block.getDrops(
+            var drops = new java.util.ArrayList<>(net.minecraft.world.level.block.Block.getDrops(
                 block.defaultBlockState(),
                 h.getLevel(),
                 pos,
                 null,
                 worker,
                 new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE)
-            );
+            ));
+            // Fossil veins may also drop a rare mystery stone.
+            drops.removeIf(stack -> stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem);
             h.assertTrue(
                 drops.size() == 1 && drops.getFirst().is(expected),
                 "Environmental ore must drop exactly its matching raw item: " + deposit.id()

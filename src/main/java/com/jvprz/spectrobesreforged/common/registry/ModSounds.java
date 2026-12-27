@@ -57,7 +57,8 @@ public final class ModSounds {
             "excavation.complete", "excavation.perfect", "mineral.feed", "mineral.chroma",
             "spectrobe.stat_up", "vortex.deflect", "vortex.appear", "vortex.hum", "vortex.approach",
             "vortex.raid_start", "vortex.cleared", "vortex.failed", "vortex.vanish", "scanner.fossil", "scanner.mineral",
-            "prizmod.open", "prizmod.close", "prizmod.page", "villager.excavator_work"
+            "prizmod.open", "prizmod.close", "prizmod.page", "villager.excavator_work",
+            "spectrobe.swing", "spectrobe.sweep", "spectrobe.hit", "spectrobe.smash", "spectrobe.charge", "spectrobe.charged", "spectrobe.deploy", "spectrobe.recall", "spectrobe.part", "spectrobe.evolve_glow", "spectrobe.evolve_flash"
         )) result.put(name, registerSound(name));
         return java.util.Map.copyOf(result);
     }

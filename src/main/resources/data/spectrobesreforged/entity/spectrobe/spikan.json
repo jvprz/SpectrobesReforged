@@ -1,0 +1,72 @@
+{
+  "id": 11,
+  "key": "spikan",
+  "type": "aurora",
+  "stage": "adult",
+  "range": 3,
+  "stats": {
+    "hp": {
+      "base": 125,
+      "max": 420,
+      "increment": 15
+    },
+    "attack": {
+      "base": 155,
+      "max": 360,
+      "increment": 12
+    },
+    "defense": {
+      "base": 85,
+      "max": 280,
+      "increment": 10
+    },
+    "move_speed": 4,
+    "charge_speed": 3,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "spikanor",
+    "minerals_required": 0
+  },
+  "habitat": {
+    "favorite_biomes": [
+      "minecraft:forest",
+      "minecraft:birch_forest"
+    ]
+  },
+  "textures": [
+    "entity/spectrobe/spikan/spikan_color_0",
+    "entity/spectrobe/spikan/spikan_color_1",
+    "entity/spectrobe/spikan/spikan_color_2"
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 0.9,
+      "curiosity_interval": 250,
+      "stroll_interval": 200
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "cry": "spiko",
+    "voice_speed": 0.7,
+    "carry": {
+      "bone": "item",
+      "point": "pivot",
+      "lift": 1,
+      "mouth_angle": -11.25
+    },
+    "head_anchor": [
+      0,
+      5,
+      -4
+    ]
+  }
+}

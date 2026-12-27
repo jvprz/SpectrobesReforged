@@ -37,6 +37,9 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
 
     @Override
     public ResourceLocation getModelResource(SpectrobeEntity entity) {
+        // A worn custom part swaps in the model "<species>_<part>".
+        String part = entity.part() == 0 ? null : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.forModel(entity.getSpeciesKey(), entity.part());
+        if (part != null) return ModelResources.spectrobeModel(entity.getSpeciesKey() + "_" + part);
         return ModelResources.spectrobeModel(entity.getSpeciesKey());
     }
 

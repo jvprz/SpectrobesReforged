@@ -147,6 +147,8 @@ public final class ModTabs {
                         output.accept(ModMineralLoot.LOOT.get(cube.id()).get());
                     for (String shape : ModMineralLoot.MYSTERIES)
                         output.accept(ModMineralLoot.LOOT.get("mystery_stone_" + shape).get());
+                    for (var part : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL)
+                        output.accept(ModMineralLoot.LOOT.get(part.id()).get());
                 }))
                 .build()
         );

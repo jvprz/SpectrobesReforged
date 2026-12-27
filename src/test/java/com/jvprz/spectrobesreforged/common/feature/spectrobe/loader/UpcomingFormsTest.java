@@ -53,8 +53,9 @@ class UpcomingFormsTest {
         var children = files("spectrobe");
         var forms = files("spectrobe_upcoming");
         for (var child : children.values()) {
+            if (!"child".equals(child.get("stage").getAsString())) continue;
             String adultKey = child.getAsJsonObject("evolution").get("to").getAsString();
-            var adult = forms.get(adultKey);
+            var adult = forms.getOrDefault(adultKey, children.get(adultKey));
             assertNotNull(adult, child.get("key") + " evolves into " + adultKey + ", which has no file");
             assertEquals("adult", adult.get("stage").getAsString(), adultKey);
             assertEquals(child.get("id").getAsInt() + 1, adult.get("id").getAsInt(), adultKey);
@@ -65,6 +66,9 @@ class UpcomingFormsTest {
     @Test
     void completeAdultsLeadToAnEvolvedFormThatEndsTheLine() throws Exception {
         var forms = files("spectrobe_upcoming");
+        files("spectrobe").forEach((key, form) -> {
+            if ("adult".equals(form.get("stage").getAsString())) forms.put(key, form);
+        });
         int complete = 0;
         for (var adult : forms.values()) {
             if (!"adult".equals(adult.get("stage").getAsString())) continue;
@@ -78,6 +82,10 @@ class UpcomingFormsTest {
             // Stats come later for some lines; those files say so instead of carrying made-up numbers.
             if (adult.has("data_status")) {
                 assertFalse(adult.has("stats") || evolved.has("stats"), evolvedKey + " is marked pending but has stats");
+                continue;
+            }
+            if (evolved.has("data_status")) {
+                assertFalse(evolved.has("stats"));
                 continue;
             }
             complete++;
@@ -101,6 +109,7 @@ class UpcomingFormsTest {
 
         var komainu = UpcomingForms.lineOf(SpectrobeSpeciesRegistry.getByKey("komainu"));
         assertEquals(new UpcomingForms.Line("komanoto", "komadoros"), komainu);
-        for (var child : SpectrobeSpeciesRegistry.all()) assertFalse(UpcomingForms.lineOf(child).adult().isEmpty(), child.key());
+        assertEquals(new UpcomingForms.Line("spikan", "spikanor"), UpcomingForms.lineOf(SpectrobeSpeciesRegistry.getByKey("spiko")));
+        for (var child : SpectrobeSpeciesRegistry.all()) if (child.initialStage() == SpectrobeStage.CHILD) assertFalse(UpcomingForms.lineOf(child).adult().isEmpty(), child.key());
     }
 }
