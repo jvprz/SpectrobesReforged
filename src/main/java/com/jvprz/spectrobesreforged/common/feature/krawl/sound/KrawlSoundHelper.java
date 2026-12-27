@@ -14,6 +14,19 @@ public final class KrawlSoundHelper {
 
     private KrawlSoundHelper() {}
 
+    /**
+     * The usual voice of a species. Every Krawl shares the same sounds, so each species gets its own pitch: bigger
+     * bodies sound deeper, and a fixed offset from the species key keeps look-alikes of the same size apart.
+     */
+    public static float speciesPitch(com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition definition) {
+        if (definition == null) return 1.0F;
+        float size = definition.entity().width() * definition.entity().height();
+        float bySize = 1.32F - 0.14F * size;
+        // Stable per species: the same key always gives the same offset, from -0.12 to +0.12.
+        float offset = (Math.floorMod(definition.key().hashCode(), 25) - 12) / 100F;
+        return Math.max(0.7F, Math.min(1.4F, bySize + offset));
+    }
+
     public static void playIdle(KrawlEntity krawl) {
         play(krawl, ModSounds.KRAWL_IDLE, DEFAULT_VOLUME, 0.04F);
     }

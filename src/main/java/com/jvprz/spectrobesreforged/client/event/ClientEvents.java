@@ -35,6 +35,9 @@ public class ClientEvents {
         event.registerEntityRenderer(ModEntities.KRAWL_VORTEX.get(), KrawlVortexRenderer::new);
         event.registerEntityRenderer(ModEntities.SPECTROBE.get(), SpectrobeRenderer::new);
 
+        event.registerEntityRenderer(ModEntities.PLASOVA_SCREEN.get(), com.jvprz.spectrobesreforged.client.render.PlasovaScreenRenderer::new);
+        event.registerEntityRenderer(ModEntities.SLUDGE_BOMB.get(), com.jvprz.spectrobesreforged.client.render.SludgeBombRenderer::new);
+        event.registerEntityRenderer(ModEntities.SPORES.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.KRAWL.get(), KrawlRenderer::new);
     }
 

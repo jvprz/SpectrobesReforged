@@ -73,6 +73,9 @@ public final class KrawlParser {
             eggJson.get("secondary").getAsString()
         );
 
-        return new KrawlDefinition(id, key, name, element, tier, entity, stats, ai, spawn, combat, egg);
+        // Optional: Krawl of one family come together in vortex waves.
+        String family = json.has("family") ? json.get("family").getAsString() : key;
+
+        return new KrawlDefinition(id, key, name, element, tier, entity, stats, ai, spawn, combat, egg, family);
     }
 }

@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.content.entity.krawl;
 
 import com.jvprz.spectrobesreforged.common.feature.krawl.*;
+import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlAttack;
 import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlMeleeAttackGoal;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlStats;
@@ -61,6 +62,18 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         EntityDataSerializers.STRING
     );
 
+    /** Vortex wave leaders are bigger and stronger than their two followers. */
+    private static final EntityDataAccessor<Boolean> LEADER = SynchedEntityData.defineId(
+        KrawlEntity.class,
+        EntityDataSerializers.BOOLEAN
+    );
+
+    public static final float LEADER_SCALE = 1.35F;
+    /** Vortex Krawl hold their attacks this long after emerging, so players can get ready. */
+    public static final int EMERGE_TICKS = 60;
+    public static final float LEADER_HEALTH = 1.75F;
+    public static final float LEADER_DAMAGE = 1.25F;
+
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     private String krawlKey;
@@ -70,8 +83,10 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     private int attackTicks;
 
     private int delayedAttackTicks = 0;
+    private PetrovaSlam slam;
     private boolean delayedAttackDamageDone = false;
     private LivingEntity delayedAttackTarget = null;
+    private int holdTicks;
     private int idleSoundCooldown = 100 + random.nextInt(200);
 
     public KrawlEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
@@ -84,6 +99,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         builder.define(ATTACKING, false);
         builder.define(VOICE_PITCH, 1.0F);
         builder.define(KRAWL_KEY, "");
+        builder.define(LEADER, false);
     }
 
     /** Server: remaining attack ticks. Client: 1 while the attack animation plays, otherwise 0. */
@@ -100,9 +116,12 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(VOICE_PITCH, pitch);
     }
 
+    /** Each Krawl sounds a little different from the others of its species, around the species' own voice. */
     private float generateVoicePitch() {
-        float pitch = (float) (1.0D + random.nextGaussian() * 0.08D);
-        return Math.max(0.80F, Math.min(1.20F, pitch));
+        float pitch = KrawlSoundHelper.speciesPitch(getDefinition()) * (float) (1.0D + random.nextGaussian() * 0.05D);
+        // A bigger leader sounds deeper than its followers.
+        if (isLeader()) pitch *= 0.85F;
+        return Math.max(0.65F, Math.min(1.5F, pitch));
     }
 
     private void setAttackTicks(int ticks) {
@@ -110,12 +129,43 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(ATTACKING, attackTicks > 0);
     }
 
+    public boolean isLeader() {
+        return entityData.get(LEADER);
+    }
+
+    /** Makes this Krawl a wave leader: bigger, more health and damage, harder to push. Call before it joins the level. */
+    public void setLeader(boolean leader) {
+        entityData.set(LEADER, leader);
+        applyDefinitionStats(true);
+        refreshDimensions();
+    }
+
+    /** Model and hitbox size relative to the species. */
+    public float sizeScale() {
+        return isLeader() ? LEADER_SCALE : 1.0F;
+    }
+
+    /** Damage of this Krawl's attacks (projectiles, bombs, slams), including the leader bonus. */
+    public float attackDamage() {
+        var current = getDefinition();
+        return current == null ? 0 : current.combat().damage() * (isLeader() ? LEADER_DAMAGE : 1.0F);
+    }
+
     public boolean isAttackingAnimation() {
         return getAttackTicks() > 0;
     }
 
+    /** Holds every attack for a number of ticks; they may still move and look at their target. */
+    public void holdAttacks(int ticks) {
+        holdTicks = Math.max(holdTicks, ticks);
+    }
+
+    public boolean holdingAttacks() {
+        return holdTicks > 0;
+    }
+
     public void startDelayedAttack(LivingEntity target) {
-        if (level().isClientSide || target == null || isAttackingAnimation()) {
+        if (level().isClientSide || target == null || isAttackingAnimation() || holdTicks > 0) {
             return;
         }
 
@@ -177,6 +227,12 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         });
     }
 
+    /** How this Krawl attacks, from {@code ai.type} in its data file. */
+    public KrawlAttack attack() {
+        var current = getDefinition();
+        return current == null ? KrawlAttack.MELEE : KrawlAttack.of(current.ai().type());
+    }
+
     public String getKrawlKey() {
         return krawlKey;
     }
@@ -218,12 +274,14 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
         KrawlStats stats = currentDefinition.stats();
 
-        Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(stats.hp());
-        Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(stats.attack());
+        boolean leader = isLeader();
+        Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(Math.round(stats.hp() * (leader ? LEADER_HEALTH : 1.0F)));
+        Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(stats.attack() * (leader ? LEADER_DAMAGE : 1.0F));
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(stats.defense());
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(stats.moveSpeed());
         Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(stats.followRange());
-        Objects.requireNonNull(getAttribute(Attributes.KNOCKBACK_RESISTANCE)).setBaseValue(stats.knockbackResistance());
+        Objects.requireNonNull(getAttribute(Attributes.KNOCKBACK_RESISTANCE))
+            .setBaseValue(Math.min(1.0, stats.knockbackResistance() + (leader ? 0.4 : 0)));
 
         setHealth(fillHealth ? getMaxHealth() : Math.min(getHealth(), getMaxHealth()));
     }
@@ -245,7 +303,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         super.onSyncedDataUpdated(key);
 
         // Clients only learn the species through KRAWL_KEY; resize the hitbox when it arrives.
-        if (KRAWL_KEY.equals(key)) {
+        if (KRAWL_KEY.equals(key) || LEADER.equals(key)) {
             refreshDimensions();
         }
     }
@@ -265,6 +323,12 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         boolean damaged = super.hurt(source, amount);
 
         if (damaged && !level().isClientSide && isAlive()) {
+            // Hitting a bomber before it throws interrupts the throw.
+            if (attack() == KrawlAttack.BOMBER && delayedAttackTicks > ATTACK_DAMAGE_TICK) {
+                delayedAttackTicks = 0;
+                delayedAttackTarget = null;
+                setAttackTicks(0);
+            }
             KrawlSoundHelper.playHurt(this);
         }
 
@@ -345,6 +409,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         }
 
         tag.putFloat("VoicePitch", getVoicePitch());
+        if (isLeader()) tag.putBoolean("Leader", true);
     }
 
     @Override
@@ -360,6 +425,8 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             this.entityData.set(KRAWL_KEY, krawlKey);
         }
 
+        entityData.set(LEADER, tag.getBoolean("Leader"));
+
         if (tag.contains("VoicePitch")) {
             setVoicePitch(tag.getFloat("VoicePitch"));
         }
@@ -371,6 +438,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlRangedAttackGoal(this));
         goalSelector.addGoal(2, new KrawlMeleeAttackGoal(this, 1.0D, false));
         goalSelector.addGoal(7, new RandomStrollGoal(this, 0.8D));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -385,6 +453,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
         if (!level().isClientSide) {
             tickIdleSound();
+            if (holdTicks > 0) holdTicks--;
 
             if (getAttackTicks() > 0) {
                 setAttackTicks(getAttackTicks() - 1);
@@ -393,7 +462,41 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
             if (delayedAttackTicks > 0) {
                 delayedAttackTicks--;
 
-                if (!delayedAttackDamageDone && delayedAttackTicks == ATTACK_DAMAGE_TICK) {
+                var style = attack();
+                int elapsed = ATTACK_ANIMATION_TICKS - delayedAttackTicks;
+                if (style == KrawlAttack.COMBO) {
+                    if ((elapsed == 5 || elapsed == 10 || elapsed == 16) && isAlive() && delayedAttackTarget != null
+                        && delayedAttackTarget.isAlive() && canAttack(delayedAttackTarget)
+                        && isWithinMeleeAttackRange(delayedAttackTarget) && hasLineOfSight(delayedAttackTarget)) {
+                        var claw = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("spectrobesreforged", "swatwig_claw"));
+                        var source = new DamageSource(level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                            .getHolderOrThrow(claw), this);
+                        delayedAttackTarget.hurt(source, attackDamage() * (elapsed == 16 ? 1F : 0.5F));
+                    }
+                } else if (style == KrawlAttack.SPORES) {
+                    getNavigation().stop();
+                    if (delayedAttackTicks == ATTACK_DAMAGE_TICK && isAlive()) KrawlHazard.release(this);
+                } else if (style == KrawlAttack.BOMBER) {
+                    getNavigation().stop();
+                    if (delayedAttackTicks == ATTACK_DAMAGE_TICK && isAlive() && delayedAttackTarget != null
+                        && delayedAttackTarget.isAlive() && delayedAttackTarget.level() == level() && canAttack(delayedAttackTarget)) {
+                        SludgeBomb.lob(this, delayedAttackTarget);
+                    }
+                } else if (style == KrawlAttack.RANGED) {
+                    if ((elapsed == 9 || elapsed == 11) && isAlive() && delayedAttackTarget != null
+                        && delayedAttackTarget.isAlive() && delayedAttackTarget.level() == level()
+                        && canAttack(delayedAttackTarget) && hasLineOfSight(delayedAttackTarget)) {
+                        PlasovaScreen.fire(this, delayedAttackTarget, elapsed == 9 ? -1 : 1);
+                    }
+                } else if (style == KrawlAttack.SLAM) {
+                    int step = elapsed - ATTACK_DAMAGE_TICK;
+                    if (step == 0 && isAlive() && onGround()) slam = new PetrovaSlam(this);
+                    if (slam != null) {
+                        if (isAlive() && step >= 0 && step <= 3) slam.advance(this, step);
+                        if (!isAlive() || step >= 3) slam = null;
+                    }
+                } else if (!delayedAttackDamageDone && delayedAttackTicks == ATTACK_DAMAGE_TICK) {
                     if (
                         delayedAttackTarget != null &&
                         delayedAttackTarget.isAlive() &&

@@ -36,6 +36,7 @@ public final class KrawlEntitySizeEvents {
             entityData.height()
         );
 
-        event.setNewSize(EntityDimensions.scalable(entityData.width(), entityData.height()));
+        // Wave leaders are bigger, hitbox included.
+        event.setNewSize(EntityDimensions.scalable(entityData.width(), entityData.height()).scale(krawl.sizeScale()));
     }
 }
