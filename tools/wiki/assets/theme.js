@@ -8,7 +8,7 @@
   function apply(theme) {
     root.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#060b1f' : '#f4f7fd';
+    if (meta) meta.content = theme === 'dark' ? '#0b171d' : '#f3f8f8';
     const button = document.querySelector('#theme-toggle');
     if (button) {
       button.hidden = false;

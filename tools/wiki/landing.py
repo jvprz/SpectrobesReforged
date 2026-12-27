@@ -136,10 +136,15 @@ SPLIT_SPECIES = [('nagu', 'Flash'), ('segu', 'Aurora'), ('vilar', 'Corona')]
 
 def blueprint(asset, key, number, name, caption, size, hint, blocks, language='en'):
     height = f'{size:g}' if language == 'en' else f'{size:g}'.replace('.', ',')
-    return (f'<div class="sheet" tabindex="0"><span class="sheet-cap"><b>Fig. {number:02d}</b> · {escape(name)}</span>'
+    return (f'<div class="sheet" tabindex="0"><span class="sheet-cap"><b>Fig. {number}</b> {escape(name)}</span>'
             f'<span class="sheet-dim"><span>{height} {escape(blocks)}</span></span>'
             f'<div class="sheet-fig"><div class="sheet-model" style="--lines:url({asset}/concept/{key}/lines.png);--color:url({asset}/concept/{key}/0.png)"><i class="ink"></i><i class="paint"></i></div></div>'
             f'<i class="plot"></i><span class="sheet-hint">{escape(hint)}</span><span class="sheet-meta">{escape(caption)}</span></div>')
+
+
+def depth(level):
+    """Depth gauge for a stratum. Fossils in the mod depend on depth, so the page is laid out as a dig."""
+    return f'<span class="depth" aria-hidden="true"><i></i>Y {level}</span>'
 
 
 def render_landing(language, asset, asset_url, version, sizes, editions_for_language):
@@ -154,71 +159,88 @@ def render_landing(language, asset, asset_url, version, sizes, editions_for_lang
                     'if(!c){var l=navigator.languages||[navigator.language||""];for(var i=0;i<l.length;i++){var b=String(l[i]).toLowerCase(),k=b.split("-")[0];'
                     'k=k==="pt"?"pt-BR":k;if(k==="en"||u[k]){c=k;break}}}'
                     'if(c&&u[c])location.replace(u[c]+location.hash)})();</script>')
-    steps = ''.join(f'<div class="step"><span class="step-icon">{ICONS[ic]}</span><span class="step-n">{n:02d}</span><h3>{escape(a)}</h3><p>{escape(b)}</p></div>'
+    # The four steps really are a sequence, so they keep their numbers.
+    steps = ''.join(f'<li class="step"><span class="step-n">{n}</span><span class="step-icon">{ICONS[ic]}</span><h3>{escape(a)}</h3><p>{escape(b)}</p></li>'
                     for n, ((a, b), ic) in enumerate(zip(t['steps'], ['compass', 'chisel', 'spark', 'heart']), 1))
     splits = ''
     for n, ((label, title, text, link, href), (key, element)) in enumerate(zip(t['splits'], SPLIT_SPECIES)):
         sheet = blueprint(asset, key, n + 2, key.capitalize(), f'{element} · {t["child"]}', sizes.get(key, {}).get('height', 1), t['hint'], t['blocks'], language)
-        splits += (f'<div class="split{" rev" if n % 2 else ""}">{sheet}<div><p class="label">{escape(label)}</p><h3>{escape(title)}</h3>'
+        splits += (f'<div class="split{" rev" if n % 2 else ""}">{sheet}<div class="split-copy"><h3>{escape(title)}</h3>'
                    f'<p>{escape(text)}</p><a class="more" href="{href}.html">{escape(link)}{ICONS["arrow"]}</a></div></div>')
-    cards = ''.join(f'<div class="card"><span class="card-icon">{ICONS[ic]}</span><b>{escape(a)}</b><span>{escape(b)}</span></div>'
-                    for (a, b), ic in zip(t['cards'], ['users', 'globe', 'pen']))
+    # Bento: tile size follows importance, so the release leads and the project's traits follow.
+    krawl = ''.join(f'<img src="{asset}/gallery/krawl/{k}.png" alt="" width="120" height="120" loading="lazy">' for k in ['plasova', 'swarmec', 'swatwig'])
+    species = ''.join(f'<img src="{asset}/gallery/{k}/0.png" alt="" width="48" height="48" loading="lazy">' for k in ['komainu', 'aoi', 'zoza', 'nagu', 'segu', 'vilar'])
+    traits = ''.join(f'<li class="tile b-small{" b-wide" if n == 2 else ""}"><span class="tile-icon">{ICONS[ic]}</span><b>{escape(a)}</b><span class="soft">{escape(b)}</span>'
+                     + (f'<i class="tile-lines" style="--lines:url({asset}/concept/nagu/lines.png)" aria-hidden="true"></i>' if n == 2 else '') + '</li>'
+                     for n, ((a, b), ic) in enumerate(zip(t['cards'], ['users', 'globe', 'pen'])))
+    bento = (f'<li class="tile b-news"><a class="tile-link" href="upcoming.html"><span class="kicker">{escape(version)} {RELEASE_NAME}</span><b>{escape(t["summary"])}</b>'
+             f'<span class="more">{escape(t["changes"])}{ICONS["arrow"]}</span><span class="krawl" aria-hidden="true">{krawl}</span></a></li>'
+             f'<li class="tile b-species"><b>{escape(t["steps"][0][0])}</b><span class="soft">{escape(t["steps"][0][1])}</span><span class="row" aria-hidden="true">{species}</span></li>'
+             + traits)
+    specs = ''.join(f'<li>{escape(part)}</li>' for part in t['specs'].split(' · '))
     done = ''.join(f'<li>{ICONS["check"]}{escape(item)}</li>' for item in t['ch1_items']) + (f'<li class="todo">{ICONS["dot"]}{escape(t["ch1_todo"])}</li>' if t['ch1_todo'] else '')
-    locked = lambda n, tag, tease: (f'<div class="chapter"><div class="chapter-bar"></div><div class="chapter-num">{escape(t["chapter"])} {n} <em>{escape(tag)}</em></div>'
-                                    f'<h3 class="chapter-locked">{ICONS["lock"]}{escape(t["locked"])}</h3><p>{escape(tease)}</p>'
-                                    '<span class="redact" style="width:72%"></span><span class="redact" style="width:54%"></span><span class="redact" style="width:63%"></span></div>')
-    roadmap = (f'<div class="chapter now"><div class="chapter-bar"><i style="width:100%"></i></div><div class="chapter-num">{escape(t["chapter"])} 1 <em>1.0</em></div>'
-               f'<h3>{escape(t["ch1"])}</h3><p>{escape(t["ch1_text"])}</p><ul>{done}</ul></div>'
+    # Later chapters are still rock nobody has dug into.
+    locked = lambda n, tag, tease: (f'<li class="chapter locked"><p class="chapter-num">{escape(t["chapter"])} {n} <em>{escape(tag)}</em></p>'
+                                    f'<h3 class="chapter-locked">{ICONS["lock"]}{escape(t["locked"])}</h3><p>{escape(tease)}</p></li>')
+    roadmap = (f'<li class="chapter now"><p class="chapter-num">{escape(t["chapter"])} 1 <em>1.0</em></p>'
+               f'<h3>{escape(t["ch1"])}</h3><p>{escape(t["ch1_text"])}</p><ul>{done}</ul></li>'
                + locked(2, t['soon'], t['ch2']) + locked(3, t['later'], t['ch3']))
-    disclaimer = escape(ui['disclaimer'])
+    fossil = f'<div class="fossil" style="--lines:url({asset}/concept/komainu/lines.png)" aria-hidden="true"><i class="ink"></i></div>'
     return f'''<!doctype html>
 <html lang="{language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">{redirect}{alternates}
 <title>Spectrobes Reforged · {escape(t["h1a"])} {escape(t["h1b"])}</title>
 <meta name="description" content="{escape(t["lead"])}">
 <meta property="og:title" content="Spectrobes Reforged"><meta property="og:description" content="{escape(t["lead"])}"><meta property="og:image" content="{asset}/concept/komainu/0.png">
-<meta name="theme-color" content="#060b1f"><link rel="icon" href="{asset_url('icon.png')}" type="image/png">
+<meta name="theme-color" content="#0b171d"><link rel="icon" href="{asset_url('icon.png')}" type="image/png">
+<link rel="preload" href="{asset}/fonts/Lexend-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{asset}/concept/komainu/0.png" as="image" fetchpriority="high">
 <script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('landing.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}"><script src="{asset_url('motion.js')}" defer></script></head>
 <body class="landing">
-<div class="wrap">
-<header class="l-header">
+<header class="l-header glass"><div class="wrap l-bar">
   <a class="l-brand" href="index.html"><img src="{asset_url('icon.png')}" alt="" width="48" height="48"><span><b>Spectrobes</b><small>Reforged</small></span></a>
-  <nav class="l-nav">
+  <nav class="l-nav" aria-label="Spectrobes Reforged">
     <a class="text-link" href="guide.html">{escape(t["guide"])}</a><a class="text-link" href="gallery.html">{escape(t["gallery"])}</a>
     <a class="icon-link" href="{DISCORD}" aria-label="Discord" title="Discord">{ICONS["discord"]}</a>
     <a class="icon-link" href="{GITHUB}" aria-label="GitHub" title="GitHub">{ICONS["github"]}</a>
-    <a class="icon-link" href="{X_URL}" aria-label="X (Twitter)" title="X · @SpectrobesMod">{ICONS["x"]}</a>
-    <button class="icon-link" id="landing-theme" type="button" aria-label="{escape(ui["theme"])}" title="{escape(ui["theme"])}">{ICONS["theme"]}</button>
-    <a class="btn btn-line" href="{CURSEFORGE}">{escape(t["download"])}</a>
+    <a class="icon-link" href="{X_URL}" aria-label="X (Twitter)" title="X: @SpectrobesMod">{ICONS["x"]}</a>
+    <button class="icon-link" id="theme-toggle" type="button" data-icon aria-label="{escape(ui["theme"])}" title="{escape(ui["theme"])}">{ICONS["theme"]}</button>
+    <a class="btn btn-small" href="{CURSEFORGE}">{escape(t["download"])}</a>
   </nav>
-</header>
+</div></header>
 <main>
 <section class="hero">
-  <div class="hero-copy">
-    <a class="eyebrow" href="upcoming.html"><b>{escape(t["new"])}</b> · {escape(version)}, {RELEASE_NAME}</a>
-    <h1>{escape(t["h1a"])}<br><em>{escape(t["h1b"])}</em></h1>
-    <p class="lead">{escape(t["lead"])}</p>
-    <div class="actions"><a class="btn btn-solid" href="{CURSEFORGE}">{ICONS["download"]}{escape(t["cta"])}</a><a class="btn btn-line" href="guide.html">{escape(t["read"])}</a></div>
-    <p class="specs">{escape(t["specs"])}</p>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <a class="release-tag" href="upcoming.html"><b>{escape(t["new"])}</b> {escape(version)} {RELEASE_NAME}</a>
+      <h1><span>{escape(t["h1a"])}</span> <span>{escape(t["h1b"])}</span></h1>
+      <p class="lead">{escape(t["lead"])}</p>
+      <div class="actions"><a class="btn btn-solid" href="{CURSEFORGE}">{ICONS["download"]}{escape(t["cta"])}</a><a class="btn btn-line" href="guide.html">{escape(t["read"])}</a></div>
+      <ul class="specs">{specs}</ul>
+    </div>
+    <div class="hero-art"><img src="{asset}/concept/komainu/0.png" alt="{escape(t["komainu"])}" width="640" height="640" fetchpriority="high"></div>
   </div>
-  <div class="hero-art"><img src="{asset}/concept/komainu/0.png" alt="{escape(t["komainu"])}" width="640" height="640" fetchpriority="high"></div>
 </section>
-<section class="block">
-  <p class="label">{escape(t["how"])}</p><h2>{escape(t["how_title"])}</h2>
-  <div class="steps">{steps}</div>
+<section class="stratum s-1" aria-labelledby="news-title">{depth(64)}
+  <div class="wrap"><h2 id="news-title">{escape(t["news"])}</h2><ul class="bento">{bento}</ul></div>
 </section>
-{splits}
-<section class="block"><div class="cards">{cards}</div></section>
-<section class="block">
-  <div class="road-head"><div><p class="label">{escape(t["road"])}</p><h2>{escape(t["road_title"])}</h2></div><p class="road-count">{t["road_count"]}</p></div>
-  <div class="road">{roadmap}</div>
+<section class="stratum s-2" aria-labelledby="how-title">{depth(32)}
+  <div class="wrap">
+    <div class="dig-head"><h2 id="how-title">{escape(t["how_title"])}</h2>{fossil}</div>
+    <ol class="steps">{steps}</ol>
+  </div>
 </section>
-<section class="block">
-  <p class="label">{escape(t["news"])}</p>
-  <div class="release"><span class="release-v">{escape(version)}</span><span class="release-t"><b>{RELEASE_NAME}</b><span>{escape(t["summary"])}</span></span><a class="more" href="upcoming.html">{escape(t["changes"])}{ICONS["arrow"]}</a></div>
+<section class="stratum s-3" aria-label="{escape(t["splits"][0][0])}">{depth(0)}
+  <div class="wrap">{splits}</div>
 </section>
-<section class="closing"><h2>{escape(t["closing"])}</h2><div class="actions"><a class="btn btn-solid" href="{CURSEFORGE}">{ICONS["download"]}{escape(t["download"])}</a><a class="btn btn-line" href="guide.html">{escape(t["read"])}</a></div></section>
+<section class="stratum s-4" aria-labelledby="road-title">{depth("−32")}
+  <div class="wrap">
+    <div class="road-head"><h2 id="road-title">{escape(t["road_title"])}</h2><p class="road-count">{t["road_count"]}</p></div>
+    <ol class="road">{roadmap}</ol>
+  </div>
+</section>
+<section class="stratum s-5" aria-labelledby="closing-title">{depth("−64")}
+  <div class="wrap closing"><h2 id="closing-title">{escape(t["closing"])}</h2><div class="actions"><a class="btn btn-solid" href="{CURSEFORGE}">{ICONS["download"]}{escape(t["download"])}</a><a class="btn btn-line" href="guide.html">{escape(t["read"])}</a></div></div>
+</section>
 </main>
-</div>
 {site_footer(language, asset, asset_url("icon.png"), version, lang_options)}
-<script>(function(){{var b=document.getElementById('landing-theme');if(!b)return;b.addEventListener('click',function(){{var r=document.documentElement,n=r.dataset.theme==='dark'?'light':'dark';r.dataset.theme=n;try{{localStorage.setItem('spectrobes-wiki-theme',n)}}catch(e){{}}}});}})();</script>
 </body></html>'''
