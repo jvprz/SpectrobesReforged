@@ -42,7 +42,7 @@ Power, Defense y Health solo entrenan estadísticas y no dan XP. Salen de las [i
 ## Semillas y minerales Evolve
 
 - **Semillas**: ATQ +1, DEF +1 o VIDA +10. Un Spectrobe puede tomar una semilla por cada nivel alcanzado, hasta 100 en total.
-- **Evolve M / L / B** completan el requisito de minerales, nivel o combates de una evolución futura. No se gastan si el requisito no existe o ya está cumplido. **Ninguno hace evolucionar a un Spectrobe todavía.**
+- **Evolve M / L / B** completan el requisito de minerales, nivel o combates de una evolución futura. No se gastan si el requisito no existe o ya está cumplido. **Ninguno hace evolucionar a un Spectrobe todavía.** No se pueden conseguir hasta que llegue la evolución.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Usa Chroma sobre un Spectrobe tuyo para cambiar su variante de color:
 | `chroma_2` | Variante 2 |
 
 Solo se gasta si el color cambia de verdad.
+
+Chroma es un **hallazgo raro**: más o menos uno de cada diez cofres de cráter de meteorito guarda uno. Las variantes 1 y 2 salen el doble que la de colores originales.
 
 ## Menas de mineral {#ores}
 

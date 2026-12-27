@@ -42,7 +42,7 @@ Potenza, Difesa e Salute allenano solo le statistiche e non danno XP. Si ottengo
 ## Semi e minerali Evolve
 
 - **Semi**: ATT +1, DIF +1 o PS +10. Uno Spectrobe può ricevere un seme per ogni livello raggiunto, fino a 100 in totale.
-- **Evolve M / L / B** completano il requisito di minerali, livello o battaglie per una futura evoluzione. Non si consuma nulla se il requisito manca o è già soddisfatto. **Nessuno di essi fa ancora evolvere uno Spectrobe.**
+- **Evolve M / L / B** completano il requisito di minerali, livello o battaglie per una futura evoluzione. Non si consuma nulla se il requisito manca o è già soddisfatto. **Nessuno di essi fa ancora evolvere uno Spectrobe.** Non si possono ottenere finché non arriva l’evoluzione.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Usa Chroma su uno Spectrobe che possiedi per cambiarne la variante di colore:
 | `chroma_2` | Variante 2 |
 
 Viene consumato solo se il colore cambia davvero.
+
+Il Chroma è un **ritrovamento raro**: circa un forziere di cratere di meteorite su dieci ne contiene uno. Le varianti 1 e 2 escono il doppio di quella dei colori originali.
 
 ## Minerali nella roccia {#ores}
 

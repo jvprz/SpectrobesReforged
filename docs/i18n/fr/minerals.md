@@ -42,7 +42,7 @@ Puissance, Défense et Vitalité entraînent uniquement les statistiques et ne d
 ## Graines et minéraux Evolve
 
 - **Graines** : ATQ +1, DEF +1 ou PV +10. Un Spectrobe peut prendre une graine par niveau atteint, jusqu’à 100 au total.
-- **Evolve M / L / B** remplissent la condition de minéraux, de niveau ou de combats d’une future évolution. Rien n’est consommé si la condition n’existe pas ou est déjà remplie. **Aucun ne fait encore évoluer un Spectrobe.**
+- **Evolve M / L / B** remplissent la condition de minéraux, de niveau ou de combats d’une future évolution. Rien n’est consommé si la condition n’existe pas ou est déjà remplie. **Aucun ne fait encore évoluer un Spectrobe.** Ils ne peuvent pas être obtenus avant l’arrivée de l’évolution.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Utilisez Chroma sur un Spectrobe qui vous appartient pour changer sa variante de
 | `chroma_2` | Variante 2 |
 
 Il n’est consommé que si la couleur change réellement.
+
+Le Chroma est une **trouvaille rare** : environ un coffre de cratère de météorite sur dix en contient un. Les variantes 1 et 2 sortent deux fois plus souvent que celle des couleurs d’origine.
 
 ## Minerais de minéraux {#ores}
 

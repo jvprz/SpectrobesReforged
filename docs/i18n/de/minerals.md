@@ -42,7 +42,7 @@ Kraft, Verteidigung und Gesundheit trainieren nur Werte und geben keine EP. Sie 
 ## Samen und Evolve-Mineralien
 
 - **Samen**: ANG +1, VER +1 oder LP +10. Ein Spectrobe kann pro erreichtem Level einen Samen aufnehmen, insgesamt bis zu 100.
-- **Evolve M / L / B** erfüllen die Anforderung an Mineralien, Level oder Kämpfe für eine künftige Entwicklung. Fehlt die Anforderung oder ist sie bereits erfüllt, wird nichts verbraucht. **Keines davon lässt einen Spectrobe bisher entwickeln.**
+- **Evolve M / L / B** erfüllen die Anforderung an Mineralien, Level oder Kämpfe für eine künftige Entwicklung. Fehlt die Anforderung oder ist sie bereits erfüllt, wird nichts verbraucht. **Keines davon lässt einen Spectrobe bisher entwickeln.** Sie sind erst erhältlich, wenn die Entwicklung kommt.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Benutze Chroma an einem Spectrobe, der dir gehört, um seine Farbvariante zu än
 | `chroma_2` | Variante 2 |
 
 Es wird nur verbraucht, wenn sich die Farbe tatsächlich ändert.
+
+Chroma ist ein **seltener Fund**: Etwa jede zehnte Meteoritenkrater-Truhe enthält eins. Die Varianten 1 und 2 kommen doppelt so oft vor wie die mit den Originalfarben.
 
 ## Mineralerze {#ores}
 

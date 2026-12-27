@@ -92,10 +92,7 @@ public final class VortexRewards {
                 new String[] { "hp", "atk", "def" }[player.getRandom().nextInt(3)]
             ).get()
         );
-        if (member.deaths() == 0 && player.getRandom().nextInt(100) == 0) extra(
-            player,
-            com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.EVOLVE.get("m").get()
-        );
+        // Evolution minerals stay out of Chapter 1: evolution is not playable yet.
         player.giveExperiencePoints(reward.xp());
         ModProgression.award(player, "seal_vortex");
         if(raid.playerCount()>=2)com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.action(player,"vortex");

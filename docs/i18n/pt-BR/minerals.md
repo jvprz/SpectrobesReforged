@@ -42,7 +42,7 @@ Poder, Defesa e Vida treinam apenas atributos e não dão XP. Eles vêm de [incu
 ## Sementes e minerais Evolve
 
 - **Sementes**: ATQ +1, DEF +1 ou PV +10. Um Spectrobe pode receber uma semente por nível alcançado, até 100 no total.
-- **Evolve M / L / B** completam o requisito de minerais, nível ou batalhas para uma evolução futura. Nada é gasto se o requisito não existir ou já estiver cumprido. **Nenhum deles faz um Spectrobe evoluir ainda.**
+- **Evolve M / L / B** completam o requisito de minerais, nível ou batalhas para uma evolução futura. Nada é gasto se o requisito não existir ou já estiver cumprido. **Nenhum deles faz um Spectrobe evoluir ainda.** Não podem ser obtidos até a evolução chegar.
 
 ## Chroma {#chroma}
 
@@ -55,6 +55,8 @@ Use Chroma em um Spectrobe seu para mudar a variante de cor:
 | `chroma_2` | Variante 2 |
 
 Só é gasto se a cor realmente mudar.
+
+Chroma é um **achado raro**: cerca de um em cada dez baús de cratera de meteorito tem um. As variantes 1 e 2 aparecem duas vezes mais que a de cores originais.
 
 ## Minérios de mineral {#ores}
 
