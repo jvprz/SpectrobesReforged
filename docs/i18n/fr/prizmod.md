@@ -17,8 +17,9 @@ Votre collection est enregistrée sur votre joueur. Perdre l’objet, changer sa
 ## Votre collection
 
 - La **Réserve** affiche 16 entrées par page. Recherchez par nom, filtrez par élément ou couronne, et triez par nom ou niveau.
-- Cliquez sur une carte pour voir son modèle 3D dans sa vraie couleur, avec stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux donnés, combats gagnés et médailles.
-- **Compagnon**, **Ranger**, **Équipe** et **Nourrir** agissent sur le Spectrobe sélectionné. Nourrir liste les minéraux de votre inventaire.
+- Cliquez sur une carte pour voir son modèle 3D dans sa vraie couleur, avec stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux donnés, combats gagnés et médailles. Elle indique aussi contre quels éléments il est fort et faible en [combat](krawl.md#battles).
+- **Compagnon**, **Ranger**, **Équipe** et **Nourrir** agissent sur le Spectrobe sélectionné. Nourrir liste les minéraux de votre inventaire, y compris ceux d’une [bourse à minéraux](minerals.md#mineral-pouch).
+- **☆** marque le Spectrobe sélectionné comme favori : sa carte affiche une étoile, le filtre peut n’afficher que les favoris, et il ne peut pas être proposé dans un échange.
 
 ## Votre compagnon {#companion}
 
@@ -61,7 +62,7 @@ Deux joueurs à 8 blocs ou moins l’un de l’autre peuvent échanger des Spect
 !!! steps ""
     1. Sélectionnez **Échanger**, choisissez un joueur proche et envoyez une demande. Elle expire au bout de 30 secondes.
     2. L’autre joueur ouvre son Prizmod, sélectionne **Échanger** et accepte.
-    3. Chaque joueur propose un Spectrobe **de sa réserve**. Rangez d’abord un compagnon ou un membre de l’équipe dans la réserve.
+    3. Chaque joueur propose un Spectrobe **de sa réserve**. Rangez d’abord un compagnon ou un membre de l’équipe dans la réserve. Les favoris ne peuvent pas être proposés : retirez d’abord l’étoile.
     4. Vérifiez espèce, couleur, niveau, statistiques, qualité et origine, puis appuyez sur **Prêt** et **Confirmer l’échange**.
 
 Modifier une offre réinitialise les deux confirmations, et rien ne bouge tant que les deux joueurs n’ont pas confirmé. S’éloigner, fermer le Prizmod, mourir ou se déconnecter annule l’échange sans rien perdre. Les nouveaux Spectrobes se souviennent de **qui les a éveillés**, et cette origine les suit à chaque échange.
@@ -69,6 +70,8 @@ Modifier une offre réinitialise les deux confirmations, et rien ne bouge tant q
 ## HUD du compagnon {#hud}
 
 Quand un Enfant est sorti, un petit panneau dans le coin supérieur gauche affiche son portrait, ses médailles, son niveau et son XP, avec six emplacements d’équipe en dessous. Déplacez-le, redimensionnez-le ou masquez-le via **Échap → Spectrobes → Placer le HUD**. Il se masque avec F1, les menus et le mode spectateur.
+
+Touches de l’équipe, modifiables dans les commandes de Minecraft : **←** / **→** choisissent un membre de l’équipe, **V** le fait sortir ou le rappelle, et **↑** fait sortir le membre suivant en état de combattre, en sautant les membres K.O.
 
 ## Fabrication et couleurs
 

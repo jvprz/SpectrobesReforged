@@ -331,6 +331,8 @@ public final class FieldToolTests {
             h.getLevel().getBlockState(pos).is(ore) && tool.getDamageValue() == 0,
             "Rejected extraction preserves ore and tool"
         );
+        h.assertTrue(p.getCooldowns().isOnCooldown(giga), "A rejected try still waits, so retries cannot reroll for free");
+        p.getCooldowns().removeCooldown(giga);
         var skill = p.getData(ModAttachments.EXCAVATION.get());
         skill.complete("coronium_c", 50);
         h.assertTrue(giga.activate(ctx) == net.minecraft.world.InteractionResult.CONSUME, "Known specimen extracted");

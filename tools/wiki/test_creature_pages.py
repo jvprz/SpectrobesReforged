@@ -24,7 +24,7 @@ class CreatureProfilesTest(unittest.TestCase):
                 self.assertIn('data-creature-profile',html)
                 self.assertIn(page['slug']+'.html',search)
                 self.assertIn('id="statistics"',html)
-                self.assertIn('id="variants"',html)
+                self.assertIn('id="obtaining"' if page['family']=='spectrobe' else 'id="variants"',html)
                 self.assertIn('creatures.',html)
                 nav=re.search(r'<nav class="guide-nav".*?</nav>',html,re.S)[0]
                 self.assertIn(page['parent']+'.html" aria-current="page"',nav)
@@ -32,18 +32,18 @@ class CreatureProfilesTest(unittest.TestCase):
         for key in ['komainu','harumi','zoza']:
             data=json.loads((ROOT/'src/main/resources/data/spectrobesreforged/entity/spectrobe'/(key+'.json')).read_text(encoding='utf-8'))
             html=(self.output/'es'/('spectrobe-'+key+'.html')).read_text(encoding='utf-8')
-            self.assertEqual(len(variants(ROOT,data,'spectrobe')),html.count('class="profile-variant"'))
+            self.assertEqual(len(variants(ROOT,data,'spectrobe')),html.count(' data-color="'))
             if key=='harumi':
-                self.assertEqual(3,html.count('class="profile-variant"'))
+                self.assertEqual(3,html.count(' data-color="'))
             for stat in ['hp','attack','defense']:
                 values=data['stats'][stat]
-                sequence=''.join('<td'+(' class="numeric"' if str(values[field])[0].isdigit() else '')+'>'+str(values[field])+'</td>' for field in ['base','max','increment'])
+                sequence=''.join(f'<td class="numeric">{prefix}{values[field]}</td>' for field,prefix in [('base',''),('max',''),('increment','+')])
                 # Ignore whitespace and let the renderer retain its semantic numeric cells.
                 self.assertIn(sequence,re.sub(r'\s+(?=<)','',html))
             self.assertIn('id="evolution"',html)
         mesa=(self.output/'es/spectrobe-mesa.html').read_text(encoding='utf-8')
         self.assertNotIn('Diseño provisional',mesa)
-        self.assertEqual(3,mesa.count('class="profile-variant"'))
+        self.assertEqual(3,mesa.count(' data-color="'))
         bagrax=(self.output/'es/krawl-bagrax.html').read_text(encoding='utf-8')
         self.assertIn('Usa un huevo generador para invocar a Bagrax',bagrax)
         for key in ('swatrap','cacswar'):
@@ -64,7 +64,7 @@ class CreatureProfilesTest(unittest.TestCase):
         self.assertIn('../versions/0.6.0-beta.1/index.html',options.values)
         self.assertIn('../versions/0.5.1-alpha/index.html',options.values)
         self.assertFalse((self.output/'versions/0.6.0-beta.1/spectrobe-komainu.html').exists())
-        self.assertIn('href="spectrobe-komainu.html"',(self.output/'es/gallery.html').read_text(encoding='utf-8'))
+        self.assertIn('href="spectrobe-komainu.html"',(self.output/'es/spectrobes.html').read_text(encoding='utf-8'))
         self.assertIn('href="krawl-blova.html"',(self.output/'es/krawl.html').read_text(encoding='utf-8'))
 
 if __name__=='__main__':unittest.main()

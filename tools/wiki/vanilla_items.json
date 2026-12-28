@@ -46,7 +46,9 @@
     "prismarine_crystals": "Prismarine Crystals",
     "copper_block": "Block of Copper",
     "diamond": "Diamond",
-    "iron_pickaxe": "Iron Pickaxe"
+    "iron_pickaxe": "Iron Pickaxe",
+    "leather": "Leather",
+    "string": "String"
   },
   "es": {
     "amethyst_shard": "Fragmento de amatista",
@@ -95,7 +97,9 @@
     "prismarine_crystals": "Cristales de prismarina",
     "copper_block": "Bloque de cobre",
     "diamond": "Diamante",
-    "iron_pickaxe": "Pico de hierro"
+    "iron_pickaxe": "Pico de hierro",
+    "leather": "Cuero",
+    "string": "Cuerda"
   },
   "fr": {
     "amethyst_shard": "Éclat d’améthyste",
@@ -144,7 +148,9 @@
     "prismarine_crystals": "Prismarine Crystals",
     "copper_block": "Block of Copper",
     "diamond": "Diamond",
-    "iron_pickaxe": "Iron Pickaxe"
+    "iron_pickaxe": "Iron Pickaxe",
+    "leather": "Cuir",
+    "string": "Ficelle"
   },
   "de": {
     "amethyst_shard": "Amethystscherbe",
@@ -193,7 +199,9 @@
     "prismarine_crystals": "Prismarine Crystals",
     "copper_block": "Block of Copper",
     "diamond": "Diamond",
-    "iron_pickaxe": "Iron Pickaxe"
+    "iron_pickaxe": "Iron Pickaxe",
+    "leather": "Leder",
+    "string": "Faden"
   },
   "it": {
     "amethyst_shard": "Scheggia di ametista",
@@ -242,7 +250,9 @@
     "prismarine_crystals": "Prismarine Crystals",
     "copper_block": "Block of Copper",
     "diamond": "Diamond",
-    "iron_pickaxe": "Iron Pickaxe"
+    "iron_pickaxe": "Iron Pickaxe",
+    "leather": "Pelle",
+    "string": "Spago"
   },
   "pt-BR": {
     "amethyst_shard": "Fragmento de ametista",
@@ -291,6 +301,8 @@
     "prismarine_crystals": "Prismarine Crystals",
     "copper_block": "Block of Copper",
     "diamond": "Diamond",
-    "iron_pickaxe": "Iron Pickaxe"
+    "iron_pickaxe": "Iron Pickaxe",
+    "leather": "Couro",
+    "string": "Linha"
   }
 }

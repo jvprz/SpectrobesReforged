@@ -45,7 +45,7 @@ Twenty cubes named after Greek letters. Place one and it works like a beacon for
 
 ## And also {#more}
 
-- Final designs for Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, and a reworked Dongor. [Design gallery](gallery.md).
+- Final designs for Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, and a reworked Dongor. [Design gallery](spectrobes.md#evolution-lines).
 - 27 new sound effects for excavation, minerals, vortices, the scanner and the Prizmod.
 - A clearer excavation screen with the 90% mark, a perfect-medal countdown and hazard warnings. [Excavate](excavation.md).
 - The `/spectrobes` command and new advancements. [Commands](commands.md) · [Advancements](advancements.md).

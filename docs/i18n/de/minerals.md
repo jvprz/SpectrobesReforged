@@ -64,6 +64,16 @@ Baue sie mit einer Eisenspitzhacke oder besser ab. Jedes Erz enthält eine eleme
 
 {{MINERAL_ORES}}
 
+## Mineralienbeutel {#mineral-pouch}
+
+Ein eingefärbtes Bündel, das bis zu **256 Mineralien** jeder Art aufnimmt, roh oder veredelt, auch Samen und Chroma. Andere Gegenstände passen nicht hinein.
+
+- Rechtsklicke ihn im Inventar, um Mineralien hineinzulegen oder herauszunehmen, wie bei einem Bündel.
+- Aufgesammelte Mineralien landen zuerst darin, ebenso die, die dein Begleiter dir bringt. Ist er voll, kommen sie ins Inventar.
+- **Füttern** im Prizmod listet auch die Mineralien darin auf.
+
+{{POUCH_RECIPE}}
+
 ## Herstellungsrezepte {#crafting-recipes}
 
 {{RECIPES}}

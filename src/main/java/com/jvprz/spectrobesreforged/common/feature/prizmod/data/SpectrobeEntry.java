@@ -116,7 +116,7 @@ public record SpectrobeEntry(
     public static final Codec<SpectrobeEntry> CODEC = RecordCodecBuilder.create(inst ->
         inst
             .group(
-                Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("id").forGetter(SpectrobeEntry::id),
+                net.minecraft.core.UUIDUtil.STRING_CODEC.fieldOf("id").forGetter(SpectrobeEntry::id),
                 Codec.STRING.fieldOf("species").forGetter(SpectrobeEntry::species),
                 Codec.INT.optionalFieldOf("color", 0).forGetter(SpectrobeEntry::color),
                 Codec.STRING.optionalFieldOf("stage", "CHILD").forGetter(SpectrobeEntry::stage),

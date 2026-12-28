@@ -98,6 +98,7 @@ public final class ModelResources {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             SPECTROBES.clear();
             KRAWLS.clear();
+            com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.clear();
         });
     }
 }

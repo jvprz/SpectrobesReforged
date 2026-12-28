@@ -15,6 +15,12 @@ public final class PrizmodSpectrobeModel extends SpectrobeModel {
     private BakedGeoModel source;
     private BakedGeoModel preview;
 
+    /** Drops the private rig so the next preview entity starts from the bind pose. */
+    public void resetRig() {
+        source = null;
+        preview = null;
+    }
+
     @Override
     public BakedGeoModel getBakedModel(ResourceLocation location) {
         var cached = GeckoLibCache.getBakedModels().get(location);

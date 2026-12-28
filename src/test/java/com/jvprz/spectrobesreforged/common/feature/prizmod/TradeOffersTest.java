@@ -28,6 +28,14 @@ class TradeOffersTest {
         a.setBabySlot(null);a.addToBox(first.withProgress(first.progress().withSeeds(1)));
         assertFalse(TradeOffers.exchange(a,b,first,second));assertEquals(1,a.getBox().size());assertEquals(1,b.getBox().size());
     }
+    @Test void favoritesCannotBeExchangedAndNeitherSideLosesAnything() {
+        var a=new PrizmodData();var b=new PrizmodData();var first=entry();var second=entry();
+        a.addToBox(first);b.addToBox(second);a.layout().toggleFavorite(first.id());
+        assertTrue(a.isFavorite(first.id()));
+        assertFalse(TradeOffers.exchange(a,b,first,second));
+        assertTrue(a.hasInBox(first.id()));assertTrue(b.hasInBox(second.id()));
+        a.layout().toggleFavorite(first.id());assertTrue(TradeOffers.exchange(a,b,first,second));
+    }
     @Test void everyProgressCopyPreservesOriginAndItCannotBeOverwritten() {
         var id=UUID.randomUUID();var p=SpectrobeProgress.EMPTY.withAwakener(id,"First");
         var next=p.withXp(2).withCrown().withCooperative().withSeeds(3).withBattles(2).won().withAwakener(UUID.randomUUID(),"Second");

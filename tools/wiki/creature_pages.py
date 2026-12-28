@@ -71,6 +71,16 @@ TEXT={
 'climates':['quentes','temperados','frios'],'basic':'Básico','blocks':'blocos','seconds':'s','all_krawl':'Outros Krawl','awakening':'Despertar','prizmod':'Prizmod','minerals':'Minerais e treinamento','vortices':'Encontros de vórtices','gallery':'Galeria de designs'}
 }
 
+# Adults are reached by evolving, not from a fossil.
+ADULT_TEXT={
+'en':('{name} is a {element} Adult Spectrobe, the evolved form of {child}. It fights beside you with its own attacks and ability.','Raise a {child} and evolve it into {name}.'),
+'es':('{name} es un Spectrobe adulto de elemento {element}, la forma evolucionada de {child}. Combate a tu lado con sus propios ataques y su habilidad.','Cría un {child} y haz que evolucione a {name}.'),
+'fr':('{name} est un Spectrobe Adulte d’élément {element}, la forme évoluée de {child}. Il combat à vos côtés avec ses propres attaques et sa capacité.','Élevez un {child} et faites-le évoluer en {name}.'),
+'de':('{name} ist ein erwachsener Spectrobe des Elements {element}, die entwickelte Form von {child}. Es kämpft mit eigenen Angriffen und seiner Fähigkeit an deiner Seite.','Ziehe ein {child} auf und entwickle es zu {name}.'),
+'it':('{name} è uno Spectrobe adulto di elemento {element}, la forma evoluta di {child}. Combatte al tuo fianco con attacchi e abilità propri.','Alleva un {child} e fallo evolvere in {name}.'),
+'pt-BR':('{name} é um Spectrobe adulto de elemento {element}, a forma evoluída de {child}. Luta ao seu lado com ataques e habilidade próprios.','Crie um {child} e faça-o evoluir para {name}.')}
+STAGE_LABEL={'en':{'child':'Child','adult':'Adult'},'es':{'child':'Child','adult':'Adulto'},'fr':{'child':'Child','adult':'Adulte'},'de':{'child':'Child','adult':'Erwachsen'},'it':{'child':'Child','adult':'Adulto'},'pt-BR':{'child':'Child','adult':'Adulto'}}
+
 def profile_slug(family,key):
     return family+'-'+key.replace('_','-')
 
@@ -100,9 +110,11 @@ def hero(species, family, language, images):
     pending=species.get('model_status','').startswith('temporary')
     description=species.get('description')
     if isinstance(description,dict):description=description.get(language)
+    adult=family=='spectrobe' and species.get('stage','child')=='adult'
+    if not description and adult:description=ADULT_TEXT[language][0].format(name=name,element=element,child=species.get('child','?').capitalize())
     if not description:description=t['child' if family=='spectrobe' else 'krawl'].format(name=name,element=element,radius=species.get('range',0)*2)
     image=images[0][1]
-    identity='Child' if family=='spectrobe' else t.get(species.get('rank','basic'),species.get('rank','basic').capitalize())
+    identity=STAGE_LABEL[language][species.get('stage','child')] if family=='spectrobe' else t.get(species.get('rank','basic'),species.get('rank','basic').capitalize())
     status='<span class="profile-status">'+escape(ui['temporary' if pending else 'custom'])+'</span>'
     if family=='spectrobe':metrics=[(ui['hp'],species['stats']['hp']['base']),(ui['attack'],species['stats']['attack']['base']),(ui['defense'],species['stats']['defense']['base']),(ui['scan'],str(species['range']*2)+' '+t['blocks'])]
     else:metrics=[(ui['hp'],species['stats']['hp']),(ui['attack'],species['stats']['attack']),(ui['defense'],species['stats']['defense']),(ui['follow'],str(species['stats']['follow_range'])+' '+t['blocks'])]
@@ -135,7 +147,11 @@ def spectrobe_page(root,species,language,known):
     body+=['## '+ui['stats']+' {#statistics}',ui['stats_note'],table([ui['stats'],ui['base'],ui['max'],ui['increment']],growth_rows),table([ui['stats'],ui['base']],movement_rows),table([ui['support'],ui['base']],support_rows)]
     body+=['## '+ui['gallery']+' {#variants}',t['colors'],gallery(images,ui)]
     if len(images)==1:body.append(ui['single_appearance'])
-    body+=['## '+ui['obtain']+' {#obtaining}',t['obtain'].format(name=name,element=species['type'].capitalize()),'## '+ui['behavior']+' {#behavior}',t['care']]
+    if species.get('stage','child')=='adult':
+        child=species.get('child','?').capitalize();child_link='['+child+']('+profile_slug('spectrobe',species.get('child',''))+'.html)' if species.get('child') in known else child
+        body+=['## '+ui['obtain']+' {#obtaining}',ADULT_TEXT[language][1].format(name=name,child=child_link)]
+    else:
+        body+=['## '+ui['obtain']+' {#obtaining}',t['obtain'].format(name=name,element=species['type'].capitalize()),'## '+ui['behavior']+' {#behavior}',t['care']]
     evolution=species.get('evolution',{})
     if evolution:
         target=evolution.get('to','');next_name=target.capitalize();target_value='['+next_name+']('+profile_slug('spectrobe',target)+'.html)' if target in known else next_name
@@ -143,7 +159,7 @@ def spectrobe_page(root,species,language,known):
         for field,label in [('level_required','growth_level'),('battles_required','growth_battles')]:
             if evolution.get(field,0)>0:rows.append([ui[label],evolution[field]])
         body+=['## '+ui['evolution']+' {#evolution}',ui['evolution_note'],table([ui['evolution'],ui['base']],rows)]
-    links=[('awakening','awakening'),('prizmod','prizmod'),('minerals','minerals'),('gallery','gallery')]
+    links=[('awakening','awakening'),('prizmod','prizmod'),('minerals','minerals')]
     body+=['## '+ui['related']+' {#related}','<nav class="profile-related">'+''.join('<a href="'+slug+'.html">'+escape(t[label])+'</a>' for slug,label in links)+'</nav>']
     return '\n\n'.join(body)
 
@@ -158,10 +174,17 @@ def krawl_page(root,species,language,all_krawl):
 
 def detail_pages(root,language):
     data=root/'src/main/resources/data/spectrobesreforged/entity'
-    species=[load(p) for p in sorted((data/'spectrobe').glob('*.json'))];krawl=[load(p) for p in sorted((data/'krawl').glob('*.json'))];known={s['key'] for s in species};result=[]
+    species=[load(p) for p in sorted((data/'spectrobe').glob('*.json'))]
+    for adult in species:
+        adult['child']=next((s['key'] for s in species if s.get('evolution',{}).get('to')==adult['key']),None)
+    from spectrobe_profile import spectrobe_profile
+    bundled={s['key']:s for s in species}
+    planned={s['key']:s for s in map(load,(data/'spectrobe_upcoming').glob('*.json'))} if (data/'spectrobe_upcoming').is_dir() else {}
+    every=planned|bundled
+    krawl=[load(p) for p in sorted((data/'krawl').glob('*.json'))];known={s['key'] for s in species};result=[]
     for family,definitions in [('spectrobe',species),('krawl',krawl)]:
         for definition in definitions:
             name=definition.get('name',definition['key'].capitalize())
-            source=spectrobe_page(root,definition,language,known) if family=='spectrobe' else krawl_page(root,definition,language,krawl)
+            source=spectrobe_profile(root,definition,language,every,bundled) if family=='spectrobe' else krawl_page(root,definition,language,krawl)
             result.append(dict(slug=profile_slug(family,definition['key']),title=name,label=name,parent='spectrobes' if family=='spectrobe' else 'krawl',family=family,key=definition['key'],source=source))
     return result

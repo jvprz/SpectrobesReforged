@@ -17,8 +17,9 @@ Tu colección se guarda en tu jugador. Perder, teñir o quitarte el objeto nunca
 ## Tu colección
 
 - El **almacén** muestra 16 entradas por página. Busca por nombre, filtra por propiedad o corona y ordena por nombre o nivel.
-- Pulsa una tarjeta para ver su modelo 3D con su color real, junto a su etapa, propiedad, vida, ataque, defensa, nivel, XP, calidad, minerales comidos, combates ganados y medallas.
-- **Compañero**, **Guardar**, **Equipo** y **Alimentar** actúan sobre el Spectrobe elegido. Alimentar muestra los minerales de tu inventario.
+- Pulsa una tarjeta para ver su modelo 3D con su color real, junto a su etapa, propiedad, vida, ataque, defensa, nivel, XP, calidad, minerales comidos, combates ganados y medallas. También muestra contra qué propiedades es fuerte y débil en [combate](krawl.md#battles).
+- **Compañero**, **Guardar**, **Equipo** y **Alimentar** actúan sobre el Spectrobe elegido. Alimentar muestra los minerales de tu inventario, también los de una [bolsa de minerales](minerals.md#mineral-pouch).
+- **☆** marca el Spectrobe elegido como favorito: su tarjeta muestra una estrella, el filtro puede mostrar solo los favoritos y no se puede ofrecer en un intercambio.
 
 ## Tu compañero {#companion}
 
@@ -61,7 +62,7 @@ Dos jugadores a menos de 8 bloques pueden intercambiar Spectrobes.
 !!! steps ""
     1. Elige **Intercambiar**, selecciona un jugador cercano y envía la solicitud. Caduca a los 30 segundos.
     2. El otro jugador abre su Prizmod, elige **Intercambiar** y acepta.
-    3. Cada uno ofrece un Spectrobe **del almacén**. Si quieres ofrecer tu compañero o un miembro del equipo, guárdalo antes.
+    3. Cada uno ofrece un Spectrobe **del almacén**. Si quieres ofrecer tu compañero o un miembro del equipo, guárdalo antes. Los favoritos no se pueden ofrecer: quita antes la estrella.
     4. Revisad especie, color, nivel, estadísticas, calidad y origen, y pulsad **Listo** y **Confirmar intercambio**.
 
 Cambiar una oferta reinicia las dos confirmaciones y nada se mueve hasta que ambos confirmáis. Alejarse, cerrar el Prizmod, morir o desconectarse cancela el intercambio sin perder nada. Los Spectrobes nuevos recuerdan **quién los despertó**, y ese origen viaja con cada intercambio.
@@ -69,6 +70,8 @@ Cambiar una oferta reinicia las dos confirmaciones y nada se mueve hasta que amb
 ## HUD del compañero {#hud}
 
 Mientras tienes una cría fuera, un pequeño panel arriba a la izquierda muestra su retrato, medallas, nivel y XP, con los seis huecos del equipo debajo. Muévelo, cambia su tamaño u ocúltalo en **Esc → Spectrobes → Colocar HUD**. Se oculta con F1, los menús y el modo espectador.
+
+Teclas del equipo, que puedes cambiar en los controles de Minecraft: **←** / **→** eligen un miembro del equipo, **V** lo saca o lo guarda, y **↑** saca al siguiente miembro que pueda luchar, saltándose a los debilitados.
 
 ## Fabricación y colores
 

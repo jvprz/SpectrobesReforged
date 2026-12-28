@@ -64,6 +64,16 @@ Mine them with an iron pickaxe or better. Each ore holds one elemental family; t
 
 {{MINERAL_ORES}}
 
+## Mineral pouch {#mineral-pouch}
+
+A tinted bundle that holds up to **256 minerals** of any kind, raw or refined, including seeds and Chroma. Other items stay out.
+
+- Right-click it in your inventory to put minerals in or take them out, like a bundle.
+- Minerals you pick up go into it first, and so do the ones your companion brings you. When it is full they go to your inventory.
+- **Feed** in the Prizmod also lists the minerals inside it.
+
+{{POUCH_RECIPE}}
+
 ## Crafting recipes {#crafting-recipes}
 
 {{RECIPES}}

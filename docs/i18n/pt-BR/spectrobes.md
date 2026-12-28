@@ -1,32 +1,20 @@
 # Spectrobes
 
-As **22 espécies Filhote** podem ser encontradas, despertadas e criadas. Clique em um nome para abrir o perfil com modelo, cores e atributos.
+As **22 espécies de Filhote** podem ser encontradas, despertadas e criadas, e **Spikan**, **Zozane** e **Shakor** são as primeiras formas adultas do mod. Clique num nome para abrir a ficha com modelo, cores e estatísticas.
 
-!!! glance "Visão geral"
-    - **Jogáveis** 22 espécies Filhote
-    - **Designs próprios** 22
+!!! glance "Resumo"
+    - **Filhotes** 22 espécies
+    - **Adultos** Spikan, Zozane e Shakor
     - **Propriedades** Corona, Aurora e Flash
-    - **Evolução** As formas Adulto e Evoluído chegam no Capítulo 2
-
-## Lista de espécies
-
-Os atributos mostram base → máximo antes do bônus de qualidade. O raio do scanner é até onde seu companheiro sente minérios enterrados.
-
-{{SHOT_SPECIES}}
-
-{{SPECIES}}
-
-**Designs próprios:** todas as 22. Cada Filhote já tem seu modelo e suas cores definitivos. Veja todas na [galeria de designs](gallery.md).
+    - **Evolução** Filhote → Adulto → Evoluído
 
 ## Linhas evolutivas {#evolution-lines}
 
-Todo Filhote é a primeira de três formas. As formas Adulto e Evoluído já estão definidas para que o [índice de espécies](prizmod.md#species-index) possa mostrar cada linha, mas ainda não podem ser obtidas.
+Como no índice de espécies do [Prizmod](prizmod.md#species-index), cada linha começa pelo Filhote e mostra as formas adulta e evoluída. As formas que ainda não estão no mod aparecem esmaecidas. Use os botões sob cada Spectrobe para ver todas as cores e, se tiver, as formas que suas melhorias lhe dão.
 
-{{EVOLUTION_LINES}}
+{{SPECIES_LINES}}
 
-!!! note "A evolução ainda não é jogável"
-    Os minerais dados, o nível e as batalhas já são contados, e os minerais Evolve podem completar esses requisitos, mas nenhum Spectrobe pode evoluir nesta versão.
 
-## Raridade e habitats
+## Raridade e habitats {#rarity-and-habitats}
 
-O lugar e a profundidade em que você cava mudam a espécie que um fóssil vai ser. Veja [profundidade e raridade](fossils.md#rarity) e [biomas favoritos](fossils.md#favorite-biomes).
+Onde e a que profundidade você cava muda qual espécie um fóssil revela. Veja [profundidade e raridade](fossils.md#rarity) e [biomas favoritos](fossils.md#favorite-biomes).

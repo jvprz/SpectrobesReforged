@@ -45,7 +45,7 @@ Vingt cubes aux noms de lettres grecques. Posez-en un et il agit comme une balis
 
 ## Et aussi {#more}
 
-- Designs définitifs pour Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, et un Dongor retravaillé. [Galerie des designs](gallery.md).
+- Designs définitifs pour Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, et un Dongor retravaillé. [Galerie des designs](spectrobes.md#evolution-lines).
 - 27 nouveaux effets sonores pour la fouille, les minéraux, les vortex, le scanner et le Prizmod.
 - Un écran de fouille plus clair, avec le repère des 90 %, le compte à rebours de la médaille parfaite et des alertes de danger. [Fouiller](excavation.md).
 - La commande `/spectrobes` et de nouveaux progrès. [Commandes](commands.md) · [Progrès](advancements.md).

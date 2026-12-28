@@ -32,9 +32,24 @@ public class SpectrobesReforgedClient {
 
         // Registrar eventos client
         container.getEventBus().addListener(this::registerTooltips);
+        container.getEventBus().addListener(this::registerItemColors);
     }
 
     private void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(TypeTooltipComponent.class, TypeTooltipRenderer::new);
+        event.register(
+            com.jvprz.spectrobesreforged.common.ui.tooltip.MineralPouchTooltip.class,
+            com.jvprz.spectrobesreforged.client.ui.tooltip.MineralPouchTooltipRenderer::new
+        );
+    }
+
+    /** The mineral pouch is the game's bundle, tinted. */
+    private void registerItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register(
+            (stack, layer) -> layer == 0
+                ? 0xFF000000 | com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.COLOR
+                : -1,
+            com.jvprz.spectrobesreforged.common.registry.ModItems.MINERAL_POUCH.get()
+        );
     }
 }

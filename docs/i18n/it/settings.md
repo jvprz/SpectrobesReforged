@@ -43,6 +43,23 @@ In giocatore singolo il tuo mondo è il proprio server. Su un server dedicato, m
 | `livingCompanions` | Attivo | Vita dei compagni: saluti, deviazioni e reazioni |
 | `fetchMinerals` | Attivo | I compagni raccolgono i minerali vicini e te li portano |
 | `mineralPatienceSeconds` | 30 | Quanto aspetta un compagno prima di mangiare un minerale che trasporta |
+| `vortexDimensions` | `minecraft:overworld` | Dimensioni in cui i vortici compaiono da soli. I vortici evocati funzionano ovunque. |
+| `vortexBiomeBlacklist` | Vuota | ID o tag (`#…`) dei biomi in cui i vortici non compaiono mai da soli. I vortici evocati non sono interessati. |
+| `logTrades` | Attivo | Una riga nel log del server per ogni scambio del Prizmod completato |
+
+### Combattimento {#battle-settings}
+
+Regolano le [battaglie](krawl.md#battles) contro i Krawl.
+
+| Impostazione | Predefinito | Effetto |
+| --- | --- | --- |
+| `typeAdvantage` | 1.5 | Danno contro la proprietà che batte |
+| `typeDisadvantage` | 0.67 | Danno contro la proprietà che la batte |
+| `krawlPower` | 0.6 | Quanto forte i Krawl colpiscono gli Spectrobe rispetto ai giocatori |
+| `spectrobePower` | 2.4 | Potenza del colpo base di uno Spectrobe |
+| `restBetweenMovesTicks` | 30 | Tick di attesa di uno Spectrobe della squadra dopo ogni mossa (20 tick = 1 s) |
+| `abilityChargePerHit` | 12 | Carica dell’abilità, su 100, aggiunta da ogni tuo colpo a un Krawl |
+| `abilityChargePerSpeedPoint` | 3 | Carica extra per colpo per ogni punto di velocità di carica |
 
 ## Multigiocatore
 
@@ -50,3 +67,4 @@ In giocatore singolo il tuo mondo è il proprio server. Su un server dedicato, m
 - Installa **Curios** su entrambi i lati se vuoi lo slot del Prizmod.
 - Il server verifica ogni azione del Prizmod, scambio, pasto e scansione, così i giocatori non possono agire sugli Spectrobe altrui.
 - I dati di specie e Krawl si sincronizzano quando entri e dopo `/reload`.
+- Il server conserva [backup del Prizmod](commands.md#prizmod-backups) automatici di ogni giocatore, che gli operatori possono ripristinare.

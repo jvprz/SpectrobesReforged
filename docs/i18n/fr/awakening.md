@@ -31,6 +31,8 @@ Il n’a besoin ni de combustible ni de câbles d’énergie : « Non alimenté 
 
 Seul le joueur qui a lancé l’éveil peut l’annuler avec **Arrêter**, et le fossile n’est pas perdu. Ouvrir l’incubateur le réserve : personne d’autre ne peut l’ouvrir ou le casser tant qu’il est utilisé, même si vous vous déconnectez.
 
+Si vous êtes à plus de 16 blocs ou dans une autre dimension quand l’éveil se termine, un message dans le chat vous indique quel Spectrobe s’est éveillé et où se trouve l’incubateur. Avec [Jade](getting-started.md#integrations), viser l’une ou l’autre moitié affiche le fossile, la progression et la couleur prévue.
+
 ## Choisir la couleur {#color}
 
 L’incubateur écoute les sons proches et les convertit en un signal de **0 à 16**. Seule la valeur au **dernier tick** compte.

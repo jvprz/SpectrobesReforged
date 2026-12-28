@@ -55,41 +55,53 @@ class IllustratedRecipesTest(unittest.TestCase):
             self.assertNotIn('calibrated_sculk_sensor',page)
             self.assertIn('/rendered/minecraft/glass.png',page)
 
-    def test_gallery_separates_current_and_temporary_designs(self):
-        import re
-        for language in LANGUAGE_NAMES:
-            folder=self.output if language=='en' else self.output/language
-            page=(folder/'gallery.html').read_text(encoding='utf-8')
-            species=len(list((Path(__file__).resolve().parents[2]/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')))
-            self.assertEqual(species,len(re.findall(r'class="bp-card( bp-temporary)?"',page)))
-            self.assertEqual(0,page.count('class="bp-card bp-temporary"'))
-            self.assertNotIn('__WIKI_ASSETS__',page)
-            for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda','samukabu','kasumi','mossari','harumi','gejio','danawa','mesa']:
-                self.assertIn(f'id="species-{key}" href="spectrobe-{key}.html"',page)
-                self.assertRegex(page,f'data-key="{key}"[^>]*data-variants="3"')
-                for file in ['lines.png','0.png','2.png']:
-                    self.assertTrue((self.output/'assets/concept'/key/file).is_file(),key+file)
+    def test_concept_renders_exist_for_every_finished_child(self):
+        for key in ['komainu','spiko','zoza','nagu','dongor','aoi','bartor','tenkro','kubaku','grilda','samukabu','kasumi','mossari','harumi','gejio','danawa','mesa']:
+            for file in ['lines.png','0.png','2.png']:
+                self.assertTrue((self.output/'assets/concept'/key/file).is_file(),key+file)
 
     def test_grouped_navigation_has_four_sections_and_one_active_guide(self):
         import re
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
-            page=(folder/'gallery.html').read_text(encoding='utf-8')
+            page=(folder/'spectrobes.html').read_text(encoding='utf-8')
             nav=re.search(r'<nav class="guide-nav".*?</nav>',page,re.S)[0]
             self.assertEqual(4,nav.count('class="nav-group"'))
             self.assertEqual(1,nav.count('aria-current="page"'))
-            self.assertEqual(18,len(re.findall('<a href=',nav)))
-            self.assertIn('gallery.html" aria-current="page"',nav)
+            self.assertEqual(17,len(re.findall('<a href=',nav)))
+            self.assertIn('spectrobes.html" aria-current="page"',nav)
 
     def test_krawl_gallery_uses_all_eight_real_designs_in_every_language(self):
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
             page=(folder/'krawl.html').read_text(encoding='utf-8')
             keys=[f.stem for f in sorted((Path(__file__).resolve().parents[2]/'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json'))]
-            # Every Krawl in the mod has a card with its real design.
-            self.assertEqual(len(keys),page.count('data-krawl="'))
+            # Every Krawl appears in its family card; a second form (swar_flash) shares its base's row behind a button.
+            forms=[k for k in keys if any(k.startswith(o+'_') for o in keys)]
+            self.assertEqual(len(keys)-len(forms),page.count('data-family-member'))
+            self.assertEqual(len(forms)*2,page.count('data-href="krawl-'))
             for key in keys:
-                self.assertIn('/concept/krawl-'+key+'/lines.png',page)
+                self.assertIn('/gallery/krawl/'+key+'.png',page)
                 self.assertTrue((self.output/'assets/concept'/('krawl-'+key)/'0.png').is_file())
+
+    def test_evolution_lines_show_every_child_and_each_part_render(self):
+        import json
+        root=Path(__file__).resolve().parents[2]
+        data=root/'src/main/resources/data/spectrobesreforged/entity/spectrobe'
+        species=[json.loads(f.read_text(encoding='utf-8')) for f in data.glob('*.json')]
+        children=[s for s in species if s.get('stage','child')=='child']
+        for language in LANGUAGE_NAMES:
+            folder=self.output if language=='en' else self.output/language
+            page=(folder/'spectrobes.html').read_text(encoding='utf-8')
+            self.assertEqual(len(children),page.count('class="species-line"'))
+            self.assertEqual(len(species),page.count('data-form-card'))
+        for part,owner in [('spincher','spikan'),('spinker','spikan'),('zozitike','zozane'),('zozitank','zozane'),('shasharp','shakor'),('shaspear','shakor')]:
+            kind='attack' if part in ('spincher','zozitike','shasharp') else 'defense'
+            self.assertTrue((self.output/'assets/gallery'/owner/f'{owner}_{kind}_upgrade.png').is_file(),part)
+            for color in range(3):
+                self.assertTrue((self.output/'assets/gallery'/owner/f'{part}_{color}.png').is_file(),part)
+        spikan=(self.output/'es/spectrobe-spikan.html').read_text(encoding='utf-8')
+        self.assertIn('Mejora de ataque de Spikan',spikan)
+        self.assertIn('transforma a Spikan en Spincher',spikan)
 
 if __name__=='__main__': unittest.main()

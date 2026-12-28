@@ -31,7 +31,7 @@ public final class ModBlocks {
             String id = "cube_" + cube;
             PRISM_CUBES.put(id, BLOCKS.register(id, () -> new PrismCubeBlock(
                 BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.AMETHYST).noOcclusion()
-                    .lightLevel(state -> 6).pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(state -> 5)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(state -> 5)
             )));
         }
     }
@@ -97,6 +97,7 @@ public final class ModBlocks {
                 .sound(SoundType.METAL)
                 .lightLevel(state -> state.getValue(IncubatorBlock.POWERED) ? 12 : 0)
                 .noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
         )
     );
 
@@ -179,6 +180,12 @@ public final class ModBlocks {
     }
 
     public static void register(IEventBus modEventBus) {
+        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
+            BLOCKS.addAlias(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)
+            )
+        );
         BLOCKS.register(modEventBus);
     }
 }

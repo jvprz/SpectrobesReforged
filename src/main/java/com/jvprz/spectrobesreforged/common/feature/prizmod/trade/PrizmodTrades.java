@@ -62,11 +62,17 @@ public final class PrizmodTrades {
         if(p.action()==C2SPrizmodTrade.OFFER) {
             var entry=player.getData(ModAttachments.PRIZMOD.get()).findInBox(p.specimen()).orElse(null);
             if(entry==null)return;
+            // Favorites stay home: the player must take the star off first.
+            if(player.getData(ModAttachments.PRIZMOD.get()).isFavorite(entry.id())) {
+                player.displayClientMessage(Component.translatable("gui.spectrobesreforged.trade.favorite_locked"),true);
+                return;
+            }
             s.offers.offer(side,entry);
         } else if(p.action()==C2SPrizmodTrade.READY) s.offers.ready(side,p.revision());
         else if(p.action()==C2SPrizmodTrade.CONFIRM &&s.offers.confirm(side,p.revision())) {
             boolean exchanged=valid(s) &&TradeOffers.exchange(s.a.getData(ModAttachments.PRIZMOD.get()),
                     s.b.getData(ModAttachments.PRIZMOD.get()),s.offers.offer(0),s.offers.offer(1));
+            if(exchanged)log(s);
             finish(s,exchanged);return;
         }
         s.until=clock(player)+2400;sendBoth(s);
@@ -106,6 +112,16 @@ public final class PrizmodTrades {
             PacketDistributor.sendToPlayer(p,new S2CPrizmodTrade(success?4:5,s.id,s.offers.revision(),
                     s.other(p).getGameProfile().getName(),List.of(),null,null,false,false,false,false,success?"complete":"cancelled"));
         }
+    }
+    /** One server log line per completed trade, so admins can trace where a Spectrobe went. */
+    private static void log(Session s) {
+        if(!com.jvprz.spectrobesreforged.common.config.Config.logTrades())return;
+        SpectrobesReforged.LOGGER.info("[Trade] {} ({}) gave {}; {} ({}) gave {}",
+                s.a.getGameProfile().getName(),s.a.getUUID(),describe(s.offers.offer(0)),
+                s.b.getGameProfile().getName(),s.b.getUUID(),describe(s.offers.offer(1)));
+    }
+    private static String describe(com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry e) {
+        return e==null?"nothing":e.species()+" Lv"+e.level()+" ["+e.id()+"]";
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         var map=SERVERS.get(event.getServer());if(map==null)return;

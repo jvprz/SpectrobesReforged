@@ -59,6 +59,12 @@ public final class CubeEvents {
         if (event.getEntity() instanceof ServerPlayer player && event.getEffect().is(ModEffects.PRISM_CUBES)) CubeBonuses.clear(player);
     }
 
+    /** Bonuses do not survive death: the new player entity starts without them, on both sides. */
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && !event.isEndConquered()) CubeBonuses.reset(player);
+    }
+
     @SubscribeEvent
     public static void earned(AdvancementEvent.AdvancementEarnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) grant(player, event.getAdvancement().id());

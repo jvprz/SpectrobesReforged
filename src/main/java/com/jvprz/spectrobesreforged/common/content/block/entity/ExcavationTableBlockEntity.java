@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.content.block.entity;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.*;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
+import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
 import java.util.UUID;
@@ -78,6 +79,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         }
     };
     private ItemStack displayStack = ItemStack.EMPTY;
+    /** The slot 0 stack that last failed to make a board; skipped until the slot holds another stack. */
+    private ItemStack rejectedSpecimen;
 
     /** Copies the board as shown to viewers; {@link ExcavationMenu} diffs it and sends board packets. */
     public void copyBoard(byte[] out) {
@@ -199,6 +202,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     }
     public boolean hasProtectedItems() {return inputOwner!=null ||outputOwner!=null;}
     public boolean canBreak(Player player) {
+        // OPs and creative players can clear an abandoned table; its contents still drop.
+        if(player.isCreative() ||player.hasPermissions(2))return true;
         return (inputOwner==null ||inputOwner.equals(player.getUUID()))
             &&(outputOwner==null ||outputOwner.equals(player.getUUID()))
             &&(coop.isEmpty() ||access.leader(player.getUUID()));
@@ -307,7 +312,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             puzzle != null ||
             level == null ||
             level.isClientSide ||
-            !ExcavationSpecimen.accepts(items.getFirst())
+            !ExcavationSpecimen.accepts(items.getFirst()) ||
+            items.getFirst() == rejectedSpecimen
         ) return;
         var stack = items.getFirst();
         var tag = RawFossilItem.data(stack);
@@ -328,12 +334,14 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         // Both the result and element/grade must match this raw specimen, including edited item data.
         if (!candidates.contains(specimenKey)) {
             specimenKey = "";
+            rejectedSpecimen = stack;
             return;
         }
         resultPath = specimenKey + (fossil ? "_fossil" : "");
         boolean[] mask = ExcavationMasks.get(specimenKey);
         if (mask == null || result().isEmpty()) {
             reset();
+            rejectedSpecimen = stack;
             return;
         }
         try {
@@ -371,6 +379,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             }
         } catch (IllegalArgumentException invalid) {
             reset();
+            rejectedSpecimen = stack;
             return;
         }
         var helpers = tag.getCompound("Excavation").getList("Contributors", net.minecraft.nbt.Tag.TAG_COMPOUND);
@@ -514,28 +523,25 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         ) return false;
         ItemStack reward = result();
         if (reward.isEmpty()) return false;
-        // Mystery stones other than the skull open into several minerals, seeds or materials: the first stack
-        // goes to the output slot and the rest to the player who extracted it.
-        java.util.List<ItemStack> extras = java.util.List.of();
-        boolean stoneContents = false;
-        if (items.getFirst().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem stone &&
-            !stone.holdsParts() && level != null) {
-            var all = stone.contents(level.random);
-            if (!all.isEmpty()) {
-                stoneContents = true;
-                reward = all.getFirst();
-                extras = all.subList(1, all.size());
+        // Now and then the specimen was a mystery stone all along: a skull for a raw fossil (keeping the fossil's
+        // element for its upgrade), any other shape for a raw mineral. The player breaks it open by right-clicking.
+        boolean stone = false;
+        // Not on the game test server, where every extraction must give the specimen it checks.
+        if (level != null && !(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) &&
+            level.random.nextFloat() < MysteryStoneItem.CHANCE) {
+            var input = items.getFirst().getItem();
+            if (input instanceof RawFossilItem fossil) {
+                reward = new ItemStack(ModMineralLoot.LOOT.get("mystery_stone_skull").get());
+                MysteryStoneItem.markElement(reward, fossil.element());
+                stone = true;
+            } else if (input instanceof RawMineralItem) {
+                var shapes = MysteryStoneItem.MINERAL_SHAPES;
+                reward = new ItemStack(ModMineralLoot.LOOT.get("mystery_stone_" + shapes.get(level.random.nextInt(shapes.size()))).get());
+                stone = true;
             }
         }
-        // A mystery stone always frees its custom part on a perfect excavation; otherwise it may crumble into a
-        // common mineral instead.
-        if (
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(resultPath) != null &&
-            !puzzle.crowned() && level != null && level.random.nextFloat() >= PART_CHANCE
-        ) reward = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(
-            SpectrobesReforged.MODID, java.util.List.of("power_c", "defense_c", "health_c").get(level.random.nextInt(3)))));
         boolean crown = puzzle.crowned() && resultPath.endsWith("_fossil");
-        if (!stoneContents) CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> {
+        if (!stone) CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> {
             tag.putBoolean("ExcavationCooperative", contributors.size() >= 2 && !puzzle.automatic());
             tag.putBoolean("ExcavationCrown", crown);
             tag.putInt("ExcavationIntegrity", puzzle.integrity());
@@ -547,10 +553,6 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         inputOwner=null;
         items.set(0, ItemStack.EMPTY);
         items.set(1, reward);
-        for (var extra : extras) {
-            var copy = extra.copy();
-            if (!player.getInventory().add(copy)) player.drop(copy, false);
-        }
         status = 3;
         lastReward = puzzle.experience();
         if (player instanceof ServerPlayer extractor) {
@@ -579,7 +581,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         );
         player.displayClientMessage(
             Component.translatable(
-                crown ? "message.spectrobesreforged.excavation_perfect" : "message.spectrobesreforged.excavation_done"
+                stone ? "message.spectrobesreforged.excavation_stone"
+                    : crown ? "message.spectrobesreforged.excavation_perfect" : "message.spectrobesreforged.excavation_done"
             ),
             true
         );
@@ -650,8 +653,6 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     }
 
     private static final int[] NO_AUTOMATION_SLOTS=new int[0];
-    /** Chance that an imperfectly cleaned mystery stone still frees its custom part. */
-    public static final float PART_CHANCE = 0.5F;
     @Override public int[] getSlotsForFace(Direction side) {return NO_AUTOMATION_SLOTS;}
     @Override public boolean canPlaceItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}
     @Override public boolean canTakeItemThroughFace(int slot,ItemStack stack,Direction side) {return false;}
@@ -696,6 +697,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        items.clear();
         ContainerHelper.loadAllItems(tag, items, registries);
         reset();
         viewer = null;

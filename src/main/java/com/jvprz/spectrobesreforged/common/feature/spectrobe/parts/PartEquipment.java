@@ -78,7 +78,7 @@ public final class PartEquipment {
         player.displayClientMessage(partId.isEmpty()
             ? net.minecraft.network.chat.Component.translatable("spectrobesreforged.part.removed", name)
             : net.minecraft.network.chat.Component.translatable("spectrobesreforged.part.equipped", name,
-                net.minecraft.network.chat.Component.translatable("item.spectrobesreforged." + partId)), true);
+                net.minecraft.network.chat.Component.translatable(CustomParts.byId(partId).formKey())), true);
         return true;
     }
 

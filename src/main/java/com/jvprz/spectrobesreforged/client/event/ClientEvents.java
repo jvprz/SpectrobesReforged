@@ -24,6 +24,13 @@ public class ClientEvents {
             ModBlocks.ENVIRONMENTAL_ORES.values().forEach(block ->
                 ItemBlockRenderTypes.setRenderLayer(block.get(), RenderType.cutout())
             );
+            // Same "filled" look as the bundle it is based on.
+            net.minecraft.client.renderer.item.ItemProperties.register(
+                com.jvprz.spectrobesreforged.common.registry.ModItems.MINERAL_POUCH.get(),
+                net.minecraft.resources.ResourceLocation.withDefaultNamespace("filled"),
+                (stack, level, entity, seed) ->
+                    com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.used(stack) > 0 ? 1F : 0F
+            );
         });
     }
 

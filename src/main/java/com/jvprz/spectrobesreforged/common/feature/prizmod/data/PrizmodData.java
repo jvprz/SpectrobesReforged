@@ -27,14 +27,34 @@ public class PrizmodData {
         );
     }
 
+    /** Same format as {@code listOf()}, but a corrupt element is skipped (and logged) instead of failing the list. */
+    private static <T> Codec<List<T>> lenientList(Codec<T> element, String field) {
+        return Codec.of(
+            element.listOf(),
+            Codec.PASSTHROUGH.listOf().map(raw -> {
+                List<T> out = new ArrayList<>();
+                for (var value : raw) {
+                    var result = element.parse(value);
+                    result.error().ifPresent(error ->
+                        com.jvprz.spectrobesreforged.SpectrobesReforged.LOGGER.warn(
+                            "Skipping unreadable Prizmod {} entry: {}", field, error.message()
+                        )
+                    );
+                    result.result().ifPresent(out::add);
+                }
+                return out;
+            })
+        );
+    }
+
     public static final Codec<PrizmodData> CODEC = RecordCodecBuilder.create(inst ->
         inst
             .group(
-                SpectrobeEntry.CODEC.listOf()
+                lenientList(SpectrobeEntry.CODEC, "box")
                     .optionalFieldOf("box", List.of())
                     .forGetter(d -> d.box),
 
-                TeamSlot.CODEC.listOf()
+                lenientList(TeamSlot.CODEC, "team")
                     .optionalFieldOf("team", List.of())
                     .forGetter(d -> {
                         List<TeamSlot> out = new ArrayList<>();
@@ -45,7 +65,7 @@ public class PrizmodData {
                         return out;
                     }),
 
-                SpectrobeEntry.CODEC.optionalFieldOf("babySlot").forGetter(d -> Optional.ofNullable(d.babySlot)),
+                SpectrobeEntry.CODEC.lenientOptionalFieldOf("babySlot").forGetter(d -> Optional.ofNullable(d.babySlot)),
                 PrizmodLayout.CODEC.optionalFieldOf("layout").forGetter(d -> Optional.of(d.layout())),
                 Codec.unboundedMap(Codec.STRING, Codec.INT)
                     .optionalFieldOf("discovered", Map.of())
@@ -104,6 +124,11 @@ public class PrizmodData {
     public PrizmodLayout layout() {
         layout.synchronize(box);
         return layout;
+    }
+
+    /** Whether the player starred this Spectrobe; favorites cannot be traded away. */
+    public boolean isFavorite(UUID id) {
+        return id != null && layout.favorites().contains(id);
     }
 
     // ===== BOX =====

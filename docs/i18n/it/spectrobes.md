@@ -1,32 +1,20 @@
 # Spectrobes
 
-Tutte le **22 specie di Cucciolo** si possono trovare, risvegliare e crescere. Clicca su un nome per aprirne il profilo con modello, colori e statistiche.
+Tutte le **22 specie Cucciolo** si possono trovare, risvegliare e allevare, e **Spikan**, **Zozane** e **Shakor** sono le prime forme adulte del mod. Fai clic su un nome per aprire la sua scheda con modello, colori e statistiche.
 
 !!! glance "In breve"
-    - **Giocabili** 22 specie di Cucciolo
-    - **Design propri** 22
+    - **Cuccioli** 22 specie
+    - **Adulti** Spikan, Zozane e Shakor
     - **Proprietà** Corona, Aurora e Flash
-    - **Evoluzione** Le forme Adulto ed Evoluto arrivano nel capitolo 2
-
-## Elenco
-
-Le statistiche mostrano base → massimo prima del bonus di qualità. Il raggio di scansione indica fin dove il tuo compagno percepisce i minerali sepolti.
-
-{{SHOT_SPECIES}}
-
-{{SPECIES}}
-
-**Design propri:** tutti e 22. Ogni Cucciolo ha ora il suo modello e i suoi colori definitivi. Guardali tutti nella [galleria dei design](gallery.md).
+    - **Evoluzione** Cucciolo → Adulto → Evoluto
 
 ## Linee evolutive {#evolution-lines}
 
-Ogni Cucciolo è la prima di tre forme. Le forme Adulto ed Evoluto sono già definite, così l’[indice delle specie](prizmod.md#species-index) può mostrare ogni linea, ma non si possono ancora ottenere.
+Come nell’indice delle specie del [Prizmod](prizmod.md#species-index), ogni linea parte dal suo Cucciolo e mostra la forma adulta ed evoluta. Le forme non ancora presenti nel mod sono attenuate. Usa i pulsanti sotto ogni Spectrobe per vedere tutti i suoi colori e, se li ha, le forme che gli danno i suoi potenziamenti.
 
-{{EVOLUTION_LINES}}
+{{SPECIES_LINES}}
 
-!!! note "L’evoluzione non è ancora giocabile"
-    Minerali dati, livello e battaglie vengono già contati, e i minerali Evolve possono completare questi requisiti, ma in questa versione nessuno Spectrobe può evolversi.
 
-## Rarità e habitat
+## Rarità e habitat {#rarity-and-habitats}
 
-Dove e quanto in profondità scavi cambia la specie che risulterà da un fossile. Vedi [profondità e rarità](fossils.md#rarity) e [biomi preferiti](fossils.md#favorite-biomes).
+Dove e a che profondità scavi cambia quale specie risulta da un fossile. Vedi [profondità e rarità](fossils.md#rarity) e [biomi preferiti](fossils.md#favorite-biomes).

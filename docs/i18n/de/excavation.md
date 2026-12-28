@@ -55,6 +55,12 @@ Die Integrität am Ende wird zu einem dauerhaften Bonus auf die Basiswerte des e
 
 Medaillen sind Andenken: Sie ändern nie Werte oder Belohnungen. Manuelle Ausgrabungen steigern außerdem deine **Ausgrabungsfertigkeit**, die du beim Tod behältst.
 
+## Rätselsteine {#mystery-stones}
+
+Manchmal ist das, was du freilegst, weder Fossil noch Mineral, sondern ein **Rätselstein**: etwa 3 % aller Ausgrabungen. Rohfossilien ergeben den Schädel, der ein Upgrade für einen Erwachsenen vom Element des Fossils enthält; Rohmineralien ergeben einen der anderen sieben. Rechtsklicke mit einem Stein, um ihn aufzubrechen und seinen Inhalt zu erhalten. Auch einige Truhen in Ruinen und Kratern enthalten sie.
+
+{{MYSTERY_STONES}}
+
 ## Gemeinsam graben {#cooperative-excavation}
 
 Der erste Spieler, der einen Tisch öffnet, reserviert ihn. Wenn andere Spieler online sind, wählst du:

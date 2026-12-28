@@ -35,7 +35,8 @@
     "Adult": "Adulto",
     "Evolved": "Evolucionado",
     "Prepared / pending": "Preparado / pendiente",
-    "Active": "Activo"
+    "Active": "Activo",
+    "Form": "Forma"
   },
   "fr": {
     "Element": "Élément",
@@ -73,7 +74,8 @@
     "Adult": "Adulte",
     "Evolved": "Évolué",
     "Prepared / pending": "Préparé / en attente",
-    "Active": "Actif"
+    "Active": "Actif",
+    "Form": "Forme"
   },
   "de": {
     "Element": "Element",
@@ -111,7 +113,8 @@
     "Adult": "Erwachsen",
     "Evolved": "Entwickelt",
     "Prepared / pending": "Vorbereitet / ausstehend",
-    "Active": "Aktiv"
+    "Active": "Aktiv",
+    "Form": "Form"
   },
   "it": {
     "Element": "Elemento",
@@ -149,7 +152,8 @@
     "Adult": "Adulto",
     "Evolved": "Evoluto",
     "Prepared / pending": "Preparato / in attesa",
-    "Active": "Attivo"
+    "Active": "Attivo",
+    "Form": "Forma"
   },
   "pt-BR": {
     "Element": "Elemento",
@@ -187,6 +191,7 @@
     "Adult": "Adulto",
     "Evolved": "Evoluído",
     "Prepared / pending": "Preparado / pendente",
-    "Active": "Ativo"
+    "Active": "Ativo",
+    "Form": "Forma"
   }
 }

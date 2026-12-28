@@ -743,7 +743,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         // However the raid ends, the team members that came out to help go back into the Prizmod.
         for (var participant : progress.participants()) {
             var player = level.getServer().getPlayerList().getPlayer(participant.id());
-            if (player != null) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.returnAfterRaid(player);
+            if (player != null) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.returnAfterRaid(player, progress.status() == VortexProgress.Status.COMPLETED);
         }
     }
 

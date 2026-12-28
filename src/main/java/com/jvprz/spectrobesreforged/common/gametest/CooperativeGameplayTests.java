@@ -82,6 +82,20 @@ public final class CooperativeGameplayTests {
     }
 
     @GameTest(template = "raid_arena", timeoutTicks = 100)
+    public static void adminCancelEndsTheRaidAndRemovesItsKrawl(GameTestHelper h) {
+        var raid = raid(h);
+        h.assertTrue(VortexEncounters.activeRaids(h.getLevel().getServer()).stream()
+            .anyMatch(r -> r.vortex().equals(raid.controller().getUUID())), "The raid is listed as active");
+        h.assertTrue(VortexEncounters.cancelFor(h.getLevel().getServer(), raid.owner().getUUID()) == 1, "One raid cancelled");
+        h.assertTrue(raid.progress().status() == VortexProgress.Status.CANCELLED, "The raid is cancelled");
+        h.assertTrue(VortexEncounters.cancelFor(h.getLevel().getServer(), raid.owner().getUUID()) == 0, "Nothing left to cancel");
+        h.succeedWhen(() -> {
+            h.assertTrue(raid.controller().isRemoved(), "The vortex goes away");
+            h.assertTrue(raid.mobs().stream().allMatch(KrawlEntity::isRemoved), "Its Krawl go away");
+        });
+    }
+
+    @GameTest(template = "raid_arena", timeoutTicks = 100)
     public static void soloDeathCancelsAndRemovesAllKrawlImmediately(GameTestHelper h) {
         var raid = raid(h);
         VortexEvents.onDeath(
@@ -528,8 +542,6 @@ public final class CooperativeGameplayTests {
                 worker,
                 new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE)
             ));
-            // Fossil veins may also drop a rare mystery stone.
-            drops.removeIf(stack -> stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem);
             h.assertTrue(
                 drops.size() == 1 && drops.getFirst().is(expected),
                 "Environmental ore must drop exactly its matching raw item: " + deposit.id()

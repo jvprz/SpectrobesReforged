@@ -43,6 +43,23 @@ En solo, votre monde est son propre serveur. Sur un serveur dédié, modifiez le
 | `livingCompanions` | Activé | Vie des compagnons : salutations, détours et réactions |
 | `fetchMinerals` | Activé | Les compagnons ramassent les minéraux proches et vous les rapportent |
 | `mineralPatienceSeconds` | 30 | Temps qu’attend un compagnon avant de manger un minéral qu’il porte |
+| `vortexDimensions` | `minecraft:overworld` | Dimensions où les vortex apparaissent d’eux-mêmes. Les vortex invoqués fonctionnent partout. |
+| `vortexBiomeBlacklist` | Vide | Identifiants ou tags (`#…`) de biomes où les vortex n’apparaissent jamais d’eux-mêmes. Les vortex invoqués ne sont pas concernés. |
+| `logTrades` | Activé | Une ligne dans le journal du serveur pour chaque échange de Prizmod terminé |
+
+### Combat {#battle-settings}
+
+Ces réglages ajustent les [combats](krawl.md#battles) contre les Krawl.
+
+| Réglage | Par défaut | Effet |
+| --- | --- | --- |
+| `typeAdvantage` | 1.5 | Dégâts contre la propriété qu’elle bat |
+| `typeDisadvantage` | 0.67 | Dégâts contre la propriété qui la bat |
+| `krawlPower` | 0.6 | Force des coups des Krawl sur les Spectrobes par rapport aux joueurs |
+| `spectrobePower` | 2.4 | Puissance du coup de base d’un Spectrobe |
+| `restBetweenMovesTicks` | 30 | Ticks d’attente d’un Spectrobe de l’équipe après chaque coup (20 ticks = 1 s) |
+| `abilityChargePerHit` | 12 | Charge de capacité, sur 100, ajoutée par chacun de vos coups sur un Krawl |
+| `abilityChargePerSpeedPoint` | 3 | Charge supplémentaire par coup pour chaque point de vitesse de charge |
 
 ## Multijoueur
 
@@ -50,3 +67,4 @@ En solo, votre monde est son propre serveur. Sur un serveur dédié, modifiez le
 - Installez **Curios** des deux côtés si vous voulez l’emplacement du Prizmod.
 - Le serveur vérifie chaque action du Prizmod, échange, repas et scan, pour que les joueurs ne puissent pas agir sur les Spectrobes des autres.
 - Les données des espèces et des Krawl se synchronisent à la connexion et après `/reload`.
+- Le serveur garde des [sauvegardes du Prizmod](commands.md#prizmod-backups) automatiques de chaque joueur, que les opérateurs peuvent restaurer.

@@ -35,6 +35,8 @@ def references(root, language="en"):
 
     species = sorted((load(p) for p in (resources / 'entity/spectrobe').glob('*.json')),
                      key=lambda s: s['key'])
+    # Adults come from evolving, never from a fossil.
+    children = [s for s in species if s.get('stage', 'child') == 'child']
     assert species, 'No species definitions found'
     known = {s['key'] for s in species}
     stats = []
@@ -44,7 +46,7 @@ def references(root, language="en"):
                   for key in ['hp', 'attack', 'defense']]
         icon='icon_0.png' if (root/'src/main/resources/assets/spectrobesreforged/textures/gui/icons'/(s['key']+'.png')).is_file() else '0.png'
         portrait='<a class="species-link" href="spectrobe-'+s['key']+'.html"><img class="item-icon" src="__GALLERY_ASSETS__/'+s['key']+'/'+icon+'" alt="" width="32" height="32" loading="lazy"><span>'+s['key'].capitalize()+'</span></a>'
-        stats.append([portrait, s['type'].capitalize(), *values,
+        stats.append([portrait, s.get('stage', 'child').capitalize(), s['type'].capitalize(), *values,
                       str(s['range'] * 2) + ' blocks'])
         evolution = s['evolution']
         evolutions.append([s['key'].capitalize(), evolution['to'].capitalize(),
@@ -67,18 +69,10 @@ def references(root, language="en"):
         return 'Rare' if minerals >= 6 else 'Uncommon' if minerals == 5 else 'Common'
 
     favorites = []
-    for s in sorted(species, key=lambda s: (['corona', 'aurora', 'flash'].index(s['type']), -s['evolution']['minerals_required'], s['key'])):
+    for s in sorted(children, key=lambda s: (['corona', 'aurora', 'flash'].index(s['type']), -s['evolution']['minerals_required'], s['key'])):
         biomes_of = s.get('habitat', {}).get('favorite_biomes', [])
         favorites.append([species_link(s['key']), s['type'].capitalize(), rarity(s['evolution']['minerals_required']),
                           ', '.join(biome_name(b) for b in biomes_of)])
-
-    upcoming = {p.stem: load(p) for p in (resources / 'entity/spectrobe_upcoming').glob('*.json')} if (resources / 'entity/spectrobe_upcoming').is_dir() else {}
-    lines = []
-    for s in sorted(species, key=lambda s: s['id']):
-        adult = upcoming.get(s['evolution']['to'])
-        evolved = upcoming.get(adult['evolution']['to']) if adult and adult['evolution']['to'] else None
-        lines.append([str((s['id'] + 2) // 3), species_link(s['key']), s['type'].capitalize(),
-                      adult['key'].capitalize() if adult else '—', evolved['key'].capitalize() if evolved else '—'])
 
     drops = []
     for element in ['corona', 'aurora', 'flash']:
@@ -143,10 +137,9 @@ def references(root, language="en"):
     result = {
         'BIOMES': table(['Element', 'Included biomes'], biomes),
         'FOSSIL_DROPS': table(['Ore element', 'Possible fossil items'], drops),
-        'SPECIES': table(['Species', 'Element', 'HP', 'Attack', 'Defense', 'Scan radius'], stats),
+        'SPECIES': table(['Species', 'Form', 'Element', 'HP', 'Attack', 'Defense', 'Scan radius'], stats),
         'EVOLUTIONS': table(['Child', 'Configured target', 'Mineral threshold', 'Target definition'], evolutions),
         'FAVORITE_BIOMES': table(['Species', 'Element', 'Rarity', 'Favorite biomes'], favorites),
-        'EVOLUTION_LINES': table(['Line', 'Child', 'Element', 'Adult', 'Evolved'], lines),
         'DISCOVERY_ITEMS': discoveries,
         'MINERALS': table(['Mineral', 'Item ID', 'HP', 'Attack', 'Defense'], mineral_rows),
         'MINERAL_ORES': table(['Tier', 'Y range', 'Non-Silk-Touch drops'], ore_rows),
@@ -154,6 +147,7 @@ def references(root, language="en"):
         'PRIZMOD_RECIPE': cards.recipe('white_prizmod'),
         'INCUBATOR_RECIPE': cards.recipe('incubator'),
         'EXCAVATION_RECIPE': cards.recipe('excavation_table'),
+        'POUCH_RECIPE': cards.recipe('mineral_pouch'),
         'DYE_RECIPES': cards.group('dye_'),
         'ITEM_CREDITS': cards.credits(),
         'KRAWL': table(['Krawl', 'Element', 'Rank', 'HP', 'Attack', 'Armor'], krawl_rows)
@@ -172,14 +166,28 @@ def references(root, language="en"):
         if row not in environmental: environmental.append(row)
     headers={'en':['Block','Raw specimen'],'es':['Bloque','Pieza en bruto'],'fr':['Bloc','Spécimen brut'],'de':['Block','Rohfund'],'it':['Blocco','Reperto grezzo'],'pt-BR':['Bloco','Peça bruta']}[language]
     result['ENVIRONMENTAL_ITEMS']=table(headers,environmental)
-    from design_gallery import gallery, krawl_gallery
+    from design_gallery import gallery
+    from lineage import species_lines, krawl_families
     result['DESIGN_GALLERY'] = gallery(root, language)
-    result['KRAWL_GALLERY'] = krawl_gallery(root, language)
+    result['KRAWL_GALLERY'] = krawl_families(root, language)
     result.update({'TOOL_'+tool.upper(): cards.icon('spectrobesreforged:excavation_'+tool) for tool in ['drill','blower','recovery','piton','fire','water','vacuum','blower_s','giga','blast']})
     if language != 'en':
         terms = load(Path(__file__).parent / 'table_terms.json')[language]
         pattern = re.compile(r'\b(' + '|'.join(re.escape(k) for k in sorted(terms, key=len, reverse=True)) + r')\b')
         result = {key: ''.join(part if part.startswith('<') else pattern.sub(lambda match: terms[match[0]], part) for part in re.split(r'(<[^>]*>)', value)) for key, value in result.items()}
+    result['SPECIES_LINES'] = species_lines(root, language)
+    # Mystery stones: name, where they come from and what they hold, straight from the mod's own texts.
+    stone_terms = {'en': (['Stone', 'Comes from', 'Contents'], 'Raw fossils', 'Raw minerals'),
+                   'es': (['Piedra', 'Sale de', 'Contenido'], 'Fósiles en bruto', 'Minerales en bruto'),
+                   'fr': (['Pierre', 'Provient de', 'Contenu'], 'Fossiles bruts', 'Minéraux bruts'),
+                   'de': (['Stein', 'Stammt aus', 'Inhalt'], 'Rohfossilien', 'Rohmineralien'),
+                   'it': (['Pietra', 'Proviene da', 'Contenuto'], 'Fossili grezzi', 'Minerali grezzi'),
+                   'pt-BR': (['Pedra', 'Vem de', 'Conteúdo'], 'Fósseis brutos', 'Minerais brutos')}[language]
+    stones = []
+    for shape in ['skull', 'plate', 'piggy_bank', 'seed_pod', 'saucer', 'chest', 'question_mark', 'gift']:
+        holds = re.sub(r'\s[^.!?]*[.!?]$', '', names['tooltip.spectrobesreforged.mystery_stone.' + shape].strip())
+        stones.append([cards.icon('spectrobesreforged:mystery_stone_' + shape), stone_terms[1] if shape == 'skull' else stone_terms[2], holds])
+    result['MYSTERY_STONES'] = table(stone_terms[0], stones)
     from diagrams import diagrams
     result.update(diagrams(root, language))
     from screenshots import screenshots

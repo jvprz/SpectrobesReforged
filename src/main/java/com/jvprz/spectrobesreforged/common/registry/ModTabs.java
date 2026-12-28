@@ -72,6 +72,7 @@ public final class ModTabs {
                         output.accept(item.get());
                     output.accept(ModItems.EXCAVATION_TABLE.get());
                     output.accept(ModItems.INCUBATOR.get());
+                    output.accept(ModItems.MINERAL_POUCH.get());
                     ModItems.EXCAVATION_TOOLS.values().forEach(tool -> output.accept(tool.get()));
                 }))
                 .build()

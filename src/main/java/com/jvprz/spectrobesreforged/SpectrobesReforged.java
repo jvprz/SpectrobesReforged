@@ -27,6 +27,7 @@ public class SpectrobesReforged {
         ModBlocks.register(modEventBus);
         ModFeatures.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModComponents.register(modEventBus);
         ModItems.register(modEventBus);
         ModTabs.register(modEventBus);
         ModAttachments.register(modEventBus);

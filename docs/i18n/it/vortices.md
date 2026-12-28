@@ -59,6 +59,9 @@ Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimast
 - Sconfiggi **tutti i Krawl di tutte le ondate** per vincere. I Krawl non rilasciano nulla da soli; le ricompense vengono date alla fine.
 - Da solo, morire termina l’incursione senza ricompense. In gruppo, continua finché qualcuno è vivo, ma la tua penalità per la morte resta.
 - Il tuo Cucciolo aspetta al sicuro nel deposito durante l’incursione e torna dopo.
+- Con altri giocatori, l’HUD elenca gli Spectrobe che i tuoi alleati dell’incursione hanno fuori, con una barra della vita.
+- Se nessun giocatore dell'incursione resta vicino per **20 secondi**, o dura **10 minuti**, l'incursione viene annullata, anche se ti allontani.
+- Vincere cura la tua squadra e rianima i membri esausti. Un'incursione annullata o fallita no.
 
 | Giocatori | Minerali C a testa | Minerali B a testa | XP a testa |
 | --- | --- | --- | --- |

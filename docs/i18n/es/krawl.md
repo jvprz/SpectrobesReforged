@@ -5,11 +5,13 @@ Los Krawl forman dos familias, Blova y Swar. Cada oleada de un vórtice es de un
 !!! glance "De un vistazo"
     - **Familia Blova** Blova, Viblova, Blovant, Petrova, Pildova, Plasova, Moldova
     - **Familia Swar** Swar, Swar Flash, Swatrap, Swatrap Flash, Swatwig, Swarmec, Cacswar, Bagrax
-    - **Jefe** 35 % más grande, 75 % más vida, 25 % más daño y cuesta más empujarlo
+    - **Jefe** 35 % más grande, 75 % más vida, 25 % más daño y Defensa, y cuesta más empujarlo
     - **Zepi** Corona · solo con huevo
     - **Dónde** Incursiones de vórtice
 
-## Diseños {#krawl-designs}
+## Familias y variantes {#krawl-designs}
+
+Cada familia agrupa las variantes que comparten cuerpo. Pasa el ratón por un nombre para verlo o púlsalo para abrir su ficha.
 
 {{KRAWL_GALLERY}}
 
@@ -18,7 +20,7 @@ Los Krawl forman dos familias, Blova y Swar. Cada oleada de un vórtice es de un
 <!-- BEGIN AUTO:KRAWL -->
 <!-- END AUTO:KRAWL -->
 
-Son los atributos base, antes de armadura y otros modificadores.
+Los PV, el Ataque y la Defensa usan la misma escala que los Spectrobes. En el mundo, un Krawl tiene de vida una quinta parte de sus PV, y un jefe un 75 % más.
 
 ## Cómo atacan {#attacks}
 
@@ -31,9 +33,26 @@ La mayoría de los Krawl se acercan y golpean. Algunos luchan de otra forma:
 - **Swatwig** golpea tres veces seguidas.
 - Sus disparos, bombas y esporas nunca dañan a otros Krawl.
 
+## Combates {#battles}
+
+Tu Spectrobe pelea solo, pero descansa tras cada movimiento, así que no puede ganar una incursión sin ti: tienes que luchar a su lado.
+
+- **Daño** Un golpe hace la potencia del movimiento × el Ataque del atacante ÷ la Defensa del objetivo × la tabla de propiedades, con una variación de hasta el 10 %. Funciona en los dos sentidos, entre tu Spectrobe y los Krawl.
+- **Vida** En el mundo, un Spectrobe tiene de vida una quinta parte de sus PV. El daño que recibe se guarda en el Prizmod.
+- **Tus armas** Las armas de Minecraft son neutras: hacen su daño normal y no tienen en cuenta las propiedades.
+- **Carga** Cada golpe que das a un Krawl con un Spectrobe fuera llena su carga, más cuanto mayor sea su velocidad de carga. Con la carga llena, pulsa **R** para lanzar su habilidad contra el Krawl al que miras. El HUD muestra la carga.
+
+| Atacante | Fuerte contra (×1,5) | Débil contra (×0,67) |
+| --- | --- | --- |
+| Corona | Aurora | Flash |
+| Aurora | Flash | Corona |
+| Flash | Corona | Aurora |
+
+La misma propiedad hace daño normal. Un golpe fuerte suelta chispas brillantes y uno débil, una nube de humo.
+
 ## Dónde aparecen
 
-Los Krawl no aparecen solos por el mundo. Llegan en oleadas cuando tocas un [vórtice](vortices.md): por cada jugador, un jefe y dos acompañantes de la misma familia. El jefe es de la propiedad del bioma donde apareció el vórtice. Lucha con armas de Minecraft; los combates en equipo de Spectrobes llegarán en un capítulo futuro.
+Los Krawl no aparecen solos por el mundo. Llegan en oleadas cuando tocas un [vórtice](vortices.md): por cada jugador, un jefe y dos acompañantes de la misma familia. El jefe es de la propiedad del bioma donde apareció el vórtice. Lucha con armas de Minecraft y con el Spectrobe que saques de tu equipo.
 
 ## Pruébalos
 

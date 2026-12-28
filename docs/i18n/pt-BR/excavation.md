@@ -55,6 +55,12 @@ A integridade com que você termina vira um bônus permanente nos atributos base
 
 As medalhas são lembranças: nunca mudam atributos nem recompensas. As escavações manuais também aumentam sua **habilidade de escavação**, que você mantém ao morrer.
 
+## Pedras misteriosas {#mystery-stones}
+
+Às vezes o que você extrai não é um fóssil nem um mineral, mas uma **pedra misteriosa**: cerca de 3 % das extrações. Fósseis brutos dão o Crânio, que guarda uma melhoria para um Adulto do elemento do fóssil; minerais brutos dão qualquer uma das outras sete. Clique com o botão direito em uma pedra para quebrá-la e pegar o que ela guarda. Alguns baús de ruínas e crateras também as têm.
+
+{{MYSTERY_STONES}}
+
 ## Escavando juntos {#cooperative-excavation}
 
 O primeiro jogador a abrir uma mesa a reserva. Quando há outros jogadores online, você escolhe:

@@ -7,13 +7,15 @@ import shutil
 
 VANILLA = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/'
 LABELS = {
-    'en': ['Shaped crafting', 'Shapeless crafting', 'Any planks', 'Any Prizmod', 'Ingredients', 'Item images'],
-    'es': ['Crafteo con forma', 'Crafteo sin forma', 'Cualquier tablón', 'Cualquier Prizmod', 'Ingredientes', 'Imágenes de objetos'],
-    'fr': ['Recette avec forme', 'Recette sans forme', 'Toutes les planches', 'Tout Prizmod', 'Ingrédients', 'Images des objets'],
-    'de': ['Geformtes Rezept', 'Formloses Rezept', 'Beliebige Bretter', 'Beliebiges Prizmod', 'Zutaten', 'Gegenstandsbilder'],
-    'it': ['Ricetta con forma', 'Ricetta senza forma', 'Qualsiasi assi', 'Qualsiasi Prizmod', 'Ingredienti', 'Immagini degli oggetti'],
-    'pt-BR': ['Receita com formato', 'Receita sem formato', 'Qualquer tábua', 'Qualquer Prizmod', 'Ingredientes', 'Imagens dos itens']
+    'en': ['Shaped crafting', 'Shapeless crafting', 'Any planks', 'Any Prizmod', 'Ingredients', 'Item images', 'Any mineral'],
+    'es': ['Crafteo con forma', 'Crafteo sin forma', 'Cualquier tablón', 'Cualquier Prizmod', 'Ingredientes', 'Imágenes de objetos', 'Cualquier mineral'],
+    'fr': ['Recette avec forme', 'Recette sans forme', 'Toutes les planches', 'Tout Prizmod', 'Ingrédients', 'Images des objets', 'Tout minéral'],
+    'de': ['Geformtes Rezept', 'Formloses Rezept', 'Beliebige Bretter', 'Beliebiges Prizmod', 'Zutaten', 'Gegenstandsbilder', 'Beliebiges Mineral'],
+    'it': ['Ricetta con forma', 'Ricetta senza forma', 'Qualsiasi assi', 'Qualsiasi Prizmod', 'Ingredienti', 'Immagini degli oggetti', 'Qualsiasi minerale'],
+    'pt-BR': ['Receita com formato', 'Receita sem formato', 'Qualquer tábua', 'Qualquer Prizmod', 'Ingredientes', 'Imagens dos itens', 'Qualquer mineral']
 }
+# Mod items drawn with a vanilla texture and a tint colour (their item colour handler in the game).
+TINTED = {'mineral_pouch': ('item/bundle', 0x6FD3DB)}
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
@@ -35,12 +37,15 @@ class ItemCards:
         key = identifier.split(':')[-1]
         if identifier == '#minecraft:planks': return self.ui[2]
         if identifier == '#spectrobesreforged:prizmods': return self.ui[3]
+        if identifier == '#spectrobesreforged:minerals': return self.ui[6]
         if identifier.startswith('minecraft:'): return self.vanilla_names[key]
         return self.names.get('item.spectrobesreforged.'+key, self.names.get('block.spectrobesreforged.'+key, key.replace('_',' ').title()))
 
     def texture(self, identifier):
-        identifier = {'#minecraft:planks':'minecraft:oak_planks', '#spectrobesreforged:prizmods':'spectrobesreforged:white_prizmod'}.get(identifier,identifier)
+        identifier = {'#minecraft:planks':'minecraft:oak_planks', '#spectrobesreforged:prizmods':'spectrobesreforged:white_prizmod','#spectrobesreforged:minerals':'spectrobesreforged:coronium_c'}.get(identifier,identifier)
         namespace, key = identifier.split(':')
+        if namespace == 'spectrobesreforged' and key in TINTED:
+            return '__ITEM_ASSETS__/tinted/'+key+'.png'
         if self.blocks.block_model(identifier):
             return '__ITEM_ASSETS__/rendered/'+namespace+'/'+key+'.png'
         if namespace == 'minecraft':
@@ -90,7 +95,7 @@ class ItemCards:
             ('extraction', ['excavation_recovery']),
             ('minerals', ['agate', 'lazuli', 'jade', 'amber', 'fluorite', 'coral'])
         ]
-        available={p.stem for p in (self.data/'recipe').glob('*.json') if 'prizmod' not in p.stem and p.stem not in ['incubator','excavation_table']}
+        available={p.stem for p in (self.data/'recipe').glob('*.json') if 'prizmod' not in p.stem and p.stem not in ['incubator','excavation_table','mineral_pouch']}
         listed=[key for _,keys in groups for key in keys]
         assert len(listed)==len(set(listed)) and set(listed)==available, 'Assign each recipe to one wiki category'
         prerequisites={'excavation_fire':'excavation_drill','excavation_water':'excavation_drill'}
@@ -116,6 +121,16 @@ class ItemCards:
     def credits(self):
         return '<p class="item-credits">'+self.ui[5]+': Spectrobes Reforged · <a href="https://github.com/InventivetalentDev/minecraft-assets/tree/1.21.1">Minecraft 1.21.1 / Mojang (minecraft-assets)</a> · <a href="https://minecraft.wiki/">Minecraft Wiki</a>.</p>'
 
+def tint(texture, colour, target):
+    """Multiplies a vanilla reference texture by an item colour, like the game's tinted item layer."""
+    from PIL import Image
+    with Image.open(Path(__file__).with_name('vanilla')/'textures'/(texture+'.png')) as source:
+        image = source.convert('RGBA')
+    factors = ((colour>>16)&255, (colour>>8)&255, colour&255)
+    bands = [band.point(lambda v,f=f: v*f//255) for band,f in zip(image.split()[:3],factors)]
+    target.parent.mkdir(parents=True,exist_ok=True)
+    Image.merge('RGBA',(*bands,image.getchannel('A'))).save(target)
+
 def copy_icons(root, output):
     cards = ItemCards(root,'en')
     for model in (cards.assets/'models/item').glob('*.json'):
@@ -123,12 +138,23 @@ def copy_icons(root, output):
         except (KeyError,FileNotFoundError,AssertionError): continue
         if texture.startswith('https://'):continue
         relative = texture.removeprefix('__ITEM_ASSETS__/')
+        if relative.startswith('tinted/'):
+            tint(*TINTED[model.stem], output/relative)
+            continue
         if relative.startswith('rendered/'):
             cards.blocks.render(cards.blocks.block_model('spectrobesreforged:'+model.stem), output/relative)
             continue
         target = output/relative
         target.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(cards.assets/'textures'/relative,target)
+
+    # Icons of items removed from the mod, kept so archived wiki editions still show them.
+    retired = Path(__file__).with_name('retired')/'items'
+    for path in retired.rglob('*.png'):
+        target = output/path.relative_to(retired)
+        if not target.exists():
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(path,target)
 
     for path in sorted((Path(__file__).with_name('vanilla')/'models/item').glob('*.json')):
         key=path.stem

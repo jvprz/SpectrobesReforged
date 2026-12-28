@@ -31,6 +31,8 @@ No necesita combustible ni cables de energía: "Sin energía" solo significa que
 
 Solo quien lo inició puede cancelarlo con **Detener**, y el fósil no se pierde. Abrir la incubadora la reserva: nadie más puede abrirla ni romperla mientras está en uso, aunque te desconectes.
 
+Si estás a más de 16 bloques o en otra dimensión cuando termina, un mensaje en el chat te dice qué Spectrobe ha despertado y dónde está la incubadora. Con [Jade](getting-started.md#integrations), mirar cualquiera de las dos mitades muestra el fósil, el progreso y el color previsto.
+
 ## Elige el color {#color}
 
 La incubadora escucha los sonidos cercanos y los convierte en una señal de **0 a 16**. Solo cuenta el valor del **último tick**.

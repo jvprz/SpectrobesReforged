@@ -23,7 +23,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class TeamCombat {
     private static final String ACTIVE = "SpectrobesActiveSpikan";
     private static final String ID = "SpectrobeId";
-    private int frame, cooldown, chargeTicks;
+    private int frame, cooldown, chargeTicks, orderTicks, nextScan;
+    /** Ticks a charged ability may chase its target before the charge is given back. */
+    static final int ORDER_TIMEOUT = 140;
     private boolean charged, charging, orderCharged;
     /** How long the ability charges before it strikes. */
     public static final int CHARGE_TICKS = 20;
@@ -72,6 +74,29 @@ public final class TeamCombat {
         p.displayClientMessage(Component.translatable("spectrobesreforged.team.deployed", name), true);
     }
 
+    /**
+     * Quick switch: sends out the next living team member that can fight, after the one that is out (wrapping
+     * around the team), or the first one if none is out. Says so when nobody else can come out.
+     */
+    public static void switchNext(ServerPlayer p) {
+        var team = data(p).getTeamView();
+        var tag = p.getPersistentData();
+        UUID out = tag.hasUUID(ACTIVE) ? tag.getUUID(ACTIVE) : null;
+        int current = -1;
+        for (int i = 0; i < team.size(); i++) if (team.get(i) != null && team.get(i).id().equals(out)) current = i;
+        for (int step = 1; step <= team.size(); step++) {
+            int slot = Math.floorMod(current + step, team.size());
+            var e = team.get(slot);
+            if (slot == current || !deployable(e)) continue;
+            recall(p);
+            markOut(p, e.id());
+            p.displayClientMessage(Component.translatable("spectrobesreforged.team.deployed",
+                Component.translatable("spectrobesreforged.spectrobe." + e.species())), true);
+            return;
+        }
+        p.displayClientMessage(Component.translatable(current >= 0 ? "spectrobesreforged.team.no_other" : "spectrobesreforged.team.none_ready"), true);
+    }
+
     /** Sends out this team member, calling back any other one; used when an evolution scene ends. */
     public static void sendOut(ServerPlayer p, UUID id) {
         for (var e : data(p).getTeamView()) {
@@ -96,6 +121,7 @@ public final class TeamCombat {
         var tag = p.getPersistentData();
         markOut(p, null);
         if (tag.hasUUID("SpikanMob") && p.serverLevel().getEntity(tag.getUUID("SpikanMob")) instanceof SpectrobeEntity m) {
+            refund(p, m.combat());
             // It returns to the Prizmod in a fading spark.
             p.serverLevel().sendParticles(ParticleTypes.END_ROD, m.getX(), m.getY() + m.getBbHeight() * .5, m.getZ(), 12, .3, .5, .3, .03);
             p.serverLevel().playSound(null, m.blockPosition(), ModSounds.sfx("spectrobe.recall"), net.minecraft.sounds.SoundSource.NEUTRAL, .8F, 1F);
@@ -138,9 +164,26 @@ public final class TeamCombat {
         if (healed) PrizmodSync.sync(p, book);
     }
 
+    /** Players whose team health changed in a fight; their Prizmod is synced at most twice a second. */
+    private static final Set<UUID> HURT = new HashSet<>();
+
+    /** The team's health changed: the Prizmod view catches up on the next half-second, or now if one fainted. */
+    public static void syncSoon(ServerPlayer p, boolean now) {
+        if (now) {
+            HURT.remove(p.getUUID());
+            PrizmodSync.sync(p, data(p));
+        } else HURT.add(p.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        HURT.remove(event.getEntity().getUUID());
+    }
+
     @SubscribeEvent
     public static void deploy(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
+        if (HURT.remove(p.getUUID())) PrizmodSync.sync(p, data(p));
         if (p.tickCount % REST_TICKS == 0) rest(p);
         var e = active(p);
         var tag = p.getPersistentData();
@@ -167,21 +210,32 @@ public final class TeamCombat {
         m.refreshDimensions();
         m.getPersistentData().putUUID(ID, e.id());
         m.getPersistentData().putUUID("PrizmodOwner", p.getUUID());
-        m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(e.hp());
-        m.setHealth(e.hpCur());
+        syncHealth(m, e);
         m.setPersistenceRequired();
+        if (place(m, p, level) && level.addFreshEntity(m)) {
+            tag.putUUID("SpikanMob", m.getUUID());
+            // It comes out of the Prizmod in a burst of light.
+            level.sendParticles(ParticleTypes.END_ROD, m.getX(), m.getY() + m.getBbHeight() * .5, m.getZ(), 18, .4, .6, .4, .06);
+            level.playSound(null, m.blockPosition(), ModSounds.sfx("spectrobe.deploy"), net.minecraft.sounds.SoundSource.NEUTRAL, .9F, 1F);
+        }
+    }
+
+    /** Moves it to free standing ground around its owner; returns whether there was any. */
+    private static boolean place(SpectrobeEntity m, ServerPlayer p, ServerLevel level) {
         for (int i = 0; i < 8; i++) {
             double angle = i * Math.PI / 4;
             m.moveTo(p.getX()+3.5*Math.cos(angle), p.getY(), p.getZ()+3.5*Math.sin(angle), p.getYRot(), 0);
-            if (level.noCollision(m) && !level.noCollision(m, m.getBoundingBox().move(0,-.6,0))) {
-                if (level.addFreshEntity(m)) {
-                    tag.putUUID("SpikanMob", m.getUUID());
-                    // It comes out of the Prizmod in a burst of light.
-                    level.sendParticles(ParticleTypes.END_ROD, m.getX(), m.getY() + m.getBbHeight() * .5, m.getZ(), 18, .4, .6, .4, .06);
-                    level.playSound(null, m.blockPosition(), ModSounds.sfx("spectrobe.deploy"), net.minecraft.sounds.SoundSource.NEUTRAL, .9F, 1F);
-                }
-                return;
-            }
+            if (level.noCollision(m) && !level.noCollision(m, m.getBoundingBox().move(0,-.6,0))) return true;
+        }
+        return false;
+    }
+
+    /** A charged ability that never landed gives the charge back. */
+    private static void refund(ServerPlayer p, TeamCombat combat) {
+        if (combat != null && (combat.charging || combat.orderCharged)) {
+            combat.charging = combat.orderCharged = false;
+            combat.order = null;
+            setCharge(p, CHARGE_MAX);
         }
     }
 
@@ -189,24 +243,38 @@ public final class TeamCombat {
         if (!(m.getOwner().orElse(null) instanceof ServerPlayer p)) { m.discard(); return; }
         var e = active(p);
         var tag = p.getPersistentData();
-        if (e == null || !e.id().equals(m.getPersistentData().getUUID(ID)) || m.distanceToSqr(p)>400 ||
+        if (e == null || !e.id().equals(m.getPersistentData().getUUID(ID)) ||
             !tag.hasUUID("SpikanMob") || !m.getUUID().equals(tag.getUUID("SpikanMob"))) {
+            refund(p, this);
             m.discard();
             return;
         }
+        // Left behind (its owner rides or flies off): it catches up at once instead of popping out and back in.
+        if (m.distanceToSqr(p) > 400) {
+            var from = m.position();
+            if (m.level() != p.level() || !place(m, p, level)) {
+                refund(p, this);
+                m.discard();
+                return;
+            }
+            m.getNavigation().stop();
+            focus = null;
+            level.sendParticles(ParticleTypes.END_ROD, from.x, from.y + m.getBbHeight() * .5, from.z, 8, .3, .4, .3, .03);
+        }
         // The worn custom part changes its model and its strength.
         m.getEntityData().set(SpectrobeEntity.PART, com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.model(e.progress().part()));
-        if (m.getHealth() != e.hpCur()) {
-            m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(e.hp());
-            m.setHealth(e.hpCur());
-        }
+        if (Math.abs(m.getHealth() - e.hpCur() / (float) com.jvprz.spectrobesreforged.common.feature.battle.Battle.HP_SCALE) > .01F) syncHealth(m, e);
         if (cooldown > 0) cooldown--;
         if (frame == 0) {
             if (charging) {
                 charge(m, level);
                 return;
             }
-            // Its ability, ordered with R and charged up, goes first; otherwise it fights the nearest Krawl itself.
+            // Its ability, ordered with R and charged up, goes first; if it cannot reach the target in time it gives up.
+            if (orderCharged && ++orderTicks > ORDER_TIMEOUT) {
+                refund(p, this);
+                return;
+            }
             if (order != null && (!order.isAlive() || order.distanceToSqr(m) > 400)) {
                 order = null;
                 if (orderCharged) {
@@ -215,38 +283,48 @@ public final class TeamCombat {
                         .min(Comparator.comparingDouble(k -> m.distanceToSqr(k))).orElse(null);
                     if (order == null) {
                         orderCharged = false;
-                        p.getPersistentData().remove(ABILITY_READY);
-                        syncAbility(p);
+                        setCharge(p, CHARGE_MAX);
                     }
                 }
             }
-            if (order == null) {
-                order = m.tickCount % 5 != 0 || m.distanceToSqr(p) > 144 ? null : level.getEntitiesOfClass(KrawlEntity.class,
-                    m.getBoundingBox().inflate(10), k -> k.isAlive() && m.hasLineOfSight(k)).stream()
-                    .min(Comparator.comparingDouble(k -> m.distanceToSqr(k))).orElse(null);
-                if (order == null) {
+            // The ability's target comes first; otherwise it steps out of danger, then fights its chosen Krawl.
+            KrawlEntity target = order;
+            if (target == null) {
+                if (avoid(m, level, p)) return;
+                target = focus(m, p, level);
+                if (target == null) {
                     if (m.tickCount % 5 == 0) follow(m, p);
                     return;
                 }
             }
-            charged = orderCharged;
+            charged = orderCharged && target == order;
             var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(m.getSpeciesKey());
             double reach = charged ? moves.abilityReach() : moves.basicReach();
-            if (m.distanceToSqr(order) > reach * reach) {
-                if (!charged || m.tickCount % 4 == 0) m.getNavigation().moveTo(order, 1.45);
+            if (m.distanceToSqr(target) > reach * reach) {
+                // Badly hurt, it stays by its owner and only fights what comes to it.
+                if (!charged && weak(m)) {
+                    focus = null;
+                    if (m.tickCount % 5 == 0) follow(m, p);
+                    return;
+                }
+                // It keeps one path to its target and refreshes it now and then, so it runs smoothly.
+                if (m.tickCount % 6 == 0 || m.getNavigation().isDone()) m.getNavigation().moveTo(target, 1.45);
                 if (m.tickCount % 3 == 0)
                     level.sendParticles(ParticleTypes.CLOUD, m.getX(), m.getY() + .1, m.getZ(), 2, .3, .05, .3, .01);
-                if (!charged) order = null;
                 return;
             }
             m.getNavigation().stop();
             if (cooldown > 0) return;
-            var forward = order.position().subtract(m.position()).multiply(1, 0, 1);
+            var forward = target.position().subtract(m.position()).multiply(1, 0, 1);
             forward = forward.lengthSqr() < 1e-6 ? m.getLookAngle().multiply(1, 0, 1).normalize() : forward.normalize();
-            float power = e.atk() / 25f * (m.part() == 1 ? 1 + com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ATTACK_BONUS : 1);
-            strike = new com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Strike(m, level, power, forward);
-            order = null;
-            orderCharged = false;
+            float power = power() * (m.part() == 1 ? 1 + com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ATTACK_BONUS : 1);
+            var species = SpectrobeSpeciesRegistry.getByKey(e.species());
+            strike = new com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Strike(m, level, power, e.atk(),
+                species == null ? "" : species.type().name(), forward);
+            if (charged) {
+                order = null;
+                orderCharged = false;
+            }
             m.getEntityData().set(SpectrobeEntity.STRIKE, charged ? 2 : 1);
         }
         frame++;
@@ -260,9 +338,103 @@ public final class TeamCombat {
         if (frame >= (charged ? moves.abilityTicks() : moves.basicTicks())) {
             m.getEntityData().set(SpectrobeEntity.STRIKE, 0);
             strike = null;
-            cooldown = 14;
+            cooldown = restBetweenMoves();
             frame = 0;
         }
+    }
+
+    /** Default power of a basic hit before battle math (Attack against Defense, element match-up). */
+    public static final float POWER = 2.4F;
+    /** Default ticks it waits after each move, so it cannot win a fight alone and its owner has to join in. */
+    public static final int REST_BETWEEN_MOVES = 30;
+    /** Default charge one player hit adds, and the extra per point of charge speed. */
+    public static final int CHARGE_PER_HIT = 12, CHARGE_PER_SPEED = 3;
+
+    /** Basic hit power from the server config ({@link #POWER} until it loads). */
+    public static float power() {
+        return com.jvprz.spectrobesreforged.common.config.Config.spectrobePower();
+    }
+
+    /** Rest between moves from the server config ({@link #REST_BETWEEN_MOVES} until it loads). */
+    public static int restBetweenMoves() {
+        return com.jvprz.spectrobesreforged.common.config.Config.restBetweenMoves();
+    }
+
+    /** In the world its health is its HP divided by Battle.HP_SCALE, so Krawl hits matter. */
+    static void syncHealth(SpectrobeEntity m, SpectrobeEntry e) {
+        float scale = com.jvprz.spectrobesreforged.common.feature.battle.Battle.HP_SCALE;
+        m.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(1, e.hp() / scale));
+        m.setHealth(e.hpCur() / scale);
+    }
+
+    /** The Krawl it is fighting on its own, kept until it falls or a more urgent one shows up. */
+    private KrawlEntity focus;
+
+    /** Below this share of its health it stops chasing and stays by its owner. */
+    static final float WEAK = .3F;
+
+    static boolean weak(SpectrobeEntity m) {
+        return m.getHealth() < m.getMaxHealth() * WEAK;
+    }
+
+    /**
+     * Which Krawl it fights: one attacking its owner first, then one attacking it, then the most hurt and the
+     * nearest. It looks around its owner, and goes for Krawl behind a nearby obstacle or shooting from afar when they
+     * are attacking either of them. It sticks to its choice and only reconsiders every second.
+     */
+    private KrawlEntity focus(SpectrobeEntity m, ServerPlayer p, ServerLevel level) {
+        if (focus != null && (!focus.isAlive() || focus.distanceToSqr(p) > 24 * 24 || focus.level() != level)) focus = null;
+        if (focus != null && m.tickCount % 20 != 0) return focus;
+        // With nothing around it looks again a few times a second, not every tick.
+        if (focus == null && m.tickCount < nextScan) return null;
+        var current = focus;
+        focus = level.getEntitiesOfClass(KrawlEntity.class, p.getBoundingBox().inflate(16), k -> k.isAlive() && k.distanceToSqr(m) < 18 * 18 &&
+                (m.hasLineOfSight(k) || k.getTarget() == p || k.getTarget() == m || k.distanceToSqr(m) < 8 * 8))
+            .stream().min(Comparator.comparingDouble(k -> threat(m, p, k, current))).orElse(null);
+        if (focus == null) nextScan = m.tickCount + 5;
+        return focus;
+    }
+
+    /** Lower is more urgent: distance, minus bonuses for threatening its owner or itself, being hurt, being its choice. */
+    static double threat(SpectrobeEntity m, ServerPlayer p, KrawlEntity k, KrawlEntity current) {
+        double score = Math.sqrt(m.distanceToSqr(k));
+        if (k.getTarget() == p) score -= 8;
+        if (k.getTarget() == m || m.getLastHurtByMob() == k) score -= 5;
+        score -= (1 - k.getHealth() / k.getMaxHealth()) * 4;
+        if (k == current) score -= 3;
+        return score;
+    }
+
+    /**
+     * Steps out of danger: away from a sludge bomb about to blow, or from a Krawl winding up a slam or a spore cloud
+     * right next to it, leaning towards its owner. Returns whether it is dodging.
+     */
+    private boolean avoid(SpectrobeEntity m, ServerLevel level, ServerPlayer p) {
+        Vec3 danger = null;
+        double safe = 0;
+        var bombRadius = com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb.RADIUS + 1.5;
+        for (var bomb : level.getEntitiesOfClass(com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb.class,
+            m.getBoundingBox().inflate(bombRadius), com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb::armed)) {
+            danger = bomb.position();
+            safe = bombRadius;
+            break;
+        }
+        if (danger == null) for (var k : level.getEntitiesOfClass(KrawlEntity.class, m.getBoundingBox().inflate(4), k -> k.isAlive() && k.isAttackingAnimation() &&
+            (k.attack() == com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlAttack.SLAM ||
+                k.attack() == com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlAttack.SPORES))) {
+            danger = k.position();
+            safe = 4.5;
+            break;
+        }
+        if (danger == null) return false;
+        var away = m.position().subtract(danger).multiply(1, 0, 1);
+        if (away.lengthSqr() < 1e-4) away = new Vec3(side(m), 0, 0);
+        away = away.normalize();
+        var toOwner = p.position().subtract(m.position()).multiply(1, 0, 1);
+        if (toOwner.lengthSqr() > 1e-4) away = away.add(toOwner.normalize().scale(.4)).normalize();
+        var spot = danger.add(away.scale(safe + .5));
+        m.getNavigation().moveTo(spot.x, m.getY(), spot.z, 1.6);
+        return true;
     }
 
     /** It keeps out of the way: it walks once its owner is more than 7 blocks off, and only to this distance. */
@@ -321,14 +493,15 @@ public final class TeamCombat {
         if (chargeTicks >= CHARGE_TICKS) {
             charging = false;
             orderCharged = true;
+            orderTicks = 0;
             if (level.getServer() != null)
                 level.sendParticles(ParticleTypes.ENCHANTED_HIT, m.getX(), m.getY() + m.getBbHeight() + .2, m.getZ(), 6, .2, .1, .2, .05);
         }
     }
 
     /** The ability was used on this target: it charges up first, then strikes. */
-    void startCharge(SpectrobeEntity m, KrawlEntity target) {
-        if (charging || orderCharged) return;
+    boolean startCharge(SpectrobeEntity m, KrawlEntity target) {
+        if (charging || orderCharged) return false;
         frame = 0;
         strike = null;
         m.getEntityData().set(SpectrobeEntity.STRIKE, 0);
@@ -336,13 +509,14 @@ public final class TeamCombat {
         charging = true;
         chargeTicks = 0;
         m.companionCry(.8F);
+        return true;
     }
 
     /** The Krawl its owner is looking at, or else the one nearest to the Spectrobe, within reach. */
     static KrawlEntity target(ServerPlayer p, SpectrobeEntity m) {
         var look = p.getLookAngle();
         var eye = p.getEyePosition();
-        var krawl = p.serverLevel().getEntitiesOfClass(KrawlEntity.class, m.getBoundingBox().inflate(16), KrawlEntity::isAlive);
+        var krawl = p.serverLevel().getEntitiesOfClass(KrawlEntity.class, p.getBoundingBox().inflate(24), KrawlEntity::isAlive);
         var aimed = krawl.stream().filter(k -> {
             var to = k.position().add(0, k.getBbHeight() * .5, 0).subtract(eye);
             return to.lengthSqr() < 24 * 24 && to.normalize().dot(look) > .96;
@@ -351,13 +525,48 @@ public final class TeamCombat {
         return krawl.stream().filter(k -> k.distanceToSqr(m) < 14 * 14).min(Comparator.comparingDouble(k -> k.distanceToSqr(m))).orElse(null);
     }
 
-    /** Ticks the ability needs to recharge, kept per player so calling the Spectrobe back does not reset it. */
-    public static final int ABILITY_COOLDOWN = 200;
-    private static final String ABILITY_READY = "SpectrobeAbilityReady";
+    /**
+     * The ability charges as its owner fights: every hit the player lands on a Krawl while a team member is out adds
+     * to it, more for Spectrobes with a high charge speed. It is kept per player, so calling the Spectrobe back does
+     * not reset it.
+     */
+    public static final int CHARGE_MAX = 100;
+    private static final String ABILITY_CHARGE = "SpectrobeAbilityCharge";
 
+    public static int abilityCharge(ServerPlayer p) {
+        return Math.clamp(p.getPersistentData().getInt(ABILITY_CHARGE), 0, CHARGE_MAX);
+    }
+
+    /** Charge still missing; 0 when the ability can be used. */
     public static int abilityRemaining(ServerPlayer p) {
-        long left = p.getPersistentData().getLong(ABILITY_READY) - p.serverLevel().getGameTime();
-        return (int) Math.clamp(left, 0, ABILITY_COOLDOWN);
+        return CHARGE_MAX - abilityCharge(p);
+    }
+
+    public static void setCharge(ServerPlayer p, int charge) {
+        p.getPersistentData().putInt(ABILITY_CHARGE, Math.clamp(charge, 0, CHARGE_MAX));
+        syncAbility(p);
+    }
+
+    /** Charge one player hit adds: 12, plus 3 per point of the fighter's charge speed (both configurable). */
+    static int chargeGain(SpectrobeEntry e) {
+        var species = SpectrobeSpeciesRegistry.getByKey(e.species());
+        return com.jvprz.spectrobesreforged.common.config.Config.chargePerHit()
+            + com.jvprz.spectrobesreforged.common.config.Config.chargePerSpeed() * (species == null ? 0 : species.stats().chargeSpeed());
+    }
+
+    /** The player's own hits on Krawl charge the ability of the team member that is out. */
+    @SubscribeEvent
+    public static void playerHit(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (!(event.getEntity() instanceof KrawlEntity) || event.getNewDamage() <= 0) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p)) return;
+        var e = active(p);
+        var tag = p.getPersistentData();
+        if (e == null || !tag.hasUUID("SpikanMob") || !(p.serverLevel().getEntity(tag.getUUID("SpikanMob")) instanceof SpectrobeEntity)) return;
+        int before = abilityCharge(p);
+        if (before >= CHARGE_MAX) return;
+        setCharge(p, before + chargeGain(e));
+        if (abilityCharge(p) >= CHARGE_MAX)
+            p.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), net.minecraft.sounds.SoundSource.NEUTRAL, .7F, 1.4F);
     }
 
     public static void syncAbility(ServerPlayer p) {
@@ -365,7 +574,7 @@ public final class TeamCombat {
             new com.jvprz.spectrobesreforged.common.network.S2CAbilityCooldown(abilityRemaining(p)));
     }
 
-    /** The R key in combat: the deployed Spectrobe charges and unleashes its ability, then it recharges. */
+    /** The R key in combat: with the charge full, the deployed Spectrobe charges up and unleashes its ability. */
     public static void command(ServerPlayer p) {
         var tag = p.getPersistentData();
         if (!tag.hasUUID("SpikanMob") || !(p.serverLevel().getEntity(tag.getUUID("SpikanMob")) instanceof SpectrobeEntity m) || !m.isAlive()) return;
@@ -373,7 +582,7 @@ public final class TeamCombat {
         if (combat == null) return;
         int left = abilityRemaining(p);
         if (left > 0) {
-            p.displayClientMessage(Component.translatable("spectrobesreforged.team.ability_wait", (left + 19) / 20), true);
+            p.displayClientMessage(Component.translatable("spectrobesreforged.team.ability_wait", abilityCharge(p)), true);
             p.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(), net.minecraft.sounds.SoundSource.NEUTRAL, .6F, .7F);
             syncAbility(p);
             return;
@@ -384,21 +593,20 @@ public final class TeamCombat {
             p.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(), net.minecraft.sounds.SoundSource.NEUTRAL, .6F, .7F);
             return;
         }
-        combat.startCharge(m, target);
-        tag.putLong(ABILITY_READY, p.serverLevel().getGameTime() + ABILITY_COOLDOWN);
-        syncAbility(p);
+        // Pressed again while the ability is still on its way: the charge is kept.
+        if (combat.startCharge(m, target)) setCharge(p, 0);
     }
 
     /**
-     * At the end of a vortex raid the team member that was out goes back into the Prizmod, and the team recovers:
-     * fainted members are revived and everyone is healed, ready for the next raid.
+     * At the end of a vortex raid the team member that was out goes back into the Prizmod. After a win the team
+     * recovers: fainted members are revived and everyone is healed, ready for the next raid.
      */
-    public static void returnAfterRaid(ServerPlayer p) {
+    public static void returnAfterRaid(ServerPlayer p, boolean won) {
         var e = active(p);
         boolean wasOut = p.getPersistentData().hasUUID(ACTIVE);
         recall(p);
         var book = data(p);
-        boolean hurt = book.getTeamView().stream().anyMatch(m -> m != null && m.hpCur() < m.hp());
+        boolean hurt = won && book.getTeamView().stream().anyMatch(m -> m != null && m.hpCur() < m.hp());
         if (hurt) {
             for (int i = 0; i < 6; i++) book.getTeamSlot(i).ifPresent(m -> book.replaceEntry(m.id(), m.healFull()));
             PrizmodSync.sync(p, book);

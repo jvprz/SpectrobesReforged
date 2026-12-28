@@ -111,6 +111,8 @@ public final class ExtractionFieldToolItem extends Item {
         String result = key + (raw.getItem() instanceof RawFossilItem ? "_fossil" : "");
         if (key.isEmpty() || !player.getData(ModAttachments.EXCAVATION.get()).knows(result)) {
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.field_giga_unknown"), true);
+            // The species is rolled on every try: the cooldown keeps retries from rerolling it for free.
+            player.getCooldowns().addCooldown(this, 20);
             return InteractionResult.FAIL;
         }
         var clean = FieldTools.clean(raw, 85);

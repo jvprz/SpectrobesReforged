@@ -78,6 +78,13 @@ public final class CubeBonuses {
         update(player);
     }
 
+    /** Forgets everything sent before, so a fresh player entity gets an empty mask even if it was already empty. */
+    public static void reset(ServerPlayer player) {
+        EXPIRES.remove(player.getUUID());
+        SENT.remove(player.getUUID());
+        update(player);
+    }
+
     private static void bonus(ServerPlayer player, Holder<Attribute> attribute, PrismCube cube, double amount,
                               AttributeModifier.Operation operation, int mask) {
         var instance = player.getAttribute(attribute);

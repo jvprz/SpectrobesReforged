@@ -28,14 +28,12 @@ public final class ExcavationSpecimen {
     }
 
     public static boolean accepts(ItemStack stack) {
-        return stack.getItem() instanceof RawFossilItem || stack.getItem() instanceof RawMineralItem ||
-            (stack.getItem() instanceof MysteryStoneItem stone && !stone.candidates().isEmpty());
+        return stack.getItem() instanceof RawFossilItem || stack.getItem() instanceof RawMineralItem;
     }
 
     public static List<String> candidates(ItemStack stack) {
         if (stack.getItem() instanceof RawFossilItem fossil) return fossil.candidates();
         if (stack.getItem() instanceof RawMineralItem mineral) return mineral.candidates(stack);
-        if (stack.getItem() instanceof MysteryStoneItem stone) return stone.candidates();
         return List.of();
     }
 }

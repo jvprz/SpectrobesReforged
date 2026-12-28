@@ -49,9 +49,11 @@ public class SpectrobeRenderer extends GeoEntityRenderer<SpectrobeEntity> {
         int packedLight
     ) {
         if (!previewOnly && entity.isPrizmodPreview()) {
-            if (previewRenderer == null || lastPreviewId != entity.getId()) {
+            // One preview renderer is reused; a new preview entity only gets a fresh rig.
+            if (previewRenderer == null) previewRenderer = new SpectrobeRenderer(context, true);
+            if (lastPreviewId != entity.getId()) {
                 lastPreviewId = entity.getId();
-                previewRenderer = new SpectrobeRenderer(context, true);
+                ((PrizmodSpectrobeModel) previewRenderer.getGeoModel()).resetRig();
             }
             previewRenderer.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
             return;

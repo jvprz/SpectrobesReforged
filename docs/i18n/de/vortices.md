@@ -59,6 +59,9 @@ Wenn du einen Wirbel berührst, beginnt ein Überfall mit einer Leiste, die die 
 - Besiege **jeden Krawl aus jeder Welle**, um zu gewinnen. Krawl lassen selbst nichts fallen; die Belohnungen gibt es am Ende.
 - Allein beendet dein Tod den Überfall ohne Belohnung. In einer Gruppe geht er weiter, solange noch jemand lebt, aber deine Todesstrafe bleibt bestehen.
 - Dein Jungtier wartet während des Überfalls sicher verstaut und kommt danach zurück.
+- Mit anderen Spielern zeigt das HUD die Spectrobes, die deine Verbündeten im Überfall draußen haben, mit einer Lebensleiste.
+- Bleibt **20 Sekunden** lang kein Spieler des Überfalls in der Nähe oder dauert er **10 Minuten**, wird er abgebrochen, auch wenn du weit weggehst.
+- Ein Sieg heilt dein Team und belebt besiegte Mitglieder wieder. Ein abgebrochener oder verlorener Überfall nicht.
 
 | Spieler | C-Mineralien je Spieler | B-Mineralien je Spieler | EP je Spieler |
 | --- | --- | --- | --- |

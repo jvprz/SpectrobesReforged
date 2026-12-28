@@ -58,7 +58,7 @@
     "cry": "spiko",
     "voice_speed": 0.7,
     "carry": {
-      "bone": "item",
+      "bone": "jaw",
       "point": "pivot",
       "lift": 1,
       "mouth_angle": -11.25

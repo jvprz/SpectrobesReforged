@@ -55,6 +55,12 @@ L’intégrité finale devient un bonus permanent sur les statistiques de base d
 
 Les médailles sont des souvenirs : elles ne changent jamais les statistiques ni les récompenses. Les fouilles manuelles augmentent aussi votre **compétence de fouille**, que vous conservez en mourant.
 
+## Pierres mystère {#mystery-stones}
+
+Parfois, ce que vous extrayez n’est ni un fossile ni un minéral, mais une **pierre mystère** : environ 3 % des extractions. Les fossiles bruts donnent le Crâne, qui contient une amélioration pour un Adulte de l’élément du fossile ; les minéraux bruts donnent l’une des sept autres. Faites un clic droit avec une pierre pour la briser et récupérer son contenu. Certains coffres de ruines et de cratères en contiennent aussi.
+
+{{MYSTERY_STONES}}
+
 ## Fouiller ensemble {#cooperative-excavation}
 
 Le premier joueur qui ouvre une table la réserve. Quand d’autres joueurs sont en ligne, vous choisissez :

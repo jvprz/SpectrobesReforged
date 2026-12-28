@@ -56,6 +56,12 @@ public final class SpectrobeRangeRenderer {
 
     private static final Vector3f FOSSIL_HINT_COLOR = new Vector3f(1.0f, 0.55f, 0.1f);
     private static final Vector3f MINERAL_HINT_COLOR = new Vector3f(0.45f, 0.85f, 1.0f);
+    /** Ring colors, shared instead of allocated per ring per frame. */
+    private static final Vector3f WAVE_COLOR = new Vector3f(1F, .83F, .35F),
+        GROUND_RING_COLOR = new Vector3f(1F, .60F, .08F),
+        SPARK_CORE_COLOR = new Vector3f(1F, .97F, .88F);
+    /** The border tint changes with each wave's impact; reused on the render thread. */
+    private static final Vector3f BORDER_COLOR = new Vector3f();
     private static final Vector3f CORONA_HINT_COLOR = new Vector3f(1.0f, 0.32f, 0.12f),
         AURORA_HINT_COLOR = new Vector3f(0.35f, 1.0f, 0.42f),
         FLASH_HINT_COLOR = new Vector3f(1.0f, 0.93f, 0.3f);
@@ -140,7 +146,7 @@ public final class SpectrobeRangeRenderer {
                             companion.getZ(),
                             front,
                             .0625,
-                            new Vector3f(1F, .83F, .35F),
+                            WAVE_COLOR,
                             .78F * appear
                         );
                     }
@@ -160,45 +166,98 @@ public final class SpectrobeRangeRenderer {
                     companion.getZ(),
                     radius,
                     .0625,
-                    new Vector3f(1F, .68F + .15F * impact, .12F + .2F * impact),
+                    BORDER_COLOR.set(1F, .68F + .15F * impact, .12F + .2F * impact),
                     (.34F + .10F * impact) * fade
                 );
             }
         }
-        buffers.endBatch(RenderType.lightning());
-        var light = buffers.getBuffer(RenderType.lightning());
+        // Signals share the rings' batch: same render type, same draw order.
         for (var companion : nearbySpectrobes) {
             if (companion.isRemoved() || !companion.shouldRenderRangeCircle()) continue;
-            drawSignals(mc.level, pose, light, companion, partial);
+            drawSignals(mc.level, pose, lines, companion, partial);
         }
         buffers.endBatch(RenderType.lightning());
         pose.popPose();
     }
 
+    /** Per companion: one height per block column, or {@link #VARIES} when the top shape is partial. */
     private static final Map<UUID,it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap> SURFACES=new HashMap<>();
+    /** Exact heights at 1/8 block, only for columns whose surface depends on the position inside the block. */
+    private static final Map<UUID,it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap> FINE_SURFACES=new HashMap<>();
+    private static final double VARIES=Double.POSITIVE_INFINITY;
     private static final com.jvprz.spectrobesreforged.client.feature.scanner.PixelRingOutline OUTLINES=
             new com.jvprz.spectrobesreforged.client.feature.scanner.PixelRingOutline();
     /** Surface heights are kept for this many ticks, or until the companion changes block. */
-    private static final int SURFACE_REFRESH_TICKS = 20;
+    private static final int SURFACE_REFRESH_TICKS = 100;
     private static final Map<UUID, Long> SURFACE_TICKS = new HashMap<>();
 
-    private static double surfaceHeight(ClientLevel level,SpectrobeEntity companion,double x,double z) {
-        var id=companion.getUUID();
-        var cache=SURFACES.computeIfAbsent(id,key->{
+    private static it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap heights(Map<UUID,it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap> maps,UUID id) {
+        return maps.computeIfAbsent(id,key->{
             var map=new it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap();
             map.defaultReturnValue(Double.NEGATIVE_INFINITY);return map;
         });
-        // Terrain under a paused companion rarely changes; rebuilding every tick re-sampled up to
-        // nine block states per ring cell. Refresh once a second or when the companion moves.
+    }
+
+    private static double surfaceHeight(ClientLevel level,SpectrobeEntity companion,double x,double z) {
+        var id=companion.getUUID();
+        var columns=heights(SURFACES,id);
+        // Terrain under a paused companion rarely changes; refresh every few seconds or when it moves.
         long stamp=companion.blockPosition().asLong()*31+companion.tickCount/SURFACE_REFRESH_TICKS;
         Long previous=SURFACE_TICKS.put(id,stamp);
-        if(previous==null ||previous!=stamp)cache.clear();
+        if(previous==null ||previous!=stamp) {
+            columns.clear();
+            heights(FINE_SURFACES,id).clear();
+        }
+        int bx=Mth.floor(x),bz=Mth.floor(z);
+        long column=((long)bx<<32)^(bz&0xffffffffL);
+        double height=columns.get(column);
+        if(height==Double.NEGATIVE_INFINITY) {
+            // A full-width top face gives the same height anywhere in the column: one clip serves all its pixels.
+            height=uniformColumn(level,bx,bz,companion.getY())
+                    ?exactHeight(level,bx+.5,bz+.5,companion.getY()):VARIES;
+            columns.put(column,height);
+        }
+        if(height!=VARIES)return height;
+        var fine=heights(FINE_SURFACES,id);
         long key=((long)(int)Math.floor(x*8)<<32)^((int)Math.floor(z*8)&0xffffffffL);
-        double height=cache.get(key);
+        height=fine.get(key);
         if(height!=Double.NEGATIVE_INFINITY)return height;
-        height=com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(level,x,z,companion.getY())
+        height=exactHeight(level,x,z,companion.getY());
+        fine.put(key,height);return height;
+    }
+
+    private static double exactHeight(ClientLevel level,double x,double z,double referenceY) {
+        return com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(level,x,z,referenceY)
                 .map(point->point.y).orElse(Double.NaN);
-        cache.put(key,height);return height;
+    }
+
+    /**
+     * Whether {@code ScanSurface.at} returns the same height for every point of the column: every block it
+     * would test before stopping is skipped for reasons that do not depend on x/z, or is one full-width box.
+     */
+    private static boolean uniformColumn(ClientLevel level,int x,int z,double referenceY) {
+        int high=Math.min(level.getMaxBuildHeight()-1,(int)Math.floor(referenceY)+2);
+        int low=Math.max(level.getMinBuildHeight(),(int)Math.floor(referenceY)-6);
+        var pos=new BlockPos.MutableBlockPos();
+        for(int y=high;y>=low;y--) {
+            pos.set(x,y,z);
+            if(!level.hasChunkAt(pos))return true;
+            var state=level.getBlockState(pos);
+            if(state.is(net.minecraft.tags.BlockTags.LEAVES) ||state.getFluidState().isSource())continue;
+            if(state.getCollisionShape(level,pos).isEmpty() &&!state.is(net.minecraft.world.level.block.Blocks.SNOW)
+                    &&!state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS))continue;
+            var shape=state.getShape(level,pos);
+            if(shape.isEmpty())continue;
+            var boxes=shape.toAabbs();
+            if(boxes.size()!=1)return false;
+            var box=boxes.getFirst();
+            if(box.minX>0 ||box.minZ>0 ||box.maxX<1 ||box.maxZ<1 ||box.maxY>1.01)return false;
+            // Same exposure test as ScanSurface, which is also column-wide for a full-width box.
+            var above=BlockPos.containing(x+.5,y+box.maxY+.025,z+.5);
+            if(above.getY()!=y &&!level.getBlockState(above).getCollisionShape(level,above).isEmpty())continue;
+            return true;
+        }
+        return true;
     }
     private static java.util.Optional<Vec3> surface(ClientLevel level,SpectrobeEntity companion,double x,double z) {
         double height=surfaceHeight(level,companion,x,z);
@@ -232,7 +291,7 @@ public final class SpectrobeRangeRenderer {
             companion.getZ(),
             radius,
             .0625,
-            new Vector3f(1F, .60F, .08F),
+            GROUND_RING_COLOR,
             alpha / 255F
         );
     }
@@ -361,6 +420,7 @@ public final class SpectrobeRangeRenderer {
         nearbySpectrobes = List.of();
         OUTLINES.clear();
         SURFACES.clear();
+        FINE_SURFACES.clear();
         SURFACE_TICKS.clear();
         RANGE_START_TICK.clear();
         SCANS.clear();
@@ -373,6 +433,7 @@ public final class SpectrobeRangeRenderer {
 
     private static void cleanupOldEntries(Set<UUID> active) {
         SURFACES.keySet().retainAll(active);
+        FINE_SURFACES.keySet().retainAll(active);
         SURFACE_TICKS.keySet().retainAll(active);
         RANGE_START_TICK.keySet().retainAll(active);
         SCANS.keySet().retainAll(active);
@@ -518,6 +579,8 @@ public final class SpectrobeRangeRenderer {
             if (point == null) continue;
             var color = hintColor(level, entry.getKey(), type);
             for (int i = 0; i < 4; i++) {
+                // Only an occasional small spark breaks away from the main glow.
+                if (i == 3 && companion.tickCount % 6 != 0) continue;
                 double angle = level.random.nextDouble() * Math.PI * 2;
                 double pulse = .75 + .25 * Math.sin(companion.tickCount * .24 + entry.getKey().getX());
                 double radius = (i == 0 ? .01 : Math.sqrt(level.random.nextDouble()) * .065 * pulse) * 1.35;
@@ -531,16 +594,12 @@ public final class SpectrobeRangeRenderer {
                     Math.sin(angle) * .001
                 );
                 if (particle != null) {
-                    var tint = i == 0 ? new Vector3f(1F, .97F, .88F) : color;
+                    var tint = i == 0 ? SPARK_CORE_COLOR : color;
                     particle.setColor(tint.x, tint.y, tint.z);
-                    // Only an occasional small spark breaks away from the main glow.
                     if (i == 3) {
-                        if (companion.tickCount % 6 != 0) particle.remove();
-                        else {
-                            particle.scale(.28F);
-                            particle.setParticleSpeed(Math.cos(angle) * .008, .04, Math.sin(angle) * .008);
-                            particle.setLifetime(15);
-                        }
+                        particle.scale(.28F);
+                        particle.setParticleSpeed(Math.cos(angle) * .008, .04, Math.sin(angle) * .008);
+                        particle.setLifetime(15);
                     }
                     if (entry.getValue() < 18) particle.setLifetime(Math.max(1, entry.getValue()));
                 }

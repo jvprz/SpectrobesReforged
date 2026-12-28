@@ -21,6 +21,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 @EventBusSubscriber(modid = SpectrobesReforged.MODID)
@@ -32,6 +33,26 @@ public final class VortexEvents {
         Registries.BLOCK,
         ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "vortex_ground")
     );
+
+    /** Whether the config lets vortices appear naturally in this dimension. */
+    public static boolean naturalDimension(Level level) {
+        String id = level.dimension().location().toString();
+        return Config.vortexDimensions().stream().anyMatch(id::equals);
+    }
+
+    /** Whether the config keeps natural vortices out of the biome at this position (ids or #tags). */
+    public static boolean blacklistedBiome(Level level, BlockPos pos) {
+        var blacklist = Config.vortexBiomeBlacklist();
+        if (blacklist.isEmpty()) return false;
+        var biome = level.getBiome(pos);
+        for (String entry : blacklist) {
+            boolean tag = entry.startsWith("#");
+            var id = ResourceLocation.tryParse(tag ? entry.substring(1) : entry);
+            if (id == null) continue;
+            if (tag ? biome.is(TagKey.create(Registries.BIOME, id)) : biome.is(id)) return true;
+        }
+        return false;
+    }
 
     public static void restAfterEncounter(ServerPlayer player) {
         player
@@ -55,6 +76,12 @@ public final class VortexEvents {
         }
     }
 
+    /** Raids left behind in unloaded chunks still time out. */
+    @SubscribeEvent
+    public static void unloadedRaids(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % 20 == 0) VortexEncounters.get(level).tickUnloaded(level, 20);
+    }
+
     @SubscribeEvent
     public static void guardEncounterMob(EntityTickEvent.Post event) {
         if (
@@ -66,15 +93,7 @@ public final class VortexEvents {
         var encounter = VortexEncounters.get(level).find(
             mob.getPersistentData().getUUID(KrawlVortexEntity.ENCOUNTER_TAG)
         );
-        if (
-            encounter != null &&
-            encounter.status() == VortexProgress.Status.ACTIVE &&
-            mob.tickCount >= 100 &&
-            level.getEntity(mob.getPersistentData().getUUID(KrawlVortexEntity.ENCOUNTER_TAG)) == null
-        ) {
-            encounter.cancel();
-            VortexEncounters.get(level).setDirty();
-        }
+        // A raid whose vortex is unloaded times out in unloadedRaids, which also tells its players.
         if (
             encounter == null ||
             encounter.status() != VortexProgress.Status.ACTIVE ||
@@ -122,12 +141,13 @@ public final class VortexEvents {
         if (fires.attracting()) pause -= Config.cooldownTicks() * 2L / 3;
         if (
             !Config.naturalVortices() ||
-            !level.dimension().equals(Level.OVERWORLD) ||
+            !naturalDimension(level) ||
             level.getDifficulty() == Difficulty.PEACEFUL ||
             !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
             level.getGameTime() < pause ||
             VortexEncounters.companionSuppressed(player) ||
             !level.canSeeSky(player.blockPosition()) ||
+            blacklistedBiome(level, player.blockPosition()) ||
             VortexSafety.inSafeZone(player, player.blockPosition()) ||
             level.random.nextDouble() >= VortexSafety.discoveryChance(level, player)
         ) return;
@@ -159,6 +179,7 @@ public final class VortexEvents {
                 !level.getBlockState(pos.below()).is(NATURAL_GROUND) ||
                 !level.getFluidState(pos).isEmpty() ||
                 !level.canSeeSky(pos) ||
+                blacklistedBiome(level, pos) ||
                 VortexSafety.inAnySafeZone(level, pos)
             ) continue;
             boolean clear = true;

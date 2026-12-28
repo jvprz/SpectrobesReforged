@@ -59,6 +59,9 @@ Al tocar un vórtice empieza una incursión con una barra que muestra los Krawl 
 - Derrota **todos los Krawl de todas las oleadas** para ganar. Los Krawl no sueltan nada por sí solos; las recompensas se reparten al final.
 - Si estás solo y mueres, la incursión acaba sin recompensas. En grupo sigue mientras quede alguien vivo, pero tu penalización por morir se mantiene.
 - Tu cría espera guardada y a salvo durante la incursión y vuelve al terminar.
+- Con otros jugadores, el HUD muestra los Spectrobes que tienen fuera tus aliados de la incursión, con una barra de vida.
+- Si ningún jugador de la incursión sigue cerca durante **20 segundos**, o dura **10 minutos**, la incursión se cancela, también si te vas lejos.
+- Ganar cura a tu equipo y revive a los debilitados. Una incursión cancelada o fallida no.
 
 | Jugadores | Minerales C cada uno | Minerales B cada uno | XP cada uno |
 | --- | --- | --- | --- |

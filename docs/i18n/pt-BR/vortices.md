@@ -59,6 +59,9 @@ Tocar um vórtice inicia uma incursão com uma barra que mostra os Krawl restant
 - Derrote **todos os Krawl de todas as ondas** para vencer. Os Krawl não soltam nada por conta própria; as recompensas são pagas no final.
 - Sozinho, morrer encerra a incursão sem recompensas. Em grupo, ela continua enquanto alguém estiver vivo, mas sua penalidade por morte permanece.
 - Seu Filhote espera guardado em segurança durante a incursão e volta depois.
+- Com outros jogadores, o HUD lista os Spectrobes que seus aliados da incursão têm fora, com uma barra de vida.
+- Se nenhum jogador da incursão ficar por perto por **20 segundos**, ou ela durar **10 minutos**, a incursão é cancelada, mesmo se você for para longe.
+- Vencer cura sua equipe e revive os membros desmaiados. Uma incursão cancelada ou fracassada, não.
 
 | Jogadores | Minerais C cada | Minerais B cada | XP cada |
 | --- | --- | --- | --- |

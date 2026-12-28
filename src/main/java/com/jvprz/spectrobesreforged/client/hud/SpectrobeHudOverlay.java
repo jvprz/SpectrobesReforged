@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 /** Exploration companion and six future combat slots, using the server's existing snapshot. */
@@ -30,10 +31,34 @@ public final class SpectrobeHudOverlay {
     private static SpectrobeEntity cachedCompanion;
     private static long cachedAt = Long.MIN_VALUE;
     private static Object cachedLevel;
+    /** Client ticks, which keep counting while the server's tick is frozen. */
+    private static long clientTicks;
+    /** Fitted HUD strings, rebuilt at most once per client tick instead of every frame. */
+    private static final java.util.Map<String, String> FITTED = new java.util.HashMap<>();
+    private static final String[] TEAM_KEYS = { "team0", "team1", "team2", "team3", "team4", "team5" };
+    private static final String[] ALLY_KEYS = { "ally0", "ally1", "ally2", "ally3", "ally4", "ally5" };
+    private static final String[] ALLY_SPECIES_KEYS = { "allys0", "allys1", "allys2", "allys3", "allys4", "allys5" };
+    /** Raid allies: header, then one row (portrait, names, health bar) per fighter. */
+    private static final int ALLY_HEADER = 15, ALLY_ROW = 16, ALLY_PADDING = 3;
 
-    /** The player's companion within 32 blocks, searched at most once per game tick instead of every frame. */
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        clientTicks++;
+        FITTED.clear();
+    }
+
+    private static String fitted(Minecraft mc, String key, int width, java.util.function.Supplier<Component> text) {
+        var cached = FITTED.get(key);
+        if (cached == null) {
+            cached = mc.font.plainSubstrByWidth(text.get().getString(), width);
+            FITTED.put(key, cached);
+        }
+        return cached;
+    }
+
+    /** The player's companion within 32 blocks, searched at most once per client tick instead of every frame. */
     private static SpectrobeEntity companion(Minecraft mc) {
-        long now = mc.level.getGameTime();
+        long now = clientTicks;
         if (now != cachedAt || cachedLevel != mc.level || (cachedCompanion != null && cachedCompanion.isRemoved())) {
             var carriers = mc.level.getEntitiesOfClass(
                 SpectrobeEntity.class,
@@ -69,7 +94,12 @@ public final class SpectrobeHudOverlay {
         // A dedicated corner avoids vanilla health, hunger, hotbar, chat and the raid bar.
         float scale = ClientConfig.hudScale();
         boolean showTeam = ClientConfig.hudTeam() && occupied > 0;
-        int panelHeight = showTeam ? ClientConfig.hudHeight() : 62;
+        int baseHeight = showTeam ? ClientConfig.hudHeight() : 62;
+        var allies = ClientConfig.hudTeam()
+            ? com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.allies()
+            : java.util.List.<com.jvprz.spectrobesreforged.common.network.S2CRaidAllies.Ally>of();
+        int allyCount = Math.min(ALLY_KEYS.length, allies.size());
+        int panelHeight = baseHeight + (allyCount == 0 ? 0 : ALLY_HEADER + allyCount * ALLY_ROW + ALLY_PADDING);
         float px =
             8 + (Math.max(0, mc.getWindow().getGuiScaledWidth() - 16 - WIDTH * scale) * ClientConfig.hudX()) / 100f;
         float py =
@@ -85,7 +115,7 @@ public final class SpectrobeHudOverlay {
         g.renderOutline(x, y, WIDTH, panelHeight, EDGE);
         g.fill(x + 1, y + 1, x + WIDTH - 1, y + 17, 0xc01d2e3b);
         g.drawString(mc.font, "PRIZMOD", x + 9, y + 5, 0xffb8d9e9, false);
-        String key = mc.font.plainSubstrByWidth(ModKeybinds.OPEN_PRIZMOD.getTranslatedKeyMessage().getString(), 40);
+        String key = fitted(mc, "key", 40, ModKeybinds.OPEN_PRIZMOD::getTranslatedKeyMessage);
         int keyWidth = Math.max(12, mc.font.width(key) + 6);
         g.fill(x + WIDTH - keyWidth - 6, y + 3, x + WIDTH - 6, y + 14, 0x70476576);
         g.drawString(mc.font, key, x + WIDTH - keyWidth - 3, y + 5, TEXT, false);
@@ -95,7 +125,8 @@ public final class SpectrobeHudOverlay {
         g.fill(x + 8, y + 54, x + 42, y + 56, accent);
         if (child != null) {
             portrait(g, child, x + 10, y + 24, 30);
-            String name = mc.font.plainSubstrByWidth(SpectrobeNames.name(child.species(), false).getString(), 107);
+            var species = child.species();
+            String name = fitted(mc, "child", 107, () -> SpectrobeNames.name(species, false));
             g.drawString(mc.font, name, x + 49, y + 24, TEXT, false);
             int badgeX = x + 65;
             if (child.crowned()) {
@@ -126,7 +157,7 @@ public final class SpectrobeHudOverlay {
                 g.renderItem(mineral, x + 49, y + 37);
                 g.drawString(
                     mc.font,
-                    mc.font.plainSubstrByWidth(mineral.getHoverName().getString(), 66),
+                    fitted(mc, "mineral", 66, mineral::getHoverName),
                     x + 69,
                     y + 41,
                     MUTED,
@@ -137,13 +168,12 @@ public final class SpectrobeHudOverlay {
                 int remaining=com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining();
                 int ability=com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.cooldown();
                 boolean combat=com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready();
-                var label=combat?(ability>0?Component.translatable("gui.spectrobesreforged.hud.ability_recharge",com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(),(ability+19)/20):
-                        Component.translatable("gui.spectrobesreforged.hud.ability_ready",com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(),ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage())):
+                String label=fitted(mc,"label",87,()->combat?abilityLabel(ability):
                         scanning?Component.translatable("gui.spectrobesreforged.hud.scanning"):
                         busy?Component.translatable("gui.spectrobesreforged.hud.scan_busy"):
                         remaining>0?Component.translatable("gui.spectrobesreforged.hud.scan_recharge",(remaining+19)/20):
-                        Component.translatable("gui.spectrobesreforged.hud.scan_ready",ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
-                g.drawString(mc.font,mc.font.plainSubstrByWidth(label.getString(),87),x+49,y+41,
+                        Component.translatable("gui.spectrobesreforged.hud.scan_ready",ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage()));
+                g.drawString(mc.font,label,x+49,y+41,
                         combat?(ability>0?MUTED:0xfff4e3a1):scanning?0xffe7bd75:busy?MUTED:remaining>0?MUTED:0xff83d7d4,false);
             }
             float partial=mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -156,7 +186,7 @@ public final class SpectrobeHudOverlay {
             g.drawString(mc.font, "—", x + 21, y + 34, MUTED, false);
             g.drawString(
                 mc.font,
-                Component.translatable("gui.spectrobesreforged.hud.no_child"),
+                fitted(mc, "no_child", Integer.MAX_VALUE, () -> Component.translatable("gui.spectrobesreforged.hud.no_child")),
                 x + 49,
                 y + 30,
                 MUTED,
@@ -165,18 +195,18 @@ public final class SpectrobeHudOverlay {
             // During raids the companion is stored, but the scan key still commands the team member that is out.
             int ability = com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.cooldown();
             if (com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready()) {
-                var label = ability > 0 ? Component.translatable("gui.spectrobesreforged.hud.ability_recharge", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), (ability + 19) / 20)
-                    : Component.translatable("gui.spectrobesreforged.hud.ability_ready", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
-                g.drawString(mc.font, mc.font.plainSubstrByWidth(label.getString(), 87), x + 49, y + 41,
+                String label = fitted(mc, "label", 87, () -> abilityLabel(ability));
+                g.drawString(mc.font, label, x + 49, y + 41,
                     ability > 0 ? MUTED : 0xfff4e3a1, false);
                 drawAbilityIcon(g, x + 143, y + 38, com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityReady());
             }
         }
 
         if (showTeam) {
+            int members = occupied;
             g.drawString(
                 mc.font,
-                Component.translatable("gui.spectrobesreforged.hud.team", occupied),
+                fitted(mc, "team", Integer.MAX_VALUE, () -> Component.translatable("gui.spectrobesreforged.hud.team", members)),
                 x + 9,
                 y + 59,
                 MUTED,
@@ -204,7 +234,7 @@ public final class SpectrobeHudOverlay {
                     }
                     if (ClientConfig.hudVertical()) g.drawString(
                         mc.font,
-                        mc.font.plainSubstrByWidth(SpectrobeNames.name(member.species(), false).getString(), 116),
+                        fitted(mc, TEAM_KEYS[i], 116, () -> SpectrobeNames.name(member.species(), false)),
                         sx + 25,
                         sy + 5,
                         TEXT,
@@ -222,7 +252,63 @@ public final class SpectrobeHudOverlay {
                 }
             }
         }
+        if (allyCount > 0) drawAllies(g, mc, allies, allyCount, x, y + baseHeight);
         g.pose().popPose();
+    }
+
+    /** Fighters the other raid players have out: small portrait, owner and species, thin health bar. */
+    private static void drawAllies(
+        GuiGraphics g,
+        Minecraft mc,
+        java.util.List<com.jvprz.spectrobesreforged.common.network.S2CRaidAllies.Ally> allies,
+        int count,
+        int x,
+        int top
+    ) {
+        g.fill(x + 8, top + 1, x + WIDTH - 8, top + 2, 0x60465b69);
+        g.drawString(
+            mc.font,
+            fitted(mc, "allies", WIDTH - 18, () -> Component.translatable("gui.spectrobesreforged.hud.allies")),
+            x + 9,
+            top + 5,
+            MUTED,
+            false
+        );
+        for (int i = 0; i < count; i++) {
+            var ally = allies.get(i);
+            int ry = top + ALLY_HEADER + i * ALLY_ROW;
+            if (SpectrobeIcons.exists(ally.species(), ally.color()))
+                g.blit(SpectrobeIcons.icon(ally.species(), ally.color()), x + 9, ry, 0, 0, 14, 14, 14, 14);
+            else g.drawString(mc.font, "?", x + 13, ry + 3, MUTED, false);
+            String owner = fitted(mc, ALLY_KEYS[i], 64, () -> Component.literal(ally.player()));
+            int ownerWidth = mc.font.width(owner);
+            g.drawString(mc.font, owner, x + 27, ry + 1, TEXT, false);
+            int speciesWidth = WIDTH - 36 - ownerWidth - 6;
+            if (speciesWidth > 8) g.drawString(
+                mc.font,
+                fitted(mc, ALLY_SPECIES_KEYS[i], speciesWidth, () -> SpectrobeNames.name(ally.species(), false)),
+                x + 27 + ownerWidth + 6,
+                ry + 1,
+                MUTED,
+                false
+            );
+            float health = ally.maxHealth() <= 0 ? 0 : Mth.clamp(ally.health() / ally.maxHealth(), 0, 1);
+            int barLeft = x + 27, barRight = x + WIDTH - 9;
+            g.fill(barLeft, ry + 11, barRight, ry + 13, 0xff122029);
+            g.fill(
+                barLeft,
+                ry + 11,
+                barLeft + Math.round((barRight - barLeft) * health),
+                ry + 13,
+                health > .25F ? 0xff75cbb3 : 0xffe78e85
+            );
+        }
+    }
+
+    private static Component abilityLabel(int ability) {
+        return ability > 0
+            ? Component.translatable("gui.spectrobesreforged.hud.ability_recharge", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), Math.round(com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityReady() * 100))
+            : Component.translatable("gui.spectrobesreforged.hud.ability_ready", com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.abilityName(), ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage());
     }
 
     /** The ability's recharge: a diamond that fills from the bottom and glows when ready. */
@@ -278,8 +364,8 @@ public final class SpectrobeHudOverlay {
 
     private static void portrait(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int size) {
         var mc = Minecraft.getInstance();
-        var icon = SpectrobeIcons.icon(entry.species(), entry.color());
-        if (mc.getResourceManager().getResource(icon).isPresent()) g.blit(icon, x, y, 0, 0, size, size, size, size);
+        if (SpectrobeIcons.exists(entry.species(), entry.color()))
+            g.blit(SpectrobeIcons.icon(entry.species(), entry.color()), x, y, 0, 0, size, size, size, size);
         else g.drawString(mc.font, "?", x + size / 2 - 2, y + size / 2 - 4, MUTED, false);
     }
 }

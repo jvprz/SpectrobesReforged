@@ -103,29 +103,26 @@ public final class TeamDeployTests {
         var adult = spikan(120);
         data.setTeamSlot(0, adult);
         var loot = com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT;
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spincher").get()));
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spinker").get()));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spikan_attack_upgrade").get()));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spikan_defense_upgrade").get()));
 
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spincher"), "It puts on Spincher");
-        h.assertTrue(worn(data, adult).equals("spincher") && count(p, "spincher") == 0, "Spincher leaves the inventory");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spinker"), "It swaps to Spinker");
-        h.assertTrue(worn(data, adult).equals("spinker") && count(p, "spincher") == 1 && count(p, "spinker") == 0, "Spincher comes back");
+        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_attack_upgrade"), "It puts on Spincher");
+        h.assertTrue(worn(data, adult).equals("spikan_attack_upgrade") && count(p, "spikan_attack_upgrade") == 0, "Spincher leaves the inventory");
+        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "It swaps to Spinker");
+        h.assertTrue(worn(data, adult).equals("spikan_defense_upgrade") && count(p, "spikan_attack_upgrade") == 1 && count(p, "spikan_defense_upgrade") == 0, "Spincher comes back");
         h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), ""), "It takes the part off");
-        h.assertTrue(worn(data, adult).isEmpty() && count(p, "spinker") == 1, "Spinker comes back too");
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spinker") &&
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spinker"), "The same part twice changes nothing");
+        h.assertTrue(worn(data, adult).isEmpty() && count(p, "spikan_defense_upgrade") == 1, "Spinker comes back too");
+        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade") &&
+            com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "The same part twice changes nothing");
         h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.model(worn(data, adult)) == 2, "Spinker uses the defense model");
 
         var stone = new net.minecraft.world.item.ItemStack(loot.get("mystery_stone_skull").get());
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen.accepts(stone), "The excavation table takes mystery stones");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen.candidates(stone).equals(java.util.List.of("spincher", "spinker")),
-            "The skull holds the parts of playable Adults");
+        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen.accepts(stone), "Mystery stones are broken open, not excavated");
+        h.assertTrue(com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem.upgrades("AURORA").equals(java.util.List.of("spikan_attack_upgrade", "spikan_defense_upgrade")),
+            "An Aurora fossil's skull holds an Aurora Adult's upgrade");
         var plate = (com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem) loot.get("mystery_stone_plate").get();
         int minerals = plate.contents(h.getLevel().random).stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
         h.assertTrue(minerals == 5, "The plate opens into five common minerals (" + minerals + ")");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks.get("mystery_stone_plate") != null, "Each stone has its excavation shape");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks.get("spincher") != null &&
-            com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks.get("spinker") != null, "Each part has its excavation shape");
         h.succeed();
     }
 

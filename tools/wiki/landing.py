@@ -199,7 +199,7 @@ def render_landing(language, asset, asset_url, version, sizes, editions_for_lang
 <header class="l-header glass"><div class="wrap l-bar">
   <a class="l-brand" href="index.html"><img src="{asset_url('icon.png')}" alt="" width="48" height="48"><span><b>Spectrobes</b><small>Reforged</small></span></a>
   <nav class="l-nav" aria-label="Spectrobes Reforged">
-    <a class="text-link" href="guide.html">{escape(t["guide"])}</a><a class="text-link" href="gallery.html">{escape(t["gallery"])}</a>
+    <a class="text-link" href="guide.html">{escape(t["guide"])}</a><a class="text-link" href="spectrobes.html">Spectrobes</a>
     <a class="icon-link" href="{DISCORD}" aria-label="Discord" title="Discord">{ICONS["discord"]}</a>
     <a class="icon-link" href="{GITHUB}" aria-label="GitHub" title="GitHub">{ICONS["github"]}</a>
     <a class="icon-link" href="{X_URL}" aria-label="X (Twitter)" title="X: @SpectrobesMod">{ICONS["x"]}</a>

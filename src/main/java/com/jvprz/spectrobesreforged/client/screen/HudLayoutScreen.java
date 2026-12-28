@@ -289,8 +289,8 @@ public final class HudLayoutScreen extends Screen {
     }
 
     private void resizeHud(int delta) {
+        // Saved once when the screen closes, not on every scroll notch.
         ClientConfig.HUD_SCALE.set(Mth.clamp(ClientConfig.HUD_SCALE.get() + delta, 50, 150));
-        ClientConfig.SPEC.save();
     }
 
     @Override

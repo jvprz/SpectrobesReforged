@@ -1,6 +1,6 @@
 # Commands
 
-Everything is under `/spectrobes`. `info` works for every player; the rest need operator rights or cheats on. Run them as a player, not from the server console.
+Everything is under `/spectrobes`. `info` works for every player; the rest need operator rights or cheats on. Run them as a player; only `raid` and `prizmod` also work from the server console.
 
 ## Companion report
 
@@ -50,6 +50,29 @@ Shows the nearest ancient ruins or meteorite crater within about 1,600 blocks. C
 `spawn` creates a vortex six blocks in front of you; add `blovant` (Corona), `viblova` (Aurora) or `blova` (Flash) to choose its Krawl, otherwise it uses the one of the biome. `clear` removes every vortex within 64 blocks, or the radius you give; a raid in progress is cancelled.
 
 `/givespectrobe` and `/spectrobehealth` still work as shortcuts.
+
+## Raids {#raids}
+
+```text
+/spectrobes raid list
+/spectrobes raid cancel <player>
+```
+
+`list` shows every active raid with its dimension, vortex position, players, Krawl left and time so far. `cancel` cancels the raid that player is in; nobody gets rewards.
+
+## Prizmod backups {#prizmod-backups}
+
+```text
+/spectrobes prizmod <player> show
+/spectrobes prizmod <player> backups
+/spectrobes prizmod <player> restore <file>
+```
+
+- `show` lists the player's team with level and HP, their Child and how many of each species they own.
+- `backups` lists their saved copies, newest first. Click one to fill in the restore command.
+- `restore` replaces their collection with that copy. It needs permission level 3 and is refused during a raid or a trade. The current collection is saved as a new backup first, so a restore can be undone.
+
+The player must be online. The server saves a copy of each player's Prizmod when they join, when they leave and every 30 minutes of play, only if it changed. The newest five per player are kept in `<world>/spectrobesreforged/prizmod_backups/<uuid>/`.
 
 ## Useful vanilla commands
 

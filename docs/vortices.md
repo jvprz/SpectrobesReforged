@@ -59,6 +59,9 @@ Touching a vortex starts a raid with a bar showing the remaining Krawl.
 - Defeat **every Krawl from every wave** to win. Krawl drop nothing on their own; rewards are paid at the end.
 - Alone, dying ends the raid without rewards. In a group, it continues while someone is alive, but your death penalty stays.
 - Your Child waits safely stored during the raid and comes back afterwards.
+- With other players, the HUD lists the Spectrobes your raid allies have out, with a health bar.
+- If no player in the raid stays within reach for **20 seconds**, or it lasts **10 minutes**, the raid is cancelled, also when you go far away.
+- Winning heals your team and revives fainted members. A cancelled or failed raid does not.
 
 | Players | C minerals each | B minerals each | XP each |
 | --- | --- | --- | --- |

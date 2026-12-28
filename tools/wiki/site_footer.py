@@ -9,17 +9,17 @@ PARADE = ['komainu', 'aoi', 'zoza', 'nagu', 'vilar', 'segu', 'bartor', 'dongor']
 
 F = {
 'en': dict(tagline='Dig up the past. Awaken your companions.', download='Download on CurseForge', play='Play', explore='Explore', community='Community', project='Project',
-           guide='Guide', start='Getting started', gallery='Gallery', species='Spectrobes', krawl='Krawl', report='Report an issue', news='What’s new', about='About', top='Back to top', license='MIT license'),
+           guide='Guide', start='Getting started', vortices='Vortices', species='Spectrobes', krawl='Krawl', report='Report an issue', news='What’s new', about='About', top='Back to top', license='MIT license'),
 'es': dict(tagline='Desentierra el pasado. Despierta a tus compañeros.', download='Descargar en CurseForge', play='Jugar', explore='Explorar', community='Comunidad', project='Proyecto',
-           guide='Guía', start='Primeros pasos', gallery='Galería', species='Spectrobes', krawl='Krawl', report='Comunicar un problema', news='Novedades', about='Sobre el proyecto', top='Volver arriba', license='Licencia MIT'),
+           guide='Guía', start='Primeros pasos', vortices='Vórtices', species='Spectrobes', krawl='Krawl', report='Comunicar un problema', news='Novedades', about='Sobre el proyecto', top='Volver arriba', license='Licencia MIT'),
 'fr': dict(tagline='Déterrez le passé. Éveillez vos compagnons.', download='Télécharger sur CurseForge', play='Jouer', explore='Explorer', community='Communauté', project='Projet',
-           guide='Guide', start='Premiers pas', gallery='Galerie', species='Spectrobes', krawl='Krawl', report='Signaler un problème', news='Nouveautés', about='À propos', top='Haut de page', license='Licence MIT'),
+           guide='Guide', start='Premiers pas', vortices='Vortex', species='Spectrobes', krawl='Krawl', report='Signaler un problème', news='Nouveautés', about='À propos', top='Haut de page', license='Licence MIT'),
 'de': dict(tagline='Grab die Vergangenheit aus. Erwecke deine Begleiter.', download='Auf CurseForge herunterladen', play='Spielen', explore='Entdecken', community='Community', project='Projekt',
-           guide='Leitfaden', start='Erste Schritte', gallery='Galerie', species='Spectrobes', krawl='Krawl', report='Problem melden', news='Neuigkeiten', about='Über das Projekt', top='Nach oben', license='MIT-Lizenz'),
+           guide='Leitfaden', start='Erste Schritte', vortices='Wirbel', species='Spectrobes', krawl='Krawl', report='Problem melden', news='Neuigkeiten', about='Über das Projekt', top='Nach oben', license='MIT-Lizenz'),
 'it': dict(tagline='Dissotterra il passato. Risveglia i tuoi compagni.', download='Scarica su CurseForge', play='Gioca', explore='Esplora', community='Community', project='Progetto',
-           guide='Guida', start='Primi passi', gallery='Galleria', species='Spectrobes', krawl='Krawl', report='Segnala un problema', news='Novità', about='Il progetto', top='Torna su', license='Licenza MIT'),
+           guide='Guida', start='Primi passi', vortices='Vortici', species='Spectrobes', krawl='Krawl', report='Segnala un problema', news='Novità', about='Il progetto', top='Torna su', license='Licenza MIT'),
 'pt-BR': dict(tagline='Desenterre o passado. Desperte seus companheiros.', download='Baixar no CurseForge', play='Jogar', explore='Explorar', community='Comunidade', project='Projeto',
-           guide='Guia', start='Primeiros passos', gallery='Galeria', species='Spectrobes', krawl='Krawl', report='Relatar um problema', news='Novidades', about='Sobre o projeto', top='Voltar ao topo', license='Licença MIT'),
+           guide='Guia', start='Primeiros passos', vortices='Vórtices', species='Spectrobes', krawl='Krawl', report='Relatar um problema', news='Novidades', about='Sobre o projeto', top='Voltar ao topo', license='Licença MIT'),
 }
 
 ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>'
@@ -32,8 +32,8 @@ def site_footer(language, asset, icon_url, version, language_options='', base=''
     def column(title, links):
         return f'<div class="sf-col"><h2>{escape(title)}</h2>' + ''.join(f'<a href="{href}">{escape(label)}</a>' for label, href in links) + '</div>'
     columns = (column(f['play'], [('CurseForge', CURSEFORGE), (f['guide'], base + 'guide.html'), (f['start'], base + 'getting-started.html')])
-               + column(f['explore'], [(f['gallery'], base + 'gallery.html'), (f['species'], base + 'spectrobes.html'), (f['krawl'], base + 'krawl.html')])
-               + column(f['community'], [('Discord', DISCORD), ('GitHub', GITHUB), ('X · @SpectrobesMod', 'https://x.com/SpectrobesMod'), (f['report'], GITHUB + '/issues')])
+               + column(f['explore'], [(f['species'], base + 'spectrobes.html'), (f['krawl'], base + 'krawl.html'), (f['vortices'], base + 'vortices.html')])
+               + column(f['community'], [('Discord', DISCORD), ('GitHub', GITHUB), ('X', 'https://x.com/SpectrobesMod'), (f['report'], GITHUB + '/issues')])
                + column(f['project'], [(f['news'], base + 'upcoming.html'), (f['about'], base + 'about.html')]))
     select = ''
     if language_options:

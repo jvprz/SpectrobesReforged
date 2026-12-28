@@ -55,6 +55,12 @@ La integridad con la que termines se convierte en una bonificación permanente a
 
 Las medallas son recuerdos: nunca cambian estadísticas ni recompensas. Las excavaciones a mano también suben tu **habilidad de excavación**, que conservas al morir.
 
+## Piedras misteriosas {#mystery-stones}
+
+A veces lo que extraes no es un fósil ni un mineral, sino una **piedra misteriosa**: más o menos un 3 % de las extracciones. Los fósiles en bruto dan el Cráneo, que guarda una mejora para un adulto del elemento del fósil; los minerales en bruto dan cualquiera de las otras siete. Haz clic derecho con una piedra para romperla y llevarte lo que guarda. También aparecen en algunos cofres de ruinas y cráteres.
+
+{{MYSTERY_STONES}}
+
 ## Excavar en compañía {#cooperative-excavation}
 
 El primer jugador que abre una mesa la reserva. Si hay más jugadores conectados, eliges:

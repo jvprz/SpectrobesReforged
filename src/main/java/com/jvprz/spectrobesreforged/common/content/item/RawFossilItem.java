@@ -37,10 +37,11 @@ public final class RawFossilItem extends Item {
             .sorted()
             .toList();
         if (!loaded.isEmpty()) return loaded;
+        // Only before species data loads; keep in sync with the Child species files, sorted like above.
         return switch (element) {
-            case CORONA -> List.of("komainu", "inkana", "vilar", "tenkro", "danawa", "mesa");
-            case AURORA -> List.of("segu", "spiko", "bartor", "kubaku", "grilda", "masetto", "gejio");
-            case FLASH -> List.of("shakin", "aoi", "samukabu", "kasumi", "mossari", "harumi");
+            case CORONA -> List.of("danawa", "dongor", "inkana", "komainu", "mesa", "tenkro", "vilar", "zoza");
+            case AURORA -> List.of("bartor", "gejio", "grilda", "kubaku", "masetto", "segu", "spiko");
+            case FLASH -> List.of("aoi", "harumi", "kasumi", "mossari", "nagu", "samukabu", "shakin");
         };
     }
 

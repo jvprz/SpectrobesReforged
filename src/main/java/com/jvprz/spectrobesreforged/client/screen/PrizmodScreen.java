@@ -210,14 +210,37 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         return -1;
     }
 
-    private List<Integer> minerals() {
-        List<Integer> slots = new ArrayList<>();
-        if (minecraft == null || minecraft.player == null) return slots;
-        for (int i = 0; i < 36; i++) {
+    /** A mineral to feed: in inventory slot {@code slot}, or at {@code pouchIndex} inside the pouch there. */
+    private record MineralSource(int slot, int pouchIndex, ItemStack stack) {}
+
+    /** Minerals in the inventory and its pouches, scanned once per tick instead of every frame and per feed button. */
+    private List<MineralSource> mineralSlots = List.of();
+
+    private List<MineralSource> minerals() {
+        return mineralSlots;
+    }
+
+    private void scanMinerals() {
+        List<MineralSource> sources = new ArrayList<>();
+        if (minecraft != null && minecraft.player != null) for (int i = 0; i < 36; i++) {
             var stack = minecraft.player.getInventory().getItem(i);
-            if (!stack.isEmpty() && stack.getItem() instanceof MineralItem) slots.add(i);
+            if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof MineralItem) sources.add(new MineralSource(i, C2SFeedSpectrobe.INVENTORY, stack));
+            else if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem) {
+                var inside = com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.items(stack);
+                for (int j = 0; j < inside.size(); j++)
+                    if (inside.get(j).getItem() instanceof MineralItem) sources.add(new MineralSource(i, j, inside.get(j)));
+            }
         }
-        return slots;
+        mineralSlots = sources;
+    }
+
+    /** Last tooltip key per button, so refresh() does not rebuild unchanged tooltips every tick. */
+    private final java.util.Map<Button, String> tooltipKeys = new java.util.IdentityHashMap<>();
+
+    private void tooltip(Button button, String key, java.util.function.Supplier<Component> text) {
+        if (key.equals(tooltipKeys.put(button, key))) return;
+        button.setTooltip(Tooltip.create(text.get()));
     }
 
     private void moveTo(int type, int index) {
@@ -241,6 +264,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             uiSound("prizmod.open");
         }
         feedButtons.clear();
+        tooltipKeys.clear();
+        scanMinerals();
         var trade=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.trade.title"),
                 leftPos+92,topPos+6,76,16,b->tradePanel=new PrizmodTradePanel(()->tradePanel=null)));
         trade.setTooltip(Tooltip.create(Component.translatable("gui.spectrobesreforged.trade.storage_only")));
@@ -349,21 +374,21 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private ItemStack feedStack(int row) {
-        var slots = minerals();
+        var sources = minerals();
         int at = feedPage * 6 + row;
-        return at < slots.size() ? minecraft.player.getInventory().getItem(slots.get(at)) : ItemStack.EMPTY;
+        return at < sources.size() ? sources.get(at).stack() : ItemStack.EMPTY;
     }
 
     private void sendFeed(int row) {
         var hit = selection();
-        var slots = minerals();
+        scanMinerals();
+        var sources = minerals();
         int at = feedPage * 6 + row;
-        if (hit == null || at >= slots.size()) return;
-        int slot = slots.get(at);
-        var stack = minecraft.player.getInventory().getItem(slot);
-        PacketDistributor.sendToServer(
-            new C2SFeedSpectrobe(hit.entry().id(), slot, BuiltInRegistries.ITEM.getId(stack.getItem()))
-        );
+        if (hit == null || at >= sources.size()) return;
+        var source = sources.get(at);
+        PacketDistributor.sendToServer(new C2SFeedSpectrobe(
+            hit.entry().id(), source.slot(), source.pouchIndex(), BuiltInRegistries.ITEM.getId(source.stack().getItem())
+        ));
     }
 
     private void refresh() {
@@ -382,9 +407,10 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                           "tooltip.spectrobesreforged.type." + PrizmodCollection.ELEMENT_FILTERS[filter]
                       )
         );
-        filterButton.setTooltip(Tooltip.create(text("filter_hint")));
+        tooltip(filterButton, "filter_hint", () -> text("filter_hint"));
         sortButton.setMessage(sort == 0 ? Component.literal("↕") : text(sort == 2 ? "sort_level" : "sort_name"));
-        sortButton.setTooltip(Tooltip.create(text(sort == 0 ? "sort_manual" : "sort_hint")));
+        String sortHint = sort == 0 ? "sort_manual" : "sort_hint";
+        tooltip(sortButton, sortHint, () -> text(sortHint));
         previous.active = page > 0;
         next.active = page < pages() - 1;
         jumpButton.setMessage(text("page", page + 1, pages()));
@@ -423,7 +449,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         companion.active = selected != null && child && selected.type() != 2 && selected.entry().hpCur() > 0;
         store.active = selected != null && selected.type() != 0;
         team.active = selected != null && !child && selected.type() != 1 && freeTeam() >= 0 && selected.entry().hpCur() > 0;
-        team.setTooltip(Tooltip.create(text("team_hint")));
+        tooltip(team, "team_hint", () -> text("team_hint"));
         feed.active = selected != null && selected.entry().hpCur() > 0 && !minerals().isEmpty();
         // A Child whose Adult form is playable can evolve from here once it meets its species' requirements.
         String adult = child && selected != null ? com.jvprz.spectrobesreforged.common.network.SyncedGameData.playableAdult(selected.entry().species()) : null;
@@ -434,7 +460,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             boolean ready = rules == null || (e.mineralsFed() >= rules.minerals() && e.level() >= rules.level() && e.battles() >= rules.battles());
             evolve.active = ready && freeTeam() >= 0;
             evolve.setMessage(text("evolve", com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(adult, false)));
-            evolve.setTooltip(Tooltip.create(text(!ready ? "evolve_not_ready" : freeTeam() < 0 ? "evolve_team_full" : "evolve_hint")));
+            String evolveHint = !ready ? "evolve_not_ready" : freeTeam() < 0 ? "evolve_team_full" : "evolve_hint";
+            tooltip(evolve, evolveHint, () -> text(evolveHint));
         }
         back.visible = feedPrevious.visible = feedNext.visible = feeding;
         int count = minerals().size(),
@@ -452,6 +479,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     protected void containerTick() {
         super.containerTick();
         if (feedbackTicks > 0) feedbackTicks--;
+        scanMinerals();
         if (requestedPage >= 0) {
             if (pageNames().size() > beforeCreate) {
                 page = requestedPage;
@@ -495,6 +523,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
         if (guidePanel != null) return guidePanel.mouseScrolled(vertical);
         if (indexPanel != null) return indexPanel.mouseScrolled(vertical);
+        // The trade panel covers the grid: scrolling must not page it underneath.
+        if (tradePanel != null) return true;
         if (vertical != 0 && inside(x, y, GRID_X, GRID_Y, GRID_WIDTH, ROWS * SLOT_STEP_Y + 2)) {
             changePage(page + (vertical < 0 ? 1 : -1));
             return true;
@@ -735,6 +765,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean charTyped(char character, int modifiers) {
+        // Open panels take no text; typing must not edit the hidden boxes behind them.
+        if (tradePanel != null || indexPanel != null || guidePanel != null) return true;
         if (editingPageNumber()) {
             jumpPage.setFocused(true);
             return jumpPage.charTyped(character, modifiers);
@@ -789,12 +821,22 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         }
         if (entry == null) return;
         icon(g, entry, px + 6, py + 3, 16);
-        if (favorites().contains(entry.id())) g.fill(px + 23, py + 3, px + 25, py + 5, 0xffffd270);
+        if (favorites().contains(entry.id())) star(g, px + 22, py + 2);
         if (entry.hpCur() < entry.hp()) {
             int health = (int) ((22L * entry.hpCur()) / Math.max(1, entry.hp()));
             g.fill(px + 3, py + 21, px + 25, py + 22, 0xff172831);
             g.fill(px + 3, py + 21, px + 3 + health, py + 22, 0xff73cfa9);
         }
+    }
+
+    /** A 5×4 pixel star marking a favorite. */
+    private static void star(GuiGraphics g, int x, int y) {
+        int c = 0xffffd270;
+        g.fill(x + 2, y, x + 3, y + 1, c);
+        g.fill(x, y + 1, x + 5, y + 2, c);
+        g.fill(x + 1, y + 2, x + 4, y + 3, c);
+        g.fill(x + 1, y + 3, x + 2, y + 4, c);
+        g.fill(x + 3, y + 3, x + 4, y + 4, c);
     }
 
     @Override
@@ -910,7 +952,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private boolean medalTooltip(GuiGraphics g, int mouseX, int mouseY) {
         var selected = selection();
         if (selected == null || feeding) return false;
-        return details.medalTooltip(g, selected.entry(), leftPos + DETAILS_X + 95, topPos + 103, mouseX, mouseY);
+        return details.medalTooltip(g, selected.entry(), leftPos + DETAILS_X + 95, topPos + PrizmodDetailsPanel.MEDAL_Y, mouseX, mouseY)
+            || details.matchUpTooltip(g, selected.entry(), leftPos + DETAILS_X + 5, topPos, mouseX, mouseY);
     }
 
     @Override
@@ -945,7 +988,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             PrizmodDetailsPanel.addEvolutionProgress(lines, selection().entry());
             if (!lines.isEmpty()) g.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
         }
-        for (var button : feedButtons)
+        for (int row = 0; row < feedButtons.size(); row++) {
+            var button = feedButtons.get(row);
             if (button.visible && button.isHovered()) {
                 var stack = button.stack();
                 var selected = selection();
@@ -960,8 +1004,12 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                           )
                 );
                 lines.add(text("one_mineral"));
+                int at = feedPage * 6 + row;
+                if (at < minerals().size() && minerals().get(at).pouchIndex() != C2SFeedSpectrobe.INVENTORY)
+                    lines.add(text("from_pouch"));
                 g.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
             }
+        }
     }
 
 }

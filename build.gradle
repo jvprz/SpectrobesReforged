@@ -190,6 +190,24 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
+// Minifies processed JSON (mostly pretty-printed Blockbench animations and models) so the jar ships
+// smaller files. Sources stay readable; files that do not parse strictly are left untouched.
+tasks.named('processResources', ProcessResources).configure {
+    doLast { task ->
+        def generator = new groovy.json.JsonGenerator.Options().disableUnicodeEscaping().build()
+        task.destinationDir.eachFileRecurse(groovy.io.FileType.FILES) { file ->
+            if (!file.name.endsWith('.json')) return
+            try {
+                def text = file.getText('UTF-8')
+                def minified = generator.toJson(new groovy.json.JsonSlurper().parseText(text))
+                if (minified.length() < text.length()) file.write(minified, 'UTF-8')
+            } catch (Exception ignored) {
+                // Lenient JSON (comments, BOM) keeps its original form.
+            }
+        }
+    }
+}
+
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
     publications {

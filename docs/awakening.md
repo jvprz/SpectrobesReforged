@@ -31,6 +31,8 @@ It needs no fuel or energy cables: "No power" just means it is not receiving red
 
 Only the player who started can cancel it with **Stop**, and the fossil is not lost. Opening the incubator reserves it: nobody else can open or break it while it is in use, even if you disconnect.
 
+If you are more than 16 blocks away or in another dimension when it finishes, a chat message tells you which Spectrobe awoke and where the incubator is. With [Jade](getting-started.md#integrations), looking at either half shows the fossil, progress and predicted color.
+
 ## Choose the color {#color}
 
 The incubator listens to nearby sounds and turns them into a signal from **0 to 16**. Only the value on the **final tick** matters.

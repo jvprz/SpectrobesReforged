@@ -28,6 +28,7 @@ public final class TradeOffers {
         if(a==b ||first==null ||second==null ||first.id().equals(second.id())
             ||!a.findInBox(first.id()).filter(first::equals).isPresent()
             ||!b.findInBox(second.id()).filter(second::equals).isPresent()
+            ||a.isFavorite(first.id()) ||b.isFavorite(second.id())
             ||a.findAnywhere(second.id()).isPresent() ||b.findAnywhere(first.id()).isPresent())return false;
         // Both collections are validated before either is changed; server handlers run serially.
         a.removeFromBox(first.id());b.removeFromBox(second.id());

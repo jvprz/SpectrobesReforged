@@ -17,8 +17,9 @@ Your collection is saved on your player. Losing, recoloring or unequipping the i
 ## Your collection
 
 - **Storage** shows 16 entries per page. Search by name, filter by element or crown, and sort by name or level.
-- Click a card to see its 3D model in its real color, with stage, element, HP, attack, defense, level, XP, quality, minerals fed, battles won and medals.
-- **Companion**, **Store**, **Team** and **Feed** act on the selected Spectrobe. Feeding lists the minerals in your inventory.
+- Click a card to see its 3D model in its real color, with stage, element, HP, attack, defense, level, XP, quality, minerals fed, battles won and medals. It also shows which elements it is strong and weak against in [battle](krawl.md#battles).
+- **Companion**, **Store**, **Team** and **Feed** act on the selected Spectrobe. Feeding lists the minerals in your inventory, including those inside a [mineral pouch](minerals.md#mineral-pouch).
+- **☆** marks the selected Spectrobe as a favorite: its card shows a star, the filter can show favorites only, and it cannot be offered in a trade.
 
 ## Your companion {#companion}
 
@@ -61,7 +62,7 @@ Two players within 8 blocks can swap Spectrobes.
 !!! steps ""
     1. Select **Trade**, choose a nearby player and send a request. It expires after 30 seconds.
     2. The other player opens their Prizmod, selects **Trade** and accepts.
-    3. Each player offers one Spectrobe **from storage**. Move a companion or team member to storage first.
+    3. Each player offers one Spectrobe **from storage**. Move a companion or team member to storage first. Favorites cannot be offered: remove the star first.
     4. Review species, color, level, stats, quality and origin, then press **Ready** and **Confirm trade**.
 
 Changing an offer resets both confirmations, and nothing moves until both confirm. Walking away, closing the Prizmod, dying or disconnecting cancels the trade without losing anything. New Spectrobes remember **who awakened them**, and that origin travels with every trade.
@@ -69,6 +70,8 @@ Changing an offer resets both confirmations, and nothing moves until both confir
 ## Companion HUD {#hud}
 
 While a Child is out, a small panel in the top-left corner shows its portrait, medals, level and XP, with six team slots below. Move, resize or hide it under **Esc → Spectrobes → Configure HUD**. It hides with F1, menus and spectator mode.
+
+Team keys, which you can change in Minecraft's Controls: **←** / **→** choose a team member, **V** sends it out or calls it back, and **↑** sends out the next member that can fight, skipping fainted ones.
 
 ## Crafting and colors
 

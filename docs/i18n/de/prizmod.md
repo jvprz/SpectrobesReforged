@@ -17,8 +17,9 @@ Deine Sammlung wird an deinem Spieler gespeichert. Verlieren, Umfärben oder Abl
 ## Deine Sammlung
 
 - Das **Lager** zeigt 16 Einträge pro Seite. Suche nach Namen, filtere nach Element oder Krone und sortiere nach Name oder Level.
-- Klicke auf eine Karte, um ihr 3D-Modell in seiner echten Farbe zu sehen, mit Stadium, Element, LP, Angriff, Verteidigung, Level, EP, Qualität, verfütterten Mineralien, gewonnenen Kämpfen und Medaillen.
-- **Begleiter**, **Ablegen**, **Team** und **Füttern** wirken auf den ausgewählten Spectrobe. Beim Füttern werden die Mineralien in deinem Inventar aufgelistet.
+- Klicke auf eine Karte, um ihr 3D-Modell in seiner echten Farbe zu sehen, mit Stadium, Element, LP, Angriff, Verteidigung, Level, EP, Qualität, verfütterten Mineralien, gewonnenen Kämpfen und Medaillen. Außerdem zeigt sie, gegen welche Elemente er im [Kampf](krawl.md#battles) stark und schwach ist.
+- **Begleiter**, **Ablegen**, **Team** und **Füttern** wirken auf den ausgewählten Spectrobe. Beim Füttern werden die Mineralien in deinem Inventar aufgelistet, auch die in einem [Mineralienbeutel](minerals.md#mineral-pouch).
+- **☆** markiert den ausgewählten Spectrobe als Favoriten: Seine Karte zeigt einen Stern, der Filter kann nur Favoriten anzeigen, und er kann nicht zum Tausch angeboten werden.
 
 ## Dein Begleiter {#companion}
 
@@ -61,7 +62,7 @@ Zwei Spieler im Umkreis von 8 Blöcken können Spectrobes tauschen.
 !!! steps ""
     1. Wähle **Tauschen**, such dir einen Spieler in der Nähe aus und sende eine Anfrage. Sie verfällt nach 30 Sekunden.
     2. Der andere Spieler öffnet seinen Prizmod, wählt **Tauschen** und nimmt an.
-    3. Jeder Spieler bietet einen Spectrobe **aus dem Lager** an. Verschiebe einen Begleiter oder ein Teammitglied vorher ins Lager.
+    3. Jeder Spieler bietet einen Spectrobe **aus dem Lager** an. Verschiebe einen Begleiter oder ein Teammitglied vorher ins Lager. Favoriten können nicht angeboten werden: Entferne zuerst den Stern.
     4. Prüfe Art, Farbe, Level, Werte, Qualität und Herkunft und drücke dann **Bereit** und **Tausch bestätigen**.
 
 Ändert sich ein Angebot, werden beide Bestätigungen zurückgesetzt, und nichts wird verschoben, bis beide bestätigen. Weggehen, den Prizmod schließen, sterben oder die Verbindung trennen bricht den Tausch ab, ohne dass etwas verloren geht. Neue Spectrobes merken sich, **wer sie erweckt hat**, und diese Herkunft reist bei jedem Tausch mit.
@@ -69,6 +70,8 @@ Zwei Spieler im Umkreis von 8 Blöcken können Spectrobes tauschen.
 ## Begleiter-HUD {#hud}
 
 Solange ein Jungtier draußen ist, zeigt ein kleines Feld oben links sein Porträt, seine Medaillen, sein Level und seine EP, darunter sechs Teamplätze. Unter **Esc → Spectrobes → HUD anpassen** kannst du es verschieben, skalieren oder ausblenden. Es verschwindet mit F1, in Menüs und im Zuschauermodus.
+
+Teamtasten, die du in Minecrafts Steuerung ändern kannst: **←** / **→** wählen ein Teammitglied, **V** ruft es heraus oder holt es zurück, und **↑** ruft das nächste kampfbereite Mitglied heraus und überspringt besiegte.
 
 ## Herstellung und Farben
 

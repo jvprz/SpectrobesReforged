@@ -64,6 +64,12 @@ public final class FossilSiteLedger extends SavedData {
         if (queue != null && !queue.isEmpty()) get(level);
     }
 
+    /** Attempts left over from one world must not leak into the next one opened in the same session. */
+    @SubscribeEvent
+    public static void stopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        PENDING.clear();
+    }
+
     /** {@code TRUE} if the site was built at this column, {@code FALSE} if it did not fit, {@code null} if unknown. */
     Boolean outcome(FossilSiteLocator.Kind kind, int x, int z) {
         var map = outcomes.get(kind);

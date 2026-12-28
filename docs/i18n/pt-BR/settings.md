@@ -43,6 +43,23 @@ No modo um jogador, seu mundo é o próprio servidor. Em um servidor dedicado, e
 | `livingCompanions` | Ativado | Vida dos companheiros: cumprimentos, desvios e reações |
 | `fetchMinerals` | Ativado | Os companheiros pegam minerais próximos e os trazem para você |
 | `mineralPatienceSeconds` | 30 | Quanto tempo um companheiro espera antes de comer um mineral que carrega |
+| `vortexDimensions` | `minecraft:overworld` | Dimensões onde os vórtices aparecem sozinhos. Vórtices invocados funcionam em qualquer lugar. |
+| `vortexBiomeBlacklist` | Vazia | IDs ou tags (`#…`) de biomas onde os vórtices nunca aparecem sozinhos. Vórtices invocados não são afetados. |
+| `logTrades` | Ativado | Uma linha no log do servidor para cada troca do Prizmod concluída |
+
+### Combate {#battle-settings}
+
+Ajustam as [batalhas](krawl.md#battles) contra os Krawl.
+
+| Configuração | Padrão | Efeito |
+| --- | --- | --- |
+| `typeAdvantage` | 1.5 | Dano contra a propriedade que ela vence |
+| `typeDisadvantage` | 0.67 | Dano contra a propriedade que a vence |
+| `krawlPower` | 0.6 | Força dos golpes dos Krawl nos Spectrobes em comparação com os jogadores |
+| `spectrobePower` | 2.4 | Potência do golpe básico de um Spectrobe |
+| `restBetweenMovesTicks` | 30 | Ticks que um Spectrobe da equipe espera depois de cada golpe (20 ticks = 1 s) |
+| `abilityChargePerHit` | 12 | Carga de habilidade, de 100, que cada golpe seu em um Krawl adiciona |
+| `abilityChargePerSpeedPoint` | 3 | Carga extra por golpe para cada ponto de velocidade de carga |
 
 ## Multijogador
 
@@ -50,3 +67,4 @@ No modo um jogador, seu mundo é o próprio servidor. Em um servidor dedicado, e
 - Instale o **Curios** nos dois lados se quiser o espaço do Prizmod.
 - O servidor verifica cada ação do Prizmod, troca, alimentação e escaneamento, para que os jogadores não possam agir sobre os Spectrobes dos outros.
 - Os dados de espécies e Krawl são sincronizados quando você entra e após `/reload`.
+- O servidor mantém [backups do Prizmod](commands.md#prizmod-backups) automáticos de cada jogador, que os operadores podem restaurar.

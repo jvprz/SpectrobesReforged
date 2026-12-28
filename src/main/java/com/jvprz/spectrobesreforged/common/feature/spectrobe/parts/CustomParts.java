@@ -5,15 +5,25 @@ import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeS
 import java.util.List;
 
 /**
- * Custom parts, as in the original games: items an Adult or Evolved Spectrobe wears, one at a time. Each species
- * has an attack part and a defense part; its model changes to {@code <species>_<part>} while it wears one.
+ * Custom parts: upgrade items an Adult or Evolved Spectrobe wears, one at a time, like a smithing upgrade. Each
+ * species has an attack upgrade and a defense upgrade ({@code <species>_attack_upgrade}); while it wears one it
+ * takes that upgrade's form, and its model changes to {@code <species>_<form>}.
  */
 public final class CustomParts {
 
     public enum Type { ATTACK, DEFENSE }
 
     /** {@code model()} is the Spectrobe's synced part index: 1 for the attack part, 2 for the defense part. */
-    public record Part(String id, String species, Type type) {
+    public record Part(String id, String species, Type type, String form) {
+        static Part upgrade(String species, Type type, String form) {
+            return new Part(species + (type == Type.ATTACK ? "_attack_upgrade" : "_defense_upgrade"), species, type, form);
+        }
+
+        /** Translation key of the form's name, such as Spincher. */
+        public String formKey() {
+            return "spectrobesreforged.form." + form;
+        }
+
         public int model() {
             return type == Type.ATTACK ? 1 : 2;
         }
@@ -23,12 +33,12 @@ public final class CustomParts {
     public static final float ATTACK_BONUS = 0.2F, DEFENSE_BONUS = 0.2F;
 
     public static final List<Part> ALL = List.of(
-        new Part("spincher", "spikan", Type.ATTACK),
-        new Part("spinker", "spikan", Type.DEFENSE),
-        new Part("zozitike", "zozane", Type.ATTACK),
-        new Part("zozitank", "zozane", Type.DEFENSE),
-        new Part("shasharp", "shakor", Type.ATTACK),
-        new Part("shaspear", "shakor", Type.DEFENSE)
+        Part.upgrade("spikan", Type.ATTACK, "spincher"),
+        Part.upgrade("spikan", Type.DEFENSE, "spinker"),
+        Part.upgrade("zozane", Type.ATTACK, "zozitike"),
+        Part.upgrade("zozane", Type.DEFENSE, "zozitank"),
+        Part.upgrade("shakor", Type.ATTACK, "shasharp"),
+        Part.upgrade("shakor", Type.DEFENSE, "shaspear")
     );
 
     private CustomParts() {}
@@ -53,9 +63,9 @@ public final class CustomParts {
         }).map(Part::id).toList();
     }
 
-    /** The part id of this species for a synced model index (1 attack, 2 defense), or null. */
+    /** The form this species takes for a synced model index (1 attack, 2 defense), or null. */
     public static String forModel(String species, int model) {
-        for (var part : ALL) if (part.species().equals(species) && part.model() == model) return part.id();
+        for (var part : ALL) if (part.species().equals(species) && part.model() == model) return part.form();
         return null;
     }
 

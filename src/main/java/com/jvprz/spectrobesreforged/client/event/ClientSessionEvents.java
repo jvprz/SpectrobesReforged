@@ -49,10 +49,17 @@ public final class ClientSessionEvents {
         );
     }
 
+    /** Respawn and dimension travel: the server sends the raid allies again if they still apply. */
+    @SubscribeEvent
+    public static void clone(ClientPlayerNetworkEvent.Clone event) {
+        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
+    }
+
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.clear();
         com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.clear();
+        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
         SyncedGameData.clear();
         ClientPrizmodState.setSnapshot(List.of(), List.of(), null);
         ClientPrizmodState.setIndex(java.util.Map.of());

@@ -1,6 +1,6 @@
 # Comandos
 
-Todo está bajo `/spectrobes`. `info` lo puede usar cualquier jugador; el resto necesita permisos de operador o trucos activados. Ejecútalos como jugador, no desde la consola del servidor.
+Todo está bajo `/spectrobes`. `info` lo puede usar cualquier jugador; el resto necesita permisos de operador o trucos activados. Ejecútalos como jugador; solo `raid` y `prizmod` funcionan también desde la consola del servidor.
 
 ## Informe del compañero
 
@@ -50,6 +50,29 @@ Muestra las ruinas antiguas o el cráter de meteorito más cercanos en unos 1600
 `spawn` crea un vórtice seis bloques delante de ti; añade `blovant` (Corona), `viblova` (Aurora) o `blova` (Flash) para elegir su Krawl, o usará el del bioma. `clear` elimina todos los vórtices en 64 bloques, o en el radio que indiques; si había una incursión en curso, se cancela.
 
 `/givespectrobe` y `/spectrobehealth` siguen funcionando como atajos.
+
+## Incursiones {#raids}
+
+```text
+/spectrobes raid list
+/spectrobes raid cancel <player>
+```
+
+`list` muestra cada incursión activa con su dimensión, la posición del vórtice, los jugadores, los Krawl que quedan y el tiempo transcurrido. `cancel` cancela la incursión en la que está ese jugador; nadie recibe recompensas.
+
+## Copias del Prizmod {#prizmod-backups}
+
+```text
+/spectrobes prizmod <player> show
+/spectrobes prizmod <player> backups
+/spectrobes prizmod <player> restore <file>
+```
+
+- `show` muestra el equipo del jugador con nivel y vida, su cría y cuántos tiene de cada especie.
+- `backups` lista sus copias guardadas, de la más reciente a la más antigua. Pulsa una para rellenar el comando de restauración.
+- `restore` sustituye su colección por esa copia. Necesita nivel de permiso 3 y se rechaza durante una incursión o un intercambio. Antes se guarda la colección actual como copia nueva, así que una restauración se puede deshacer.
+
+El jugador debe estar conectado. El servidor guarda una copia del Prizmod de cada jugador al entrar, al salir y cada 30 minutos de juego, solo si ha cambiado. Se conservan las cinco más recientes por jugador en `<world>/spectrobesreforged/prizmod_backups/<uuid>/`.
 
 ## Comandos de Minecraft útiles
 

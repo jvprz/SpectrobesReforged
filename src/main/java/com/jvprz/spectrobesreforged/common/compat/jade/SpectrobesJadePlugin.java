@@ -33,7 +33,8 @@ public final class SpectrobesJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(Incubator.INSTANCE, IncubatorBlockEntity.class);
+        // Registered on the block so the head half, which has no block entity, also asks for data.
+        registration.registerBlockDataProvider(Incubator.INSTANCE, IncubatorBlock.class);
         registration.registerEntityDataProvider(Spectrobe.INSTANCE, SpectrobeEntity.class);
     }
 
@@ -60,7 +61,10 @@ public final class SpectrobesJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (!(accessor.getBlockEntity() instanceof IncubatorBlockEntity incubator)) return;
+            var state = accessor.getBlockState();
+            if (!state.hasProperty(IncubatorBlock.PART)) return;
+            var foot = IncubatorBlock.getFootPos(accessor.getPosition(), state);
+            if (!(accessor.getLevel().getBlockEntity(foot) instanceof IncubatorBlockEntity incubator)) return;
             data.putBoolean("Awakening", incubator.isAwakening());
             data.putInt("Progress", incubator.getAwakeningPercent());
             data.putInt("Signal", incubator.getCapturedFrequency());

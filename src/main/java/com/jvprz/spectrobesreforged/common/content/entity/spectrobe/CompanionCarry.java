@@ -64,6 +64,15 @@ final class CompanionCarry {
         ) return false;
         wait = 0;
         var copy = mob.getMainHandItem().copy();
+        // A mineral pouch with room takes it first.
+        if (com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.absorb(player, copy) > 0) {
+            mob.setItemSlot(EquipmentSlot.MAINHAND, copy.copy());
+            if (copy.isEmpty()) {
+                mob.playSound(ModSounds.MINERAL_DELIVERY.get(), .34F, 1F);
+                MineralFetch.react(mob, true);
+                return true;
+            }
+        }
         boolean room = player.getInventory().getFreeSlot() >= 0;
         for (int i = 0; i < 36 && !room; i++) {
             var slot = player.getInventory().getItem(i);

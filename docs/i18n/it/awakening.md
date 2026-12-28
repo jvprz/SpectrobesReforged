@@ -31,6 +31,8 @@ Non servono carburante né cavi di energia: «non alimentata» significa solo ch
 
 Solo il giocatore che ha avviato può annullare con **Ferma**, e il fossile non va perso. Aprire l’incubatrice la riserva: nessun altro può aprirla o romperla mentre è in uso, anche se ti disconnetti.
 
+Se sei a più di 16 blocchi o in un’altra dimensione quando finisce, un messaggio in chat ti dice quale Spectrobe si è risvegliato e dove si trova l’incubatrice. Con [Jade](getting-started.md#integrations), guardando una qualsiasi delle due metà vedi il fossile, il progresso e il colore previsto.
+
 ## Scegli il colore {#color}
 
 L’incubatrice ascolta i suoni vicini e li trasforma in un segnale da **0 a 16**. Conta solo il valore nel **tick finale**.

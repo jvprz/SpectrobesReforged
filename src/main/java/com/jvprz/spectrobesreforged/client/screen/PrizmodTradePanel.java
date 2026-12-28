@@ -68,13 +68,17 @@ public final class PrizmodTradePanel {
             page=Math.min(page,Math.max(0,(box.size()-1)/rows));int start=page*rows;
             for(int i=start;i<Math.min(start+rows,box.size());i++) {
                 var entry=box.get(i);
-                var label=Component.literal(mc.font.plainSubstrByWidth(species(entry.species()).getString()+" · "+text("level",entry.level(),entry.color()).getString(),w-60));
+                boolean favorite=ClientPrizmodState.layout.favorites().contains(entry.id());
+                var label=Component.literal(mc.font.plainSubstrByWidth((favorite?"★ ":"")+species(entry.species()).getString()+" · "+text("level",entry.level(),entry.color()).getString(),w-60));
                 var offerButton=DeviceUi.button(mc.font,label,x+20,y+53+(i-start)*22,w-40,18,b-> {
                     send(C2SPrizmodTrade.OFFER,null,entry.id());showOffers();
                 });
                 offerButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
                     text("stats",entry.hpCur(),entry.hp(),entry.atk(),entry.def()).getString()+"\n"+
-                    text("origin",entry.progress().awakenedByName().isBlank()?text("unknown"):Component.literal(entry.progress().awakenedByName())).getString())));
+                    text("origin",entry.progress().awakenedByName().isBlank()?text("unknown"):Component.literal(entry.progress().awakenedByName())).getString()
+                    +(favorite?"\n"+text("favorite_locked").getString():""))));
+                // Favorites cannot be offered; the server checks it again.
+                offerButton.active=!favorite;
                 buttons.add(offerButton);
             }
             button("previous",x+8,y+h-49,84,()-> {page=Math.max(0,page-1);seen=-1;});

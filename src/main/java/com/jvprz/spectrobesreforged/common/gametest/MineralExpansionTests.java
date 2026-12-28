@@ -347,7 +347,7 @@ public final class MineralExpansionTests {
             );
             else if (entry.getKey().startsWith("mystery_stone_")) h.assertTrue(
                 item instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem,
-                "Mystery stones are excavated for custom parts: " + entry.getKey()
+                "Mystery stones break open into their treasure: " + entry.getKey()
             );
             else if (com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(entry.getKey()) != null) h.assertTrue(
                 item instanceof com.jvprz.spectrobesreforged.common.content.item.CustomPartItem,
@@ -355,6 +355,33 @@ public final class MineralExpansionTests {
             );
             else h.assertTrue(item instanceof PreparedLootItem, "Prepared objects have no loot-opening behavior");
         }
+        h.succeed();
+    }
+
+    @GameTest(template = "server_smoke", timeoutTicks = 20)
+    public static void retiredDepositsLoadAsTheirNaturalReplacements(GameTestHelper h) {
+        java.util.function.Function<String, net.minecraft.resources.ResourceLocation> id = path ->
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, path);
+        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) -> {
+            h.assertTrue(
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id.apply(from)) ==
+                    net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id.apply(to)),
+                "Old block " + from + " must load as " + to
+            );
+            h.assertTrue(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(from)) ==
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(to)),
+                "Old block item " + from + " must load as " + to
+            );
+        });
+        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
+            h.assertTrue(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(from)) ==
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(to)) &&
+                    net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(to)) != net.minecraft.world.item.Items.AIR,
+                "Old raw " + from + " must load as " + to
+            )
+        );
         h.succeed();
     }
 }

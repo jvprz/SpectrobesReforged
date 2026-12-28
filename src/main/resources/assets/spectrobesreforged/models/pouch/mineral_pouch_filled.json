@@ -1,0 +1,6 @@
+{
+  "parent": "spectrobesreforged:item/mineral_pouch",
+  "textures": {
+    "layer0": "minecraft:item/bundle_filled"
+  }
+}

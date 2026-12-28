@@ -64,6 +64,16 @@ Minere-os com uma picareta de ferro ou melhor. Cada minério contém uma famíli
 
 {{MINERAL_ORES}}
 
+## Bolsa de minerais {#mineral-pouch}
+
+Uma trouxa tingida que guarda até **256 minerais** de qualquer tipo, brutos ou refinados, inclusive sementes e Chroma. Outros itens não entram.
+
+- Clique com o botão direito nela no inventário para colocar ou tirar minerais, como em uma trouxa.
+- Os minerais que você pega vão primeiro para ela, assim como os que seu companheiro traz. Quando está cheia, vão para o inventário.
+- **Alimentar** no Prizmod também lista os minerais dentro dela.
+
+{{POUCH_RECIPE}}
+
 ## Receitas de fabricação {#crafting-recipes}
 
 {{RECIPES}}

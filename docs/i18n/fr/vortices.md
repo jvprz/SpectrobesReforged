@@ -59,6 +59,9 @@ Toucher un vortex lance un raid, avec une barre indiquant les Krawl restants.
 - Battez **tous les Krawl de toutes les vagues** pour gagner. Les Krawl ne lâchent rien eux-mêmes ; les récompenses sont versées à la fin.
 - Seul, mourir met fin au raid sans récompense. En groupe, il continue tant que quelqu’un est en vie, mais votre pénalité de mort reste.
 - Votre Enfant attend rangé en sécurité pendant le raid et revient ensuite.
+- Avec d’autres joueurs, le HUD liste les Spectrobes sortis par vos alliés du raid, avec une barre de vie.
+- Si aucun joueur du raid ne reste à portée pendant **20 secondes**, ou s'il dure **10 minutes**, le raid est annulé, même si vous partez loin.
+- Une victoire soigne votre équipe et ranime les membres K.O. Un raid annulé ou perdu, non.
 
 | Joueurs | Minéraux C chacun | Minéraux B chacun | XP chacun |
 | --- | --- | --- | --- |

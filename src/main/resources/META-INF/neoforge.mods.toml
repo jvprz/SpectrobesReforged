@@ -93,7 +93,7 @@ Spectrobes Reforged is a free, unofficial fan project. The Spectrobes name and f
 [[dependencies.${mod_id}]]
 modId="geckolib"
 type="required"
-versionRange="[4.8.3,)"
+versionRange="[4.8.3,5)"
 ordering="NONE"
 side="BOTH"
 

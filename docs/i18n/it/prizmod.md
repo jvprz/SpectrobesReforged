@@ -17,8 +17,9 @@ La tua collezione è salvata sul tuo giocatore. Perdere, ricolorare o togliere l
 ## La tua collezione
 
 - Il **Deposito** mostra 16 voci per pagina. Cerca per nome, filtra per elemento o corona e ordina per nome o livello.
-- Clicca su una scheda per vedere il suo modello 3D nel colore reale, con stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali dati, battaglie vinte e medaglie.
-- **Compagno**, **Deposita**, **Squadra** e **Nutri** agiscono sullo Spectrobe selezionato. Nutri elenca i minerali nel tuo inventario.
+- Clicca su una scheda per vedere il suo modello 3D nel colore reale, con stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali dati, battaglie vinte e medaglie. Mostra anche contro quali elementi è forte e debole in [battaglia](krawl.md#battles).
+- **Compagno**, **Deposita**, **Squadra** e **Nutri** agiscono sullo Spectrobe selezionato. Nutri elenca i minerali nel tuo inventario, compresi quelli in un [sacchetto dei minerali](minerals.md#mineral-pouch).
+- **☆** segna lo Spectrobe selezionato come preferito: la sua scheda mostra una stella, il filtro può mostrare solo i preferiti e non si può offrire in uno scambio.
 
 ## Il tuo compagno {#companion}
 
@@ -61,7 +62,7 @@ Due giocatori entro 8 blocchi possono scambiarsi Spectrobe.
 !!! steps ""
     1. Seleziona **Scambia**, scegli un giocatore vicino e invia una richiesta. Scade dopo 30 secondi.
     2. L’altro giocatore apre il suo Prizmod, seleziona **Scambia** e accetta.
-    3. Ogni giocatore offre uno Spectrobe **dal deposito**. Sposta prima nel deposito un compagno o un membro della squadra.
+    3. Ogni giocatore offre uno Spectrobe **dal deposito**. Sposta prima nel deposito un compagno o un membro della squadra. I preferiti non si possono offrire: togli prima la stella.
     4. Controlla specie, colore, livello, statistiche, qualità e origine, poi premi **Pronto** e **Conferma scambio**.
 
 Cambiare un’offerta azzera entrambe le conferme, e nulla si sposta finché entrambi non confermano. Allontanarsi, chiudere il Prizmod, morire o disconnettersi annulla lo scambio senza perdere nulla. I nuovi Spectrobe ricordano **chi li ha risvegliati**, e quell’origine li accompagna in ogni scambio.
@@ -69,6 +70,8 @@ Cambiare un’offerta azzera entrambe le conferme, e nulla si sposta finché ent
 ## HUD del compagno {#hud}
 
 Mentre un Cucciolo è fuori, un piccolo pannello nell’angolo in alto a sinistra mostra ritratto, medaglie, livello e XP, con sei slot della squadra sotto. Spostalo, ridimensionalo o nascondilo in **Esc → Spectrobes → Posiziona HUD**. Si nasconde con F1, nei menu e in modalità spettatore.
+
+Tasti della squadra, modificabili nei comandi di Minecraft: **←** / **→** scelgono un membro della squadra, **V** lo fa uscire o lo richiama e **↑** fa uscire il membro successivo in grado di combattere, saltando quelli esausti.
 
 ## Creazione e colori
 

@@ -64,6 +64,16 @@ Mínalas con un pico de hierro o mejor. Cada mena lleva una familia elemental; e
 
 {{MINERAL_ORES}}
 
+## Bolsa de minerales {#mineral-pouch}
+
+Un saco teñido que guarda hasta **256 minerales** de cualquier tipo, en bruto o refinados, incluidas semillas y Chroma. Los demás objetos no entran.
+
+- Haz clic derecho con ella en el inventario para meter o sacar minerales, como un saco.
+- Los minerales que recoges van primero a ella, y también los que te trae tu compañero. Cuando está llena, van al inventario.
+- **Alimentar** en el Prizmod también muestra los minerales que lleva dentro.
+
+{{POUCH_RECIPE}}
+
 ## Recetas de fabricación {#crafting-recipes}
 
 {{RECIPES}}

@@ -1,32 +1,20 @@
 # Spectrobes
 
-All **22 Child species** can be found, awakened and raised. Click a name to open its profile with its model, colors and stats.
+All **22 Child species** can be found, awakened and raised, and **Spikan**, **Zozane** and **Shakor** are the first Adult forms in the mod. Click a name to open its profile with its model, colors and stats.
 
 !!! glance "At a glance"
-    - **Playable** 22 Child species
-    - **Own designs** 22
+    - **Children** 22 species
+    - **Adults** Spikan, Zozane and Shakor
     - **Properties** Corona, Aurora and Flash
-    - **Evolution** Adult and Evolved forms arrive in Chapter 2
-
-## Roster
-
-Stats show base → maximum before the quality bonus. The scan radius is how far your companion senses buried ores.
-
-{{SHOT_SPECIES}}
-
-{{SPECIES}}
-
-**Own designs:** all 22. Every Child now has its final model and colors. See them all in the [design gallery](gallery.md).
+    - **Evolution** Child → Adult → Evolved
 
 ## Evolution lines {#evolution-lines}
 
-Every Child is the first of three forms. The Adult and Evolved forms are already defined so the [species index](prizmod.md#species-index) can show each line, but they cannot be obtained yet.
+Like the species index in the [Prizmod](prizmod.md#species-index), each line starts with its Child and shows its Adult and Evolved forms. Forms that are not in the mod yet are greyed out. Use the buttons under a Spectrobe to see each of its colors and, if it has them, the forms its upgrades give it.
 
-{{EVOLUTION_LINES}}
+{{SPECIES_LINES}}
 
-!!! note "Evolution is not playable yet"
-    Minerals fed, level and battles are already counted, and the Evolve minerals can complete those requirements, but no Spectrobe can evolve in this version.
 
-## Rarity and habitats
+## Rarity and habitats {#rarity-and-habitats}
 
 Where and how deep you dig changes which species a fossil turns out to be. See [depth and rarity](fossils.md#rarity) and [favorite biomes](fossils.md#favorite-biomes).

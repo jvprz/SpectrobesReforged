@@ -13,7 +13,7 @@ public final class KrawlRangedAttackGoal extends Goal {
 
     private final KrawlEntity mob;
     private int nextAttack;
-    private int repath;
+    private int repath, waited;
 
     public KrawlRangedAttackGoal(KrawlEntity mob) {
         this.mob = mob;
@@ -69,9 +69,16 @@ public final class KrawlRangedAttackGoal extends Goal {
             mob.getNavigation().stop();
         }
         if (mob.tickCount >= nextAttack) {
+            // Krawl take turns: wait a moment while another one is attacking the same target.
+            if (waited < KrawlMeleeAttackGoal.MAX_WAIT && KrawlTargeting.othersAttacking(mob, target)) {
+                waited++;
+                return;
+            }
+            waited = 0;
             mob.getNavigation().stop();
             mob.startDelayedAttack(target);
-            nextAttack = mob.tickCount + mob.getDefinition().combat().attackInterval();
+            var definition = mob.getDefinition();
+            nextAttack = mob.tickCount + (definition == null || definition.combat() == null ? 20 : definition.combat().attackInterval());
         }
     }
 }

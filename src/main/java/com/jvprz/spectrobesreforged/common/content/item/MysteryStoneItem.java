@@ -13,11 +13,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 
 /**
- * A mystery stone, cleaned at the excavation table like a fossil. As in the original game, each shape holds
- * something different: the skull holds a custom part (always freed by a perfect excavation), and the others hold
- * minerals, seeds or trade materials.
+ * A mystery stone: now and then an excavated raw specimen turns out to be one of these instead. Right-click it to
+ * break it open. The skull comes from raw fossils and holds an upgrade of an Adult of the fossil's element; the
+ * other shapes come from raw minerals and hold minerals, seeds or trade materials.
  */
 public final class MysteryStoneItem extends Item {
 
@@ -38,14 +51,52 @@ public final class MysteryStoneItem extends Item {
         return shape;
     }
 
-    /** Whether this stone holds a custom part rather than minerals. */
+    /** Chance that an extracted raw fossil or mineral is a mystery stone instead. */
+    public static final float CHANCE = 0.03F;
+
+    /** Shapes a raw mineral can turn into: every one but the skull. */
+    public static final List<String> MINERAL_SHAPES = List.of("plate", "piggy_bank", "seed_pod", "saucer", "chest", "question_mark", "gift");
+
+    /** Whether this stone holds an upgrade rather than minerals. */
     public boolean holdsParts() {
         return shape.equals("skull");
     }
 
-    /** What the excavation table can reveal: the parts for the skull, the stone itself for the others. */
-    public List<String> candidates() {
-        return holdsParts() ? CustomParts.discoverable() : List.of("mystery_stone_" + shape);
+    /** Remembers which element the skull's fossil had, so it opens into an upgrade of that element. */
+    public static void markElement(ItemStack skull, SpectrobeType element) {
+        CustomData.update(DataComponents.CUSTOM_DATA, skull, tag -> tag.putString("Element", element.name()));
+    }
+
+    /** The upgrades a skull of this element can hold; every discoverable one if no Adult has that element yet. */
+    public static List<String> upgrades(String element) {
+        var all = CustomParts.discoverable();
+        var matching = all.stream().filter(id -> {
+            var species = SpectrobeSpeciesRegistry.getByKey(CustomParts.byId(id).species());
+            return species != null && species.type().name().equals(element);
+        }).toList();
+        return matching.isEmpty() ? all : matching;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        var stack = player.getItemInHand(hand);
+        if (level instanceof ServerLevel server) {
+            var element = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getString("Element");
+            var found = holdsParts() ? upgrade(element, level.random) : contents(level.random);
+            if (found.isEmpty()) return InteractionResultHolder.fail(stack);
+            server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.copyWithCount(1)), player.getX(), player.getEyeY() - .3, player.getZ(), 16, .2, .2, .2, .08);
+            server.playSound(null, player.blockPosition(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.PLAYERS, .8F, 1F);
+            stack.consume(1, player);
+            for (var item : found) if (!player.getInventory().add(item)) player.drop(item, false);
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    private static List<ItemStack> upgrade(String element, RandomSource random) {
+        var choices = upgrades(element);
+        if (choices.isEmpty()) return List.of();
+        var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, choices.get(random.nextInt(choices.size()))));
+        return List.of(new ItemStack(item));
     }
 
     /** Every item this stone can contain, for JEI. */
@@ -61,7 +112,7 @@ public final class MysteryStoneItem extends Item {
         };
     }
 
-    /** What a cleaned stone (other than the skull) gives, merged into stacks. */
+    /** What a stone other than the skull gives when broken, merged into stacks. */
     public List<ItemStack> contents(RandomSource random) {
         var picks = new ArrayList<String>();
         switch (shape) {

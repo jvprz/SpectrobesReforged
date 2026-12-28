@@ -54,11 +54,9 @@ public final class KrawlHazard extends Projectile {
         }
         setPos(next);
         double spread = Math.min(1, (41-tickCount)/10.0);
-        for (int i = 0; i < 10; i++) {
-            server.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFFEACD32),
-                getX()+random.nextGaussian()*0.32*spread, getY()+random.nextGaussian()*0.25*spread,
-                getZ()+random.nextGaussian()*0.32*spread, 1, 0, 0, 0, 0);
-        }
+        // One packet: the client scatters the ten motes with the same gaussian spread.
+        server.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0xFFEACD32),
+            getX(), getY(), getZ(), 10, 0.32*spread, 0.25*spread, 0.32*spread, 0);
         double radius = 0.84;
         Vec3 center = position();
         for (var target : server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius))) {

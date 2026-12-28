@@ -22,6 +22,16 @@ public final class PrizmodUi {
         return SpectrobeNames.name(entry.species(), medals && entry.crowned(), medals && entry.cooperative());
     }
 
+    /** Accent colour of an element (lower-case key), as the HUD uses it. */
+    public static int elementColor(String element) {
+        return switch (element) {
+            case "corona" -> 0xffe7a16e;
+            case "aurora" -> 0xff83c9a5;
+            case "flash" -> 0xff80bde8;
+            default -> 0xff9bb3c6;
+        };
+    }
+
     public static void icon(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int size) {
         if (entry != null) g.blit(SpectrobeIcons.icon(entry.species(), entry.color()), x, y, 0, 0, size, size, size, size);
     }

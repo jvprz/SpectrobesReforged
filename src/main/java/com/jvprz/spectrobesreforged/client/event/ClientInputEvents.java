@@ -22,13 +22,14 @@ public final class ClientInputEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
 
+        // Refreshes the cached combat state before the scan key reads it.
+        com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.tick();
         while (ModKeybinds.RANGE_SCAN.consumeClick()) {
             if (mc.screen != null) continue;
             // In combat the scan key uses the ability of the team member that is out; otherwise it scans.
             if (com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.ready()) com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.use();
             else if (com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.remaining()==0) PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan());
         }
-        com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.tick();
         while (ModKeybinds.OPEN_PRIZMOD.consumeClick()) {
             if (mc.screen != null) continue;
             if (com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasCurios()) {
@@ -43,5 +44,7 @@ public final class ClientInputEvents {
             if (mc.screen == null && entry != null)
                 PacketDistributor.sendToServer(new C2SDeploySpectrobe(ClientTeamSelection.selected(), entry.id()));
         }
+        while (ModKeybinds.TEAM_SWITCH.consumeClick())
+            if (mc.screen == null) PacketDistributor.sendToServer(com.jvprz.spectrobesreforged.common.network.C2SSwitchSpectrobe.INSTANCE);
     }
 }

@@ -55,6 +55,12 @@ L’integrità con cui finisci diventa un bonus permanente sulle statistiche bas
 
 Le medaglie sono ricordi: non cambiano mai statistiche o ricompense. Gli scavi manuali aumentano anche la tua **abilità di scavo**, che conservi quando muori.
 
+## Pietre misteriose {#mystery-stones}
+
+A volte ciò che estrai non è un fossile né un minerale, ma una **pietra misteriosa**: circa il 3 % delle estrazioni. I fossili grezzi danno il Teschio, che contiene un potenziamento per un Adulto dell’elemento del fossile; i minerali grezzi danno una delle altre sette. Fai clic destro con una pietra per romperla e prendere ciò che contiene. Si trovano anche in alcuni forzieri di rovine e crateri.
+
+{{MYSTERY_STONES}}
+
 ## Scavare insieme {#cooperative-excavation}
 
 Il primo giocatore che apre un tavolo lo riserva. Quando ci sono altri giocatori online puoi scegliere:

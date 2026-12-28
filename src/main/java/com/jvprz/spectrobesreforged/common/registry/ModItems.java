@@ -595,7 +595,24 @@ public final class ModItems {
         return java.util.Collections.unmodifiableMap(entries);
     }
 
+    /** Holds four stacks of minerals; pickups go into it and the Prizmod feeds from it. */
+    public static final DeferredItem<Item> MINERAL_POUCH = ITEMS.register("mineral_pouch", () ->
+        new MineralPouchItem(new Item.Properties())
+    );
+
     public static void register(IEventBus modEventBus) {
+        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
+            ITEMS.addAlias(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)
+            )
+        );
+        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
+            ITEMS.addAlias(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)
+            )
+        );
         ITEMS.register(modEventBus);
     }
 }

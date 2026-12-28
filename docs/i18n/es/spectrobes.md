@@ -1,32 +1,20 @@
 # Spectrobes
 
-Las **22 especies de cría** se pueden encontrar, despertar y criar. Pulsa un nombre para abrir su ficha con su modelo, colores y estadísticas.
+Las **22 especies de cría** se pueden encontrar, despertar y criar, y **Spikan**, **Zozane** y **Shakor** son las primeras formas adultas del mod. Pulsa un nombre para abrir su ficha con su modelo, colores y estadísticas.
 
 !!! glance "De un vistazo"
-    - **Jugables** 22 especies de cría
-    - **Diseños propios** 22
+    - **Crías** 22 especies
+    - **Adultos** Spikan, Zozane y Shakor
     - **Propiedades** Corona, Aurora y Flash
-    - **Evolución** Las formas adulta y evolucionada llegan en el Capítulo 2
-
-## Lista de especies
-
-Las estadísticas van de base → máximo, antes de la bonificación de calidad. El radio de escaneo es hasta dónde detecta tu compañero las menas enterradas.
-
-{{SHOT_SPECIES}}
-
-{{SPECIES}}
-
-**Diseños propios:** las 22. Todas las crías tienen ya su modelo y sus colores definitivos. Míralas todas en la [galería de diseños](gallery.md).
+    - **Evolución** Cría → Adulto → Evolucionado
 
 ## Líneas evolutivas {#evolution-lines}
 
-Cada cría es la primera de tres formas. Las formas adulta y evolucionada ya están definidas para que el [índice de especies](prizmod.md#species-index) pueda mostrar cada línea, pero todavía no se pueden conseguir.
+Como en el índice de especies del [Prizmod](prizmod.md#species-index), cada línea empieza por su cría y muestra su forma adulta y evolucionada. Las formas que aún no están en el mod aparecen atenuadas. Usa los botones bajo cada Spectrobe para ver todos sus colores y, si las tiene, las formas que le dan sus mejoras.
 
-{{EVOLUTION_LINES}}
+{{SPECIES_LINES}}
 
-!!! note "La evolución aún no es jugable"
-    Los minerales comidos, el nivel y los combates ya se cuentan, y los minerales Evolve pueden completar esos requisitos, pero en esta versión ningún Spectrobe puede evolucionar.
 
-## Rareza y hábitats
+## Rareza y hábitats {#rarity-and-habitats}
 
 Dónde y a qué profundidad caves cambia qué especie resulta ser un fósil. Consulta [profundidad y rareza](fossils.md#rarity) y [biomas favoritos](fossils.md#favorite-biomes).

@@ -43,6 +43,23 @@ En un jugador, tu mundo es su propio servidor. En un servidor dedicado, edita el
 | `livingCompanions` | Activado | Vida de los compañeros: saludos, rodeos y reacciones |
 | `fetchMinerals` | Activado | Los compañeros recogen minerales cercanos y te los traen |
 | `mineralPatienceSeconds` | 30 | Cuánto espera un compañero antes de comerse un mineral que lleva |
+| `vortexDimensions` | `minecraft:overworld` | Dimensiones donde los vórtices aparecen solos. Los invocados funcionan en cualquiera. |
+| `vortexBiomeBlacklist` | Vacía | Ids o etiquetas (`#…`) de biomas donde los vórtices nunca aparecen solos. No afecta a los invocados. |
+| `logTrades` | Activado | Una línea en el registro del servidor por cada intercambio del Prizmod completado |
+
+### Combate {#battle-settings}
+
+Ajustan los [combates](krawl.md#battles) contra los Krawl.
+
+| Ajuste | Por defecto | Efecto |
+| --- | --- | --- |
+| `typeAdvantage` | 1,5 | Daño contra la propiedad a la que vence |
+| `typeDisadvantage` | 0,67 | Daño contra la propiedad que la vence |
+| `krawlPower` | 0,6 | Cuánto golpean los Krawl a los Spectrobes comparado con los jugadores |
+| `spectrobePower` | 2,4 | Potencia del golpe básico de un Spectrobe |
+| `restBetweenMovesTicks` | 30 | Ticks que descansa un Spectrobe del equipo tras cada movimiento (20 ticks = 1 s) |
+| `abilityChargePerHit` | 12 | Carga de habilidad, sobre 100, que suma cada golpe tuyo a un Krawl |
+| `abilityChargePerSpeedPoint` | 3 | Carga extra por golpe por cada punto de velocidad de carga |
 
 ## Multijugador
 
@@ -50,3 +67,4 @@ En un jugador, tu mundo es su propio servidor. En un servidor dedicado, edita el
 - Instala **Curios** en ambos lados si quieres el hueco del Prizmod.
 - El servidor comprueba cada acción del Prizmod, intercambio, comida y escaneo, así que nadie puede actuar sobre los Spectrobes de otro.
 - Los datos de especies y Krawl se sincronizan al entrar y tras `/reload`.
+- El servidor guarda [copias del Prizmod](commands.md#prizmod-backups) automáticas de cada jugador, que los operadores pueden restaurar.

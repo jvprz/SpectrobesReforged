@@ -17,8 +17,9 @@ Sua coleção fica salva no seu jogador. Perder, mudar a cor ou desequipar o ite
 ## Sua coleção
 
 - O **Armazém** mostra 16 entradas por página. Busque por nome, filtre por elemento ou coroa e ordene por nome ou nível.
-- Clique em um cartão para ver o modelo 3D na cor real, com estágio, elemento, PV, ataque, defesa, nível, XP, qualidade, minerais dados, batalhas vencidas e medalhas.
-- **Companheiro**, **Guardar**, **Equipe** e **Alimentar** agem sobre o Spectrobe selecionado. Alimentar lista os minerais do seu inventário.
+- Clique em um cartão para ver o modelo 3D na cor real, com estágio, elemento, PV, ataque, defesa, nível, XP, qualidade, minerais dados, batalhas vencidas e medalhas. Também mostra contra quais elementos ele é forte e fraco em [batalha](krawl.md#battles).
+- **Companheiro**, **Guardar**, **Equipe** e **Alimentar** agem sobre o Spectrobe selecionado. Alimentar lista os minerais do seu inventário, inclusive os de uma [bolsa de minerais](minerals.md#mineral-pouch).
+- **☆** marca o Spectrobe selecionado como favorito: o cartão dele mostra uma estrela, o filtro pode mostrar só os favoritos e ele não pode ser oferecido em uma troca.
 
 ## Seu companheiro {#companion}
 
@@ -61,7 +62,7 @@ Dois jogadores a até 8 blocos podem trocar Spectrobes.
 !!! steps ""
     1. Selecione **Trocar**, escolha um jogador próximo e envie um pedido. Ele expira após 30 segundos.
     2. O outro jogador abre o Prizmod, seleciona **Trocar** e aceita.
-    3. Cada jogador oferece um Spectrobe **do armazém**. Mova antes para o armazém um companheiro ou membro da equipe.
+    3. Cada jogador oferece um Spectrobe **do armazém**. Mova antes para o armazém um companheiro ou membro da equipe. Favoritos não podem ser oferecidos: remova a estrela primeiro.
     4. Confira espécie, cor, nível, atributos, qualidade e origem, depois pressione **Pronto** e **Confirmar troca**.
 
 Mudar uma oferta reinicia as duas confirmações, e nada é movido até os dois confirmarem. Afastar-se, fechar o Prizmod, morrer ou desconectar cancela a troca sem perder nada. Os novos Spectrobes lembram **quem os despertou**, e essa origem acompanha cada troca.
@@ -69,6 +70,8 @@ Mudar uma oferta reinicia as duas confirmações, e nada é movido até os dois 
 ## HUD do companheiro {#hud}
 
 Enquanto um Filhote está fora, um pequeno painel no canto superior esquerdo mostra retrato, medalhas, nível e XP, com seis espaços de equipe abaixo. Mova, redimensione ou oculte-o em **Esc → Spectrobes → Posicionar HUD**. Ele some com F1, menus e o modo espectador.
+
+Teclas da equipe, que você pode mudar nos controles do Minecraft: **←** / **→** escolhem um membro da equipe, **V** o chama ou o recolhe, e **↑** chama o próximo membro que pode lutar, pulando os desmaiados.
 
 ## Fabricação e cores
 

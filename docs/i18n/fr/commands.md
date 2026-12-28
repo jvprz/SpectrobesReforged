@@ -1,6 +1,6 @@
 # Commandes
 
-Tout se trouve sous `/spectrobes`. `info` est accessible à tous les joueurs ; le reste demande les droits d’opérateur ou les commandes activées. Lancez-les en tant que joueur, pas depuis la console du serveur.
+Tout se trouve sous `/spectrobes`. `info` est accessible à tous les joueurs ; le reste demande les droits d’opérateur ou les commandes activées. Lancez-les en tant que joueur ; seules `raid` et `prizmod` fonctionnent aussi depuis la console du serveur.
 
 ## Rapport du compagnon
 
@@ -50,6 +50,29 @@ Indique les ruines anciennes ou le cratère de météorite les plus proches dans
 `spawn` crée un vortex six blocs devant vous ; ajoutez `blovant` (Corona), `viblova` (Aurora) ou `blova` (Flash) pour choisir son Krawl, sinon il prend celui du biome. `clear` supprime tous les vortex dans un rayon de 64 blocs, ou du rayon indiqué ; un raid en cours est annulé.
 
 `/givespectrobe` et `/spectrobehealth` fonctionnent toujours comme raccourcis.
+
+## Raids {#raids}
+
+```text
+/spectrobes raid list
+/spectrobes raid cancel <player>
+```
+
+`list` affiche chaque raid en cours avec sa dimension, la position du vortex, les joueurs, les Krawl restants et la durée écoulée. `cancel` annule le raid auquel participe ce joueur ; personne ne reçoit de récompense.
+
+## Sauvegardes du Prizmod {#prizmod-backups}
+
+```text
+/spectrobes prizmod <player> show
+/spectrobes prizmod <player> backups
+/spectrobes prizmod <player> restore <file>
+```
+
+- `show` affiche l’équipe du joueur avec niveau et PV, son Enfant et le nombre de chaque espèce qu’il possède.
+- `backups` liste ses copies enregistrées, de la plus récente à la plus ancienne. Cliquez sur l’une d’elles pour préremplir la commande de restauration.
+- `restore` remplace sa collection par cette copie. Elle demande le niveau de permission 3 et est refusée pendant un raid ou un échange. La collection actuelle est d’abord enregistrée comme nouvelle sauvegarde : une restauration peut donc être annulée.
+
+Le joueur doit être connecté. Le serveur enregistre une copie du Prizmod de chaque joueur à la connexion, à la déconnexion et toutes les 30 minutes de jeu, seulement s’il a changé. Les cinq plus récentes par joueur sont conservées dans `<world>/spectrobesreforged/prizmod_backups/<uuid>/`.
 
 ## Commandes vanilla utiles
 

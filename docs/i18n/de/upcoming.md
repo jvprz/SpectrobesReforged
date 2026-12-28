@@ -45,7 +45,7 @@ Zwanzig Würfel, benannt nach griechischen Buchstaben. Platziere einen, und er w
 
 ## Außerdem {#more}
 
-- Finale Designs für Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto und ein überarbeiteter Dongor. [Designgalerie](gallery.md).
+- Finale Designs für Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto und ein überarbeiteter Dongor. [Designgalerie](spectrobes.md#evolution-lines).
 - 27 neue Soundeffekte für Ausgrabung, Mineralien, Wirbel, den Scanner und das Prizmod.
 - Ein übersichtlicherer Ausgrabungsbildschirm mit 90-%-Marke, Countdown für die perfekte Medaille und Gefahrenwarnungen. [Ausgraben](excavation.md).
 - Der Befehl `/spectrobes` und neue Fortschritte. [Befehle](commands.md) · [Fortschritte](advancements.md).

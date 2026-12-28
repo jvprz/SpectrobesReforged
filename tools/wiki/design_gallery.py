@@ -108,6 +108,8 @@ def copy_gallery(root, output):
         species=load(p);key=species['key']
         renderer.render(geometry(root,key,'entity/krawl/'+key,family='krawl'),output/'krawl'/(key+'.png'),size=160)
 
+    from lineage import render_parts
+    render_parts(root,renderer,output)
     medals=output/'medals';medals.mkdir(parents=True,exist_ok=True)
     for name in ['crown','coop']:
         shutil.copy2(root/f'src/main/resources/assets/spectrobesreforged/textures/gui/medals/{name}.png',medals/(name+'.png'))
@@ -202,8 +204,11 @@ def gallery(root, language):
         buttons.append(f'<button type="button" class="bp-filter" data-filter="{f}" aria-pressed="{str(f == "all").lower()}">{dot}{escape(g["all"] if f == "all" else f.capitalize())}</button>')
     filters = ('<div class="bp-filters" role="toolbar">' + ''.join(buttons)
                + f'<label class="bp-switch"><input type="checkbox" data-bp-models><span>{escape(g["show_models"])}</span></label></div>')
-    return (labels[3] + '\n\n' + viewer + '\n\n' + filters + '\n\n## ' + labels[0] + ' {#current-designs}\n\n<div class="bp-grid">' + ''.join(finished)
-            + '</div>\n\n## ' + labels[1] + ' {#temporary-designs}\n\n' + labels[4] + '\n\n<div class="bp-grid bp-grid-temporary">' + ''.join(temporary) + '</div>')
+    # Lives inside the Spectrobes page under its own section heading, so its groups are subsections.
+    result = (labels[3] + '\n\n' + viewer + '\n\n' + filters + '\n\n### ' + labels[0] + ' {#current-designs}\n\n<div class="bp-grid">' + ''.join(finished) + '</div>')
+    if temporary:
+        result += '\n\n### ' + labels[1] + ' {#temporary-designs}\n\n' + labels[4] + '\n\n<div class="bp-grid bp-grid-temporary">' + ''.join(temporary) + '</div>'
+    return result
 
 
 def krawl_gallery(root, language):

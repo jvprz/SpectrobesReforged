@@ -53,6 +53,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
     @Override
     protected void init() {
         super.init();
+        shownAwakening = null;
         action = addRenderableWidget(
             DeviceUi.button(font, text("start"), leftPos + 64, topPos + 134, 88, 18, b -> {
                 if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(
@@ -68,10 +69,16 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
         refresh();
     }
 
+    /** The button's current state; message and tooltip are only rebuilt when it flips. */
+    private Boolean shownAwakening;
+
     private void refresh() {
-        action.setMessage(text(menu.isAwakening() ? "stop" : "start"));
         action.active = menu.canStart() || (menu.isAwakening() && menu.getAwakeningProgress() < 200);
-        action.setTooltip(Tooltip.create(text(menu.isAwakening() ? "stop_hint" : "start_hint")));
+        boolean awakening = menu.isAwakening();
+        if (shownAwakening != null && shownAwakening == awakening) return;
+        shownAwakening = awakening;
+        action.setMessage(text(awakening ? "stop" : "start"));
+        action.setTooltip(Tooltip.create(text(awakening ? "stop_hint" : "start_hint")));
     }
 
     @Override
@@ -183,7 +190,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
         }
         if (complete && !species.isEmpty()) {
             var icon = com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.icon(species, selectedColor);
-            if (minecraft != null && minecraft.getResourceManager().getResource(icon).isPresent()) g.blit(
+            if (com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.exists(species, selectedColor)) g.blit(
                 icon,
                 leftPos + 96,
                 topPos + 57,

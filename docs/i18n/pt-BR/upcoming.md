@@ -45,7 +45,7 @@ Vinte cubos com nomes de letras gregas. Coloque um e ele funciona como um sinali
 
 ## E também {#more}
 
-- Designs definitivos para Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, e um Dongor renovado. [Galeria de designs](gallery.md).
+- Designs definitivos para Danawa, Gejio, Harumi, Kasumi, Mesa, Mossari, Samukabu, Masetto, e um Dongor renovado. [Galeria de designs](spectrobes.md#evolution-lines).
 - 27 novos efeitos sonoros para escavação, minerais, vórtices, scanner e Prizmod.
 - Uma tela de escavação mais clara, com a marca de 90%, a contagem regressiva da medalha perfeita e avisos de perigo. [Escavar](excavation.md).
 - O comando `/spectrobes` e novas conquistas. [Comandos](commands.md) · [Conquistas](advancements.md).

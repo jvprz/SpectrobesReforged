@@ -3,7 +3,6 @@ package com.jvprz.spectrobesreforged.common.content.item;
 
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
-import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
 import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
@@ -71,6 +70,24 @@ public class ChromaMineralItem extends Item {
             return InteractionResult.CONSUME;
         }
 
+        // A Prizmod Spectrobe changes only if its entry does, so a failed update keeps the mineral.
+        if (spectrobe.getPersistentData().hasUUID("SpectrobeId")) {
+            UUID spectrobeId = spectrobe.getPersistentData().getUUID("SpectrobeId");
+            PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
+            if (!data.updateColorVariant(spectrobeId, variant)) {
+                sp.displayClientMessage(
+                    Component.translatable("message.spectrobesreforged.not_your_spectrobe").withStyle(ChatFormatting.RED),
+                    true
+                );
+                return InteractionResult.CONSUME;
+            }
+            data.findAnywhere(spectrobeId).ifPresent(entry ->
+                data.replaceEntry(spectrobeId, entry.withMineralsFed(entry.mineralsFed() + 1))
+            );
+            ModProgression.award(sp, "chroma");
+            ModSnapshotSender.sendSnapshot(sp, data);
+        }
+
         spectrobe.setTextureVariant(variant);
 
         sl.playSound(
@@ -93,29 +110,6 @@ public class ChromaMineralItem extends Item {
             0.35,
             0.02
         );
-
-        if (spectrobe.getPersistentData().hasUUID("SpectrobeId")) {
-            UUID spectrobeId = spectrobe.getPersistentData().getUUID("SpectrobeId");
-
-            PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
-
-            boolean updatedColor = data.updateColorVariant(spectrobeId, variant);
-
-            boolean updatedMinerals = false;
-            if (updatedColor) {
-                var found = data.findAnywhere(spectrobeId);
-                if (found.isPresent()) {
-                    SpectrobeEntry entry = found.get();
-                    updatedMinerals = data.replaceEntry(spectrobeId, entry.withMineralsFed(entry.mineralsFed() + 1));
-                }
-            }
-
-            if (updatedColor) ModProgression.award(sp, "chroma");
-
-            if (updatedColor || updatedMinerals) {
-                ModSnapshotSender.sendSnapshot(sp, data);
-            }
-        }
 
         if (!sp.getAbilities().instabuild) {
             stack.shrink(1);

@@ -41,7 +41,8 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
-    private BlockPos getFootPos(BlockPos pos, BlockState state) {
+    /** The foot half, which holds the block entity, for either half of the incubator. */
+    public static BlockPos getFootPos(BlockPos pos, BlockState state) {
         if (state.getValue(PART) == BedPart.FOOT) {
             return pos;
         }
@@ -256,9 +257,10 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
         BlockPos footPos = getFootPos(pos, state);
         BlockState footState = level.getBlockState(footPos);
 
-        boolean powered = footState.is(this) && footState.getValue(POWERED);
+        BlockEntity blockEntity = level.getBlockEntity(footPos);
+        boolean energized = footState.is(this) && blockEntity instanceof IncubatorBlockEntity be && be.isEnergized();
 
-        if (!powered) {
+        if (!energized) {
             player.displayClientMessage(
                 Component.translatable("message.spectrobesreforged.incubator.no_energy"),
                 false
@@ -266,8 +268,6 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
 
             return InteractionResult.CONSUME;
         }
-
-        BlockEntity blockEntity = level.getBlockEntity(footPos);
 
         if (blockEntity instanceof IncubatorBlockEntity incubator && player instanceof ServerPlayer serverPlayer) {
             if(incubator.claim(serverPlayer))serverPlayer.openMenu(incubator);

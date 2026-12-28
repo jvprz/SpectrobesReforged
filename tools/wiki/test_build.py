@@ -60,13 +60,9 @@ class WikiEditionsTest(unittest.TestCase):
         self.assertEqual(1,html.count('<h1 '))
         self.assertLess(html.index('class="home-intro"'),html.index('class="release-spotlight"'))
 
-    def test_gallery_draws_blueprint_sheets_for_every_species(self):
-        html=(self.output/'gallery.html').read_text(encoding='utf-8')
-        species=len(list((ROOT/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')))
-        import re
-        self.assertEqual(species,len(re.findall(r'class="bp-card( bp-temporary)?"',html)))
-        self.assertIn('data-bp-viewer',html)
+    def test_blueprint_sheets_are_still_drawn_for_the_landing_and_footer(self):
         self.assertTrue((self.output/'assets/concept/komainu/lines.png').is_file())
+        self.assertNotIn('data-bp-viewer',(self.output/'spectrobes.html').read_text(encoding='utf-8'))
 
     def test_archives_retain_their_original_content_and_provenance(self):
         for file in (ROOT/'docs/versions').glob('*.json'):

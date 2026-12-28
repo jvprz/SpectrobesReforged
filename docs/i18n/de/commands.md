@@ -1,6 +1,6 @@
 # Befehle
 
-Alles liegt unter `/spectrobes`. `info` kann jeder Spieler nutzen; der Rest braucht Operatorrechte oder aktivierte Cheats. Führe sie als Spieler aus, nicht in der Serverkonsole.
+Alles liegt unter `/spectrobes`. `info` kann jeder Spieler nutzen; der Rest braucht Operatorrechte oder aktivierte Cheats. Führe sie als Spieler aus; nur `raid` und `prizmod` funktionieren auch in der Serverkonsole.
 
 ## Begleiterbericht
 
@@ -50,6 +50,29 @@ Zeigt die nächsten alten Ruinen oder den nächsten Meteoritenkrater im Umkreis 
 `spawn` erzeugt einen Wirbel sechs Blöcke vor dir; hänge `blovant` (Corona), `viblova` (Aurora) oder `blova` (Flash) an, um seinen Krawl zu wählen, sonst nimmt er den des Bioms. `clear` entfernt alle Wirbel im Umkreis von 64 Blöcken oder im angegebenen Radius; ein laufender Überfall wird abgebrochen.
 
 `/givespectrobe` und `/spectrobehealth` funktionieren weiterhin als Abkürzungen.
+
+## Überfälle {#raids}
+
+```text
+/spectrobes raid list
+/spectrobes raid cancel <player>
+```
+
+`list` zeigt jeden laufenden Überfall mit Dimension, Position des Wirbels, Spielern, verbleibenden Krawl und bisheriger Dauer. `cancel` bricht den Überfall ab, an dem dieser Spieler teilnimmt; niemand erhält Belohnungen.
+
+## Prizmod-Sicherungen {#prizmod-backups}
+
+```text
+/spectrobes prizmod <player> show
+/spectrobes prizmod <player> backups
+/spectrobes prizmod <player> restore <file>
+```
+
+- `show` listet das Team des Spielers mit Level und LP, sein Jungtier und wie viele er von jeder Art besitzt.
+- `backups` listet seine gespeicherten Kopien, die neueste zuerst. Klicke auf eine, um den Wiederherstellungsbefehl einzufügen.
+- `restore` ersetzt seine Sammlung durch diese Kopie. Dafür ist Berechtigungsstufe 3 nötig, und während eines Überfalls oder Tauschs wird es abgelehnt. Die aktuelle Sammlung wird vorher als neue Sicherung gespeichert, sodass sich eine Wiederherstellung rückgängig machen lässt.
+
+Der Spieler muss online sein. Der Server speichert eine Kopie des Prizmods jedes Spielers beim Beitreten, beim Verlassen und alle 30 Spielminuten, nur wenn er sich geändert hat. Die fünf neuesten pro Spieler bleiben in `<world>/spectrobesreforged/prizmod_backups/<uuid>/` erhalten.
 
 ## Nützliche Vanilla-Befehle
 

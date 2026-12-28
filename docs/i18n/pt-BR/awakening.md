@@ -31,6 +31,8 @@ Ela não precisa de combustível nem de cabos de energia: a falta de energia só
 
 Só o jogador que iniciou pode cancelar com **Parar**, e o fóssil não é perdido. Abrir a incubadora a reserva: ninguém mais pode abri-la ou quebrá-la enquanto estiver em uso, mesmo se você se desconectar.
 
+Se você estiver a mais de 16 blocos ou em outra dimensão quando terminar, uma mensagem no chat diz qual Spectrobe despertou e onde está a incubadora. Com o [Jade](getting-started.md#integrations), olhar para qualquer uma das duas metades mostra o fóssil, o progresso e a cor prevista.
+
 ## Escolha a cor {#color}
 
 A incubadora escuta os sons próximos e os transforma em um sinal de **0 a 16**. Só o valor no **tick final** importa.

@@ -43,6 +43,23 @@ In singleplayer your world is its own server. On a dedicated server, edit the wo
 | `livingCompanions` | On | Companion life: greetings, detours and reactions |
 | `fetchMinerals` | On | Companions pick up nearby minerals and bring them to you |
 | `mineralPatienceSeconds` | 30 | How long a companion waits before eating a mineral it carries |
+| `vortexDimensions` | `minecraft:overworld` | Dimensions where vortices appear on their own. Summoned vortices work anywhere. |
+| `vortexBiomeBlacklist` | Empty | Biome ids or tags (`#…`) where vortices never appear on their own. Summoned vortices are unaffected. |
+| `logTrades` | On | One line in the server log for every completed Prizmod trade |
+
+### Battle {#battle-settings}
+
+These tune [battles](krawl.md#battles) against Krawl.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `typeAdvantage` | 1.5 | Damage against the property this one beats |
+| `typeDisadvantage` | 0.67 | Damage against the property that beats this one |
+| `krawlPower` | 0.6 | How hard Krawl hit Spectrobes compared to players |
+| `spectrobePower` | 2.4 | Power of a Spectrobe's basic hit |
+| `restBetweenMovesTicks` | 30 | Ticks a team Spectrobe waits after each move (20 ticks = 1 s) |
+| `abilityChargePerHit` | 12 | Ability charge, out of 100, that each of your hits on a Krawl adds |
+| `abilityChargePerSpeedPoint` | 3 | Extra charge per hit for each point of charge speed |
 
 ## Multiplayer
 
@@ -50,3 +67,4 @@ In singleplayer your world is its own server. On a dedicated server, edit the wo
 - Install **Curios** on both sides if you want the Prizmod slot.
 - The server checks every Prizmod action, trade, feeding and scan, so players cannot act on each other's Spectrobes.
 - Species and Krawl data sync when you join and after `/reload`.
+- The server keeps automatic [Prizmod backups](commands.md#prizmod-backups) of every player, which operators can restore.

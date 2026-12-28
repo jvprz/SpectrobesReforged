@@ -31,6 +31,8 @@ Er braucht weder Brennstoff noch Energiekabel: „Kein Strom“ heißt nur, dass
 
 Nur der Spieler, der gestartet hat, kann mit **Stoppen** abbrechen, und das Fossil geht nicht verloren. Wer den Inkubator öffnet, reserviert ihn: Solange er benutzt wird, kann niemand sonst ihn öffnen oder abbauen, selbst wenn du die Verbindung trennst.
 
+Bist du beim Abschluss mehr als 16 Blöcke entfernt oder in einer anderen Dimension, sagt dir eine Chatnachricht, welcher Spectrobe erwacht ist und wo der Inkubator steht. Mit [Jade](getting-started.md#integrations) zeigt jede der beiden Hälften Fossil, Fortschritt und voraussichtliche Farbe.
+
 ## Die Farbe wählen {#color}
 
 Der Inkubator lauscht auf Geräusche in der Nähe und wandelt sie in ein Signal von **0 bis 16** um. Nur der Wert im **letzten Tick** zählt.

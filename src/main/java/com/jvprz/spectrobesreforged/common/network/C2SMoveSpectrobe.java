@@ -23,10 +23,6 @@ public record C2SMoveSpectrobe(
         ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "move_spectrobe")
     );
 
-    public C2SMoveSpectrobe(int from, int fromIndex, int to, int toIndex) {
-        this(from, fromIndex, to, toIndex, null);
-    }
-
     public static final StreamCodec<FriendlyByteBuf, C2SMoveSpectrobe> STREAM_CODEC = StreamCodec.of(
         (buf, v) -> {
             buf.writeVarInt(v.fromType);

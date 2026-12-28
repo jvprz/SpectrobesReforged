@@ -64,6 +64,16 @@ Scavali con un piccone di ferro o migliore. Ogni minerale contiene una famiglia 
 
 {{MINERAL_ORES}}
 
+## Sacchetto dei minerali {#mineral-pouch}
+
+Un fagotto colorato che contiene fino a **256 minerali** di qualsiasi tipo, grezzi o raffinati, compresi semi e Chroma. Gli altri oggetti non entrano.
+
+- Fai clic destro con il sacchetto nell’inventario per mettere o togliere minerali, come con un fagotto.
+- I minerali che raccogli finiscono prima lì, e anche quelli che ti porta il tuo compagno. Quando è pieno vanno nell’inventario.
+- **Nutri** nel Prizmod elenca anche i minerali che contiene.
+
+{{POUCH_RECIPE}}
+
 ## Ricette {#crafting-recipes}
 
 {{RECIPES}}

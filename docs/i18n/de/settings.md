@@ -43,6 +43,23 @@ Im Einzelspielermodus ist deine Welt ihr eigener Server. Auf einem dedizierten S
 | `livingCompanions` | An | Begleiterleben: Begrüßungen, Umwege und Reaktionen |
 | `fetchMinerals` | An | Begleiter heben Mineralien in der Nähe auf und bringen sie dir |
 | `mineralPatienceSeconds` | 30 | Wie lange ein Begleiter wartet, bevor er ein getragenes Mineral frisst |
+| `vortexDimensions` | `minecraft:overworld` | Dimensionen, in denen Wirbel von selbst erscheinen. Beschworene Wirbel funktionieren überall. |
+| `vortexBiomeBlacklist` | Leer | Biom-IDs oder -Tags (`#…`), in denen nie von selbst Wirbel erscheinen. Beschworene Wirbel sind nicht betroffen. |
+| `logTrades` | An | Eine Zeile im Serverlog für jeden abgeschlossenen Prizmod-Tausch |
+
+### Kampf {#battle-settings}
+
+Diese Werte stimmen die [Kämpfe](krawl.md#battles) gegen Krawl ab.
+
+| Einstellung | Standard | Wirkung |
+| --- | --- | --- |
+| `typeAdvantage` | 1.5 | Schaden gegen die unterlegene Eigenschaft |
+| `typeDisadvantage` | 0.67 | Schaden gegen die überlegene Eigenschaft |
+| `krawlPower` | 0.6 | Wie stark Krawl Spectrobes im Vergleich zu Spielern treffen |
+| `spectrobePower` | 2.4 | Stärke des Grundangriffs eines Spectrobes |
+| `restBetweenMovesTicks` | 30 | Ticks, die ein Team-Spectrobe nach jedem Angriff wartet (20 Ticks = 1 s) |
+| `abilityChargePerHit` | 12 | Ladung (von 100), die jeder deiner Treffer bei einem Krawl hinzufügt |
+| `abilityChargePerSpeedPoint` | 3 | Zusätzliche Ladung pro Treffer für jeden Punkt Ladegeschwindigkeit |
 
 ## Mehrspieler
 
@@ -50,3 +67,4 @@ Im Einzelspielermodus ist deine Welt ihr eigener Server. Auf einem dedizierten S
 - Installiere **Curios** auf beiden Seiten, wenn du den Prizmod-Slot möchtest.
 - Der Server prüft jede Prizmod-Aktion, jeden Tausch, jede Fütterung und jeden Scan, sodass Spieler nicht auf die Spectrobes anderer zugreifen können.
 - Art- und Krawl-Daten werden beim Beitreten und nach `/reload` synchronisiert.
+- Der Server legt automatisch [Prizmod-Sicherungen](commands.md#prizmod-backups) jedes Spielers an, die Operatoren wiederherstellen können.

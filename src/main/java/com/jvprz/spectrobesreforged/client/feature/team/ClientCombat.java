@@ -19,8 +19,15 @@ public final class ClientCombat {
 
     private ClientCombat() {}
 
+    /** {@link #compute()} cached once per client tick; the HUD asks several times per frame. */
+    private static boolean ready;
+
     /** Whether the key uses the ability right now: a fighter of the player's is out and a Krawl is near. */
     public static boolean ready() {
+        return ready;
+    }
+
+    private static boolean compute() {
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return false;
         var fighters = mc.level.getEntitiesOfClass(SpectrobeEntity.class, mc.player.getBoundingBox().inflate(24),
@@ -37,7 +44,7 @@ public final class ClientCombat {
     }
 
     public static void use() {
-        PacketDistributor.sendToServer(new C2SSpectrobeCommand(true));
+        PacketDistributor.sendToServer(C2SSpectrobeCommand.INSTANCE);
     }
 
     public static void applyCooldown(int ticks) {
@@ -55,10 +62,10 @@ public final class ClientCombat {
 
     /** How charged the ability is, from 0 just used to 1 ready. */
     public static float abilityReady() {
-        return 1 - Math.clamp(cooldown / (float) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.ABILITY_COOLDOWN, 0F, 1F);
+        return 1 - Math.clamp(cooldown / (float) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.CHARGE_MAX, 0F, 1F);
     }
 
-    /** Ticks until the ability is ready again; 0 when it can be used. */
+    /** Charge still missing before the ability is ready; 0 when it can be used. */
     public static int cooldown() {
         return cooldown;
     }
@@ -69,6 +76,7 @@ public final class ClientCombat {
             cooldown = 0;
             out = null;
         }
-        else if (!mc.isPaused() && cooldown > 0) cooldown--;
+        ready = compute();
+        // The charge only grows with the player's hits; the server sends every change.
     }
 }

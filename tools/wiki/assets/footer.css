@@ -2,7 +2,8 @@
 .site-footer{--f-bg:#0b171d;--f-fg:#e8f3f2;--f-soft:#98b2b4;--f-rule:#ffffff1f;--f-accent:#6fe6d9;position:relative;margin-top:96px;padding:0;background:var(--f-bg);color:var(--f-soft);font-size:15px;text-align:left;letter-spacing:normal}
 :root[data-theme="dark"] .site-footer{--f-bg:#081115}
 .landing .site-footer{margin-top:0}
-.landing .sf-parade{position:absolute;left:50%;top:0;transform:translate(-50%,-100%);display:flex;align-items:flex-end;gap:clamp(6px,2vw,22px);z-index:1}
+.sf-parade{position:absolute;left:50%;top:0;transform:translate(-50%,-100%);display:flex;align-items:flex-end;gap:clamp(6px,2vw,22px);z-index:1;max-width:100%;pointer-events:none}
+.sf-mon{pointer-events:auto}
 .landing .sf-parade{display:none}
 .sf-mon{position:relative;display:block;width:clamp(44px,6.4vw,84px);aspect-ratio:1;margin-bottom:-4px}
 .sf-mon i{position:absolute;inset:0}

@@ -11,9 +11,9 @@
     "eye_height": 1.1
   },
   "stats": {
-    "hp": 20,
-    "attack": 4,
-    "defense": 2,
+    "hp": 120,
+    "attack": 110,
+    "defense": 110,
     "move_speed": 0.16,
     "follow_range": 20,
     "attack_speed": 54,

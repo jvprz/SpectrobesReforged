@@ -55,6 +55,12 @@ The integrity you finish with becomes a permanent bonus on the awakened Spectrob
 
 Medals are keepsakes: they never change stats or rewards. Manual excavations also raise your **excavation skill**, which you keep when you die.
 
+## Mystery stones {#mystery-stones}
+
+Now and then, what you extract is not a fossil or a mineral but a **mystery stone**: about 3 % of extractions. Raw fossils give the Skull, which holds an upgrade for an Adult of the fossil's element; raw minerals give any of the other seven. Right-click a stone to break it open and get what it holds. Some chests in ruins and craters hold them too.
+
+{{MYSTERY_STONES}}
+
 ## Digging together {#cooperative-excavation}
 
 The first player to open a table reserves it. When other players are online you choose:

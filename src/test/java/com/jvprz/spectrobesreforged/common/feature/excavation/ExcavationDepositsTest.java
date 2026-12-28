@@ -18,26 +18,11 @@ class ExcavationDepositsTest {
     }
 
     @Test
-    void eachHostHasThreeCreativeElementsAndFourGradesWithUnchangedNaturalPlacement() throws Exception {
-        assertEquals(28, ExcavationDeposits.all().size());
-        assertEquals(28, ExcavationDeposits.all().stream().map(ExcavationDeposits.Deposit::id).distinct().count());
+    void eachHostKeepsOnlyItsNaturalFossilAndUnchangedNaturalPlacement() throws Exception {
+        assertEquals(4, ExcavationDeposits.all().size());
+        assertTrue(ExcavationDeposits.all().stream().allMatch(ExcavationDeposits.Deposit::naturalFossil));
         for (String host : new String[] { "frozen", "sandy", "red_sandy", "muddy" }) {
-            var deposits = ExcavationDeposits.all()
-                .stream()
-                .filter(d -> d.host().equals(host))
-                .toList();
-            assertEquals(7, deposits.size());
-            assertEquals(3, deposits.stream().filter(ExcavationDeposits.Deposit::fossil).count());
-            assertEquals(
-                Set.of("c", "b", "a", "a_plus"),
-                new HashSet<>(
-                    deposits
-                        .stream()
-                        .filter(d -> !d.fossil())
-                        .map(ExcavationDeposits.Deposit::grade)
-                        .toList()
-                )
-            );
+            assertEquals(1, ExcavationDeposits.all().stream().filter(d -> d.host().equals(host)).count());
             var modifier = load(
                 "data/spectrobesreforged/neoforge/biome_modifier/add_" + host + "_excavation_deposits.json"
             );
@@ -48,8 +33,24 @@ class ExcavationDepositsTest {
                 modifier.getAsJsonArray("features").asList().stream().map(JsonElement::getAsString).toList()
             );
             assertTrue(actualFeatures.contains("spectrobesreforged:" + host + "_" + naturalElement + "_fossil_ore"));
-            for (String grade : List.of("c", "b", "a", "a_plus"))
-                assertTrue(actualFeatures.contains("spectrobesreforged:" + host + "_" + grade + "_mineral_ore"));
+            String family = host.equals("frozen") ? "flashium" : host.equals("muddy") ? "aurorium" : "coronium";
+            for (String grade : List.of("c", "b", "a", "a_plus")) {
+                String id = host + "_" + grade + "_mineral_ore";
+                assertTrue(actualFeatures.contains("spectrobesreforged:" + id));
+                // The grade features keep their names but place the host's elemental ore.
+                var ore = load("data/spectrobesreforged/worldgen/configured_feature/" + id + ".json")
+                    .getAsJsonObject("config")
+                    .getAsJsonObject("ore");
+                assertEquals("spectrobesreforged:" + host + "_" + family + "_ore", ore.get("Name").getAsString());
+                assertEquals(
+                    Integer.toString(List.of("c", "b", "a", "a_plus").indexOf(grade)),
+                    ore.getAsJsonObject("Properties").get("grade").getAsString()
+                );
+                assertEquals(
+                    "spectrobesreforged:" + id,
+                    load("data/spectrobesreforged/worldgen/placed_feature/" + id + ".json").get("feature").getAsString()
+                );
+            }
             assertFalse(
                 load("data/spectrobesreforged/tags/worldgen/biome/excavation/" + host + ".json")
                     .getAsJsonArray("values")
@@ -174,6 +175,21 @@ class ExcavationDepositsTest {
             Set<String> names = new HashSet<>();
             entries.forEach(v -> names.add(v.getAsString()));
             for (var d : ExcavationDeposits.all()) assertTrue(names.contains("spectrobesreforged:" + d.id()), d.id());
+        }
+    }
+
+    @Test
+    void retiredDepositsAliasToExistingNaturalContent() throws Exception {
+        assertEquals(24, ExcavationDeposits.RETIRED_BLOCKS.size());
+        assertEquals(24, ExcavationDeposits.RETIRED_RAWS.size());
+        for (var entry : ExcavationDeposits.RETIRED_BLOCKS.entrySet()) {
+            load("assets/spectrobesreforged/blockstates/" + entry.getValue() + ".json");
+            assertNull(getClass().getResource("/assets/spectrobesreforged/blockstates/" + entry.getKey() + ".json"));
+            assertTrue(ExcavationDeposits.find(entry.getKey()).isEmpty(), entry.getKey());
+        }
+        for (var entry : ExcavationDeposits.RETIRED_RAWS.entrySet()) {
+            load("assets/spectrobesreforged/models/item/" + entry.getValue() + ".json");
+            assertNull(getClass().getResource("/assets/spectrobesreforged/models/item/" + entry.getKey() + ".json"));
         }
     }
 

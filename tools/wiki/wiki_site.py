@@ -26,7 +26,7 @@ NAV_LABELS = {
 NAV_SECTIONS = [
 ['guide','index','getting-started','upcoming'],
 ['fossils','excavation','awakening','prizmod','minerals'],
-['spectrobes','gallery','krawl','vortices','cubes'],
+['spectrobes','krawl','vortices','cubes'],
 ['advancements','settings','commands','troubleshooting','about']]
 
 def news_visual(kind, asset):
@@ -184,7 +184,7 @@ def render(root, docs, output, references, validate):
             display_body=body.replace('</h1>','</h1>'+page_tools,1)
             if introduction:introduction=introduction.replace('</h1>','</h1>'+page_tools,1)
             if slug=='spectrobes' and not edition['archived']:
-                figure=f'<a class="article-illustration" href="gallery.html#species-komainu"><img src="{asset}/gallery/komainu/0.png" alt="Komainu" width="160" height="160"></a>'
+                figure=f'<a class="article-illustration" href="#line-komainu"><img src="{asset}/gallery/komainu/0.png" alt="Komainu" width="160" height="160"></a>'
                 display_body=display_body.replace(page_tools,page_tools+figure,1)
             # Archived editions have no landing page: their home is 'index' (up to 0.7) or 'guide' (0.9 onwards).
             home_page = 'index' if not edition['archived'] or 'index' in edition['pages'] else 'guide'
@@ -207,7 +207,7 @@ def render(root, docs, output, references, validate):
 <body data-archived="{str(edition['archived']).lower()}" class="{'home-page' if is_home else 'guide-page'}"><a class="skip" href="#main">{escape(ui['skip'])}</a>
 <header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="{home_page}.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span class="brand-title" aria-label="Spectrobes Reforged"><b>Spectrobes</b><small>Reforged</small></span></a>
 <div class="header-search"><label class="sr-only" for="search">{escape(ui['search'])}</label><input id="search" type="search" placeholder="{escape(ui['search'])}" autocomplete="off" aria-controls="search-results"><div id="search-status" role="status" aria-live="polite"></div><ul id="search-results" hidden></ul></div>
-<nav class="site-nav" aria-label="Spectrobes Reforged"><a class="text-link" href="{footer_base}guide.html">{escape(LT[language]['guide'])}</a><a class="text-link" href="{footer_base}gallery.html">{escape(LT[language]['gallery'])}</a>
+<nav class="site-nav" aria-label="Spectrobes Reforged"><a class="text-link" href="{footer_base}guide.html">{escape(LT[language]['guide'])}</a><a class="text-link" href="{footer_base}spectrobes.html">Spectrobes</a>
 <a class="icon-link" href="https://discord.gg/zCSxWk4CtJ" aria-label="Discord" title="Discord">{ICONS['discord']}</a><a class="icon-link" href="https://github.com/jvprz/SpectrobesReforged" aria-label="GitHub" title="GitHub">{ICONS['github']}</a><a class="icon-link" href="https://x.com/SpectrobesMod" aria-label="X (Twitter)" title="X: @SpectrobesMod">{ICONS['x']}</a>
 <button id="theme-toggle" class="icon-link" type="button" data-icon hidden>{ICONS['theme']}</button><a class="btn btn-line" href="https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged">{escape(LT[language]['download'])}</a></nav></div></div></header>
 <button id="wiki-nav-backdrop" class="nav-backdrop" type="button" aria-label="{escape(close_label)}" hidden></button><div class="shell{" has-toc" if toc_rail else ""}"><aside class="sidebar" id="wiki-navigation" aria-label="{escape(NAV_LABELS[language][4])}"><div class="drawer-heading"><div class="drawer-title"><img src="{asset_url('icon.png')}" alt="" width="32" height="32"><span><strong>{escape(NAV_LABELS[language][4])}</strong><small>Spectrobes Reforged</small></span></div><button id="wiki-menu-close" type="button" aria-label="{escape(close_label)}">{close_icon}</button></div>
@@ -223,6 +223,11 @@ def render(root, docs, output, references, validate):
         for slug, html in rendered_pages.items():
             (folder / (slug+'.html')).write_text(html.replace('__SEARCH_HASH__', search_hash),encoding='utf-8')
         if not edition['archived']:
+            # The design gallery was merged into the Spectrobes page; old links land on the matching evolution line.
+            (folder/'gallery.html').write_text('<!doctype html><html lang="'+language+'"><head><meta charset="utf-8"><title>Spectrobes</title>'
+                '<link rel="canonical" href="spectrobes.html"><meta http-equiv="refresh" content="0; url=spectrobes.html#evolution-lines">'
+                '<script>location.replace("spectrobes.html"+(location.hash.replace("#species-","#line-")||"#evolution-lines"))</script></head>'
+                '<body><a href="spectrobes.html#evolution-lines">Spectrobes</a></body></html>',encoding='utf-8')
             from landing import render_landing
             current=[(e['language'],relative(e['folder']/'index.html',folder)) for e in editions if not e['archived']]
             (folder/'index.html').write_text(render_landing(language,asset,asset_url,version,concept_sizes,current),encoding='utf-8')

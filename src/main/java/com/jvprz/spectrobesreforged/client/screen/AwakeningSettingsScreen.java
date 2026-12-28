@@ -49,7 +49,8 @@ public final class AwakeningSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        devices = MicrophoneInput.devices();
+        // Enumerated once per screen; a resize re-runs init().
+        if (devices == null) devices = MicrophoneInput.devices();
         int w = contentWidth(),
             x = (width - w) / 2,
             y = contentTop(),

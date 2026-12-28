@@ -64,6 +64,16 @@ Minez-les avec une pioche en fer ou mieux. Chaque minerai contient une seule fam
 
 {{MINERAL_ORES}}
 
+## Bourse à minéraux {#mineral-pouch}
+
+Un sac teinté qui contient jusqu’à **256 minéraux** de tout type, bruts ou raffinés, graines et Chroma compris. Les autres objets n’y entrent pas.
+
+- Faites un clic droit avec dans l’inventaire pour y mettre ou en retirer des minéraux, comme un sac.
+- Les minéraux que vous ramassez y vont en premier, de même que ceux que votre compagnon vous rapporte. Quand elle est pleine, ils vont dans l’inventaire.
+- **Nourrir** dans le Prizmod liste aussi les minéraux qu’elle contient.
+
+{{POUCH_RECIPE}}
+
 ## Recettes de fabrication {#crafting-recipes}
 
 {{RECIPES}}

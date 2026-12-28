@@ -180,7 +180,16 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
 
     /** Redstone power, or a placed Iota cube nearby, which runs incubators without it. */
     private boolean energized(BlockState state) {
-        return isPowered(state) || com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, worldPosition, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.IOTA);
+        return isPowered(state) || iotaCubeNear();
+    }
+
+    /** Same check the block uses before opening the menu. */
+    public boolean isEnergized() {
+        return energized(getBlockState());
+    }
+
+    private boolean iotaCubeNear() {
+        return level != null && com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, worldPosition, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.IOTA);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -228,8 +237,11 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             // Lock the final color with the exact frequency captured on the last tick.
             incubator.selectedColor = IncubatorAcoustics.colorForFrequency(incubator.capturedFrequency);
             incubator.tryDeliverAwakenedSpectrobe(level);
+            incubator.setChanged();
+        } else if (level.getGameTime() % 20 == 0) {
+            // Progress is saved about once a second instead of marking the chunk dirty every tick.
+            incubator.setChanged();
         }
-        incubator.setChanged();
     }
 
     /** Frequency heard this tick: game sounds and jukebox, or only the microphone in microphone mode. */
@@ -301,21 +313,55 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         // Consume the fossil only once the Spectrobe is safely in the Prizmod.
         this.items.set(FOSSIL_SLOT, ItemStack.EMPTY);
 
-        player.displayClientMessage(
-            Component.translatable(
-                "message.spectrobesreforged.incubator.awakened",
-                Component.translatableWithFallback(
-                    "spectrobesreforged.spectrobe." + species.key(),
-                    AwakenedSpectrobes.fallbackName(species.key())
-                ),
-                this.selectedColor
-            ),
-            false
+        Component speciesName = Component.translatableWithFallback(
+            "spectrobesreforged.spectrobe." + species.key(),
+            AwakenedSpectrobes.fallbackName(species.key())
         );
+        if (this.ownerAway(player, serverLevel)) {
+            this.notifyAwayOwner(player, serverLevel, speciesName);
+        } else {
+            player.displayClientMessage(
+                Component.translatable("message.spectrobesreforged.incubator.awakened", speciesName, this.selectedColor),
+                false
+            );
+        }
 
         this.deliveredFossilId = BuiltInRegistries.ITEM.getId(fossilStack.getItem());
         this.startSpectrobeDelivery(player);
         return true;
+    }
+
+    /** Farther than this (or in another dimension) the owner gets a notice with the incubator's position. */
+    private static final double NOTICE_DISTANCE = 16;
+
+    private boolean ownerAway(ServerPlayer player, ServerLevel level) {
+        return player.serverLevel() != level ||
+            player.distanceToSqr(this.getIncubatorCenter()) > NOTICE_DISTANCE * NOTICE_DISTANCE;
+    }
+
+    /** Tells an owner who is away where the finished incubator is, with a sound only they hear. */
+    private void notifyAwayOwner(ServerPlayer player, ServerLevel level, Component speciesName) {
+        BlockPos pos = this.worldPosition;
+        Component where = player.serverLevel() == level
+            ? Component.translatable("message.spectrobesreforged.incubator.position", pos.getX(), pos.getY(), pos.getZ())
+            : Component.translatable(
+                "message.spectrobesreforged.incubator.position_dimension",
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                level.dimension().location().toString()
+            );
+        player.displayClientMessage(
+            Component.translatable("message.spectrobesreforged.incubator.finished_away", speciesName, where)
+                .withStyle(net.minecraft.ChatFormatting.AQUA),
+            false
+        );
+        player.playNotifySound(
+            com.jvprz.spectrobesreforged.common.registry.ModSounds.AWAKENING_COMPLETE.get(),
+            net.minecraft.sounds.SoundSource.BLOCKS,
+            .8F,
+            1F
+        );
     }
 
     /** Stops without consuming the fossil when its species cannot be resolved. */
@@ -572,6 +618,8 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     }
     public boolean reserved() {return viewerUuid!=null ||awakening ||deliveringSpectrobe;}
     public boolean canBreak(Player player) {
+        // OPs and creative players can clear an abandoned incubator; its contents still drop.
+        if(player.isCreative() ||player.hasPermissions(2))return true;
         UUID owner=awakening?awakeningPlayerUuid:deliveringSpectrobe?deliveryPlayerUuid:viewerUuid;
         return owner==null ||owner.equals(player.getUUID());
     }
@@ -601,6 +649,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         this.deliveringSpectrobe = false;
         this.deliveryTicks = 0;
         this.deliveryPlayerUuid = null;
+        this.deliveredFossilId = 0;
         this.resetTemporarySoundState();
         this.setChanged();
     }

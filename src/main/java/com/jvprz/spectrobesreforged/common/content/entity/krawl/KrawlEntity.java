@@ -151,6 +151,27 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         return current == null ? 0 : current.combat().damage() * (isLeader() ? LEADER_DAMAGE : 1.0F);
     }
 
+    /** Armor against player weapons, the same for every species. */
+    static final double ARMOR = 2;
+
+    /** Attack in battle math, on the Spectrobes' scale. A leader's bonus is already in the damage of its hits. */
+    public int battleAttack() {
+        var current = getDefinition();
+        return current == null ? 100 : current.stats().attack();
+    }
+
+    /** Defense in battle math, on the Spectrobes' scale. */
+    public int battleDefense() {
+        var current = getDefinition();
+        return current == null ? 90 : Math.round(current.stats().defense() * (isLeader() ? LEADER_DAMAGE : 1.0F));
+    }
+
+    /** Its element's name, such as FLASH, for the type match-up. */
+    public String element() {
+        var current = getDefinition();
+        return current == null ? "" : current.element().name();
+    }
+
     public boolean isAttackingAnimation() {
         return getAttackTicks() > 0;
     }
@@ -275,9 +296,12 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         KrawlStats stats = currentDefinition.stats();
 
         boolean leader = isLeader();
-        Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH)).setBaseValue(Math.round(stats.hp() * (leader ? LEADER_HEALTH : 1.0F)));
-        Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(stats.attack() * (leader ? LEADER_DAMAGE : 1.0F));
-        Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(stats.defense());
+        // Its HP, Attack and Defense share the Spectrobes' scale; in the world its health is HP / HP_SCALE, and its own
+        // hits deal the damage of its combat data (Battle math adjusts them against Spectrobes).
+        Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH))
+            .setBaseValue(Math.round(stats.hp() / (float) com.jvprz.spectrobesreforged.common.feature.battle.Battle.HP_SCALE * (leader ? LEADER_HEALTH : 1.0F)));
+        Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(currentDefinition.combat().damage() * (leader ? LEADER_DAMAGE : 1.0F));
+        Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(ARMOR);
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(stats.moveSpeed());
         Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(stats.followRange());
         Objects.requireNonNull(getAttribute(Attributes.KNOCKBACK_RESISTANCE))
@@ -323,6 +347,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         boolean damaged = super.hurt(source, amount);
 
         if (damaged && !level().isClientSide && isAlive()) {
+            if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker) targeting.hurtBy(attacker, amount);
             // Hitting a bomber before it throws interrupts the throw.
             if (attack() == KrawlAttack.BOMBER && delayedAttackTicks > ATTACK_DAMAGE_TICK) {
                 delayedAttackTicks = 0;
@@ -435,21 +460,20 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         refreshDimensions();
     }
 
+    /** Who it goes for: the nearest, spread out among the wave, preferring whoever hurts it most. */
+    private final com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlTargeting targeting =
+        new com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlTargeting();
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlRangedAttackGoal(this));
-        goalSelector.addGoal(2, new KrawlMeleeAttackGoal(this, 1.0D, false));
+        goalSelector.addGoal(2, new KrawlMeleeAttackGoal(this, 1.0D, true));
         goalSelector.addGoal(7, new RandomStrollGoal(this, 0.8D));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
-        // They fight back against whoever hits them, and otherwise go for the nearest player or Spectrobe that is
-        // out fighting beside its owner.
-        targetSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(this, KrawlEntity.class));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.LivingEntity.class, 10, true, false,
-            target -> target instanceof Player || (target instanceof com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity spectrobe &&
-                spectrobe.isFighter() && spectrobe.getPersistentData().hasUUID("SpectrobeId"))));
+        // Targets are picked by KrawlTargeting each tick instead of target goals: see tick().
     }
 
     @Override
@@ -457,6 +481,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         super.tick();
 
         if (!level().isClientSide) {
+            if (isAlive()) targeting.tick(this);
             tickIdleSound();
             if (holdTicks > 0) holdTicks--;
 

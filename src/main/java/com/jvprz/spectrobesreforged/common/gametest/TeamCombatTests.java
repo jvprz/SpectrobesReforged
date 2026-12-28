@@ -63,13 +63,16 @@ public final class TeamCombatTests {
         h.runAfterDelay(40, () -> {
             h.assertTrue(krawl.getHealth() < full, "It attacks nearby Krawl on its own (" + krawl.getHealth() + "/" + full + ")");
             TeamCombat.command(p);
-            h.assertTrue(TeamCombat.abilityRemaining(p) == TeamCombat.ABILITY_COOLDOWN, "Using the ability starts its recharge");
+            h.assertTrue(spikan.strike() != 2 && TeamCombat.abilityRemaining(p) == TeamCombat.CHARGE_MAX, "Without charge, R does nothing");
+            TeamCombat.setCharge(p, TeamCombat.CHARGE_MAX);
+            TeamCombat.command(p);
+            h.assertTrue(TeamCombat.abilityRemaining(p) == TeamCombat.CHARGE_MAX, "Using the ability empties its charge");
             h.runAfterDelay(TeamCombat.CHARGE_TICKS + 12, () -> {
                 h.assertTrue(spikan.strike() == 2, "After charging it unleashes the hammerlash");
                 int before = TeamCombat.abilityRemaining(p);
                 TeamCombat.command(p);
                 h.assertTrue(TeamCombat.abilityRemaining(p) <= before, "While recharging, R does not use it again");
-                var spincher = new net.minecraft.world.item.ItemStack(com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT.get("spincher").get());
+                var spincher = new net.minecraft.world.item.ItemStack(com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT.get("spikan_attack_upgrade").get());
                 p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, spincher);
                 com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.interact(p, spikan, p.getMainHandItem());
                 h.assertTrue(spikan.part() == 0 && !p.getMainHandItem().isEmpty(), "With a Krawl around it cannot change its part");
@@ -81,7 +84,7 @@ public final class TeamCombatTests {
                 h.assertTrue(spikan.getHealth() == before2, "Health unchanged by the owner's swing");
                 var team = p.getData(ModAttachments.PRIZMOD.get());
                 team.replaceEntry(entry.id(), team.getTeamSlot(0).orElseThrow().withHpCur(0));
-                TeamCombat.returnAfterRaid(p);
+                TeamCombat.returnAfterRaid(p, true);
                 h.assertFalse(p.getPersistentData().hasUUID("SpectrobesActiveSpikan"), "When the raid ends it goes back into the Prizmod");
                 h.assertTrue(team.getTeamSlot(0).orElseThrow().hpCur() == team.getTeamSlot(0).orElseThrow().hp(), "and the team is revived and healed");
                 krawl.discard();

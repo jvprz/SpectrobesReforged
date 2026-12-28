@@ -1,32 +1,20 @@
 # Spectrobes
 
-Alle **22 Jungtier-Arten** können gefunden, erweckt und großgezogen werden. Klicke auf einen Namen, um sein Profil mit Modell, Farben und Werten zu öffnen.
+Alle **22 Kind-Arten** lassen sich finden, erwecken und aufziehen, und **Spikan**, **Zozane** und **Shakor** sind die ersten erwachsenen Formen im Mod. Klicke auf einen Namen, um seinen Steckbrief mit Modell, Farben und Werten zu öffnen.
 
 !!! glance "Auf einen Blick"
-    - **Spielbar** 22 Jungtier-Arten
-    - **Eigene Designs** 22
+    - **Kinder** 22 Arten
+    - **Erwachsene** Spikan, Zozane und Shakor
     - **Eigenschaften** Corona, Aurora und Flash
-    - **Entwicklung** Ausgewachsene und entwickelte Formen kommen in Kapitel 2
-
-## Artenliste
-
-Die Werte zeigen Basis → Maximum vor dem Qualitätsbonus. Der Scanradius gibt an, wie weit dein Begleiter vergrabene Erze spürt.
-
-{{SHOT_SPECIES}}
-
-{{SPECIES}}
-
-**Eigene Designs:** alle 22. Jedes Jungtier hat jetzt sein endgültiges Modell und seine Farben. Sieh sie dir alle in der [Designgalerie](gallery.md) an.
+    - **Entwicklung** Kind → Erwachsen → Entwickelt
 
 ## Entwicklungslinien {#evolution-lines}
 
-Jedes Jungtier ist die erste von drei Formen. Die ausgewachsene und die entwickelte Form sind bereits festgelegt, damit der [Artenindex](prizmod.md#species-index) jede Linie zeigen kann, sie sind aber noch nicht erhältlich.
+Wie im Artenverzeichnis des [Prizmod](prizmod.md#species-index) beginnt jede Linie mit ihrem Kind und zeigt die erwachsene und die entwickelte Form. Formen, die noch nicht im Mod sind, erscheinen ausgegraut. Mit den Knöpfen unter jedem Spectrobe siehst du alle Farben und, falls vorhanden, die Formen seiner Upgrades.
 
-{{EVOLUTION_LINES}}
+{{SPECIES_LINES}}
 
-!!! note "Entwicklung ist noch nicht spielbar"
-    Verfütterte Mineralien, Level und Kämpfe werden bereits gezählt, und die Evolve-Mineralien können diese Anforderungen erfüllen, aber in dieser Version kann sich kein Spectrobe entwickeln.
 
-## Seltenheit und Lebensräume
+## Seltenheit und Lebensräume {#rarity-and-habitats}
 
-Wo und wie tief du gräbst, verändert, zu welcher Art ein Fossil wird. Siehe [Tiefe und Seltenheit](fossils.md#rarity) und [Lieblingsbiome](fossils.md#favorite-biomes).
+Wo und wie tief du gräbst, bestimmt, welche Art ein Fossil wird. Siehe [Tiefe und Seltenheit](fossils.md#rarity) und [Lieblingsbiome](fossils.md#favorite-biomes).

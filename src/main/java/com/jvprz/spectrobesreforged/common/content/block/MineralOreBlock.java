@@ -4,7 +4,6 @@ import com.jvprz.spectrobesreforged.common.feature.mineral.MineralTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
@@ -39,8 +38,6 @@ public class MineralOreBlock extends Block {
             case A_PLUS -> new Vector3f(0.7f, 0.2f, 1.0f); // morado
         };
 
-        RandomSource random = level.random;
-
         int count = switch (tier) {
             case C -> 8;
             case B -> 10;
@@ -48,18 +45,17 @@ public class MineralOreBlock extends Block {
             case A_PLUS -> 16; // más épico
         };
 
-        for (int i = 0; i < count; i++) {
-            level.sendParticles(
-                new DustParticleOptions(color, 1.0f),
-                pos.getX() + random.nextDouble(),
-                pos.getY() + random.nextDouble(),
-                pos.getZ() + random.nextDouble(),
-                1,
-                0,
-                0,
-                0,
-                0
-            );
-        }
+        // One packet: the client spreads the dust over the block.
+        level.sendParticles(
+            new DustParticleOptions(color, 1.0f),
+            pos.getX() + 0.5,
+            pos.getY() + 0.5,
+            pos.getZ() + 0.5,
+            count,
+            0.35,
+            0.35,
+            0.35,
+            0
+        );
     }
 }
