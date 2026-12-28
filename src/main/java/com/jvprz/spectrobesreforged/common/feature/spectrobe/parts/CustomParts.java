@@ -24,7 +24,11 @@ public final class CustomParts {
 
     public static final List<Part> ALL = List.of(
         new Part("spincher", "spikan", Type.ATTACK),
-        new Part("spinker", "spikan", Type.DEFENSE)
+        new Part("spinker", "spikan", Type.DEFENSE),
+        new Part("zozitike", "zozane", Type.ATTACK),
+        new Part("zozitank", "zozane", Type.DEFENSE),
+        new Part("shasharp", "shakor", Type.ATTACK),
+        new Part("shaspear", "shakor", Type.DEFENSE)
     );
 
     private CustomParts() {}

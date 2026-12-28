@@ -10,7 +10,9 @@ import java.util.Map;
 public final class Movesets {
 
     private static final Map<String, Moveset> BY_SPECIES = Map.of(
-        "spikan", new SpikanMoveset()
+        "spikan", new SpikanMoveset(),
+        "zozane", new ZozaneMoveset(),
+        "shakor", new ShakorMoveset()
     );
 
     private static final Moveset FALLBACK = new BasicMoveset(1F, 1.6F);

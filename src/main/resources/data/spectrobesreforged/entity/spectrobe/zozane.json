@@ -1,0 +1,71 @@
+{
+  "id": 35,
+  "key": "zozane",
+  "type": "corona",
+  "stage": "adult",
+  "range": 3,
+  "stats": {
+    "hp": {
+      "base": 120,
+      "max": 400,
+      "increment": 14
+    },
+    "attack": {
+      "base": 125,
+      "max": 300,
+      "increment": 8
+    },
+    "defense": {
+      "base": 90,
+      "max": 315,
+      "increment": 10
+    },
+    "move_speed": 6,
+    "charge_speed": 4,
+    "support": {
+      "attack": 0,
+      "defense": 0,
+      "speed": 1,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "zozanero",
+    "minerals_required": 0
+  },
+  "habitat": {
+    "favorite_biomes": [
+      "minecraft:desert"
+    ]
+  },
+  "textures": [
+    "entity/spectrobe/zozane/zozane_color_0",
+    "entity/spectrobe/zozane/zozane_color_1",
+    "entity/spectrobe/zozane/zozane_color_2"
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 0.9,
+      "curiosity_interval": 250,
+      "stroll_interval": 200
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "cry": "zoza",
+    "voice_speed": 0.7,
+    "carry": {
+      "bone": "jaw",
+      "point": "pivot",
+      "lift": 1,
+      "mouth_angle": -11.25
+    },
+    "head_anchor": [
+      0,
+      5,
+      -4
+    ]
+  }
+}

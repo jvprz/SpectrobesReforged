@@ -1,4 +1,12 @@
 {
+  "spectrobesreforged.spectrobe.zozane": "Zozane",
+  "spectrobesreforged.ability.zozane": "Turbinder",
+  "item.spectrobesreforged.zozitike": "Zozitike",
+  "item.spectrobesreforged.zozitank": "Zozitank",
+  "spectrobesreforged.spectrobe.shakor": "Shakor",
+  "spectrobesreforged.ability.shakor": "Gorabore",
+  "item.spectrobesreforged.shasharp": "Shasharp",
+  "item.spectrobesreforged.shaspear": "Shaspear",
   "spectrobesreforged.ability.spikan": "Martelada",
   "spectrobesreforged.ability.generic": "Habilidade",
   "gui.spectrobesreforged.hud.ability_ready": "%s [%s]",

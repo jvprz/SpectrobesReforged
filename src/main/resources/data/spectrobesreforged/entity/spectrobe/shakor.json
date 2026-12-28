@@ -1,0 +1,72 @@
+{
+  "id": 32,
+  "key": "shakor",
+  "type": "flash",
+  "stage": "adult",
+  "range": 3,
+  "stats": {
+    "hp": {
+      "base": 118,
+      "max": 415,
+      "increment": 14
+    },
+    "attack": {
+      "base": 130,
+      "max": 315,
+      "increment": 8
+    },
+    "defense": {
+      "base": 95,
+      "max": 320,
+      "increment": 11
+    },
+    "move_speed": 7,
+    "charge_speed": 3,
+    "support": {
+      "attack": 1,
+      "defense": 0,
+      "speed": 1,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "shakoblad",
+    "minerals_required": 0
+  },
+  "habitat": {
+    "favorite_biomes": [
+      "minecraft:grove",
+      "minecraft:snowy_slopes"
+    ]
+  },
+  "textures": [
+    "entity/spectrobe/shakor/shakor_color_0",
+    "entity/spectrobe/shakor/shakor_color_1",
+    "entity/spectrobe/shakor/shakor_color_2"
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 0.9,
+      "curiosity_interval": 250,
+      "stroll_interval": 200
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 29
+    },
+    "cry": "shakin",
+    "voice_speed": 0.7,
+    "carry": {
+      "bone": "jaw",
+      "point": "pivot",
+      "lift": 1,
+      "mouth_angle": -11.25
+    },
+    "head_anchor": [
+      0,
+      5,
+      -4
+    ]
+  }
+}

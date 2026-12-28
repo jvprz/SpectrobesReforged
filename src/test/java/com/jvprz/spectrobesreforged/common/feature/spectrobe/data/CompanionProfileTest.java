@@ -105,6 +105,8 @@ class CompanionProfileTest {
     void shippedProfilesReproduceTheFormerHardCodedRules() throws Exception {
         var profiles = new java.util.HashMap<>(shipped());
         assertNotNull(profiles.remove("spikan"));
+        assertNotNull(profiles.remove("zozane"));
+        assertNotNull(profiles.remove("shakor"));
         assertEquals(22, profiles.size());
         profiles.forEach((k, p) -> {
             assertEquals(legacyRig(k), p.rig(), k);
