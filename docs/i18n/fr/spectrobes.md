@@ -1,10 +1,10 @@
 # Spectrobes
 
-Les **22 espèces Enfant** peuvent être trouvées, éveillées et élevées, et **Spikan**, **Zozane** et **Shakor** sont les premières formes Adultes du mod. Cliquez sur un nom pour ouvrir sa fiche avec son modèle, ses couleurs et ses statistiques.
+Les **22 espèces Enfant** peuvent être trouvées, éveillées et élevées, et **Spikan**, **Zozane**, **Shakor** et **Komanoto** sont les premières formes Adultes du mod. Cliquez sur un nom pour ouvrir sa fiche avec son modèle, ses couleurs et ses statistiques.
 
 !!! glance "En bref"
     - **Enfants** 22 espèces
-    - **Adultes** Spikan, Zozane et Shakor
+    - **Adultes** Spikan, Zozane, Shakor et Komanoto
     - **Propriétés** Corona, Aurora et Flash
     - **Évolution** Enfant → Adulte → Évolué
 

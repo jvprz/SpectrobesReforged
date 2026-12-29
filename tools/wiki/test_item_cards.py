@@ -12,7 +12,7 @@ class IllustratedRecipesTest(unittest.TestCase):
         import re
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
-            pages=''.join((folder/(slug+'.html')).read_text(encoding='utf-8') for slug in ['getting-started','prizmod','minerals'])
+            pages=''.join((folder/(slug+'.html')).read_text(encoding='utf-8') for slug in ['getting-started','prizmod','minerals','awakening'])
             shown=set(re.findall(r'data-recipe="([^"]+)"',pages))
             self.assertEqual(expected,shown,language)
             self.assertNotIn('__ITEM_ASSETS__',pages)
@@ -95,8 +95,8 @@ class IllustratedRecipesTest(unittest.TestCase):
             page=(folder/'spectrobes.html').read_text(encoding='utf-8')
             self.assertEqual(len(children),page.count('class="species-line"'))
             self.assertEqual(len(species),page.count('data-form-card'))
-        for part,owner in [('spincher','spikan'),('spinker','spikan'),('zozitike','zozane'),('zozitank','zozane'),('shasharp','shakor'),('shaspear','shakor')]:
-            kind='attack' if part in ('spincher','zozitike','shasharp') else 'defense'
+        for part,owner in [('spincher','spikan'),('spinker','spikan'),('zozitike','zozane'),('zozitank','zozane'),('shasharp','shakor'),('shaspear','shakor'),('komahalo','komanoto'),('komarupin','komanoto')]:
+            kind='attack' if part in ('spincher','zozitike','shasharp','komahalo') else 'defense'
             self.assertTrue((self.output/'assets/gallery'/owner/f'{owner}_{kind}_upgrade.png').is_file(),part)
             for color in range(3):
                 self.assertTrue((self.output/'assets/gallery'/owner/f'{part}_{color}.png').is_file(),part)

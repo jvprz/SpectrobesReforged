@@ -111,7 +111,7 @@ def spectrobe_profile(root, species, language, every, bundled):
     selector = look_selector(root, species, ui, names, custom_parts(root), ids=True)
     top = (f'<section class="profile-top">'
            f'<figure class="profile-look" data-form-card data-base="__GALLERY_ASSETS__/{key}/">'
-           f'<img src="__GALLERY_ASSETS__/{key}/0.png" alt="{escape(name)}" width="240" height="240" data-form-image>'
+           f'<img src="__GALLERY_ASSETS__/{key}/0.png" alt="{escape(name)}" width="240" height="240" data-form-image data-anim>'
            + (f'<figcaption>{selector}</figcaption>' if selector else '') + '</figure>'
            f'<div class="profile-summary"><p class="creature-badges"><span class="element-badge {species["type"]}">{escape(element)}</span>'
            f'<span class="profile-status">{escape(ui[stage])}</span></p><p class="profile-lead">{escape(lead)}</p>'

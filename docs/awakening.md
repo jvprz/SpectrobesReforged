@@ -10,12 +10,16 @@ The incubator turns a clean fossil into a living Spectrobe. The sound it hears a
 
 {{INCUBATOR_RECIPE}}
 
+Combine an incubator with any dye to change its color.
+
+{{INCUBATOR_DYE_RECIPES}}
+
 {{SHOT_INCUBATOR}}
 
 ## Set up the machine
 
 !!! steps ""
-    1. Place the incubator with a free space to its **left**: it takes two blocks.
+    1. Place the incubator: it takes the block you point at and the one to its **left**, or to its right if the left is blocked, and needs the space above free. A block you place on top goes one block higher, as on a slab. Buttons and levers go on its sides and back.
     2. Give either half a **redstone signal**, for example a lever or a redstone torch.
     3. Use it to open its screen.
 

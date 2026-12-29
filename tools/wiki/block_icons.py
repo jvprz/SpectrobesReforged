@@ -65,6 +65,9 @@ class BlockIcons:
             for transform in rotation: point = BlockIcons.rotate(point, transform)
             return point
         if not rotation: return point
+        # Animation poses also move and scale bones (see animated.py).
+        if 'translate' in rotation: return [v+t for v,t in zip(point,rotation['translate'])]
+        if 'scale' in rotation: return [(v-o)*s+o for v,o,s in zip(point,rotation['origin'],rotation['scale'])]
         origin = rotation['origin']; p = [v-o for v,o in zip(point,origin)]
         axis = 'xyz'.index(rotation['axis']); a,b = [(1,2),(2,0),(0,1)][axis]
         angle = math.radians(rotation['angle']); c,s = math.cos(angle),math.sin(angle)

@@ -12,12 +12,12 @@ O Prizmod guarda toda a sua coleção. Nele você escolhe qual Filhote anda com 
 
 Use qualquer Prizmod ou pressione **G** enquanto carrega ou tem um equipado. Com o [Curios](getting-started.md#integrations) instalado, ele tem seu próprio espaço na tela de equipamento do Curios e não ocupa espaço no inventário. O Curios também usa **G** por padrão: a tecla abre seu Prizmod quando você tem um e, caso contrário, a tela de equipamento.
 
-Sua coleção fica salva no seu jogador. Perder, mudar a cor ou desequipar o item nunca a apaga.
+Sua coleção fica salva no seu jogador. Perder, mudar a cor ou desequipar o item nunca a apaga. Enquanto você não carregar nenhum, equipado ou no inventário, o HUD some, seu filhote e o membro da equipe que estiver fora voltam para dentro, e não é possível escanear nem chamar ninguém; o filhote volta sozinho assim que você pegar um Prizmod de novo.
 
 ## Sua coleção
 
 - O **Armazém** mostra 16 entradas por página. Busque por nome, filtre por elemento ou coroa e ordene por nome ou nível.
-- Clique em um cartão para ver o modelo 3D na cor real, com estágio, elemento, PV, ataque, defesa, nível, XP, qualidade, minerais dados, batalhas vencidas e medalhas. Também mostra contra quais elementos ele é forte e fraco em [batalha](krawl.md#battles).
+- Clique em um cartão para ver o modelo 3D na cor real, com estágio, elemento, PV, ataque, defesa, nível, XP, qualidade, minerais dados, batalhas vencidas e medalhas. Também mostra contra quais elementos ele é forte e fraco em [batalha](vortices.md#battles).
 - **Companheiro**, **Guardar**, **Equipe** e **Alimentar** agem sobre o Spectrobe selecionado. Alimentar lista os minerais do seu inventário, inclusive os de uma [bolsa de minerais](minerals.md#mineral-pouch).
 - **☆** marca o Spectrobe selecionado como favorito: o cartão dele mostra uma estrela, o filtro pode mostrar só os favoritos e ele não pode ser oferecido em uma troca.
 
@@ -71,7 +71,7 @@ Mudar uma oferta reinicia as duas confirmações, e nada é movido até os dois 
 
 Enquanto um Filhote está fora, um pequeno painel no canto superior esquerdo mostra retrato, medalhas, nível e XP, com seis espaços de equipe abaixo. Mova, redimensione ou oculte-o em **Esc → Spectrobes → Posicionar HUD**. Ele some com F1, menus e o modo espectador.
 
-Teclas da equipe, que você pode mudar nos controles do Minecraft: **←** / **→** escolhem um membro da equipe, **V** o chama ou o recolhe, e **↑** chama o próximo membro que pode lutar, pulando os desmaiados.
+Teclas da equipe, que você pode mudar nos controles do Minecraft: **←** / **→** escolhem um membro da equipe, **V** o chama ou o recolhe, **↑** o chama e **↓** recolhe o que estiver fora.
 
 ## Fabricação e cores
 

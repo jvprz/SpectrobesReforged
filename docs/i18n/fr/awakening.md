@@ -10,12 +10,16 @@ L’incubateur transforme un fossile propre en Spectrobe vivant. Le son qu’il 
 
 {{INCUBATOR_RECIPE}}
 
+Combinez un incubateur avec n’importe quelle teinture pour changer sa couleur.
+
+{{INCUBATOR_DYE_RECIPES}}
+
 {{SHOT_INCUBATOR}}
 
 ## Installer la machine
 
 !!! steps ""
-    1. Posez l’incubateur avec un espace libre à sa **gauche** : il occupe deux blocs.
+    1. Posez l’incubateur : il occupe le bloc visé et celui à sa **gauche**, ou à sa droite si la gauche est prise, et a besoin d’espace libre au-dessus. Un bloc posé dessus se place un bloc plus haut, comme sur une dalle. Boutons et leviers se posent sur ses côtés et à l’arrière.
     2. Donnez à l’une ou l’autre moitié un **signal de redstone**, par exemple un levier ou une torche de redstone.
     3. Utilisez-le pour ouvrir son écran.
 

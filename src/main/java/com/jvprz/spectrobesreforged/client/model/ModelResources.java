@@ -15,7 +15,8 @@ import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
  * Per-species model, texture and animation locations, resolved once instead of on every frame.
  *
  * <p>Spectrobe textures fall back to the base color when a variant has not been painted yet; that
- * resource-pack lookup is cached as well, and everything is dropped whenever resources reload.
+ * resource-pack lookup is cached as well, and everything is dropped whenever resources reload. A form that paints
+ * its parts over the base texture has its own {@code <species>_<form>_color_<n>} textures.
  */
 @EventBusSubscriber(modid = SpectrobesReforged.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ModelResources {
@@ -25,6 +26,7 @@ public final class ModelResources {
 
     private static final Map<String, Spectrobe> SPECTROBES = new ConcurrentHashMap<>();
     private static final Map<String, Krawl> KRAWLS = new ConcurrentHashMap<>();
+    private static final Map<String, ResourceLocation[]> FORM_TEXTURES = new ConcurrentHashMap<>();
 
     private ModelResources() {}
 
@@ -81,6 +83,23 @@ public final class ModelResources {
         return textures[variant >= 0 && variant < textures.length ? variant : 0];
     }
 
+    /** The variant texture of a form, or the species' own when the form has none painted. */
+    public static ResourceLocation spectrobeTexture(String key, String form, int variant) {
+        if (form == null) return spectrobeTexture(key, variant);
+        var textures = FORM_TEXTURES.computeIfAbsent(key + "_" + form, ignored -> formTextures(key, form));
+        return textures[variant >= 0 && variant < textures.length ? variant : 0];
+    }
+
+    private static ResourceLocation[] formTextures(String key, String form) {
+        var manager = Minecraft.getInstance().getResourceManager();
+        var textures = new ResourceLocation[VARIANTS];
+        for (int v = 0; v < VARIANTS; v++) {
+            var texture = location("textures/entity/spectrobe/" + key + "/" + key + "_" + form + "_color_" + v + ".png");
+            textures[v] = manager.getResource(texture).isPresent() ? texture : spectrobeTexture(key, v);
+        }
+        return textures;
+    }
+
     public static ResourceLocation krawlModel(String key) {
         return krawl(key).model();
     }
@@ -98,6 +117,7 @@ public final class ModelResources {
         event.registerReloadListener((ResourceManagerReloadListener) manager -> {
             SPECTROBES.clear();
             KRAWLS.clear();
+            FORM_TEXTURES.clear();
             com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.clear();
         });
     }

@@ -12,12 +12,12 @@ The Prizmod holds your whole collection. From it you choose which Child walks wi
 
 Use any Prizmod, or press **G** while you carry or equip one. With [Curios](getting-started.md#integrations) installed it has its own slot in the Curios equipment screen and uses no inventory space. Curios also uses **G** by default: it opens your Prizmod when you have one and the equipment screen otherwise.
 
-Your collection is saved on your player. Losing, recoloring or unequipping the item never erases it.
+Your collection is saved on your player. Losing, recoloring or unequipping the item never erases it. While you carry none, equipped or in your inventory, its HUD hides, your child and any team member out go back inside, and scanning and sending out are unavailable; your child returns on its own as soon as you pick a Prizmod up again.
 
 ## Your collection
 
 - **Storage** shows 16 entries per page. Search by name, filter by element or crown, and sort by name or level.
-- Click a card to see its 3D model in its real color, with stage, element, HP, attack, defense, level, XP, quality, minerals fed, battles won and medals. It also shows which elements it is strong and weak against in [battle](krawl.md#battles).
+- Click a card to see its 3D model in its real color, with stage, element, HP, attack, defense, level, XP, quality, minerals fed, battles won and medals. It also shows which elements it is strong and weak against in [battle](vortices.md#battles).
 - **Companion**, **Store**, **Team** and **Feed** act on the selected Spectrobe. Feeding lists the minerals in your inventory, including those inside a [mineral pouch](minerals.md#mineral-pouch).
 - **☆** marks the selected Spectrobe as a favorite: its card shows a star, the filter can show favorites only, and it cannot be offered in a trade.
 
@@ -71,7 +71,7 @@ Changing an offer resets both confirmations, and nothing moves until both confir
 
 While a Child is out, a small panel in the top-left corner shows its portrait, medals, level and XP, with six team slots below. Move, resize or hide it under **Esc → Spectrobes → Configure HUD**. It hides with F1, menus and spectator mode.
 
-Team keys, which you can change in Minecraft's Controls: **←** / **→** choose a team member, **V** sends it out or calls it back, and **↑** sends out the next member that can fight, skipping fainted ones.
+Team keys, which you can change in Minecraft's Controls: **←** / **→** choose a team member, **V** sends it out or calls it back, **↑** sends it out and **↓** calls back the one that is out.
 
 ## Crafting and colors
 

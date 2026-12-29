@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spectrobesreforged:block/healing_pod"
+    },
+    "lit=true": {
+      "model": "spectrobesreforged:block/healing_pod_on"
+    }
+  }
+}

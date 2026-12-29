@@ -148,7 +148,10 @@ def references(root, language="en"):
         'INCUBATOR_RECIPE': cards.recipe('incubator'),
         'EXCAVATION_RECIPE': cards.recipe('excavation_table'),
         'POUCH_RECIPE': cards.recipe('mineral_pouch'),
-        'DYE_RECIPES': cards.group('dye_'),
+        'HEALING_POD_RECIPE': cards.recipe('healing_pod'),
+        'SERUM_RECIPES': '<div class="recipe-gallery">'+''.join(cards.recipe(k+'_serum') for k in ['basic','deluxe','super','total','revive'])+'</div>',
+        'DYE_RECIPES': cards.group('dye_', 'prizmod'),
+        'INCUBATOR_DYE_RECIPES': cards.group('dye_', 'incubator'),
         'ITEM_CREDITS': cards.credits(),
         'KRAWL': table(['Krawl', 'Element', 'Rank', 'HP', 'Attack', 'Armor'], krawl_rows)
     }

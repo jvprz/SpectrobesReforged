@@ -1,10 +1,11 @@
 {
   "replace": false,
   "values": [
+    "spectrobesreforged:healing_pod",
     "#spectrobesreforged:fossils",
     "#spectrobesreforged:prizmods",
     "#spectrobesreforged:minerals",
-    "spectrobesreforged:incubator",
+    "#spectrobesreforged:incubators",
     "spectrobesreforged:excavation_table",
     "spectrobesreforged:raw_corona_fossil",
     "spectrobesreforged:raw_aurora_fossil",

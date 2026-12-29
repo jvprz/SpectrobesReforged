@@ -3,7 +3,6 @@ package com.jvprz.spectrobesreforged.common.feature.spectrobe.guard;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
-import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -18,9 +17,14 @@ public final class ModSpectrobeFollowGuard {
         // cada 20 ticks (1 segundo) para no spamear
         if (player.tickCount % 20 != 0) return;
 
-        if (VortexEncounters.companionSuppressed(player)) {
+        // In a raid, or without a Prizmod, the child goes back into it; it returns on its own once allowed again.
+        if (!SpectrobeManager.companionAllowed(player)) {
             var companion = SpectrobeManager.findActiveBaby(player.serverLevel(), player);
-            if (companion != null) companion.discard();
+            if (companion != null) {
+                // A mineral it was bringing over stays in the world instead of vanishing with it.
+                if (companion.hasCarriedMineral()) companion.spawnAtLocation(companion.getMainHandItem().copy());
+                companion.discard();
+            }
             return;
         }
 

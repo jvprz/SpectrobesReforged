@@ -12,12 +12,12 @@ Il Prizmod contiene tutta la tua collezione. Da qui scegli quale Cucciolo cammin
 
 Usa un Prizmod qualsiasi, oppure premi **G** mentre ne trasporti o equipaggi uno. Con [Curios](getting-started.md#integrations) installato ha il proprio slot nella schermata dell’equipaggiamento di Curios e non occupa spazio nell’inventario. Anche Curios usa **G** per impostazione predefinita: apre il tuo Prizmod se ne hai uno, altrimenti la schermata dell’equipaggiamento.
 
-La tua collezione è salvata sul tuo giocatore. Perdere, ricolorare o togliere l’oggetto non la cancella mai.
+La tua collezione è salvata sul tuo giocatore. Perdere, ricolorare o togliere l’oggetto non la cancella mai. Finché non ne porti nessuno, equipaggiato o nell’inventario, il suo HUD sparisce, il tuo cucciolo e il membro della squadra fuori ci rientrano, e non puoi scansionare né far uscire nessuno; il cucciolo torna da solo appena riprendi un Prizmod.
 
 ## La tua collezione
 
 - Il **Deposito** mostra 16 voci per pagina. Cerca per nome, filtra per elemento o corona e ordina per nome o livello.
-- Clicca su una scheda per vedere il suo modello 3D nel colore reale, con stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali dati, battaglie vinte e medaglie. Mostra anche contro quali elementi è forte e debole in [battaglia](krawl.md#battles).
+- Clicca su una scheda per vedere il suo modello 3D nel colore reale, con stadio, elemento, PS, attacco, difesa, livello, XP, qualità, minerali dati, battaglie vinte e medaglie. Mostra anche contro quali elementi è forte e debole in [battaglia](vortices.md#battles).
 - **Compagno**, **Deposita**, **Squadra** e **Nutri** agiscono sullo Spectrobe selezionato. Nutri elenca i minerali nel tuo inventario, compresi quelli in un [sacchetto dei minerali](minerals.md#mineral-pouch).
 - **☆** segna lo Spectrobe selezionato come preferito: la sua scheda mostra una stella, il filtro può mostrare solo i preferiti e non si può offrire in uno scambio.
 
@@ -71,7 +71,7 @@ Cambiare un’offerta azzera entrambe le conferme, e nulla si sposta finché ent
 
 Mentre un Cucciolo è fuori, un piccolo pannello nell’angolo in alto a sinistra mostra ritratto, medaglie, livello e XP, con sei slot della squadra sotto. Spostalo, ridimensionalo o nascondilo in **Esc → Spectrobes → Posiziona HUD**. Si nasconde con F1, nei menu e in modalità spettatore.
 
-Tasti della squadra, modificabili nei comandi di Minecraft: **←** / **→** scelgono un membro della squadra, **V** lo fa uscire o lo richiama e **↑** fa uscire il membro successivo in grado di combattere, saltando quelli esausti.
+Tasti della squadra, modificabili nei comandi di Minecraft: **←** / **→** scelgono un membro della squadra, **V** lo fa uscire o lo richiama, **↑** lo fa uscire e **↓** richiama quello fuori.
 
 ## Creazione e colori
 

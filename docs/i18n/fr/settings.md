@@ -23,7 +23,7 @@ Les préférences personnelles ne modifient que votre propre jeu. Les réglages 
 
 ## HUD du compagnon
 
-Ouvrez **Échap → Spectrobes → Placer le HUD**. Faites glisser l’aperçu pour le déplacer, utilisez la molette ou − / + pour le redimensionner (50–150 %, 85 % par défaut), basculez les emplacements d’équipe entre ligne et colonne, ou réinitialisez-le. Ces réglages sont enregistrés sur votre ordinateur.
+Ouvrez **Échap → Spectrobes → Placer le HUD**. Faites glisser l’aperçu pour le déplacer, utilisez la molette ou − / + pour le redimensionner (50–150 %, 100 % par défaut), choisissez son coin (en bas à gauche par défaut ; dans les coins du bas, l’enfant se place au-dessus de l’équipe, dans ceux du haut en dessous), ou réinitialisez-le. À côté de la barre d’action, il remonte au-dessus des cœurs et de la faim s’il devait les cacher. Ces réglages sont enregistrés sur votre ordinateur.
 
 ## Réglages du serveur {#server-settings}
 
@@ -49,7 +49,7 @@ En solo, votre monde est son propre serveur. Sur un serveur dédié, modifiez le
 
 ### Combat {#battle-settings}
 
-Ces réglages ajustent les [combats](krawl.md#battles) contre les Krawl.
+Ces réglages ajustent les [combats](vortices.md#battles) contre les Krawl.
 
 | Réglage | Par défaut | Effet |
 | --- | --- | --- |

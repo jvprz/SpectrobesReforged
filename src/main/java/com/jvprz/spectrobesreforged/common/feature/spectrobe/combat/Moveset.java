@@ -26,6 +26,11 @@ public interface Moveset {
         return "attack";
     }
 
+    /** Looping clip while it charges up its ability, or null to keep its usual stance. */
+    default String chargeAnimation() {
+        return null;
+    }
+
     default String hurtAnimation() {
         return "hurt";
     }

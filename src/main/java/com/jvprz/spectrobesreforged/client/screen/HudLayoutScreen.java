@@ -21,28 +21,33 @@ public final class HudLayoutScreen extends Screen {
         this.parent = parent;
     }
 
-    private float scale() {
-        return ClientConfig.hudScale();
+    /** The HUD's own box, so dragging grabs exactly what is drawn. */
+    private SpectrobeHudOverlay.Box box() {
+        return SpectrobeHudOverlay.box(minecraft, true);
     }
 
     private float panelWidth() {
-        return 166 * scale();
-    }
-
-    private int hudHeight() {
-        return SpectrobeHudOverlay.showsTeam() ? ClientConfig.hudHeight() : 62;
+        return box().width() * box().scale();
     }
 
     private float panelHeight() {
-        return hudHeight() * scale();
+        return box().height() * box().scale();
     }
 
     private float x() {
-        return 8 + (Math.max(0, width - 16 - panelWidth()) * ClientConfig.hudX()) / 100f;
+        return box().x();
     }
 
     private float y() {
-        return 8 + (Math.max(0, height - 16 - panelHeight()) * ClientConfig.hudY()) / 100f;
+        return box().y();
+    }
+
+    private static final int[][] CORNERS = { { 0, 100 }, { 100, 100 }, { 0, 0 }, { 100, 0 } };
+    private static final String[] CORNER_KEYS = { "bottom_left", "bottom_right", "top_left", "top_right" };
+
+    /** The corner the HUD is nearest to; the child sits above the team row in the bottom ones. */
+    private static int corner() {
+        return (ClientConfig.hudY() >= 50 ? 0 : 2) + (ClientConfig.hudX() >= 50 ? 1 : 0);
     }
 
     @Override
@@ -50,21 +55,23 @@ public final class HudLayoutScreen extends Screen {
         toolbarOffset = 0;
         int cx = width / 2;
         addRenderableWidget(
-            Button.builder(Component.translatable("spectrobesreforged.configuration.hudVertical"), b -> {
-                ClientConfig.HUD_VERTICAL.set(!ClientConfig.hudVertical());
+            Button.builder(cornerLabel(), b -> {
+                int next = (corner() + 1) % CORNERS.length;
+                ClientConfig.HUD_X.set(CORNERS[next][0]);
+                ClientConfig.HUD_Y.set(CORNERS[next][1]);
                 ClientConfig.SPEC.save();
-                b.setMessage(verticalLabel());
+                b.setMessage(cornerLabel());
             })
                 .bounds(cx - 155, height - 102, 150, 20)
                 .build()
-        ).setMessage(verticalLabel());
+        );
         addRenderableWidget(
-            Button.builder(Component.literal("−"), b -> resizeHud(-5))
+            Button.builder(Component.literal("−"), b -> resizeHud(-1))
                 .bounds(cx + 5, height - 102, 70, 20)
                 .build()
         );
         addRenderableWidget(
-            Button.builder(Component.literal("+"), b -> resizeHud(5))
+            Button.builder(Component.literal("+"), b -> resizeHud(1))
                 .bounds(cx + 85, height - 102, 70, 20)
                 .build()
         );
@@ -89,9 +96,8 @@ public final class HudLayoutScreen extends Screen {
         addRenderableWidget(
             Button.builder(ModSettingsScreen.label("reset"), b -> {
                 ClientConfig.HUD_X.set(0);
-                ClientConfig.HUD_Y.set(0);
-                ClientConfig.HUD_SCALE.set(85);
-                ClientConfig.HUD_VERTICAL.set(false);
+                ClientConfig.HUD_Y.set(100);
+                ClientConfig.HUD_SCALE.set(100);
                 ClientConfig.HUD_ENABLED.set(true);
                 ClientConfig.HUD_TEAM.set(true);
                 ClientConfig.SPEC.save();
@@ -136,39 +142,7 @@ public final class HudLayoutScreen extends Screen {
         g.renderOutline(px - 2, py - 2, pw + 4, ph + 4, edge);
         for (int dx : new int[] { 0, pw - 4 })
             for (int dy : new int[] { 0, ph - 4 }) g.fill(px + dx, py + dy, px + dx + 4, py + dy + 4, edge);
-        g.pose().pushPose();
-        g.pose().translate(x(), y(), 0);
-        g.pose().scale(scale(), scale(), 1);
-        int h = hudHeight();
-        g.fill(0, 0, 166, h, 0xe0111b24);
-        g.renderOutline(0, 0, 166, h, 0xff80bde8);
-        g.fill(1, 1, 165, 18, highlighted ? 0xff2a556b : 0xff203d50);
-        g.drawString(font, "PRIZMOD", 9, 5, 0xffe6eff5, false);
-        for (int i = 0; i < 3; i++) g.fill(145, 5 + i * 3, 157, 6 + i * 3, edge);
-        g.fill(8, 22, 42, 56, 0xff283b47);
-        g.blit(
-            com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.icon("komainu", 0),
-            10,
-            24,
-            0,
-            0,
-            30,
-            30,
-            30,
-            30
-        );
-        g.drawString(font, "Komainu", 49, 24, 0xffe6eff5, false);
-        g.drawString(font,Component.translatable("gui.spectrobesreforged.hud.scan_ready",
-                com.jvprz.spectrobesreforged.client.input.ModKeybinds.RANGE_SCAN.getTranslatedKeyMessage()),49,41,0xff83d7d4,false);
-        SpectrobeHudOverlay.drawScanIcon(g,143,38,1,false,false);
-        if (SpectrobeHudOverlay.showsTeam()) for (int i = 0; i < 6; i++) g.renderOutline(
-            ClientConfig.hudVertical() ? 9 : 9 + i * 25,
-            ClientConfig.hudVertical() ? 70 + i * 24 : 70,
-            ClientConfig.hudVertical() ? 148 : 22,
-            19,
-            0xff4b6475
-        );
-        g.pose().popPose();
+        SpectrobeHudOverlay.drawPreview(g, minecraft, partial);
         // Keep controls opposite the preview; hide them while dragging to expose the whole screen.
         if (!dragging) {
             int nextOffset = y() + panelHeight() / 2 > height / 2f ? 128 - height : 0;
@@ -236,10 +210,10 @@ public final class HudLayoutScreen extends Screen {
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
         if (dragging && button == 0) {
             ClientConfig.HUD_X.set(
-                Mth.clamp((int) Math.round(((mx - grabX - 8) / Math.max(1, width - 16 - panelWidth())) * 100), 0, 100)
+                Mth.clamp((int) Math.round(((mx - grabX - SpectrobeHudOverlay.MARGIN) / Math.max(1, width - 2 * SpectrobeHudOverlay.MARGIN - panelWidth())) * 100), 0, 100)
             );
             ClientConfig.HUD_Y.set(
-                Mth.clamp((int) Math.round(((my - grabY - 8) / Math.max(1, height - 16 - panelHeight())) * 100), 0, 100)
+                Mth.clamp((int) Math.round(((my - grabY - SpectrobeHudOverlay.MARGIN) / Math.max(1, height - 2 * SpectrobeHudOverlay.MARGIN - panelHeight())) * 100), 0, 100)
             );
             return true;
         }
@@ -258,7 +232,7 @@ public final class HudLayoutScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
-        resizeHud((int) Math.signum(vertical) * 5);
+        resizeHud((int) Math.signum(vertical));
         return true;
     }
 
@@ -282,15 +256,30 @@ public final class HudLayoutScreen extends Screen {
             .append(Component.translatable(enabled ? "options.on" : "options.off"));
     }
 
-    private Component verticalLabel() {
-        return Component.translatable("spectrobesreforged.configuration.hudVertical")
+    private Component cornerLabel() {
+        return Component.translatable("spectrobesreforged.ui.hudCorner")
             .append(": ")
-            .append(Component.translatable(ClientConfig.hudVertical() ? "options.on" : "options.off"));
+            .append(Component.translatable("spectrobesreforged.ui.hudCorner." + CORNER_KEYS[corner()]));
     }
 
-    private void resizeHud(int delta) {
-        // Saved once when the screen closes, not on every scroll notch.
-        ClientConfig.HUD_SCALE.set(Mth.clamp(ClientConfig.HUD_SCALE.get() + delta, 50, 150));
+    /**
+     * One step bigger or smaller. The HUD is drawn at whole screen pixels per HUD pixel, so only a few sizes
+     * really differ (at GUI scale 3: 67%, 100%, 133%...); each step jumps straight to the next one.
+     */
+    private void resizeHud(int direction) {
+        if (direction == 0) return;
+        double gui = minecraft.getWindow().getGuiScale();
+        int current = Math.max(1, (int) Math.round(gui * ClientConfig.hudScale()));
+        for (int pixels = current + direction; pixels >= 1; pixels += direction) {
+            int percent = Mth.clamp((int) Math.round(pixels * 100 / gui), 50, 150);
+            int reached = Math.max(1, Math.round((float) gui * (percent / 100f)));
+            if (reached == pixels) {
+                // Saved once when the screen closes, not on every scroll notch.
+                ClientConfig.HUD_SCALE.set(percent);
+                return;
+            }
+            if (percent == 50 || percent == 150) return;
+        }
     }
 
     @Override

@@ -86,7 +86,7 @@ public final class TeamCombatTests {
                 team.replaceEntry(entry.id(), team.getTeamSlot(0).orElseThrow().withHpCur(0));
                 TeamCombat.returnAfterRaid(p, true);
                 h.assertFalse(p.getPersistentData().hasUUID("SpectrobesActiveSpikan"), "When the raid ends it goes back into the Prizmod");
-                h.assertTrue(team.getTeamSlot(0).orElseThrow().hpCur() == team.getTeamSlot(0).orElseThrow().hp(), "and the team is revived and healed");
+                h.assertTrue(team.getTeamSlot(0).orElseThrow().isDead(), "Winning does not heal or revive the team");
                 krawl.discard();
                 spikan.discard();
                 p.discard();

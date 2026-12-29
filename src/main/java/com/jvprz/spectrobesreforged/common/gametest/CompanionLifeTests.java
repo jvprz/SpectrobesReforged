@@ -238,6 +238,9 @@ public final class CompanionLifeTests {
         p.setHealth(20);
         var pos = h.absolutePos(new BlockPos(12, 2, 12));
         p.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
+        // Companions only come out for a player carrying a Prizmod.
+        p.getInventory().clearContent();
+        p.getInventory().add(new ItemStack(ModItems.PRIZMODS.get("white").get()));
         return p;
     }
 

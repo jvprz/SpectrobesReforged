@@ -23,7 +23,7 @@ Las preferencias personales solo cambian tu partida. Los ajustes del mundo y del
 
 ## HUD del compañero
 
-Abre **Esc → Spectrobes → Colocar HUD**. Arrastra la vista previa para moverlo, usa la rueda o − / + para cambiar su tamaño (50–150 %, por defecto 85 %), cambia los huecos del equipo entre fila y columna o restablécelo. Estos ajustes se guardan en tu ordenador.
+Abre **Esc → Spectrobes → Colocar HUD**. Arrastra la vista previa para moverlo, usa la rueda o − / + para cambiar su tamaño (50–150 %, por defecto 100 %), elige la esquina en la que va (abajo a la izquierda por defecto; en las esquinas de abajo la cría va encima del equipo y en las de arriba, debajo) o restablécelo. Junto a la barra de objetos sube por encima de los corazones y el hambre si fuera a taparlos. Estos ajustes se guardan en tu ordenador.
 
 ## Ajustes del servidor {#server-settings}
 
@@ -49,7 +49,7 @@ En un jugador, tu mundo es su propio servidor. En un servidor dedicado, edita el
 
 ### Combate {#battle-settings}
 
-Ajustan los [combates](krawl.md#battles) contra los Krawl.
+Ajustan los [combates](vortices.md#battles) contra los Krawl.
 
 | Ajuste | Por defecto | Efecto |
 | --- | --- | --- |

@@ -1,10 +1,10 @@
 # Spectrobes
 
-As **22 espécies de Filhote** podem ser encontradas, despertadas e criadas, e **Spikan**, **Zozane** e **Shakor** são as primeiras formas adultas do mod. Clique num nome para abrir a ficha com modelo, cores e estatísticas.
+As **22 espécies de Filhote** podem ser encontradas, despertadas e criadas, e **Spikan**, **Zozane**, **Shakor** e **Komanoto** são as primeiras formas adultas do mod. Clique num nome para abrir a ficha com modelo, cores e estatísticas.
 
 !!! glance "Resumo"
     - **Filhotes** 22 espécies
-    - **Adultos** Spikan, Zozane e Shakor
+    - **Adultos** Spikan, Zozane, Shakor e Komanoto
     - **Propriedades** Corona, Aurora e Flash
     - **Evolução** Filhote → Adulto → Evoluído
 

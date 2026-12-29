@@ -38,7 +38,9 @@ public final class CustomParts {
         Part.upgrade("zozane", Type.ATTACK, "zozitike"),
         Part.upgrade("zozane", Type.DEFENSE, "zozitank"),
         Part.upgrade("shakor", Type.ATTACK, "shasharp"),
-        Part.upgrade("shakor", Type.DEFENSE, "shaspear")
+        Part.upgrade("shakor", Type.DEFENSE, "shaspear"),
+        Part.upgrade("komanoto", Type.ATTACK, "komahalo"),
+        Part.upgrade("komanoto", Type.DEFENSE, "komarupin")
     );
 
     private CustomParts() {}

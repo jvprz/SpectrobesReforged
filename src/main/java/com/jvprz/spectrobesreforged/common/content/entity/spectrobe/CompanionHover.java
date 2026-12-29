@@ -16,6 +16,8 @@ final class CompanionHover {
     /** Ground farther below than this (blocks past the top of the range) is treated as a drop: it sinks. */
     private static final double PROBE_MARGIN = 2.5;
     private static final double RISE = 0.10, SINK = 0.08, LAND = 0.11;
+    /** Block friction of stone: with the air's own 0.91 a hovering companion keeps what a walker keeps. */
+    private static final double GRIP = 0.6;
     private static final int LANDING_TIMEOUT = 50;
 
     private final SpectrobeEntity mob;
@@ -106,7 +108,9 @@ final class CompanionHover {
         double wave = 0.5 + 0.35 * Math.sin(t * 0.21) + 0.15 * Math.sin(t * 0.53 + 1.7);
         double height = hover.min() + (hover.max() - hover.min()) * Mth.clamp(wave, 0, 1) + 0.06 * Math.sin(t * 2.4);
         double vy = Mth.clamp((ground + height - mob.getY()) * 0.12, -SINK, RISE);
-        mob.setDeltaMovement(motion.x, vy, motion.z);
+        // Air only slows sideways motion by 9% a tick, so it kept gliding straight for blocks after following
+        // stopped and turned late. This adds the grip of walking on stone (vanilla keeps 0.6 x 0.91 a tick).
+        mob.setDeltaMovement(motion.x * GRIP, vy, motion.z * GRIP);
         mob.resetFallDistance();
     }
 

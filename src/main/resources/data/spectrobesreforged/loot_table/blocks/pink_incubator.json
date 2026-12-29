@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:pink_incubator"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "spectrobesreforged:pink_incubator",
+          "properties": { "part": "foot" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": 29,
+  "key": "komanoto",
+  "type": "corona",
+  "stage": "adult",
+  "range": 3,
+  "stats": {
+    "hp": {
+      "base": 180,
+      "max": 520,
+      "increment": 14
+    },
+    "attack": {
+      "base": 115,
+      "max": 295,
+      "increment": 8
+    },
+    "defense": {
+      "base": 95,
+      "max": 280,
+      "increment": 8
+    },
+    "move_speed": 5,
+    "charge_speed": 3,
+    "support": {
+      "attack": 0,
+      "defense": 0,
+      "speed": 0,
+      "charge": 0
+    }
+  },
+  "evolution": {
+    "to": "komadoros",
+    "minerals_required": 0
+  },
+  "habitat": {
+    "favorite_biomes": [
+      "minecraft:savanna",
+      "minecraft:savanna_plateau",
+      "minecraft:windswept_savanna"
+    ]
+  },
+  "textures": [
+    "entity/spectrobe/komanoto/komanoto_color_0",
+    "entity/spectrobe/komanoto/komanoto_color_1",
+    "entity/spectrobe/komanoto/komanoto_color_2"
+  ],
+  "companion": {
+    "rig": "detailed",
+    "temperament": {
+      "pace": 0.85,
+      "curiosity_interval": 260,
+      "stroll_interval": 210
+    },
+    "reaction_ticks": {
+      "happy": 25,
+      "eat": 32
+    },
+    "cry": "komainu",
+    "voice_speed": 0.7,
+    "carry": {
+      "bone": "jaw",
+      "point": "pivot",
+      "lift": 1
+    },
+    "head_anchor": [
+      0,
+      19,
+      -10
+    ]
+  }
+}

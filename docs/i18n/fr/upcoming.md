@@ -13,7 +13,7 @@ Seize Krawl en deux familles : **Blova** (Blova, Viblova, Blovant, Petrova, Pild
 
 ### Chacun combat à sa façon {#attacks}
 
-Petrova et Pildova frappent le sol, Moldova libère des spores et Swatwig frappe trois fois de suite. **Plasova** garde ses distances et tire de loin, et **Swarmec** lance des bombes qui clignotent et marquent leur rayon au sol avant d’exploser : sortez du cercle. Les Krawl ne se blessent jamais entre eux. [Comment ils attaquent](krawl.md#attacks).
+Petrova et Pildova frappent le sol, Moldova libère des spores et Swatwig frappe trois fois de suite. **Plasova** garde ses distances et tire de loin, et **Swarmec** lance des bombes qui clignotent et marquent leur rayon au sol avant d’exploser : sortez du cercle. Les Krawl ne se blessent jamais entre eux. [Comment ils attaquent](krawl.md).
 
 ### Chefs de vague {#leaders}
 

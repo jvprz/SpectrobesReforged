@@ -10,12 +10,16 @@ Der Inkubator verwandelt ein sauberes Fossil in einen lebenden Spectrobe. Das Ge
 
 {{INCUBATOR_RECIPE}}
 
+Kombiniere einen Inkubator mit einem beliebigen Farbstoff, um seine Farbe zu ändern.
+
+{{INCUBATOR_DYE_RECIPES}}
+
 {{SHOT_INCUBATOR}}
 
 ## Die Maschine aufbauen
 
 !!! steps ""
-    1. Stelle den Inkubator mit einem freien Platz **links** davon auf: Er belegt zwei Blöcke.
+    1. Stelle den Inkubator auf: Er belegt den Block, auf den du zielst, und den **links** daneben, oder den rechts, wenn links belegt ist, und darüber muss Platz frei bleiben. Ein Block, den du daraufsetzt, landet einen Block höher, wie auf einer Stufe. Knöpfe und Hebel kommen an die Seiten und die Rückseite.
     2. Versorge eine der beiden Hälften mit einem **Redstone-Signal**, zum Beispiel mit einem Hebel oder einer Redstone-Fackel.
     3. Benutze ihn, um seinen Bildschirm zu öffnen.
 

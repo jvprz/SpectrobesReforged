@@ -882,5 +882,144 @@
       }
     ],
     "subtitle": "subtitles.spectrobesreforged.spectrobe.evolve_flash"
+  },
+  "heal.pod_start": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/heal_pod_start",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.heal.pod_start"
+  },
+  "heal.team_healed": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/heal_team_healed",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.heal.team_healed"
+  },
+  "heal.serum": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/heal_serum",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.heal.serum"
+  },
+  "heal.revive": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/heal_revive",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.heal.revive"
+  },
+  "ability.gorabore_charge": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_gorabore_charge",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.gorabore_charge"
+  },
+  "ability.gorabore_rush": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_gorabore_rush",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.gorabore_rush"
+  },
+  "ability.chawjaw_stoke": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_chawjaw_stoke",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.chawjaw_stoke"
+  },
+  "ability.chawjaw_bite": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_chawjaw_bite",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.chawjaw_bite"
+  },
+  "ability.turbinder_whirl": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_turbinder_whirl",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.turbinder_whirl"
+  },
+  "ability.impact": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_impact",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.impact"
+  },
+  "ability.hammerlash_wave": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/ability_hammerlash_wave",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.spectrobesreforged.ability.hammerlash_wave"
+  },
+  "hud.select": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/hud_select",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hud.battle_in": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/hud_battle_in",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hud.battle_out": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/hud_battle_out",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "hud.ability_ready": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:sfx/hud_ability_ready",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "raid_music": {
+    "sounds": [
+      {
+        "name": "spectrobesreforged:music/raid",
+        "stream": true
+      }
+    ]
   }
 }

@@ -78,7 +78,7 @@ def _form_card(root, species, stage, ui, names, parts):
     groups = look_selector(root, species, ui, names, parts)
     footer = f'<footer>{groups}</footer>' if groups else ''
     return (f'<article class="form-card" data-form-card data-base="__GALLERY_ASSETS__/{key}/">'
-            f'<img src="__GALLERY_ASSETS__/{key}/0.png" alt="{escape(name)}" width="160" height="160" loading="lazy" data-form-image>'
+            f'<img src="__GALLERY_ASSETS__/{key}/0.png" alt="{escape(name)}" width="160" height="160" loading="lazy" data-form-image data-anim>'
             f'<header><a class="card-link" href="spectrobe-{key}.html">{escape(name)}</a>'
             f'<span class="form-meta"><span class="bp-dot {element}" title="{element.capitalize()}"></span>{escape(ui[stage])}</span></header>'
             f'{footer}</article>')
@@ -150,7 +150,7 @@ def krawl_families(root, language):
         cards.append(f'<article class="family-card" id="family-{family}" data-family-card>'
                      f'<header><h3>{escape(title)}</h3><span class="family-elements">{dots}</span></header>'
                      f'<a class="family-preview" href="krawl-{lead["key"].replace("_", "-")}.html" data-family-link>'
-                     f'<img src="__GALLERY_ASSETS__/krawl/{lead["key"]}.png" alt="{escape(lead["name"], quote=True)}" width="160" height="160" loading="lazy" data-family-image></a>'
+                     f'<img src="__GALLERY_ASSETS__/krawl/{lead["key"]}.png" alt="{escape(lead["name"], quote=True)}" width="160" height="160" loading="lazy" data-family-image data-anim></a>'
                      f'<div class="family-variants"><p>{escape(ui["variants"])}</p><ul role="list">{items}</ul></div></article>')
     return '<div class="family-grid">' + ''.join(cards) + '</div>'
 
@@ -159,6 +159,8 @@ def render_parts(root, renderer, output):
     """Each upgrade form on every color of its species, plus the upgrade's item icon for the selector."""
     import shutil
     from design_gallery import geometry
+    from animated import IdleRenderer
+    idle = IdleRenderer(root)
     assets = root / 'src/main/resources/assets/spectrobesreforged'
     data = root / 'src/main/resources/data/spectrobesreforged/entity/spectrobe'
     for part, owner, kind in custom_parts(root):
@@ -169,4 +171,9 @@ def render_parts(root, renderer, output):
         icon = assets / f'textures/item/parts/{upgrade_item(owner, kind)}.png'
         if icon.is_file(): shutil.copy2(icon, folder / icon.name)
         for color in color_count(root, species):
-            renderer.render(geometry(root, f'{owner}_{part}', f'entity/spectrobe/{owner}/{owner}_color_{color}'), folder / f'{part}_{color}.png', size=160)
+            # Like ModelResources: a form with its own painted texture uses it, otherwise the species' texture.
+            texture = f'entity/spectrobe/{owner}/{owner}_{part}_color_{color}'
+            if not (assets / f'textures/{texture}.png').is_file(): texture = f'entity/spectrobe/{owner}/{owner}_color_{color}'
+            renderer.render(geometry(root, f'{owner}_{part}', texture), folder / f'{part}_{color}.png', size=160)
+            # The upgrade models keep the species' bones, so they play the species' idle.
+            idle.render('spectrobe', owner, texture, folder / f'{part}_{color}.webp', model=f'{owner}_{part}')

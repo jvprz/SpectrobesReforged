@@ -55,6 +55,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private PrizmodDetailsPanel details;
     private int page, feedPage;
     private boolean feeding;
+    /** The list open while {@link #feeding} shows serums instead of minerals. */
+    private boolean healing;
     private EditBox pageName, jumpPage;
     private Button jumpButton;
     private Button addPage, renamePage, deletePage, earlierPage, laterPage, favorite, moveGroup;
@@ -89,7 +91,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private EditBox search;
-    private Button filterButton, sortButton, previous, next, companion, store, team, feed, evolve, back, feedPrevious, feedNext;
+    private Button filterButton, sortButton, previous, next, companion, store, team, feed, heal, evolve, back, feedPrevious, feedNext;
     private final List<PrizmodFeedButton> feedButtons = new ArrayList<>();
 
     public PrizmodScreen(PrizmodMenu menu, Inventory inventory, Component title) {
@@ -233,6 +235,21 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             }
         }
         mineralSlots = sources;
+        List<MineralSource> serums = new ArrayList<>();
+        if (minecraft != null && minecraft.player != null) for (int i = 0; i < 36; i++) {
+            var stack = minecraft.player.getInventory().getItem(i);
+            if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.SerumItem)
+                serums.add(new MineralSource(i, C2SFeedSpectrobe.INVENTORY, stack));
+        }
+        serumSlots = serums;
+    }
+
+    /** Serums in the inventory, scanned with the minerals. */
+    private List<MineralSource> serumSlots = List.of();
+
+    /** What the open list offers: serums or minerals. */
+    private List<MineralSource> listed() {
+        return healing ? serumSlots : mineralSlots;
     }
 
     /** Last tooltip key per button, so refresh() does not rebuild unchanged tooltips every tick. */
@@ -310,6 +327,13 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         });
         feed = button("feed", 90, 179, 76, b -> {
             feeding = true;
+            healing = false;
+            feedPage = 0;
+        });
+        // Only Adults get hurt, and only Children evolve: Heal takes Evolve's place.
+        heal = button("heal", 10, 204, DETAILS_WIDTH, b -> {
+            feeding = true;
+            healing = true;
             feedPage = 0;
         });
         back = button("back", 10, 184, 78, b -> feeding = false);
@@ -374,7 +398,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private ItemStack feedStack(int row) {
-        var sources = minerals();
+        var sources = listed();
         int at = feedPage * 6 + row;
         return at < sources.size() ? sources.get(at).stack() : ItemStack.EMPTY;
     }
@@ -382,10 +406,16 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private void sendFeed(int row) {
         var hit = selection();
         scanMinerals();
-        var sources = minerals();
+        var sources = listed();
         int at = feedPage * 6 + row;
         if (hit == null || at >= sources.size()) return;
         var source = sources.get(at);
+        if (healing) {
+            PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2SUseSerum(
+                hit.entry().id(), source.slot(), BuiltInRegistries.ITEM.getId(source.stack().getItem())
+            ));
+            return;
+        }
         PacketDistributor.sendToServer(new C2SFeedSpectrobe(
             hit.entry().id(), source.slot(), source.pouchIndex(), BuiltInRegistries.ITEM.getId(source.stack().getItem())
         ));
@@ -451,6 +481,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         team.active = selected != null && !child && selected.type() != 1 && freeTeam() >= 0 && selected.entry().hpCur() > 0;
         tooltip(team, "team_hint", () -> text("team_hint"));
         feed.active = selected != null && selected.entry().hpCur() > 0 && !minerals().isEmpty();
+        heal.visible = !feeding && selected != null && !child;
+        heal.active = selected != null && selected.entry().hpCur() < selected.entry().hp() && !serumSlots.isEmpty();
+        tooltip(heal, "heal_hint", () -> text("heal_hint"));
         // A Child whose Adult form is playable can evolve from here once it meets its species' requirements.
         String adult = child && selected != null ? com.jvprz.spectrobesreforged.common.network.SyncedGameData.playableAdult(selected.entry().species()) : null;
         evolve.visible = !feeding && adult != null && holding.isEmpty() && marked.isEmpty();
@@ -464,7 +497,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             tooltip(evolve, evolveHint, () -> text(evolveHint));
         }
         back.visible = feedPrevious.visible = feedNext.visible = feeding;
-        int count = minerals().size(),
+        int count = listed().size(),
             last = Math.max(0, (count - 1) / 6);
         feedPage = Math.min(feedPage, last);
         feedPrevious.active = feedPage > 0;
@@ -900,7 +933,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             140,
             0xffb5c8d4
         );
-        else details.render(g, selection.entry(), leftPos + DETAILS_X + 5, topPos, mouseX, mouseY, feeding, minerals().isEmpty());
+        else details.render(g, selection.entry(), leftPos + DETAILS_X + 5, topPos, mouseX, mouseY, feeding, healing, listed().isEmpty());
         panel(g, DETAILS_X, 223, DETAILS_WIDTH, 27);
         boolean canEquip = heldChild() != null;
         if (canEquip) g.renderOutline(
@@ -995,6 +1028,12 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 var selected = selection();
                 List<Component> lines = new ArrayList<>();
                 lines.add(stack.getHoverName());
+                if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.SerumItem serum) {
+                    lines.add(serum.effect());
+                    lines.add(text("one_serum"));
+                    g.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
+                    continue;
+                }
                 lines.add(
                     selected != null && selected.entry().level() >= 100
                         ? text("max_level")

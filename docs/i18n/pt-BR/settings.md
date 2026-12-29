@@ -23,7 +23,7 @@ As preferências pessoais só mudam o seu próprio jogo. As configurações do m
 
 ## HUD do companheiro
 
-Abra **Esc → Spectrobes → Posicionar HUD**. Arraste a prévia para movê-lo, role ou use − / + para redimensioná-lo (50–150%, padrão 85%), alterne os espaços da equipe entre linha e coluna, ou redefina-o. Essas configurações ficam salvas no seu computador.
+Abra **Esc → Spectrobes → Posicionar HUD**. Arraste a prévia para movê-lo, role ou use − / + para redimensioná-lo (50–150%, padrão 100%), escolha o canto em que ele fica (inferior esquerdo por padrão; nos cantos de baixo o filhote fica acima da equipe e nos de cima, abaixo), ou redefina-o. Ao lado da barra de itens, ele sobe acima dos corações e da fome se fosse cobri-los. Essas configurações ficam salvas no seu computador.
 
 ## Configurações do servidor {#server-settings}
 
@@ -49,7 +49,7 @@ No modo um jogador, seu mundo é o próprio servidor. Em um servidor dedicado, e
 
 ### Combate {#battle-settings}
 
-Ajustam as [batalhas](krawl.md#battles) contra os Krawl.
+Ajustam as [batalhas](vortices.md#battles) contra os Krawl.
 
 | Configuração | Padrão | Efeito |
 | --- | --- | --- |

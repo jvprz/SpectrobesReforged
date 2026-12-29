@@ -23,7 +23,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
 
     /** Bump whenever any payload's wire format changes. */
-    private static final String PROTOCOL_VERSION = "27";
+    private static final String PROTOCOL_VERSION = "29";
 
     private ModNetwork() {}
 
@@ -56,6 +56,8 @@ public final class ModNetwork {
             com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.applyOut(packet.out().orElse(null)));
         toClient(registrar, S2CRaidAllies.TYPE, S2CRaidAllies.STREAM_CODEC, packet ->
             com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.apply(packet.allies()));
+        toClient(registrar, S2CRaidKrawls.TYPE, S2CRaidKrawls.STREAM_CODEC, packet ->
+            com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.apply(packet));
         toClient(registrar, S2CAbilityCooldown.TYPE, S2CAbilityCooldown.STREAM_CODEC, packet ->
             com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.applyCooldown(packet.remaining()));
         toClient(registrar,S2CScanCooldown.TYPE,S2CScanCooldown.STREAM_CODEC,packet->
@@ -69,6 +71,7 @@ public final class ModNetwork {
         toServer(registrar, C2SOpenPrizmod.TYPE, C2SOpenPrizmod.STREAM_CODEC, C2SOpenPrizmod::handle);
         toServer(registrar, C2SExcavate.TYPE, C2SExcavate.STREAM_CODEC, C2SExcavate::handle);
         toServer(registrar, C2SFeedSpectrobe.TYPE, C2SFeedSpectrobe.STREAM_CODEC, C2SFeedSpectrobe::handle);
+        toServer(registrar, C2SUseSerum.TYPE, C2SUseSerum.STREAM_CODEC, C2SUseSerum::handle);
         toServer(registrar, C2SOrganizePrizmod.TYPE, C2SOrganizePrizmod.STREAM_CODEC, C2SOrganizePrizmod::handle);
         toServer(registrar, C2SMoveSpectrobe.TYPE, C2SMoveSpectrobe.STREAM_CODEC, C2SMoveSpectrobe::handle);
         toServer(registrar, C2SDeploySpectrobe.TYPE, C2SDeploySpectrobe.STREAM_CODEC, C2SDeploySpectrobe::handle);

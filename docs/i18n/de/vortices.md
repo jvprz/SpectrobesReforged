@@ -59,9 +59,17 @@ Wenn du einen Wirbel berührst, beginnt ein Überfall mit einer Leiste, die die 
 - Besiege **jeden Krawl aus jeder Welle**, um zu gewinnen. Krawl lassen selbst nichts fallen; die Belohnungen gibt es am Ende.
 - Allein beendet dein Tod den Überfall ohne Belohnung. In einer Gruppe geht er weiter, solange noch jemand lebt, aber deine Todesstrafe bleibt bestehen.
 - Dein Jungtier wartet während des Überfalls sicher verstaut und kommt danach zurück.
+- Während des Überfalls zeigt der obere Bildschirmrand für jeden verbleibenden Krawl ein violettes Feld mit Leben und Element; der Anführer jeder Welle hat einen goldenen Namen. Bei mehr als sechs Krawl wird die Reihe zu kleinen Feldern, und ein «+N» zählt die, die nicht hineinpassen.
+- Solange du teilnimmst, färbt sich der Himmel schwarz und violett, und violetter Nebel umgibt dich. Spieler außerhalb des Überfalls sehen das nicht.
 - Mit anderen Spielern zeigt das HUD die Spectrobes, die deine Verbündeten im Überfall draußen haben, mit einer Lebensleiste.
 - Bleibt **20 Sekunden** lang kein Spieler des Überfalls in der Nähe oder dauert er **10 Minuten**, wird er abgebrochen, auch wenn du weit weggehst.
-- Ein Sieg heilt dein Team und belebt besiegte Mitglieder wieder. Ein abgebrochener oder verlorener Überfall nicht.
+- Dein Team erholt sich nicht von selbst. Benutze eine **Heilkapsel** (Eisen, Glas, Kupfer und eine glitzernde Melonenscheibe): stelle dich 1 Sekunde darauf, mit deinem Prizmod und einem verletzten Spectrobe im Team, und nach 3 Sekunden heilt sie das ganze Team und belebt besiegte Mitglieder wieder.
+
+{{HEALING_POD_RECIPE}}
+
+- **Seren** heilen ein Spectrobe: das einfache 50 KP, Deluxe 150, Super 250 und Total alle. Das Wiederbelebungsserum heilt das ganze Team und belebt es wieder. Mit Rechtsklick wirkt es auf das Spectrobe, das draußen ist, oder benutze **Heilen** im Prizmod. In der Nähe von Krawl musst du 5 Sekunden zwischen Seren warten. Sie stapeln sich bis 16.
+
+{{SERUM_RECIPES}}
 
 | Spieler | C-Mineralien je Spieler | B-Mineralien je Spieler | EP je Spieler |
 | --- | --- | --- | --- |
@@ -71,6 +79,24 @@ Wenn du einen Wirbel berührst, beginnt ein Überfall mit einer Leiste, die die 
 | 4–16 | 3 | 1 | 30 |
 
 Die Mineralien sind zufällig Kraft, Verteidigung oder Gesundheit. Jeder Tod entfernt deine B-Mineralien und ein C-Mineral (mindestens eines bleibt) und teilt deine EP. Ein Überfall ohne Tode kann außerdem A- oder A+-Futter oder einen Samen (10%) geben. Spieler, die am Ende offline sind, erhalten ihre Belohnung, wenn sie das nächste Mal online sind.
+
+## Kämpfe {#battles}
+
+Dein Spectrobe kämpft selbstständig, pausiert aber nach jedem Angriff und kann einen Überfall daher nicht allein gewinnen: Du musst an seiner Seite kämpfen.
+
+- **Anführer** 35 % größer, 75 % mehr Leben, 25 % mehr Schaden und Verteidigung, schwerer wegzustoßen
+- **Schaden** Ein Treffer macht die Stärke des Angriffs × Angriff des Angreifers ÷ Verteidigung des Ziels × Eigenschaftsvorteil, mit bis zu 10 % Abweichung. Das gilt in beide Richtungen, zwischen deinem Spectrobe und den Krawl.
+- **Leben** In der Welt hat ein Spectrobe ein Fünftel seiner KP als Leben. Erlittener Schaden bleibt im Prizmod gespeichert.
+- **Deine Waffen** Minecraft-Waffen sind neutral: Sie machen ihren normalen Schaden und ignorieren Eigenschaften.
+- **Ladung** Jeder Treffer, den du bei einem Krawl landest, während ein Spectrobe draußen ist, füllt seine Ladung, mehr bei höherer Ladegeschwindigkeit. Ist sie voll, drücke **R**, um seine Fähigkeit auf den anvisierten Krawl zu entfesseln. Das HUD zeigt die Ladung.
+
+| Angreifer | Stark gegen (×1,5) | Schwach gegen (×0,67) |
+| --- | --- | --- |
+| Corona | Aurora | Flash |
+| Aurora | Flash | Corona |
+| Flash | Corona | Aurora |
+
+Dieselbe Eigenschaft macht normalen Schaden. Ein starker Treffer sprüht helle Funken, ein schwacher pufft Rauch.
 
 ## Schnelltest {#quick-test}
 

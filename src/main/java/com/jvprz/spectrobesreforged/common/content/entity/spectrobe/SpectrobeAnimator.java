@@ -73,6 +73,8 @@ final class SpectrobeAnimator {
             var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(mob.getSpeciesKey());
             if (mob.strike() == 1) return state.setAndContinue(clip(moves.basicAnimation()));
             if (mob.strike() == 2) return state.setAndContinue(clip(moves.abilityAnimation()));
+            if (mob.strike() == SpectrobeEntity.CHARGING && moves.chargeAnimation() != null)
+                return state.setAndContinue(clip(moves.chargeAnimation()));
             if (mob.hurtTime > 0) return state.setAndContinue(clip(moves.hurtAnimation()));
             return state.setAndContinue(state.isMoving() ? (mob.getDeltaMovement().horizontalDistanceSqr() > .04 ? RUN : WALK) : IDLE);
         }

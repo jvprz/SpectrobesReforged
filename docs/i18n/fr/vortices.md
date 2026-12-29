@@ -59,9 +59,17 @@ Toucher un vortex lance un raid, avec une barre indiquant les Krawl restants.
 - Battez **tous les Krawl de toutes les vagues** pour gagner. Les Krawl ne lâchent rien eux-mêmes ; les récompenses sont versées à la fin.
 - Seul, mourir met fin au raid sans récompense. En groupe, il continue tant que quelqu’un est en vie, mais votre pénalité de mort reste.
 - Votre Enfant attend rangé en sécurité pendant le raid et revient ensuite.
+- Pendant le raid, le haut de l’écran affiche un panneau violet pour chaque Krawl encore debout, avec sa vie et son élément ; le chef de chaque vague a son nom en or. Au-delà de six Krawl, la rangée passe en petites cases et un « +N » compte ceux qui ne tiennent pas.
+- Tant que vous participez, le ciel devient noir et violet et un brouillard violet vous entoure. Les joueurs hors du raid ne le voient pas.
 - Avec d’autres joueurs, le HUD liste les Spectrobes sortis par vos alliés du raid, avec une barre de vie.
 - Si aucun joueur du raid ne reste à portée pendant **20 secondes**, ou s'il dure **10 minutes**, le raid est annulé, même si vous partez loin.
-- Une victoire soigne votre équipe et ranime les membres K.O. Un raid annulé ou perdu, non.
+- Votre équipe ne récupère pas toute seule. Utilisez une **capsule de soin** (fer, verre, cuivre et une tranche de pastèque scintillante) : montez dessus 1 seconde avec votre Prizmod et un Spectrobe blessé dans l'équipe : en 3 secondes, elle soigne toute l'équipe et ranime les membres K.O.
+
+{{HEALING_POD_RECIPE}}
+
+- Les **sérums** soignent un Spectrobe : le basique 50 PV, le deluxe 150, le super 250 et le total tous ses PV. Le sérum de réanimation soigne et ranime toute l'équipe. Clic droit pour l'utiliser sur le Spectrobe sorti, ou **Soigner** dans le Prizmod. Près des Krawl, il faut attendre 5 secondes entre deux sérums. Ils s'empilent jusqu'à 16.
+
+{{SERUM_RECIPES}}
 
 | Joueurs | Minéraux C chacun | Minéraux B chacun | XP chacun |
 | --- | --- | --- | --- |
@@ -71,6 +79,24 @@ Toucher un vortex lance un raid, avec une barre indiquant les Krawl restants.
 | 4–16 | 3 | 1 | 30 |
 
 Les minéraux sont Puissance, Défense ou Vitalité au hasard. Chaque mort retire vos minéraux B, un minéral C (en en gardant au moins un) et divise votre XP. Un raid sans aucune mort peut aussi donner de la nourriture A ou A+ ou une graine (10 %). Les joueurs hors ligne à la fin reçoivent leur récompense à leur prochaine connexion.
+
+## Combats {#battles}
+
+Votre Spectrobe se bat seul, mais il marque une pause après chaque coup et ne peut donc pas gagner un raid sans vous : vous devez combattre à ses côtés.
+
+- **Chef** 35 % plus grand, 75 % de vie et 25 % de dégâts et de Défense en plus, plus dur à repousser
+- **Dégâts** Un coup inflige la puissance de l’attaque × l’Attaque de l’attaquant ÷ la Défense de la cible × l’avantage de propriété, avec jusqu’à 10 % de variation. Cela vaut dans les deux sens, entre votre Spectrobe et les Krawl.
+- **Vie** Dans le monde, un Spectrobe a un cinquième de ses PV en vie. Les dégâts subis sont conservés dans le Prizmod.
+- **Vos armes** Les armes de Minecraft sont neutres : elles infligent leurs dégâts normaux et ignorent les propriétés.
+- **Charge** Chaque coup que vous portez à un Krawl pendant qu’un Spectrobe est sorti remplit sa charge, davantage si sa vitesse de charge est élevée. Charge pleine, appuyez sur **R** pour déchaîner sa capacité sur le Krawl que vous visez. Le HUD affiche la charge.
+
+| Attaquant | Fort contre (×1,5) | Faible contre (×0,67) |
+| --- | --- | --- |
+| Corona | Aurora | Flash |
+| Aurora | Flash | Corona |
+| Flash | Corona | Aurora |
+
+La même propriété inflige des dégâts normaux. Un coup fort projette des étincelles vives, un coup faible un nuage de fumée.
 
 ## Test rapide {#quick-test}
 

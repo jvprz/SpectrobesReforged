@@ -18,6 +18,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> MINERAL_DELIVERY = registerSound("mineral_delivery");
     public static final Supplier<SoundEvent> SCANNER_EMPTY = registerSound("scanner_empty");
     public static final Supplier<SoundEvent> EXCAVATION_MUSIC = registerSound("excavation_music");
+    /** The vortex raid's battle music, from art/music-synth/raid_music.py. */
+    public static final Supplier<SoundEvent> RAID_MUSIC = registerSound("raid_music");
 
     public static final Supplier<SoundEvent> SPIKO_CRY = registerSound("entity.spiko.cry");
     public static final Supplier<SoundEvent> KOMAINU_CRY = registerSound("entity.komainu.cry");
@@ -58,7 +60,8 @@ public final class ModSounds {
             "spectrobe.stat_up", "vortex.deflect", "vortex.appear", "vortex.hum", "vortex.approach",
             "vortex.raid_start", "vortex.cleared", "vortex.failed", "vortex.vanish", "scanner.fossil", "scanner.mineral",
             "prizmod.open", "prizmod.close", "prizmod.page", "villager.excavator_work",
-            "spectrobe.swing", "spectrobe.sweep", "spectrobe.hit", "spectrobe.smash", "spectrobe.charge", "spectrobe.charged", "spectrobe.deploy", "spectrobe.recall", "spectrobe.part", "spectrobe.evolve_glow", "spectrobe.evolve_flash"
+            "spectrobe.swing", "spectrobe.sweep", "spectrobe.hit", "spectrobe.smash", "spectrobe.charge", "spectrobe.charged", "spectrobe.deploy", "spectrobe.recall", "spectrobe.part", "spectrobe.evolve_glow", "spectrobe.evolve_flash",
+            "heal.pod_start", "heal.team_healed", "heal.serum", "heal.revive", "ability.gorabore_charge", "ability.gorabore_rush", "ability.chawjaw_stoke", "ability.chawjaw_bite", "ability.turbinder_whirl", "ability.impact", "ability.hammerlash_wave", "hud.select", "hud.battle_in", "hud.battle_out", "hud.ability_ready"
         )) result.put(name, registerSound(name));
         return java.util.Map.copyOf(result);
     }

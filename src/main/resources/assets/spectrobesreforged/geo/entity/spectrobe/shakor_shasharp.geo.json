@@ -4,7 +4,7 @@
     {
       "description": {
         "identifier": "geometry.shakor_shasharp",
-        "texture_width": 128,
+        "texture_width": 256,
         "texture_height": 128,
         "visible_bounds_width": 10,
         "visible_bounds_height": 8,
@@ -1682,6 +1682,689 @@
                   "uv_size": [
                     4,
                     2
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "fx_vortex_0",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -17,
+                -17,
+                0
+              ],
+              "size": [
+                34,
+                34,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    128,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    64
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    192,
+                    0
+                  ],
+                  "uv_size": [
+                    -64,
+                    64
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_vortex_1",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -17,
+                -17,
+                0
+              ],
+              "size": [
+                34,
+                34,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    128,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    64
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    192,
+                    0
+                  ],
+                  "uv_size": [
+                    -64,
+                    64
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_vortex_2",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -17,
+                -17,
+                0
+              ],
+              "size": [
+                34,
+                34,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    128,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    64
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    192,
+                    0
+                  ],
+                  "uv_size": [
+                    -64,
+                    64
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_0",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                -5.5,
+                0
+              ],
+              "size": [
+                3,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    194,
+                    65
+                  ],
+                  "uv_size": [
+                    8,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    202,
+                    65
+                  ],
+                  "uv_size": [
+                    -8,
+                    24
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_1",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_2",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_3",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                -5.5,
+                0
+              ],
+              "size": [
+                3,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    194,
+                    65
+                  ],
+                  "uv_size": [
+                    8,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    202,
+                    65
+                  ],
+                  "uv_size": [
+                    -8,
+                    24
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_4",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_5",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_6",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                -5.5,
+                0
+              ],
+              "size": [
+                3,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    194,
+                    65
+                  ],
+                  "uv_size": [
+                    8,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    202,
+                    65
+                  ],
+                  "uv_size": [
+                    -8,
+                    24
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_7",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_8",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_9",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                -5.5,
+                0
+              ],
+              "size": [
+                3,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    194,
+                    65
+                  ],
+                  "uv_size": [
+                    8,
+                    24
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    202,
+                    65
+                  ],
+                  "uv_size": [
+                    -8,
+                    24
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_10",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "fx_spark_11",
+          "parent": "strike_fx",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                -3,
+                0
+              ],
+              "size": [
+                6,
+                6,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    178,
+                    65
+                  ],
+                  "uv_size": [
+                    13,
+                    13
+                  ]
+                },
+                "south": {
+                  "uv": [
+                    191,
+                    65
+                  ],
+                  "uv_size": [
+                    -13,
+                    13
                   ]
                 }
               }

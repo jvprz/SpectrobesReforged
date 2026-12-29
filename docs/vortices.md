@@ -59,9 +59,17 @@ Touching a vortex starts a raid with a bar showing the remaining Krawl.
 - Defeat **every Krawl from every wave** to win. Krawl drop nothing on their own; rewards are paid at the end.
 - Alone, dying ends the raid without rewards. In a group, it continues while someone is alive, but your death penalty stays.
 - Your Child waits safely stored during the raid and comes back afterwards.
+- During the raid, the top of the screen shows a purple panel for each Krawl still standing, with its health and element; each wave's leader has its name in gold. With more than six Krawl the row turns into small boxes, and a «+N» counts those that do not fit.
+- While you take part, the sky turns black and purple and a purple fog closes in around you. Players outside the raid do not see it.
 - With other players, the HUD lists the Spectrobes your raid allies have out, with a health bar.
 - If no player in the raid stays within reach for **20 seconds**, or it lasts **10 minutes**, the raid is cancelled, also when you go far away.
-- Winning heals your team and revives fainted members. A cancelled or failed raid does not.
+- Your team does not recover by itself. Use a **Healing Pod** (iron, glass, copper and a glistering melon slice): stand on it for 1 second with your Prizmod and a hurt Spectrobe in the team, and after 3 seconds it heals the whole team and revives fainted members.
+
+{{HEALING_POD_RECIPE}}
+
+- **Serums** heal one Spectrobe: Basic 50 HP, Deluxe 150, Super 250 and Total all of it. The Revive serum heals and revives the whole team. Right-click one to use it on the Spectrobe you have out, or use **Heal** in the Prizmod. Near Krawl you must wait 5 seconds between serums. They stack up to 16.
+
+{{SERUM_RECIPES}}
 
 | Players | C minerals each | B minerals each | XP each |
 | --- | --- | --- | --- |
@@ -71,6 +79,24 @@ Touching a vortex starts a raid with a bar showing the remaining Krawl.
 | 4–16 | 3 | 1 | 30 |
 
 Minerals are random Power, Defense or Health. Each death removes your B minerals, one C mineral (keeping at least one) and divides your XP. A raid with no deaths can also give A or A+ food or a seed (10%). Players who are offline at the end get their reward next time they are online.
+
+## Battles {#battles}
+
+Your Spectrobe fights on its own, but it pauses after every move, so it cannot win a raid alone: you have to fight beside it.
+
+- **Leader** 35% bigger, 75% more health, 25% more damage and Defense, harder to push
+- **Damage** A hit does its move's power × the attacker's Attack ÷ the target's Defense × the property match-up, varying by up to 10%. This works both ways, between your Spectrobe and the Krawl.
+- **Health** In the world a Spectrobe has a fifth of its HP as health. Damage it takes there is kept in the Prizmod.
+- **Your weapons** Minecraft weapons are neutral: they deal their normal damage and ignore properties.
+- **Charge** Each hit you land on a Krawl while a Spectrobe is out fills its charge, more for Spectrobes with a higher charge speed. With the charge full, press **R** to unleash its ability on the Krawl you are looking at. The HUD shows the charge.
+
+| Attacker | Strong against (×1.5) | Weak against (×0.67) |
+| --- | --- | --- |
+| Corona | Aurora | Flash |
+| Aurora | Flash | Corona |
+| Flash | Corona | Aurora |
+
+The same property deals normal damage. A strong hit throws bright sparks and a weak one puffs smoke.
 
 ## Quick test {#quick-test}
 

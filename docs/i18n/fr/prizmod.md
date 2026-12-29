@@ -12,12 +12,12 @@ Le Prizmod contient toute votre collection. Depuis celui-ci, vous choisissez que
 
 Utilisez n’importe quel Prizmod, ou appuyez sur **G** quand vous en transportez ou en équipez un. Avec [Curios](getting-started.md#integrations) installé, il a son propre emplacement dans l’écran d’équipement Curios et n’occupe aucune place dans l’inventaire. Curios utilise aussi **G** par défaut : la touche ouvre votre Prizmod si vous en avez un, et l’écran d’équipement sinon.
 
-Votre collection est enregistrée sur votre joueur. Perdre l’objet, changer sa couleur ou le déséquiper ne l’efface jamais.
+Votre collection est enregistrée sur votre joueur. Perdre l’objet, changer sa couleur ou le déséquiper ne l’efface jamais. Tant que vous n’en portez aucun, équipé ou dans l’inventaire, son HUD disparaît, votre enfant et le membre de l’équipe sorti y retournent, et vous ne pouvez ni scanner ni faire sortir personne ; votre enfant revient de lui-même dès que vous reprenez un Prizmod.
 
 ## Votre collection
 
 - La **Réserve** affiche 16 entrées par page. Recherchez par nom, filtrez par élément ou couronne, et triez par nom ou niveau.
-- Cliquez sur une carte pour voir son modèle 3D dans sa vraie couleur, avec stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux donnés, combats gagnés et médailles. Elle indique aussi contre quels éléments il est fort et faible en [combat](krawl.md#battles).
+- Cliquez sur une carte pour voir son modèle 3D dans sa vraie couleur, avec stade, élément, PV, attaque, défense, niveau, XP, qualité, minéraux donnés, combats gagnés et médailles. Elle indique aussi contre quels éléments il est fort et faible en [combat](vortices.md#battles).
 - **Compagnon**, **Ranger**, **Équipe** et **Nourrir** agissent sur le Spectrobe sélectionné. Nourrir liste les minéraux de votre inventaire, y compris ceux d’une [bourse à minéraux](minerals.md#mineral-pouch).
 - **☆** marque le Spectrobe sélectionné comme favori : sa carte affiche une étoile, le filtre peut n’afficher que les favoris, et il ne peut pas être proposé dans un échange.
 
@@ -71,7 +71,7 @@ Modifier une offre réinitialise les deux confirmations, et rien ne bouge tant q
 
 Quand un Enfant est sorti, un petit panneau dans le coin supérieur gauche affiche son portrait, ses médailles, son niveau et son XP, avec six emplacements d’équipe en dessous. Déplacez-le, redimensionnez-le ou masquez-le via **Échap → Spectrobes → Placer le HUD**. Il se masque avec F1, les menus et le mode spectateur.
 
-Touches de l’équipe, modifiables dans les commandes de Minecraft : **←** / **→** choisissent un membre de l’équipe, **V** le fait sortir ou le rappelle, et **↑** fait sortir le membre suivant en état de combattre, en sautant les membres K.O.
+Touches de l’équipe, modifiables dans les commandes de Minecraft : **←** / **→** choisissent un membre de l’équipe, **V** le fait sortir ou le rappelle, **↑** le fait sortir et **↓** rappelle celui qui est sorti.
 
 ## Fabrication et couleurs
 

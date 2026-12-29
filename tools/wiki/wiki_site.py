@@ -8,7 +8,7 @@ import os
 import hashlib
 import markdown
 from locales import UI, LANGUAGE_NAMES
-from site_footer import site_footer
+from site_footer import site_footer, ANALYTICS
 from landing import ICONS, T as LT
 
 
@@ -203,7 +203,7 @@ def render(root, docs, output, references, validate):
 <meta name="theme-color" content="#0b171d"><link rel="icon" href="{asset_url('icon.png')}" type="image/png">
 <link rel="preload" href="{asset}/fonts/Lexend-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <script>window.WIKI_UI={ui_json};</script><script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('wiki.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}">
-<script src="assets/search-data.__SEARCH_HASH__.js" defer></script><script src="{asset_url('search.js')}" defer></script><script src="{asset_url('navigation.js')}" defer></script><script src="{asset_url('creatures.js')}" defer></script><script src="{asset_url('gallery.js')}" defer></script><script src="{asset_url('motion.js')}" defer></script></head>
+<script src="assets/search-data.__SEARCH_HASH__.js" defer></script><script src="{asset_url('search.js')}" defer></script><script src="{asset_url('navigation.js')}" defer></script><script src="{asset_url('creatures.js')}" defer></script><script src="{asset_url('gallery.js')}" defer></script><script src="{asset_url('motion.js')}" defer></script>{ANALYTICS}</head>
 <body data-archived="{str(edition['archived']).lower()}" class="{'home-page' if is_home else 'guide-page'}"><a class="skip" href="#main">{escape(ui['skip'])}</a>
 <header class="topbar"><div class="topbar-inner"><button id="wiki-menu-toggle" class="menu-toggle" type="button" aria-controls="wiki-navigation" aria-expanded="false" aria-label="{escape(NAV_LABELS[language][4])}" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><a class="brand" href="{home_page}.html"><img class="brand-icon" src="{asset_url('icon.png')}" alt="" width="48" height="48"><span class="brand-title" aria-label="Spectrobes Reforged"><b>Spectrobes</b><small>Reforged</small></span></a>
 <div class="header-search"><label class="sr-only" for="search">{escape(ui['search'])}</label><input id="search" type="search" placeholder="{escape(ui['search'])}" autocomplete="off" aria-controls="search-results"><div id="search-status" role="status" aria-live="polite"></div><ul id="search-results" hidden></ul></div>

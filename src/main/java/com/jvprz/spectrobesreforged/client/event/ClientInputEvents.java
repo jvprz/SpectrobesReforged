@@ -44,7 +44,22 @@ public final class ClientInputEvents {
             if (mc.screen == null && entry != null)
                 PacketDistributor.sendToServer(new C2SDeploySpectrobe(ClientTeamSelection.selected(), entry.id()));
         }
-        while (ModKeybinds.TEAM_SWITCH.consumeClick())
-            if (mc.screen == null) PacketDistributor.sendToServer(com.jvprz.spectrobesreforged.common.network.C2SSwitchSpectrobe.INSTANCE);
+        // Up sends out the selected member and down calls back the one that is out; both use V's toggle request.
+        while (ModKeybinds.TEAM_SEND_OUT.consumeClick()) {
+            var entry = ClientTeamSelection.entry();
+            if (mc.screen == null && entry != null && !com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.isOut(entry.id()))
+                PacketDistributor.sendToServer(new C2SDeploySpectrobe(ClientTeamSelection.selected(), entry.id()));
+        }
+        while (ModKeybinds.TEAM_RECALL.consumeClick()) {
+            if (mc.screen != null) continue;
+            var team = com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState.TEAM;
+            for (int i = 0; i < team.size(); i++) {
+                var entry = team.get(i);
+                if (entry != null && com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.isOut(entry.id())) {
+                    PacketDistributor.sendToServer(new C2SDeploySpectrobe(i, entry.id()));
+                    break;
+                }
+            }
+        }
     }
 }

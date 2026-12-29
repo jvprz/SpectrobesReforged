@@ -35,6 +35,10 @@ public record C2STriggerSpectrobeRangeScan() implements CustomPacketPayload {
             !PlayerRequestLimits.allow(player, "range_scan", 20) ||
             VortexEncounters.companionSuppressed(player)
         ) return;
+        if (!com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(player)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.spectrobesreforged.prizmod.required"), true);
+            return;
+        }
 
         if(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(player)>0) {
             com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.sync(player);return;

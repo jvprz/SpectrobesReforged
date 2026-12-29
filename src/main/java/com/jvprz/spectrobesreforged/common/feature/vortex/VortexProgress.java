@@ -42,6 +42,11 @@ public final class VortexProgress {
         return Set.copyOf(members);
     }
 
+    /** Every Krawl in the order the waves joined, each wave's leader first. */
+    public List<UUID> memberOrder() {
+        return List.copyOf(members);
+    }
+
     public Set<UUID> defeated() {
         return Set.copyOf(defeated);
     }

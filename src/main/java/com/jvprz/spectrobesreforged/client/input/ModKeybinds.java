@@ -38,19 +38,27 @@ public final class ModKeybinds {
         GLFW.GLFW_KEY_RIGHT,
         CATEGORY
     );
-    /** Sends out the next team member that can fight; the arrow keys keep the team controls together. */
-    public static final KeyMapping TEAM_SWITCH = new KeyMapping(
-        "key.spectrobesreforged.team_switch",
-        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
-        InputConstants.Type.KEYSYM,
-        GLFW.GLFW_KEY_UP,
-        CATEGORY
-    );
     public static final KeyMapping TEAM_DEPLOY = new KeyMapping(
         "key.spectrobesreforged.team_deploy",
         net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
         InputConstants.Type.KEYSYM,
         GLFW.GLFW_KEY_V,
+        CATEGORY
+    );
+    /** Sends out the selected team member (V toggles; this only sends out). */
+    public static final KeyMapping TEAM_SEND_OUT = new KeyMapping(
+        "key.spectrobesreforged.team_send_out",
+        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_UP,
+        CATEGORY
+    );
+    /** Calls back whichever team member is out, whatever is selected. */
+    public static final KeyMapping TEAM_RECALL = new KeyMapping(
+        "key.spectrobesreforged.team_recall",
+        net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+        InputConstants.Type.KEYSYM,
+        GLFW.GLFW_KEY_DOWN,
         CATEGORY
     );
 }

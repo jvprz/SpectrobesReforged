@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
@@ -58,6 +59,10 @@ public final class TeamCombat {
     public static void toggle(ServerPlayer p, int slot, UUID expected) {
         var e = data(p).getTeamSlot(slot).orElse(null);
         if (e == null || !e.id().equals(expected)) return;
+        if (!PrizmodAccess.carries(p)) {
+            p.displayClientMessage(Component.translatable("message.spectrobesreforged.prizmod.required"), true);
+            return;
+        }
         var tag = p.getPersistentData();
         var name = Component.translatable("spectrobesreforged.spectrobe." + e.species());
         if (tag.hasUUID(ACTIVE) && tag.getUUID(ACTIVE).equals(e.id())) {
@@ -99,6 +104,7 @@ public final class TeamCombat {
 
     /** Sends out this team member, calling back any other one; used when an evolution scene ends. */
     public static void sendOut(ServerPlayer p, UUID id) {
+        if (!PrizmodAccess.carries(p)) return;
         for (var e : data(p).getTeamView()) {
             if (e == null || !e.id().equals(id) || !deployable(e)) continue;
             recall(p);
@@ -132,6 +138,7 @@ public final class TeamCombat {
 
     /** When a vortex raid starts, the first team member able to fight comes out to help. */
     public static void deployLead(ServerPlayer p) {
+        if (!PrizmodAccess.carries(p)) return;
         var tag = p.getPersistentData();
         for (var e : data(p).getTeamView()) {
             if (!deployable(e)) continue;
@@ -143,25 +150,39 @@ public final class TeamCombat {
         }
     }
 
+    /** The team member out with the player, or null. */
+    public static UUID outId(ServerPlayer p) {
+        var tag = p.getPersistentData();
+        return tag.hasUUID(ACTIVE) ? tag.getUUID(ACTIVE) : null;
+    }
+
     /** Whether this team member is the one out with the player right now. */
     public static boolean isOut(ServerPlayer p, UUID id) {
         var tag = p.getPersistentData();
         return tag.hasUUID(ACTIVE) && tag.getUUID(ACTIVE).equals(id);
     }
 
-    /** Out of combat, living team members recover a twenty-fifth of their health every two seconds. */
-    static final int REST_TICKS = 40;
+    /*
+     * There is no passive regeneration: the team recovers at a healing pod, after winning a raid, or with serums.
+     */
 
-    private static void rest(ServerPlayer p) {
-        if (com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.inCombat(p)) return;
+    /** Whether any team member is hurt or fainted. */
+    public static boolean needsHealing(ServerPlayer p) {
+        return data(p).getTeamView().stream().anyMatch(m -> m != null && m.hpCur() < m.hp());
+    }
+
+    /** Heals the whole team and revives fainted members; returns whether anything changed. */
+    public static boolean healTeam(ServerPlayer p) {
         var book = data(p);
         boolean healed = false;
-        for (var m : book.getTeamView()) {
-            if (m == null || m.isDead() || m.hpCur() >= m.hp()) continue;
-            book.replaceEntry(m.id(), m.withHpCur(Math.min(m.hp(), m.hpCur() + Math.max(1, m.hp() / 25))));
+        for (int i = 0; i < 6; i++) {
+            var m = book.getTeamSlot(i).orElse(null);
+            if (m == null || m.hpCur() >= m.hp()) continue;
+            book.replaceEntry(m.id(), m.healFull());
             healed = true;
         }
         if (healed) PrizmodSync.sync(p, book);
+        return healed;
     }
 
     /** Players whose team health changed in a fight; their Prizmod is synced at most twice a second. */
@@ -184,9 +205,17 @@ public final class TeamCombat {
     public static void deploy(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
         if (HURT.remove(p.getUUID())) PrizmodSync.sync(p, data(p));
-        if (p.tickCount % REST_TICKS == 0) rest(p);
         var e = active(p);
         var tag = p.getPersistentData();
+        // Without a Prizmod it goes back in; it stays saved in the team and can come out again later.
+        if (!PrizmodAccess.carries(p)) {
+            if (tag.hasUUID(ACTIVE)) {
+                recall(p);
+                if (e != null) p.displayClientMessage(Component.translatable("spectrobesreforged.team.recalled",
+                    Component.translatable("spectrobesreforged.spectrobe." + e.species())), true);
+            }
+            return;
+        }
         if (e == null) {
             // It fainted, left the team or its owner died: it is no longer out, and must not pop back later.
             if (tag.hasUUID(ACTIVE)) {
@@ -492,6 +521,7 @@ public final class TeamCombat {
         // Fully charged: it goes for its target with the hammerlash.
         if (chargeTicks >= CHARGE_TICKS) {
             charging = false;
+            m.getEntityData().set(SpectrobeEntity.STRIKE, 0);
             orderCharged = true;
             orderTicks = 0;
             if (level.getServer() != null)
@@ -504,7 +534,7 @@ public final class TeamCombat {
         if (charging || orderCharged) return false;
         frame = 0;
         strike = null;
-        m.getEntityData().set(SpectrobeEntity.STRIKE, 0);
+        m.getEntityData().set(SpectrobeEntity.STRIKE, SpectrobeEntity.CHARGING);
         order = target;
         charging = true;
         chargeTicks = 0;
@@ -598,22 +628,14 @@ public final class TeamCombat {
     }
 
     /**
-     * At the end of a vortex raid the team member that was out goes back into the Prizmod. After a win the team
-     * recovers: fainted members are revived and everyone is healed, ready for the next raid.
+     * At the end of a vortex raid the team member that was out goes back into the Prizmod. Winning does not heal the
+     * team: only a Healing Pod or serums do.
      */
     public static void returnAfterRaid(ServerPlayer p, boolean won) {
         var e = active(p);
-        boolean wasOut = p.getPersistentData().hasUUID(ACTIVE);
         recall(p);
-        var book = data(p);
-        boolean hurt = won && book.getTeamView().stream().anyMatch(m -> m != null && m.hpCur() < m.hp());
-        if (hurt) {
-            for (int i = 0; i < 6; i++) book.getTeamSlot(i).ifPresent(m -> book.replaceEntry(m.id(), m.healFull()));
-            PrizmodSync.sync(p, book);
-        }
         if (e != null) p.displayClientMessage(Component.translatable("spectrobesreforged.team.recalled",
             Component.translatable("spectrobesreforged.spectrobe." + e.species())), true);
-        else if (wasOut && hurt) p.displayClientMessage(Component.translatable("spectrobesreforged.team.recovered"), true);
     }
 
     /** A player who logs in outside a raid does not bring a team member out with them. */

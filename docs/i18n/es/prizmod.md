@@ -12,12 +12,12 @@ El Prizmod guarda toda tu colección. Desde él eliges qué cría te acompaña, 
 
 Usa cualquier Prizmod o pulsa **G** mientras llevas o tienes equipado uno. Con [Curios](getting-started.md#integrations) instalado tiene su propio hueco en la pantalla de equipo de Curios y no ocupa inventario. Curios también usa la **G** por defecto: abre tu Prizmod si tienes uno y la pantalla de equipo si no.
 
-Tu colección se guarda en tu jugador. Perder, teñir o quitarte el objeto nunca la borra.
+Tu colección se guarda en tu jugador. Perder, teñir o quitarte el objeto nunca la borra. Mientras no lleves ninguno, ni equipado ni en el inventario, su HUD se oculta, tu cría y el miembro del equipo que tengas fuera vuelven dentro, y no puedes escanear ni sacar a nadie; tu cría vuelve sola en cuanto recoges otra vez un Prizmod.
 
 ## Tu colección
 
 - El **almacén** muestra 16 entradas por página. Busca por nombre, filtra por propiedad o corona y ordena por nombre o nivel.
-- Pulsa una tarjeta para ver su modelo 3D con su color real, junto a su etapa, propiedad, vida, ataque, defensa, nivel, XP, calidad, minerales comidos, combates ganados y medallas. También muestra contra qué propiedades es fuerte y débil en [combate](krawl.md#battles).
+- Pulsa una tarjeta para ver su modelo 3D con su color real, junto a su etapa, propiedad, vida, ataque, defensa, nivel, XP, calidad, minerales comidos, combates ganados y medallas. También muestra contra qué propiedades es fuerte y débil en [combate](vortices.md#battles).
 - **Compañero**, **Guardar**, **Equipo** y **Alimentar** actúan sobre el Spectrobe elegido. Alimentar muestra los minerales de tu inventario, también los de una [bolsa de minerales](minerals.md#mineral-pouch).
 - **☆** marca el Spectrobe elegido como favorito: su tarjeta muestra una estrella, el filtro puede mostrar solo los favoritos y no se puede ofrecer en un intercambio.
 
@@ -71,7 +71,7 @@ Cambiar una oferta reinicia las dos confirmaciones y nada se mueve hasta que amb
 
 Mientras tienes una cría fuera, un pequeño panel arriba a la izquierda muestra su retrato, medallas, nivel y XP, con los seis huecos del equipo debajo. Muévelo, cambia su tamaño u ocúltalo en **Esc → Spectrobes → Colocar HUD**. Se oculta con F1, los menús y el modo espectador.
 
-Teclas del equipo, que puedes cambiar en los controles de Minecraft: **←** / **→** eligen un miembro del equipo, **V** lo saca o lo guarda, y **↑** saca al siguiente miembro que pueda luchar, saltándose a los debilitados.
+Teclas del equipo, que puedes cambiar en los controles de Minecraft: **←** / **→** eligen un miembro del equipo, **V** lo saca o lo guarda, **↑** lo saca y **↓** guarda al que esté fuera.
 
 ## Fabricación y colores
 

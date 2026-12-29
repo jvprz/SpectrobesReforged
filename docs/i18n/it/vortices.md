@@ -59,9 +59,17 @@ Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimast
 - Sconfiggi **tutti i Krawl di tutte le ondate** per vincere. I Krawl non rilasciano nulla da soli; le ricompense vengono date alla fine.
 - Da solo, morire termina l’incursione senza ricompense. In gruppo, continua finché qualcuno è vivo, ma la tua penalità per la morte resta.
 - Il tuo Cucciolo aspetta al sicuro nel deposito durante l’incursione e torna dopo.
+- Durante l’incursione, in alto sullo schermo compare un pannello viola per ogni Krawl ancora in piedi, con vita ed elemento; il capo di ogni ondata ha il nome in oro. Con più di sei Krawl la fila passa a caselle piccole e un «+N» conta quelli che non ci stanno.
+- Finché partecipi, il cielo diventa nero e viola e una nebbia viola ti circonda. I giocatori fuori dall’incursione non la vedono.
 - Con altri giocatori, l’HUD elenca gli Spectrobe che i tuoi alleati dell’incursione hanno fuori, con una barra della vita.
 - Se nessun giocatore dell'incursione resta vicino per **20 secondi**, o dura **10 minuti**, l'incursione viene annullata, anche se ti allontani.
-- Vincere cura la tua squadra e rianima i membri esausti. Un'incursione annullata o fallita no.
+- La tua squadra non si riprende da sola. Usa una **capsula curativa** (ferro, vetro, rame e una fetta di anguria luccicante): salici sopra per 1 secondo con il Prizmod e uno Spectrobe ferito in squadra, e in 3 secondi cura tutta la squadra e rianima i membri esausti.
+
+{{HEALING_POD_RECIPE}}
+
+- I **sieri** curano uno Spectrobe: il base 50 PS, il deluxe 150, il super 250 e il totale tutta la salute. Il siero rianimante cura e rianima tutta la squadra. Clic destro per usarlo sullo Spectrobe che hai fuori, oppure **Cura** nel Prizmod. Vicino ai Krawl bisogna aspettare 5 secondi tra un siero e l'altro. Si impilano fino a 16.
+
+{{SERUM_RECIPES}}
 
 | Giocatori | Minerali C a testa | Minerali B a testa | XP a testa |
 | --- | --- | --- | --- |
@@ -71,6 +79,24 @@ Toccare un vortice avvia un’incursione con una barra che mostra i Krawl rimast
 | 4–16 | 3 | 1 | 30 |
 
 I minerali sono Potenza, Difesa o Salute casuali. Ogni morte ti toglie i minerali B, un minerale C (lasciandone almeno uno) e divide la tua XP. Un’incursione senza morti può dare anche cibo A o A+ o un seme (10%). I giocatori offline alla fine ricevono la ricompensa la prossima volta che sono online.
+
+## Battaglie {#battles}
+
+Il tuo Spectrobe combatte da solo, ma si ferma dopo ogni mossa, quindi non può vincere un’incursione senza di te: devi combattere al suo fianco.
+
+- **Capo** 35% più grande, 75% di vita e 25% di danno e Difesa in più, più difficile da spingere
+- **Danno** Un colpo fa la potenza della mossa × l’Attacco di chi colpisce ÷ la Difesa del bersaglio × il vantaggio di proprietà, con una variazione fino al 10%. Vale in entrambi i sensi, tra il tuo Spectrobe e i Krawl.
+- **Vita** Nel mondo uno Spectrobe ha come vita un quinto dei suoi PS. Il danno subito resta salvato nel Prizmod.
+- **Le tue armi** Le armi di Minecraft sono neutre: fanno il loro danno normale e ignorano le proprietà.
+- **Carica** Ogni colpo che dai a un Krawl mentre uno Spectrobe è fuori riempie la sua carica, di più se ha una velocità di carica alta. Con la carica piena, premi **R** per scatenare la sua abilità sul Krawl che guardi. L’HUD mostra la carica.
+
+| Attaccante | Forte contro (×1,5) | Debole contro (×0,67) |
+| --- | --- | --- |
+| Corona | Aurora | Flash |
+| Aurora | Flash | Corona |
+| Flash | Corona | Aurora |
+
+La stessa proprietà fa danno normale. Un colpo forte sprigiona scintille luminose, uno debole uno sbuffo di fumo.
 
 ## Prova rapida {#quick-test}
 

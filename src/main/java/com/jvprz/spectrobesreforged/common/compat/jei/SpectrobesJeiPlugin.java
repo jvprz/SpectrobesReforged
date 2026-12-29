@@ -61,6 +61,6 @@ public final class SpectrobesJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(ModItems.EXCAVATION_TABLE.get(), ExcavationCategory.TYPE);
-        registration.addRecipeCatalyst(ModItems.INCUBATOR.get(), AwakeningCategory.TYPE);
+        ModItems.INCUBATORS.values().forEach(item -> registration.addRecipeCatalyst(item.get(), AwakeningCategory.TYPE));
     }
 }

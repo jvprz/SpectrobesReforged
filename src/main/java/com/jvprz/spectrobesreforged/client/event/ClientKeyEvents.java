@@ -19,6 +19,7 @@ public final class ClientKeyEvents {
         event.register(ModKeybinds.TEAM_PREVIOUS);
         event.register(ModKeybinds.TEAM_NEXT);
         event.register(ModKeybinds.TEAM_DEPLOY);
-        event.register(ModKeybinds.TEAM_SWITCH);
+        event.register(ModKeybinds.TEAM_SEND_OUT);
+        event.register(ModKeybinds.TEAM_RECALL);
     }
 }

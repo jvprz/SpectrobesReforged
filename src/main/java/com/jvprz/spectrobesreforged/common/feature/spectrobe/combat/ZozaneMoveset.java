@@ -26,6 +26,7 @@ public final class ZozaneMoveset implements Moveset {
     }
 
     public void ability(Strike s, int frame) {
+        if (frame == 1) s.cry(.85F);
         if (frame == 8) leap(s, true);
         dash(s, frame - 10, 26, .23, 1.35F);
     }
@@ -47,11 +48,11 @@ public final class ZozaneMoveset implements Moveset {
         if (turbinder && step % 5 == 0) {
             s.struck.clear();
             // Each contact window flares up, faster and higher pitched as the spin builds.
-            if (step > 0) s.sound(ModSounds.sfx("spectrobe.swing"), .7F, .9F + step * .02F);
+            s.sound(ModSounds.sfx("ability.turbinder_whirl"), .7F + step * .01F, 1F + step * .02F);
             var c = mob.position().add(0, 1, 0);
             s.level.sendParticles(ParticleTypes.FLAME, c.x, c.y, c.z, 8, .5, .5, .5, .06);
         }
-        if (step == 0) s.sound(ModSounds.sfx("spectrobe.swing"), 1F, turbinder ? .8F : 1.2F);
+        if (step == 0 && !turbinder) s.sound(ModSounds.sfx("spectrobe.swing"), 1F, 1.2F);
         var start = mob.getBoundingBox();
         var before = mob.position();
         var delta = s.forward.scale(speed);
@@ -63,17 +64,9 @@ public final class ZozaneMoveset implements Moveset {
                 mob.hasLineOfSight(k) && s.struck.add(k.getId()) && s.hit(k, s.power * strength, s.forward))
                 s.level.sendParticles(ParticleTypes.FLAME, k.getX(), k.getY() + k.getBbHeight() * .6, k.getZ(), turbinder ? 12 : 6, .3, .4, .3, .08);
         }
-        // It rolls forward like a wheel: a ring of fire turns in the plane it travels in.
-        double angle = step * Math.PI * 2 * (turbinder ? 3 : 1) / duration;
-        int spokes = turbinder ? 3 : 2;
-        for (int i = 0; i < spokes; i++) {
-            double a = -angle + i * Math.PI * 2 / spokes;
-            var p = mob.position().add(s.forward.scale(Math.cos(a) * .9));
-            s.level.sendParticles(ParticleTypes.FLAME, p.x, p.y + 1.1 + Math.sin(a) * .9, p.z, 2, .05, .05, .05, .01);
-        }
         // Turbinder ends crashing back down.
         if (turbinder && step == duration - 1) {
-            s.sound(ModSounds.sfx("spectrobe.smash"), 1F, 1.1F);
+            s.sound(ModSounds.sfx("ability.impact"), 1F, 1F);
             s.level.sendParticles(ParticleTypes.LARGE_SMOKE, mob.getX(), mob.getY() + .3, mob.getZ(), 8, .5, .1, .5, .03);
             s.level.sendParticles(ParticleTypes.LAVA, mob.getX(), mob.getY() + .3, mob.getZ(), 5, .4, .1, .4, 0);
             leap(s, true);

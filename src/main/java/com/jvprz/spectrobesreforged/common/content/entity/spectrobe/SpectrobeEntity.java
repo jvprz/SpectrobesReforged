@@ -54,6 +54,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     public int part() { return entityData.get(PART); }
     public void setPart(int model) { entityData.set(PART, model); }
     /** The attack it is playing: 0 none, 1 the sweep, 2 the charged hammerlash. */
+    /** {@link #strike()} while it charges up its ability before striking. */
+    public static final int CHARGING = 3;
+
     public int strike() { return entityData.get(STRIKE); }
     public int evolutionTicks() { return entityData.get(EVOLVING); }
     /** An Adult or Evolved form: it fights from the team with its species' moves. */
@@ -158,6 +161,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     public void companionCry(float pitch) {
         companionCry(pitch, .32F);
+    }
+
+    /** Its cry as a shout of effort when it starts an ability. */
+    public void effortCry(float pitch) {
+        voice.effort(pitch, .8F);
     }
 
     private void companionCry(float pitch, float volume) {
@@ -374,10 +382,13 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         return new CompanionNavigation(this, level);
     }
 
-    /** In the air a hovering companion keeps its walking pace (vanilla mobs barely move without ground). */
+    /**
+     * In the air a hovering companion moves as if it were walking on stone: the same push as on the ground, and
+     * {@link CompanionHover} adds the ground's grip, so it turns and stops like a walker instead of gliding on.
+     */
     @Override
     protected float getFlyingSpeed() {
-        return isHovering() ? getSpeed() * 0.26F : super.getFlyingSpeed();
+        return isHovering() ? getSpeed() : super.getFlyingSpeed();
     }
 
     public void setOwner(Player player) {

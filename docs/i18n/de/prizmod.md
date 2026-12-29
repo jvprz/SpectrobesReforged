@@ -12,12 +12,12 @@ Der Prizmod enthält deine ganze Sammlung. Mit ihm wählst du, welches Jungtier 
 
 Benutze einen beliebigen Prizmod oder drücke **G**, während du einen trägst oder ausgerüstet hast. Mit installiertem [Curios](getting-started.md#integrations) hat er einen eigenen Slot im Curios-Ausrüstungsbildschirm und belegt keinen Inventarplatz. Curios nutzt standardmäßig ebenfalls **G**: Die Taste öffnet deinen Prizmod, wenn du einen hast, sonst den Ausrüstungsbildschirm.
 
-Deine Sammlung wird an deinem Spieler gespeichert. Verlieren, Umfärben oder Ablegen des Gegenstands löscht sie nie.
+Deine Sammlung wird an deinem Spieler gespeichert. Verlieren, Umfärben oder Ablegen des Gegenstands löscht sie nie. Solange du keinen trägst, weder ausgerüstet noch im Inventar, verschwindet sein HUD, dein Kind und ein herausgerufenes Teammitglied kehren hinein zurück, und Scannen und Herausrufen sind nicht möglich; dein Kind kommt von selbst zurück, sobald du wieder einen Prizmod aufhebst.
 
 ## Deine Sammlung
 
 - Das **Lager** zeigt 16 Einträge pro Seite. Suche nach Namen, filtere nach Element oder Krone und sortiere nach Name oder Level.
-- Klicke auf eine Karte, um ihr 3D-Modell in seiner echten Farbe zu sehen, mit Stadium, Element, LP, Angriff, Verteidigung, Level, EP, Qualität, verfütterten Mineralien, gewonnenen Kämpfen und Medaillen. Außerdem zeigt sie, gegen welche Elemente er im [Kampf](krawl.md#battles) stark und schwach ist.
+- Klicke auf eine Karte, um ihr 3D-Modell in seiner echten Farbe zu sehen, mit Stadium, Element, LP, Angriff, Verteidigung, Level, EP, Qualität, verfütterten Mineralien, gewonnenen Kämpfen und Medaillen. Außerdem zeigt sie, gegen welche Elemente er im [Kampf](vortices.md#battles) stark und schwach ist.
 - **Begleiter**, **Ablegen**, **Team** und **Füttern** wirken auf den ausgewählten Spectrobe. Beim Füttern werden die Mineralien in deinem Inventar aufgelistet, auch die in einem [Mineralienbeutel](minerals.md#mineral-pouch).
 - **☆** markiert den ausgewählten Spectrobe als Favoriten: Seine Karte zeigt einen Stern, der Filter kann nur Favoriten anzeigen, und er kann nicht zum Tausch angeboten werden.
 
@@ -71,7 +71,7 @@ Zwei Spieler im Umkreis von 8 Blöcken können Spectrobes tauschen.
 
 Solange ein Jungtier draußen ist, zeigt ein kleines Feld oben links sein Porträt, seine Medaillen, sein Level und seine EP, darunter sechs Teamplätze. Unter **Esc → Spectrobes → HUD anpassen** kannst du es verschieben, skalieren oder ausblenden. Es verschwindet mit F1, in Menüs und im Zuschauermodus.
 
-Teamtasten, die du in Minecrafts Steuerung ändern kannst: **←** / **→** wählen ein Teammitglied, **V** ruft es heraus oder holt es zurück, und **↑** ruft das nächste kampfbereite Mitglied heraus und überspringt besiegte.
+Teamtasten, die du in Minecrafts Steuerung ändern kannst: **←** / **→** wählen ein Teammitglied, **V** ruft es heraus oder holt es zurück, **↑** ruft es heraus und **↓** holt das herausgerufene zurück.
 
 ## Herstellung und Farben
 

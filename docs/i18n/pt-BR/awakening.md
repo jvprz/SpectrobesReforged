@@ -10,12 +10,16 @@ A incubadora transforma um fóssil limpo em um Spectrobe vivo. O som que ela ouv
 
 {{INCUBATOR_RECIPE}}
 
+Combine uma incubadora com qualquer corante para mudar a cor.
+
+{{INCUBATOR_DYE_RECIPES}}
+
 {{SHOT_INCUBATOR}}
 
 ## Monte a máquina
 
 !!! steps ""
-    1. Coloque a incubadora com um espaço livre à sua **esquerda**: ela ocupa dois blocos.
+    1. Coloque a incubadora: ela ocupa o bloco para onde você mira e o da **esquerda**, ou o da direita se a esquerda estiver ocupada, e precisa do espaço acima livre. Um bloco colocado em cima fica um bloco mais alto, como sobre uma laje. Botões e alavancas vão nas laterais e atrás.
     2. Dê a qualquer uma das metades um **sinal de redstone**, por exemplo com uma alavanca ou uma tocha de redstone.
     3. Use-a para abrir sua tela.
 

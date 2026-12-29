@@ -20,7 +20,8 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            ItemBlockRenderTypes.setRenderLayer(ModBlocks.INCUBATOR.get(), RenderType.cutout());
+            ModBlocks.INCUBATORS.values().forEach(block ->
+                ItemBlockRenderTypes.setRenderLayer(block.get(), RenderType.translucent()));
             ModBlocks.ENVIRONMENTAL_ORES.values().forEach(block ->
                 ItemBlockRenderTypes.setRenderLayer(block.get(), RenderType.cutout())
             );

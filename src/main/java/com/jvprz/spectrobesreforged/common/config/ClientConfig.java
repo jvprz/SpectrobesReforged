@@ -113,30 +113,21 @@ public final class ClientConfig {
         .defineInRange("hudX", 0, 0, 100);
     public static final ModConfigSpec.IntValue HUD_Y = B.translation("spectrobesreforged.configuration.hudY")
         .comment("Vertical position as a percentage of available screen space.")
-        .defineInRange("hudY", 0, 0, 100);
+        .defineInRange("hudY", 100, 0, 100);
     public static final ModConfigSpec.IntValue HUD_SCALE = B.translation(
         "spectrobesreforged.configuration.hudScale"
-    ).defineInRange("hudScale", 85, 50, 150);
+    )
+        .comment("HUD size; snapped to whole screen pixels so the pixel art stays sharp.")
+        .defineInRange("hudScale", 100, 50, 150);
     public static final ModConfigSpec.BooleanValue HUD_TEAM = B.translation(
         "spectrobesreforged.configuration.hudTeam"
     ).define("hudTeam", true);
-    public static final ModConfigSpec.BooleanValue HUD_VERTICAL = B.translation(
-        "spectrobesreforged.configuration.hudVertical"
-    ).define("hudVertical", false);
     public static final ModConfigSpec.BooleanValue NAME_MEDALS = B.translation(
         "spectrobesreforged.configuration.nameMedals"
     ).define("nameMedals", true);
 
     public static boolean nameMedals() {
         return get(NAME_MEDALS);
-    }
-
-    public static boolean hudVertical() {
-        return get(HUD_VERTICAL);
-    }
-
-    public static int hudHeight() {
-        return !hudTeam() ? 62 : hudVertical() ? 220 : 94;
     }
 
     public static boolean hudEnabled() {

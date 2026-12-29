@@ -12,6 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +32,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class IncubatorBlock extends HorizontalDirectionalBlock implements EntityBlock {
@@ -40,6 +44,9 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
+    /** Both halves stand 18 pixels tall, a little over a block, like their model. */
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 18, 16);
 
     /** The foot half, which holds the block entity, for either half of the incubator. */
     public static BlockPos getFootPos(BlockPos pos, BlockState state) {
@@ -82,6 +89,29 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
         }
     }
 
+    /**
+     * Faces things can hang on (buttons, levers, torches): the sides and back, never the front screen or the top.
+     * A full block with the front pixel cut away except two thin edges keeps the side faces whole, while the front
+     * and top faces stay incomplete.
+     */
+    private static final java.util.Map<Direction, VoxelShape> SUPPORT = java.util.Map.of(
+        Direction.NORTH, Shapes.or(Block.box(0, 0, 0, 16, 16, 15), Block.box(0, 0, 15, 1, 16, 16), Block.box(15, 0, 15, 16, 16, 16)),
+        Direction.SOUTH, Shapes.or(Block.box(0, 0, 1, 16, 16, 16), Block.box(0, 0, 0, 1, 16, 1), Block.box(15, 0, 0, 16, 16, 1)),
+        Direction.WEST, Shapes.or(Block.box(0, 0, 0, 15, 16, 16), Block.box(15, 0, 0, 16, 16, 1), Block.box(15, 0, 15, 16, 16, 16)),
+        Direction.EAST, Shapes.or(Block.box(1, 0, 0, 16, 16, 16), Block.box(0, 0, 0, 1, 16, 1), Block.box(0, 0, 15, 1, 16, 16))
+    );
+
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        // The front faces the player who placed it, against FACING; leave a gap there so nothing attaches.
+        return SUPPORT.get(state.getValue(FACING));
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return CODEC;
@@ -111,18 +141,34 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
     @Override
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        Direction playerFacing = ctx.getHorizontalDirection();
-        Direction left = playerFacing.getCounterClockWise();
+        BlockPos[] halves = placement(ctx);
+        if (halves == null) return null;
+        BedPart part = halves[0].equals(ctx.getClickedPos()) ? BedPart.FOOT : BedPart.HEAD;
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection()).setValue(PART, part);
+    }
 
-        BlockPos footPos = ctx.getClickedPos();
-        BlockPos headPos = footPos.relative(left);
+    /**
+     * Where an incubator placed with this context goes, as {foot, head}, or null when there is no room.
+     * The head goes to the player's left; when that is blocked the incubator slides right, so the clicked block becomes the head.
+     */
+    @Nullable
+    public static BlockPos[] placement(BlockPlaceContext ctx) {
+        Direction left = ctx.getHorizontalDirection().getCounterClockWise();
+        BlockPos clicked = ctx.getClickedPos();
+        for (BlockPos foot : new BlockPos[] {clicked, clicked.relative(left.getOpposite())}) {
+            BlockPos head = foot.relative(left);
+            if (fits(ctx, foot) && fits(ctx, head)) return new BlockPos[] {foot, head};
+        }
+        return null;
+    }
 
+    /** A half fits where the block and the one above it can be replaced: the model sticks out 2 pixels on top. */
+    private static boolean fits(BlockPlaceContext ctx, BlockPos pos) {
         Level level = ctx.getLevel();
-
-        if (!level.getBlockState(headPos).canBeReplaced(ctx)) return null;
-        if (!level.getWorldBorder().isWithinBounds(headPos)) return null;
-
-        return this.defaultBlockState().setValue(FACING, playerFacing).setValue(PART, BedPart.FOOT);
+        return level.getWorldBorder().isWithinBounds(pos)
+            && pos.getY() < level.getMaxBuildHeight() - 1
+            && level.getBlockState(pos).canBeReplaced(ctx)
+            && level.getBlockState(pos.above()).canBeReplaced(ctx);
     }
 
     @Override
@@ -151,13 +197,11 @@ public class IncubatorBlock extends HorizontalDirectionalBlock implements Entity
 
         if (level.isClientSide) return;
 
-        Direction playerFacing = state.getValue(FACING);
-        Direction left = playerFacing.getCounterClockWise();
-
-        BlockPos headPos = pos.relative(left);
-        BlockState headState = state.setValue(PART, BedPart.HEAD).setValue(POWERED, false);
-
-        level.setBlock(headPos, headState, Block.UPDATE_ALL);
+        // Place the other half: the head to the left of the foot, or the foot to the right of the head.
+        Direction left = state.getValue(FACING).getCounterClockWise();
+        boolean foot = state.getValue(PART) == BedPart.FOOT;
+        BlockPos otherPos = pos.relative(foot ? left : left.getOpposite());
+        level.setBlock(otherPos, state.setValue(PART, foot ? BedPart.HEAD : BedPart.FOOT).setValue(POWERED, false), Block.UPDATE_ALL);
         updatePoweredState(level, pos, state);
     }
 

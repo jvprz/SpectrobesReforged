@@ -79,6 +79,11 @@ public final class Strike {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.NEUTRAL, volume, pitch);
     }
 
+    /** The Spectrobe shouts as it starts its ability: its own cry, pitched down. */
+    public void cry(float pitch) {
+        mob.effortCry(pitch);
+    }
+
     public void sound(SoundEvent sound, float volume, float pitch) {
         sound(sound, mob.position(), volume, pitch);
     }

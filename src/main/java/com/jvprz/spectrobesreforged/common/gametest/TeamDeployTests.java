@@ -28,7 +28,40 @@ public final class TeamDeployTests {
         p.connection = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "TeamConnection")).connection;
         var at = h.absolutePos(new BlockPos(1, 2, 1));
         p.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0, 0);
+        // Spectrobes only come out for a player carrying a Prizmod.
+        p.getInventory().add(prizmod());
         return p;
+    }
+
+    private static net.minecraft.world.item.ItemStack prizmod() {
+        return new net.minecraft.world.item.ItemStack(com.jvprz.spectrobesreforged.common.registry.ModItems.PRIZMODS.get("white").get());
+    }
+
+    @GameTest(template = "server_smoke", timeoutTicks = 60)
+    public static void withoutAPrizmodNobodyComesOutButNothingIsLost(GameTestHelper h) {
+        var p = player(h);
+        var data = p.getData(ModAttachments.PRIZMOD.get());
+        var ready = spikan(120);
+        data.setTeamSlot(2, ready);
+        var baby = new SpectrobeEntry(UUID.randomUUID(), "komainu", 0, "CHILD", 3, 40, 40, 30, 20, 0, 0, 0, 0);
+        data.setBabySlot(baby);
+
+        p.getInventory().clearContent();
+        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(p), "The Prizmod is gone");
+        TeamCombat.toggle(p, 2, ready.id());
+        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "Without a Prizmod the key sends nobody out");
+        TeamCombat.deployLead(p);
+        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "Nor does a raid");
+        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.companionAllowed(p), "The child stays in the Prizmod");
+        h.assertTrue(data.getTeamSlot(2).map(e -> e.id().equals(ready.id())).orElse(false), "The team is kept");
+        h.assertTrue(data.getBabySlot().map(e -> e.id().equals(baby.id())).orElse(false), "The child slot is kept");
+
+        p.getInventory().add(prizmod());
+        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.companionAllowed(p), "With the Prizmod back the child may come out");
+        TeamCombat.toggle(p, 2, ready.id());
+        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(ready.id()), "And the same team member comes out again");
+        TeamCombat.toggle(p, 2, ready.id());
+        h.succeed();
     }
 
     private static SpectrobeEntry spikan(int hpCur) {
@@ -76,9 +109,9 @@ public final class TeamDeployTests {
         data.addToBox(early);
         h.assertTrue(SpectrobeEvolution.evolve(p, early.id()) == SpectrobeEvolution.Result.NOT_READY, "Without its minerals it cannot evolve");
 
-        var komainu = child("komainu", 99);
-        data.addToBox(komainu);
-        h.assertTrue(SpectrobeEvolution.evolve(p, komainu.id()) == SpectrobeEvolution.Result.NOT_PLAYABLE, "A line whose Adult is not playable yet does not evolve");
+        var vilar = child("vilar", 99);
+        data.addToBox(vilar);
+        h.assertTrue(SpectrobeEvolution.evolve(p, vilar.id()) == SpectrobeEvolution.Result.NOT_PLAYABLE, "A line whose Adult is not playable yet does not evolve");
 
         var spiko = child("spiko", 3);
         data.addToBox(spiko);

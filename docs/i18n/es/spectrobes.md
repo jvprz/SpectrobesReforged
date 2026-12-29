@@ -1,10 +1,10 @@
 # Spectrobes
 
-Las **22 especies de cría** se pueden encontrar, despertar y criar, y **Spikan**, **Zozane** y **Shakor** son las primeras formas adultas del mod. Pulsa un nombre para abrir su ficha con su modelo, colores y estadísticas.
+Las **22 especies de cría** se pueden encontrar, despertar y criar, y **Spikan**, **Zozane**, **Shakor** y **Komanoto** son las primeras formas adultas del mod. Pulsa un nombre para abrir su ficha con su modelo, colores y estadísticas.
 
 !!! glance "De un vistazo"
     - **Crías** 22 especies
-    - **Adultos** Spikan, Zozane y Shakor
+    - **Adultos** Spikan, Zozane, Shakor y Komanoto
     - **Propiedades** Corona, Aurora y Flash
     - **Evolución** Cría → Adulto → Evolucionado
 

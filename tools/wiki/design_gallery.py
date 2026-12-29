@@ -31,21 +31,31 @@ AOI_ANIMATIONS = {'en': 'Aoi has its own model, three color variants and Prizmod
 
 def load(path): return json.loads(path.read_text(encoding='utf-8-sig'))
 
-def geometry(root, key, texture, family="spectrobe"):
-    """Bake Bedrock cuboids with GeckoLib 4's handedness, UVs and pivot order."""
+def geometry(root, key, texture, family="spectrobe", pose=None):
+    """Bake Bedrock cuboids with GeckoLib 4's handedness, UVs and pivot order.
+
+    pose optionally maps bone names to animation offsets ({'rotation','position','scale'}),
+    applied like GeckoLib: scale and rotate around the pivot, then move the bone."""
     import math
     geo=load(root/f'src/main/resources/assets/spectrobesreforged/geo/entity/{family}/{key}.geo.json')['minecraft:geometry'][0]
     width=geo['description']['texture_width'];height=geo['description']['texture_height']
-    bones={b['name']:b for b in geo['bones']};quads=[]
-    def rotations(node):
-        pivot=node.get('pivot',[0,0,0]);pivot=[-pivot[0],pivot[1],pivot[2]]
-        return [{'axis':axis,'angle':angle*(-1 if axis!='z' else 1),'origin':pivot}
-                for axis,angle in zip('xyz',node.get('rotation',[0,0,0])) if angle]
+    bones={b['name']:b for b in geo['bones']};quads=[];pose=pose or {}
+    def rotations(node,motion=None):
+        pivot=node.get('pivot',[0,0,0]);pivot=[-pivot[0],pivot[1],pivot[2]];motion=motion or {}
+        out=[]
+        scale=motion.get('scale')
+        if scale and any(abs(s-1)>1e-9 for s in scale):out.append({'scale':scale,'origin':pivot})
+        extra=motion.get('rotation',[0,0,0])
+        out+=[{'axis':axis,'angle':(angle+delta)*(-1 if axis!='z' else 1),'origin':pivot}
+              for axis,angle,delta in zip('xyz',node.get('rotation',[0,0,0]),extra) if angle+delta]
+        position=motion.get('position')
+        if position and any(position):out.append({'translate':[-position[0],position[1],position[2]]})
+        return out
     for bone in bones.values():
         chain=[];current=bone;seen=set()
         while current:
             if current['name'] in seen: raise ValueError('Cyclic geometry bones')
-            seen.add(current['name']);chain+=rotations(current);current=bones.get(current.get('parent'))
+            seen.add(current['name']);chain+=rotations(current,pose.get(current['name']));current=bones.get(current.get('parent'))
         if bone.get('neverRender'):continue
         for cube in bone.get('cubes',[]):
             ox,y,z=cube['origin'];dx,dy,dz=cube['size'];x=-ox-dx
@@ -89,7 +99,8 @@ def geometry(root, key, texture, family="spectrobe"):
     return {'textures':{},'elements':[],'quads':quads}
 
 def copy_gallery(root, output):
-    renderer=BlockIcons(root);cache={}
+    from animated import IdleRenderer
+    renderer=BlockIcons(root);cache={};idle=IdleRenderer(root)
     for p in sorted((root/'src/main/resources/data/spectrobesreforged/entity/spectrobe').glob('*.json')):
         species=load(p);key=species['key']
         # Match SpectrobeModel's actual runtime path, including legacy JSON path typos.
@@ -104,9 +115,11 @@ def copy_gallery(root, output):
             if icon.is_file():shutil.copy2(icon,output/key/('icon_'+str(color)+'.png'))
             if digest in cache: shutil.copy2(cache[digest],target)
             else: renderer.render(model,target,size=160);cache[digest]=target
+            idle.render('spectrobe',key,texture,target.with_suffix('.webp'))
     for p in sorted((root/'src/main/resources/data/spectrobesreforged/entity/krawl').glob('*.json')):
         species=load(p);key=species['key']
         renderer.render(geometry(root,key,'entity/krawl/'+key,family='krawl'),output/'krawl'/(key+'.png'),size=160)
+        idle.render('krawl',key,'entity/krawl/'+key,output/'krawl'/(key+'.webp'))
 
     from lineage import render_parts
     render_parts(root,renderer,output)

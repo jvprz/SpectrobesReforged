@@ -45,7 +45,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class KrawlVortexEntity extends Entity implements GeoEntity {
 
-    private final net.minecraft.server.level.ServerBossEvent raidBar;
+    /** The raid HUD's Krawl panels for the participants nearby (it replaced the vanilla boss bar). */
+    private final com.jvprz.spectrobesreforged.common.feature.vortex.RaidKrawlFeed raidFeed =
+        new com.jvprz.spectrobesreforged.common.feature.vortex.RaidKrawlFeed();
     private final java.util.Map<java.util.UUID, Long> joinRetry = new java.util.HashMap<>();
     public static final String ENCOUNTER_TAG = "SpectrobesVortex";
     private static final EntityDataAccessor<Boolean> ACTIVE = SynchedEntityData.defineId(
@@ -127,13 +129,6 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
     public KrawlVortexEntity(EntityType<? extends KrawlVortexEntity> type, Level level) {
         super(type, level);
         setNoGravity(true);
-        raidBar = level.isClientSide
-            ? null
-            : new net.minecraft.server.level.ServerBossEvent(
-                  Component.translatable("message.spectrobesreforged.vortex.raid_bar", 1),
-                  net.minecraft.world.BossEvent.BossBarColor.RED,
-                  net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10
-              );
     }
 
     @Override
@@ -243,9 +238,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
         level.playSound(null, player.blockPosition(), ModSounds.sfx("vortex.raid_start"), SoundSource.HOSTILE, 0.9F, 1.0F);
         player.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.started"), false);
         joinNearby(level, progress);
-        raidBar.addPlayer(player);
-        raidBar.setProgress(1);
-        raidBar.setName(Component.translatable("message.spectrobesreforged.vortex.raid_bar", progress.playerCount()));
+        raidFeed.update(level, progress, java.util.Set.of(player));
     }
 
     private java.util.List<KrawlEntity> prepareWave(ServerLevel level, ServerPlayer player) {
@@ -371,13 +364,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
                     progress.containsPlayer(player.getUUID()) &&
                     player.distanceToSqr(this) <= 64 * 64
                 ) watchers.add(player);
-            for (var previous : java.util.Set.copyOf(raidBar.getPlayers()))
-                if (!watchers.contains(previous)) raidBar.removePlayer(previous);
-            watchers.forEach(raidBar::addPlayer);
-            raidBar.setName(
-                Component.translatable("message.spectrobesreforged.vortex.raid_bar", progress.playerCount())
-            );
-            raidBar.setProgress(progress.remaining() / (float) progress.memberCount());
+            raidFeed.update(level, progress, watchers);
         }
         VortexEncounters.get(level).setDirty();
         if (progress.status() != VortexProgress.Status.ACTIVE) finishEncounter(progress);
@@ -385,7 +372,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
 
     public void finishEncounter(VortexProgress progress) {
         if (progress.status() == VortexProgress.Status.ACTIVE || !(level() instanceof ServerLevel level)) return;
-        if (raidBar != null) raidBar.removeAllPlayers();
+        raidFeed.clear(level);
         for (var participant : progress.participants()) {
             var player = level.getServer().getPlayerList().getPlayer(participant.id());
             if (player == null) continue;
@@ -749,7 +736,7 @@ public final class KrawlVortexEntity extends Entity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (raidBar != null) raidBar.removeAllPlayers();
+        if (level() instanceof ServerLevel server) raidFeed.clear(server);
         if (
             !level().isClientSide &&
             level() instanceof ServerLevel level &&

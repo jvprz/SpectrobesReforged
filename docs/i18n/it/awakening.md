@@ -10,12 +10,16 @@ L’incubatrice trasforma un fossile pulito in uno Spectrobe vivo. Il suono che 
 
 {{INCUBATOR_RECIPE}}
 
+Combina un’incubatrice con qualsiasi colorante per cambiarne il colore.
+
+{{INCUBATOR_DYE_RECIPES}}
+
 {{SHOT_INCUBATOR}}
 
 ## Prepara la macchina
 
 !!! steps ""
-    1. Piazza l’incubatrice con uno spazio libero alla sua **sinistra**: occupa due blocchi.
+    1. Piazza l’incubatrice: occupa il blocco che guardi e quello alla sua **sinistra**, o alla sua destra se la sinistra è occupata, e ha bisogno di spazio libero sopra. Un blocco messo sopra va un blocco più in alto, come su una lastra. Pulsanti e leve vanno sui lati e sul retro.
     2. Dai a una delle due metà un **segnale redstone**, per esempio con una leva o una torcia di redstone.
     3. Usala per aprire la sua schermata.
 

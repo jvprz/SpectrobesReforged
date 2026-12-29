@@ -14,13 +14,20 @@ public final class PrizmodAccess {
         return com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasPrizmod(player);
     }
 
-    public static boolean canUse(Player player) {
-        if (!player.isAlive() || player.isSpectator()) return false;
+    /**
+     * The player carries a Prizmod: equipped or anywhere in the inventory. Without one the HUD hides and no
+     * Spectrobe can be out; the boxes and team live on the player, so nothing is lost until it comes back.
+     */
+    public static boolean carries(Player player) {
         if (hasEquipped(player)) return true;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) if (
             player.getInventory().getItem(slot).getItem() instanceof PrizmodItem
         ) return true;
         return false;
+    }
+
+    public static boolean canUse(Player player) {
+        return player.isAlive() && !player.isSpectator() && carries(player);
     }
 
     public static void open(ServerPlayer player) {

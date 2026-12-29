@@ -437,6 +437,194 @@ def spectrobe_evolve_flash():
     return norm(reverb(place(1.5, (0, burst, .7), (0, chord, 1)), .5, .35), .8)
 
 
+# ------------------------------------------------------------------ healing (chapter 2)
+
+def sparkle(seconds, lo=4000, hi=9000, density=.992, seed=3):
+    """Glittering specks of light: sparse bright dots over a faint airy band."""
+    x = t(seconds)
+    dots = (np.random.default_rng(seed).random(len(x)) > density).astype(float)
+    return band(low(dots, 9000) + band(noise(len(x)), lo, hi) * .15, lo, hi)
+
+
+def heal_pod_start():
+    # The pod switches on and the light rises for three seconds: a soft swelling pad with sparkles climbing.
+    seconds = 3.0
+    x = t(seconds)
+    swell = (x / seconds) ** 1.2
+    pad = sum(tone(f * 2 ** (x * .35), seconds, 0, ((1, 1), (2, .15))) for f in (392, 494, 587)) * swell
+    shimmer = sparkle(seconds) * swell * .6
+    click = tone(1046, .25, 18, ((1, 1), (2, .3)))
+    return norm(reverb(place(seconds, (0, pad, .4), (0, shimmer, 1), (0, click, .5)), .35, .3), .5)
+
+
+def heal_team_healed():
+    # The whole team is healed: a warm rising arpeggio that settles on a ringing chord.
+    notes = (523, 659, 784, 1046)
+    parts = [(i * .07, bell(f, 1.2, 3.5), .5) for i, f in enumerate(notes)]
+    chord = sum(tone(f, 1.6, 2.2, ((1, 1), (2, .2))) for f in (523, 659, 784)) * .25
+    return norm(reverb(place(1.8, *parts, (.28, chord, 1), (.2, sparkle(1.2) * decay(t(1.2), 3), .8)), .4, .3), .6)
+
+
+def heal_serum():
+    # Using a serum: the capsule hisses open, a few bubbles rise and a soft glow follows.
+    hiss = band(noise(int(SR * .12)), 3000, 8000) * decay(t(.12), 30) * .4
+
+    def bubble(f0, f1, seconds=.07):
+        return tone(np.linspace(f0, f1, int(SR * seconds)), seconds, 25)
+
+    glow = tone(880, .6, 5, ((1, 1), (2, .2))) + tone(1320, .6, 6) * .5
+    return norm(reverb(place(.85, (0, hiss, 1), (.06, bubble(500, 900), .6), (.13, bubble(650, 1100), .5),
+                             (.19, bubble(800, 1300), .45), (.24, glow, .35)), .25, .25), .5)
+
+
+def heal_revive():
+    # A Revive Serum: the bubbles, then a bright ascending phrase lifting the fainted back up.
+    base = heal_serum()
+    notes = (392, 523, 659, 784, 1046, 1318)
+    parts = [(.25 + i * .06, bell(f, 1.0, 4), .45) for i, f in enumerate(notes)]
+    chord = sum(tone(f, 1.4, 2.5, ((1, 1), (2, .2))) for f in (659, 784, 1046)) * .25
+    return norm(reverb(place(2.0, (0, base, .7), *parts, (.6, chord, 1), (.5, sparkle(1.3) * decay(t(1.3), 2.5), 1)),
+                       .45, .3), .6)
+
+
+# ------------------------------------------------------------------ special abilities (chapter 2)
+# Organic on purpose: air, fire, impacts, earth and static, never synth tones. Each ability also opens with the
+# Spectrobe's own cry, played by the game, so these are only the physical part.
+
+def seeded(seed):
+    return np.random.default_rng(seed)
+
+
+def env_ar(seconds, attack, release_rate):
+    x = t(seconds)
+    return np.minimum(1, x / max(attack, 1e-4)) * np.exp(-np.maximum(0, x - attack) * release_rate)
+
+
+def whoosh(seconds, lo=250, hi=2500, peak=.5, seed=1):
+    """Air pushed by a body: noise whose brightness and loudness rise to a peak and fall away."""
+    x = t(seconds)
+    n = seeded(seed).standard_normal(len(x))
+    dark, bright = band(n, lo, lo * 3), band(n, hi / 3, hi)
+    p = peak * seconds
+    shape = np.where(x < p, (x / p) ** 2, np.exp(-(x - p) / (seconds - p + 1e-4) * 4))
+    return (dark * (1 - shape * .6) + bright * shape) * shape
+
+
+def crackle(seconds, density, lo=1500, hi=7000, seed=2, build=0.0):
+    """Sparse random snaps (embers, static): each a tiny filtered click of random strength."""
+    x = t(seconds)
+    g = seeded(seed)
+    prob = density / SR * (1 + build * x / seconds * 3)
+    clicks = (g.random(len(x)) < prob) * g.random(len(x)) ** 2 * np.sign(g.standard_normal(len(x)))
+    return band(clicks, lo, hi, 2) * 6
+
+
+def fire_roar(seconds, seed=4):
+    """Flames: a dark rushing noise that flickers."""
+    x = t(seconds)
+    n = seeded(seed).standard_normal(len(x))
+    flicker = 1 + .5 * low(seeded(seed + 1).standard_normal(len(x)), 12) * 8
+    return low(band(n, 60, 1200), 900) * np.clip(flicker, .2, 2)
+
+
+def thud(seconds=.5, f=48, seed=5):
+    """A heavy body or rock hitting the ground: a dull low burst, no ringing tone."""
+    x = t(seconds)
+    body = low(seeded(seed).standard_normal(len(x)), 160, 4) * np.exp(-x * 9) * 3
+    knock = tone(f * 2 ** (-x * 1.5), seconds, 14) * .8
+    return body + knock
+
+
+def debris(seconds, density=900, seed=6):
+    """Earth and pebbles: many small impacts thinning out."""
+    x = t(seconds)
+    g = seeded(seed)
+    clicks = (g.random(len(x)) < density / SR * np.exp(-x * 4)) * g.random(len(x))
+    return band(clicks, 600, 4500, 2) * 5 + low(seeded(seed + 1).standard_normal(len(x)), 300) * np.exp(-x * 6) * .4
+
+
+def growl(seconds, f0=70, seed=7):
+    """A throaty rumble: a jittery glottal pulse through two vowel-like resonances."""
+    x = t(seconds)
+    g = seeded(seed)
+    f = f0 * (1 + .08 * low(g.standard_normal(len(x)), 6) * 10)
+    phase = np.cumsum(f) / SR
+    pulses = (np.diff(np.floor(phase), prepend=0) > 0).astype(float)
+    src = pulses + g.standard_normal(len(x)) * .05
+    return band(src, 300, 700, 2) * 1.0 + band(src, 900, 1400, 2) * .6
+
+
+def gorabore_charge():
+    # Shakor gathers static on its blade: crackles that grow denser, over a faint fizz.
+    s = .65
+    fizz = band(seeded(20).standard_normal(int(SR * s)), 3000, 9000) * (t(s) / s) ** 2 * .08
+    return norm(place(s, (0, crackle(s, 120, 2000, 9000, 21, build=1), 1), (0, fizz, 1)), .45)
+
+
+def gorabore_rush():
+    # It shoots off: a fast rush of air with a burst of static snaps.
+    return norm(place(.6, (0, whoosh(.55, 300, 3500, .3, 22), 1),
+                      (0, crackle(.25, 400, 2000, 9000, 23) * env_ar(.25, .005, 10), .7)), .7)
+
+
+def chawjaw_stoke():
+    # Komanoto stokes the fire: a growl in its throat and flames catching with embers popping.
+    s = .7
+    build = (t(s) / s) ** 1.3
+    return norm(place(s, (0, growl(s, 62, 31) * np.minimum(1, t(s) / .1), .7), (0, fire_roar(s, 32) * build, .9),
+                      (0, crackle(s, 60, 1500, 6000, 33, build=1), .6)), .55)
+
+
+def chawjaw_bite():
+    # The jaws shut: teeth clacking together, the weight landing and a flare of flame.
+    clack = band(seeded(30).standard_normal(int(SR * .02)), 2000, 7000) * decay(t(.02), 200)
+    fwoomp = fire_roar(.55, 34) * env_ar(.55, .03, 6)
+    return norm(reverb(place(.65, (0, clack, 1), (.012, clack, .6), (0, thud(.35, 70, 35), .7), (.02, fwoomp, .9),
+                             (.03, crackle(.4, 150, 1500, 6000, 36) * decay(t(.4), 6), .6)), .2, .15), .8)
+
+
+def turbinder_whirl():
+    # One turn of Zozane's spin: a tight whoosh, played on each contact and pitched up as it speeds up.
+    return norm(whoosh(.3, 350, 3000, .55, 41), .6)
+
+
+def ability_impact():
+    # A heavy landing: a dull thump with dust and pebbles.
+    return norm(reverb(place(.8, (0, thud(.5, 50, 51), 1), (.01, debris(.7, 700, 52), .7)), .3, .2), .85)
+
+
+def hammerlash_wave():
+    # A shock wave tearing along the ground: the thump of the anchor, then rolling earth and stones.
+    x = t(.9)
+    roll = low(seeded(60).standard_normal(len(x)), 200) * np.sin(np.pi * x / .9) ** 1.5 * .8
+    return norm(reverb(place(.95, (0, thud(.5, 45, 61), 1), (.03, roll, 1), (.05, debris(.85, 1200, 62), .8)), .35, .2), .85)
+
+
+# ------------------------------------------------------------------ HUD (chapter 2), very soft on purpose
+
+def hud_select():
+    # Moving the team selection: a tiny dry tick.
+    return norm(tone(2200, .05, 90, ((1, 1), (2, .2))), .3)
+
+
+def hud_battle_in():
+    # The HUD switches to battle mode: a soft two-note blip up with a faint swish.
+    up = lambda f: tone(f, .12, 30, ((1, 1), (2, .15)))
+    swish = band(seeded(70).standard_normal(int(SR * .15)), 1500, 5000) * np.sin(np.pi * t(.15) / .15) * .2
+    return norm(place(.25, (0, swish, 1), (0, up(784), .6), (.06, up(1175), .6)), .3)
+
+
+def hud_battle_out():
+    # Back to exploring: the same blip going down.
+    down = lambda f: tone(f, .12, 30, ((1, 1), (2, .15)))
+    return norm(place(.22, (0, down(1175), .5), (.06, down(784), .5)), .25)
+
+
+def hud_ability_ready():
+    # The ability is ready again: a faint glassy ping.
+    return norm(reverb(bell(1760, .35, 12), .2, .2), .25)
+
+
 # ------------------------------------------------------------------ catalogue
 
 SOUNDS = [
@@ -478,6 +666,21 @@ SOUNDS = [
     ('spectrobe', 'part', spectrobe_part, 'Se equipa o quita una pieza'),
     ('spectrobe', 'evolve_glow', spectrobe_evolve_glow, 'La luz se reúne antes de evolucionar'),
     ('spectrobe', 'evolve_flash', spectrobe_evolve_flash, 'El destello de la evolución'),
+    ('heal', 'pod_start', heal_pod_start, 'El pod de curación se enciende (dura el ciclo de 3 s)'),
+    ('heal', 'team_healed', heal_team_healed, 'El pod termina: todo el equipo curado'),
+    ('heal', 'serum', heal_serum, 'Usar un sérum'),
+    ('heal', 'revive', heal_revive, 'Usar un Sérum Revivir'),
+    ('ability', 'gorabore_charge', gorabore_charge, 'Gorabore: estática que se acumula en la cuchilla'),
+    ('ability', 'gorabore_rush', gorabore_rush, 'Gorabore: Shakor sale disparado'),
+    ('ability', 'chawjaw_stoke', chawjaw_stoke, 'Chawjaw: gruñido y fuego que prende en la boca'),
+    ('ability', 'chawjaw_bite', chawjaw_bite, 'Chawjaw: las fauces ardientes se cierran'),
+    ('ability', 'turbinder_whirl', turbinder_whirl, 'Turbinder: una vuelta del giro (en cada contacto)'),
+    ('ability', 'impact', ability_impact, 'Aterrizaje pesado al final de Turbinder'),
+    ('ability', 'hammerlash_wave', hammerlash_wave, 'Hammerlash: cada onda que rompe el suelo'),
+    ('hud', 'select', hud_select, 'Cambiar de Spectrobe con las flechas'),
+    ('hud', 'battle_in', hud_battle_in, 'El HUD pasa a modo combate'),
+    ('hud', 'battle_out', hud_battle_out, 'El HUD vuelve a modo exploración'),
+    ('hud', 'ability_ready', hud_ability_ready, 'La habilidad vuelve a estar lista'),
 ]
 
 
@@ -514,6 +717,9 @@ GROUPS = {
     'scanner': 'Escáner',
     'prizmod': 'Prizmod',
     'villager': 'Aldeano excavador',
+    'heal': 'Curación',
+    'ability': 'Habilidades',
+    'hud': 'HUD',
 }
 
 

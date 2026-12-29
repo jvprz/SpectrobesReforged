@@ -19,7 +19,8 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IncubatorBlockEntity>> INCUBATOR =
         BLOCK_ENTITIES.register("incubator", () ->
-            BlockEntityType.Builder.of(IncubatorBlockEntity::new, ModBlocks.INCUBATOR.get()).build(null)
+            BlockEntityType.Builder.of(IncubatorBlockEntity::new, ModBlocks.INCUBATORS.values().stream()
+                .map(block -> block.get()).toArray(net.minecraft.world.level.block.Block[]::new)).build(null)
         );
 
     public static final DeferredHolder<
@@ -37,6 +38,12 @@ public final class ModBlockEntities {
             com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity::new,
             ModBlocks.PRISM_CUBES.values().stream().map(net.neoforged.neoforge.registries.DeferredBlock::get)
                 .toArray(net.minecraft.world.level.block.Block[]::new)
+        ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.HealingPodBlockEntity>> HEALING_POD =
+        BLOCK_ENTITIES.register("healing_pod", () -> BlockEntityType.Builder.of(
+            com.jvprz.spectrobesreforged.common.content.block.entity.HealingPodBlockEntity::new,
+            ModBlocks.HEALING_POD.get()
         ).build(null));
 
     public static void register(IEventBus bus) {

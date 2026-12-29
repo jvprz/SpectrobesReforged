@@ -45,16 +45,18 @@ public final class PrizmodDetailsPanel {
 
     /**
      * @param left x of the panel's inner content
+     * @param serums the open list shows serums instead of minerals
+     * @param empty the open list has nothing to offer
      * @param top y of the screen's top edge (the panel's rows are laid out from it)
      */
     public void render(GuiGraphics g, ClientPrizmodState.Entry e, int left, int top, int mouseX, int mouseY,
-            boolean feeding, boolean noMinerals) {
+            boolean feeding, boolean serums, boolean empty) {
         int x = left, y = top;
         String title = font.plainSubstrByWidth(SpectrobeNames.name(e.species(), false).getString(), WIDTH - 27);
         g.drawString(font, title, x, y + 29, 0xffe1f0f5, false);
         if (feeding) {
-            g.drawString(font, text("choose_mineral"), x, y + 42, 0xffa3c8da, false);
-            if (noMinerals) g.drawWordWrap(font, text("no_minerals"), x, y + 73, 145, 0xffb5c8d4);
+            g.drawString(font, text(serums ? "choose_serum" : "choose_mineral"), x, y + 42, 0xffa3c8da, false);
+            if (empty) g.drawWordWrap(font, text(serums ? "no_serums" : "no_minerals"), x, y + 73, 145, 0xffb5c8d4);
             return;
         }
         g.drawString(

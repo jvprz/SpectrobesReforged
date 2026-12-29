@@ -23,7 +23,7 @@ Persönliche Einstellungen ändern nur dein eigenes Spiel. Welt- und Servereinst
 
 ## Begleiter-HUD
 
-Öffne **Esc → Spectrobes → HUD anpassen**. Ziehe die Vorschau, um sie zu verschieben, scrolle oder nutze − / +, um die Größe zu ändern (50–150%, Standard 85%), stelle die Teamplätze zwischen Zeile und Spalte um oder setze alles zurück. Diese Einstellungen werden auf deinem Computer gespeichert.
+Öffne **Esc → Spectrobes → HUD anpassen**. Ziehe die Vorschau, um sie zu verschieben, scrolle oder nutze − / +, um die Größe zu ändern (50–150%, Standard 100%), wähle die Ecke (standardmäßig unten links; in den unteren Ecken steht das Kind über dem Team, in den oberen darunter) oder setze alles zurück. Neben der Schnellleiste rückt es über Herzen und Hungerleiste, wenn es sie verdecken würde. Diese Einstellungen werden auf deinem Computer gespeichert.
 
 ## Servereinstellungen {#server-settings}
 
@@ -49,7 +49,7 @@ Im Einzelspielermodus ist deine Welt ihr eigener Server. Auf einem dedizierten S
 
 ### Kampf {#battle-settings}
 
-Diese Werte stimmen die [Kämpfe](krawl.md#battles) gegen Krawl ab.
+Diese Werte stimmen die [Kämpfe](vortices.md#battles) gegen Krawl ab.
 
 | Einstellung | Standard | Wirkung |
 | --- | --- | --- |

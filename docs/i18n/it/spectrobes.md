@@ -1,10 +1,10 @@
 # Spectrobes
 
-Tutte le **22 specie Cucciolo** si possono trovare, risvegliare e allevare, e **Spikan**, **Zozane** e **Shakor** sono le prime forme adulte del mod. Fai clic su un nome per aprire la sua scheda con modello, colori e statistiche.
+Tutte le **22 specie Cucciolo** si possono trovare, risvegliare e allevare, e **Spikan**, **Zozane**, **Shakor** e **Komanoto** sono le prime forme adulte del mod. Fai clic su un nome per aprire la sua scheda con modello, colori e statistiche.
 
 !!! glance "In breve"
     - **Cuccioli** 22 specie
-    - **Adulti** Spikan, Zozane e Shakor
+    - **Adulti** Spikan, Zozane, Shakor e Komanoto
     - **Proprietà** Corona, Aurora e Flash
     - **Evoluzione** Cucciolo → Adulto → Evoluto
 

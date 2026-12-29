@@ -2,7 +2,7 @@
 import json
 from html import escape
 from locales import LANGUAGE_NAMES, UI
-from site_footer import site_footer
+from site_footer import site_footer, ANALYTICS
 
 CURSEFORGE = 'https://www.curseforge.com/minecraft/mc-mods/spectrobes-reforged'
 DISCORD = 'https://discord.gg/zCSxWk4CtJ'
@@ -194,7 +194,7 @@ def render_landing(language, asset, asset_url, version, sizes, editions_for_lang
 <meta name="theme-color" content="#0b171d"><link rel="icon" href="{asset_url('icon.png')}" type="image/png">
 <link rel="preload" href="{asset}/fonts/Lexend-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{asset}/concept/komainu/0.png" as="image" fetchpriority="high">
-<script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('landing.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}"><script src="{asset_url('motion.js')}" defer></script></head>
+<script src="{asset_url('theme.js')}"></script><link rel="stylesheet" href="{asset_url('landing.css')}"><link rel="stylesheet" href="{asset_url('footer.css')}"><script src="{asset_url('motion.js')}" defer></script>{ANALYTICS}</head>
 <body class="landing">
 <header class="l-header glass"><div class="wrap l-bar">
   <a class="l-brand" href="index.html"><img src="{asset_url('icon.png')}" alt="" width="48" height="48"><span><b>Spectrobes</b><small>Reforged</small></span></a>

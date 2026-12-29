@@ -26,6 +26,10 @@ public final class ShakorMoveset implements Moveset {
     }
 
     public void ability(Strike s, int frame) {
+        if (frame == 1) {
+            s.cry(.85F);
+            s.sound(ModSounds.sfx("ability.gorabore_charge"), .9F, 1F);
+        }
         // Takes aim: a line of sparks runs from its blade toward the target.
         if (frame < 13) {
             if (frame % 2 == 0) gather(s, frame / 13F);
@@ -65,7 +69,8 @@ public final class ShakorMoveset implements Moveset {
         var mob = s.mob;
         boolean gorabore = strength > 1;
         if (step == 0) {
-            s.sound(ModSounds.sfx("spectrobe.swing"), 1F, gorabore ? .8F : 1.2F);
+            if (gorabore) s.sound(ModSounds.sfx("ability.gorabore_rush"), 1F, 1F);
+            else s.sound(ModSounds.sfx("spectrobe.swing"), 1F, 1.2F);
             // The burst it leaves behind when it shoots off.
             var back = mob.position().add(0, 1, 0);
             s.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, back.x, back.y, back.z, gorabore ? 24 : 10, .4, .4, .4, .3);
@@ -83,13 +88,6 @@ public final class ShakorMoveset implements Moveset {
                 mob.hasLineOfSight(k) && s.struck.add(k.getId()) && s.hit(k, s.power * strength, s.forward) && gorabore)
                 // Gorabore's blade hits with a crack of lightning.
                 s.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, k.getX(), k.getY() + k.getBbHeight() * .6, k.getZ(), 16, .3, .4, .3, .25);
-        }
-        // A drill: two trails spiral around the line it travels along, with sparks at the blade.
-        double angle = step * Math.PI * 2 * (gorabore ? 3 : 1) / duration;
-        for (int arm = 0; arm < 2; arm++) {
-            double a = angle + arm * Math.PI;
-            var trail = mob.position().add(s.side().scale(Math.cos(a) * .8));
-            s.level.sendParticles(ParticleTypes.END_ROD, trail.x, trail.y + 1 + Math.sin(a) * .8, trail.z, 2, .06, .06, .06, .01);
         }
         if (gorabore) {
             var tip = blade(s);

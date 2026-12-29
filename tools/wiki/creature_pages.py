@@ -3,6 +3,7 @@ from pathlib import Path
 from html import escape
 import json
 from PIL import Image
+from animated import has_idle
 
 KEYS='overview|stats|gallery|evolution|obtain|behavior|related|base|max|increment|hp|attack|defense|speed|charge|scan|form|element|rank|temporary|custom|variant|default|support|width|height|follow|interval|knockback|mineral_requirement|target|back_species|back_krawl|open_image|stats_note|evolution_note|temporary_note|single_appearance|fossil|chroma|appearance|growth_level|growth_battles|portrait'.split('|')
 ROWS={
@@ -105,7 +106,7 @@ def variants(root, species, family):
     assert result, 'Missing creature gallery: '+key
     return result
 
-def hero(species, family, language, images):
+def hero(species, family, language, images, anim=False):
     ui=LABELS[language];t=TEXT[language];key=species['key'];name=species.get('name',key.capitalize());element=species.get('type',species.get('element')).capitalize()
     pending=species.get('model_status','').startswith('temporary')
     description=species.get('description')
@@ -127,7 +128,7 @@ def hero(species, family, language, images):
             picture='<img src="'+icon+'" alt="" width="24" height="24">' if icon else ''
             controls.append('<button type="button" class="profile-chip" aria-pressed="'+str(index==0).lower()+'" data-profile-image="'+url+'" data-variant-label="'+escape(label,quote=True)+'">'+picture+'<span>'+escape(label)+'</span></button>')
         switches='<div class="profile-switches">'+''.join(controls)+'</div>'
-    return '<section class="creature-hero"><figure class="creature-portrait"><a data-preview-link href="'+image+'" target="_blank" rel="noopener" title="'+escape(ui['open_image'])+'"><img data-profile-preview src="'+image+'" alt="'+escape(name)+'" width="240" height="240"></a><figcaption data-preview-caption>'+escape(ui['default'])+'</figcaption></figure><div class="creature-intro"><div class="creature-badges"><span class="element-badge '+element.lower()+'">'+escape(element)+'</span><span class="profile-status">'+escape(identity)+'</span>'+status+'</div><p>'+escape(description)+'</p><dl class="creature-facts">'+facts+'</dl>'+switches+'</div></section>'
+    return '<section class="creature-hero"><figure class="creature-portrait"><a data-preview-link href="'+image+'" target="_blank" rel="noopener" title="'+escape(ui['open_image'])+'"><img data-profile-preview'+(' data-anim' if anim else '')+' src="'+image+'" alt="'+escape(name)+'" width="240" height="240"></a><figcaption data-preview-caption>'+escape(ui['default'])+'</figcaption></figure><div class="creature-intro"><div class="creature-badges"><span class="element-badge '+element.lower()+'">'+escape(element)+'</span><span class="profile-status">'+escape(identity)+'</span>'+status+'</div><p>'+escape(description)+'</p><dl class="creature-facts">'+facts+'</dl>'+switches+'</div></section>'
 
 def gallery(images, ui):
     buttons=[]
@@ -139,7 +140,7 @@ def gallery(images, ui):
 
 def spectrobe_page(root,species,language,known):
     ui=LABELS[language];t=TEXT[language];key=species['key'];name=key.capitalize();images=variants(root,species,'spectrobe');pending=species.get('model_status','').startswith('temporary');stats=species['stats']
-    body=['# '+name,'<p class="profile-back"><a href="spectrobes.html">← '+ui['back_species']+'</a></p>',hero(species,'spectrobe',language,images)]
+    body=['# '+name,'<p class="profile-back"><a href="spectrobes.html">← '+ui['back_species']+'</a></p>',hero(species,'spectrobe',language,images,has_idle(root,'spectrobe',key))]
     if pending:body.append('<p class="profile-note">'+ui['temporary_note']+'</p>')
     growth_rows=[[ui[label],stats[field]['base'],stats[field]['max'],stats[field]['increment']] for label,field in [('hp','hp'),('attack','attack'),('defense','defense')]]
     movement_rows=[[ui['speed'],stats.get('move_speed',0)],[ui['charge'],stats.get('charge_speed',0)],[ui['scan'],str(species['range']*2)+' '+t['blocks']]]
@@ -163,14 +164,20 @@ def spectrobe_page(root,species,language,known):
     body+=['## '+ui['related']+' {#related}','<nav class="profile-related">'+''.join('<a href="'+slug+'.html">'+escape(t[label])+'</a>' for slug,label in links)+'</nav>']
     return '\n\n'.join(body)
 
-EGG_ONLY = {'en': 'Only Blova, Viblova and Blovant emerge from vortices. Use a spawn egg to summon {name}.', 'es': 'Solo Blova, Viblova y Blovant salen de los vórtices. Usa un huevo generador para invocar a {name}.', 'fr': 'Seuls Blova, Viblova et Blovant sortent des vortex. Utilisez un œuf d’apparition pour invoquer {name}.', 'de': 'Nur Blova, Viblova und Blovant kommen aus Wirbeln. Mit einem Spawn-Ei kannst du {name} beschwören.', 'it': 'Solo Blova, Viblova e Blovant escono dai vortici. Usa un uovo generatore per evocare {name}.', 'pt-BR': 'Apenas Blova, Viblova e Blovant saem dos vórtices. Use um ovo gerador para invocar {name}.'}
+EGG_ONLY = {'en': '{name} does not come out of vortices yet. Use its spawn egg to summon it.', 'es': '{name} todavía no sale de los vórtices. Usa su huevo generador para invocarlo.', 'fr': '{name} ne sort pas encore des vortex. Utilisez son œuf d’apparition pour l’invoquer.', 'de': '{name} kommt noch nicht aus Wirbeln. Mit seinem Spawn-Ei kannst du ihn beschwören.', 'it': '{name} non esce ancora dai vortici. Usa il suo uovo generatore per evocarlo.', 'pt-BR': '{name} ainda não sai dos vórtices. Use o ovo gerador para invocá-lo.'}
+
+ATTACKS = json.loads((Path(__file__).with_name('krawl_attacks.json')).read_text(encoding='utf-8'))
+
+def krawl_attack(key, language):
+    # Krawl that only walk up and strike are already described by the hero text.
+    return ATTACKS[language]['special'].get(key)
 
 def krawl_page(root,species,language,all_krawl):
     ui=LABELS[language];t=TEXT[language];key=species['key'];name=species['name'];images=variants(root,species,'krawl');stats=species['stats'];combat=species.get('combat',{})
     climate=t['climates'][{'corona':0,'aurora':1,'flash':2}[species['element']]]
     rows=[[ui['hp'],stats['hp']],[ui['attack'],stats['attack']],[ui['defense'],stats['defense']],[ui['speed'],stats['move_speed']],[ui['follow'],str(stats['follow_range'])+' '+t['blocks']],[ui['interval'],f"{combat.get('attack_interval',stats['attack_speed'])/20:g} "+t['seconds']],[ui['knockback'],f"{stats['knockback_resistance']*100:g}%"],[ui['width'],species['entity']['width']],[ui['height'],species['entity']['height']]]
     others=''.join('<a href="'+profile_slug('krawl',other['key'])+'.html"><img src="__GALLERY_ASSETS__/krawl/'+other['key']+'.png" alt="" width="64" height="64"><span>'+escape(other['name'])+'</span><span class="element-badge '+other['element']+'">'+other['element'].capitalize()+'</span></a>' for other in all_krawl if other['key']!=key)
-    return '\n\n'.join(['# '+name,'<p class="profile-back"><a href="krawl.html">← '+ui['back_krawl']+'</a></p>',hero(species,'krawl',language,images),'## '+ui['stats']+' {#statistics}',table([ui['stats'],ui['base']],rows),'## '+ui['gallery']+' {#variants}',gallery(images,ui),ui['single_appearance'],'## '+ui['behavior']+' {#behavior}',t['encounter'].format(name=name,climate=climate) if species.get('spawn',{}).get('enabled',True) else EGG_ONLY[language].format(name=name),t['loot'],'<p><a href="vortices.html">'+t['vortices']+' →</a></p>','## '+t['all_krawl']+' {#other-krawl}','<div class="profile-other-krawl">'+others+'</div>'])
+    return '\n\n'.join(part for part in ['# '+name,'<p class="profile-back"><a href="krawl.html">← '+ui['back_krawl']+'</a></p>',hero(species,'krawl',language,images,has_idle(root,'krawl',key)),'## '+ui['stats']+' {#statistics}',table([ui['stats'],ui['base']],rows),'## '+ui['gallery']+' {#variants}',gallery(images,ui),ui['single_appearance'],'## '+ui['behavior']+' {#behavior}',krawl_attack(key,language),t['encounter'].format(name=name,climate=climate) if species.get('family') else EGG_ONLY[language].format(name=name),t['loot'],'<p><a href="vortices.html">'+t['vortices']+' →</a></p>','## '+t['all_krawl']+' {#other-krawl}','<div class="profile-other-krawl">'+others+'</div>'] if part)
 
 def detail_pages(root,language):
     data=root/'src/main/resources/data/spectrobesreforged/entity'

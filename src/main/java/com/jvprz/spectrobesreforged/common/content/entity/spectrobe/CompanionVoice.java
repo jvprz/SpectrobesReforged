@@ -45,6 +45,14 @@ final class CompanionVoice {
         );
     }
 
+    /** A shout of effort as it starts an ability: its cry, lower and louder, which also restarts the idle cooldown. */
+    void effort(float pitch, float volume) {
+        if (mob.level().isClientSide || mob.isSilent()) return;
+        nextCry = mob.tickCount + COOLDOWN_TICKS;
+        mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound(), SoundSource.NEUTRAL, volume,
+            pitch + (mob.getRandom().nextFloat() - .5F) * .06F);
+    }
+
     /** The ambient sound: silent while cooling down, scanning or reacting. */
     SoundEvent ambientSound() {
         return mob.tickCount < nextCry || mob.isRangePaused() || mob.getReaction() != 0 ? null : sound();

@@ -88,6 +88,10 @@ public final class ModItems {
         "excavation_table",
         ModBlocks.EXCAVATION_TABLE
     );
+    public static final DeferredItem<BlockItem> HEALING_POD = ITEMS.registerSimpleBlockItem(
+        "healing_pod",
+        ModBlocks.HEALING_POD
+    );
     public static final DeferredItem<Item> RAW_CORONA_FOSSIL = ITEMS.register("raw_corona_fossil", () ->
         new RawFossilItem(SpectrobeType.CORONA, new Item.Properties())
     );
@@ -284,6 +288,15 @@ public final class ModItems {
         ModBlocks.INCUBATOR
     );
 
+    public static final Map<String, DeferredItem<BlockItem>> INCUBATORS = incubators();
+
+    private static Map<String, DeferredItem<BlockItem>> incubators() {
+        var result = new LinkedHashMap<String, DeferredItem<BlockItem>>();
+        ModBlocks.INCUBATORS.forEach((color, block) -> result.put(color,
+            color.equals("white") ? INCUBATOR : ITEMS.registerSimpleBlockItem(color + "_incubator", block)));
+        return Collections.unmodifiableMap(result);
+    }
+
     /**
      * A classic feeding mineral: its rarity and the health, attack and defense it adds (negative
      * values lower the stat). The tooltip key is {@code tooltip.spectrobesreforged.mineral.<id>}.
@@ -462,9 +475,7 @@ public final class ModItems {
 
     // Tools
     /** Prizmod device colors in registration order. */
-    private static final List<String> PRIZMOD_COLORS = List.of(
-        "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
-    );
+    private static final List<String> PRIZMOD_COLORS = ModBlocks.DEVICE_COLORS;
 
     /** Prizmod items by color, e.g. {@code PRIZMODS.get("white")}. */
     public static final Map<String, DeferredItem<Item>> PRIZMODS = prizmods();
@@ -599,6 +610,14 @@ public final class ModItems {
     public static final DeferredItem<Item> MINERAL_POUCH = ITEMS.register("mineral_pouch", () ->
         new MineralPouchItem(new Item.Properties())
     );
+
+    /** Serums, weakest first: they heal 50, 150, 250 or all HP of one Spectrobe; Revive heals the whole team. */
+    public static final DeferredItem<SerumItem> BASIC_SERUM = ITEMS.register("basic_serum", () -> new SerumItem(50, false, new Item.Properties()));
+    public static final DeferredItem<SerumItem> DELUXE_SERUM = ITEMS.register("deluxe_serum", () -> new SerumItem(150, false, new Item.Properties()));
+    public static final DeferredItem<SerumItem> SUPER_SERUM = ITEMS.register("super_serum", () -> new SerumItem(250, false, new Item.Properties()));
+    public static final DeferredItem<SerumItem> TOTAL_SERUM = ITEMS.register("total_serum", () -> new SerumItem(SerumItem.FULL, false, new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<SerumItem> REVIVE_SERUM = ITEMS.register("revive_serum", () -> new SerumItem(SerumItem.FULL, true, new Item.Properties().rarity(Rarity.RARE)));
+    public static final List<DeferredItem<SerumItem>> SERUMS = List.of(BASIC_SERUM, DELUXE_SERUM, SUPER_SERUM, TOTAL_SERUM, REVIVE_SERUM);
 
     public static void register(IEventBus modEventBus) {
         com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->

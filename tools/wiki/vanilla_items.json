@@ -48,7 +48,11 @@
     "diamond": "Diamond",
     "iron_pickaxe": "Iron Pickaxe",
     "leather": "Leather",
-    "string": "String"
+    "string": "String",
+    "glistering_melon_slice": "Glistering melon slice",
+    "glass_bottle": "Glass bottle",
+    "golden_carrot": "Golden carrot",
+    "totem_of_undying": "Totem of undying"
   },
   "es": {
     "amethyst_shard": "Fragmento de amatista",
@@ -99,7 +103,11 @@
     "diamond": "Diamante",
     "iron_pickaxe": "Pico de hierro",
     "leather": "Cuero",
-    "string": "Cuerda"
+    "string": "Cuerda",
+    "glistering_melon_slice": "Rodaja de sandía reluciente",
+    "glass_bottle": "Frasco de cristal",
+    "golden_carrot": "Zanahoria dorada",
+    "totem_of_undying": "Tótem de inmortalidad"
   },
   "fr": {
     "amethyst_shard": "Éclat d’améthyste",
@@ -150,7 +158,11 @@
     "diamond": "Diamond",
     "iron_pickaxe": "Iron Pickaxe",
     "leather": "Cuir",
-    "string": "Ficelle"
+    "string": "Ficelle",
+    "glistering_melon_slice": "Tranche de pastèque scintillante",
+    "glass_bottle": "Fiole",
+    "golden_carrot": "Carotte dorée",
+    "totem_of_undying": "Totem d'immortalité"
   },
   "de": {
     "amethyst_shard": "Amethystscherbe",
@@ -201,7 +213,11 @@
     "diamond": "Diamond",
     "iron_pickaxe": "Iron Pickaxe",
     "leather": "Leder",
-    "string": "Faden"
+    "string": "Faden",
+    "glistering_melon_slice": "Glitzernde Melonenscheibe",
+    "glass_bottle": "Glasflasche",
+    "golden_carrot": "Goldene Karotte",
+    "totem_of_undying": "Totem der Unsterblichkeit"
   },
   "it": {
     "amethyst_shard": "Scheggia di ametista",
@@ -252,7 +268,11 @@
     "diamond": "Diamond",
     "iron_pickaxe": "Iron Pickaxe",
     "leather": "Pelle",
-    "string": "Spago"
+    "string": "Spago",
+    "glistering_melon_slice": "Fetta di anguria luccicante",
+    "glass_bottle": "Ampolla di vetro",
+    "golden_carrot": "Carota d'oro",
+    "totem_of_undying": "Totem dell'immortalità"
   },
   "pt-BR": {
     "amethyst_shard": "Fragmento de ametista",
@@ -303,6 +323,10 @@
     "diamond": "Diamond",
     "iron_pickaxe": "Iron Pickaxe",
     "leather": "Couro",
-    "string": "Linha"
+    "string": "Linha",
+    "glistering_melon_slice": "Fatia de melancia reluzente",
+    "glass_bottle": "Frasco de vidro",
+    "golden_carrot": "Cenoura dourada",
+    "totem_of_undying": "Totem da imortalidade"
   }
 }

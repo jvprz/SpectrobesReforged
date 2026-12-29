@@ -72,11 +72,6 @@ public final class SpikanMoveset implements Moveset {
         if (frame == 4) s.sound(ModSounds.sfx("spectrobe.swing"), .8F, .9F);
         if (frame != 10) return;
         var m = s.mob;
-        // A ring of slashes all around it.
-        for (int i = 0; i < 10; i++) {
-            double a = i * Math.PI / 5;
-            s.level.sendParticles(ParticleTypes.SWEEP_ATTACK, m.getX() + Math.cos(a) * 2, m.getY() + .8, m.getZ() + Math.sin(a) * 2, 1, 0, 0, 0, 0);
-        }
         s.sound(ModSounds.sfx("spectrobe.sweep"), 1F, 1F);
         for (var k : s.level.getEntitiesOfClass(KrawlEntity.class, m.getBoundingBox().inflate(SWEEP_RADIUS)))
             if (inSweep(k.position().subtract(m.position())) && m.hasLineOfSight(k)) s.hit(k, s.power, k.position().subtract(m.position()));
@@ -85,6 +80,7 @@ public final class SpikanMoveset implements Moveset {
     @Override
     public void ability(Strike s, int frame) {
         var m = s.mob;
+        if (frame == 1) s.cry(.8F);
         if (frame == 14) s.sound(ModSounds.sfx("spectrobe.swing"), 1F, .7F);
         int step = waveStep(frame);
         if (step < 0) return;
@@ -92,7 +88,7 @@ public final class SpikanMoveset implements Moveset {
         if (step == 0) {
             s.struck.clear();
             // Each wave starts with a ground smash.
-            s.sound(ModSounds.sfx("spectrobe.smash"), s.origin, 1F, .9F + frame * .004F);
+            s.sound(ModSounds.sfx("ability.hammerlash_wave"), s.origin, 1F, .95F + frame * .002F);
             s.level.sendParticles(ParticleTypes.EXPLOSION, s.origin.x + s.forward.x, s.origin.y + .2, s.origin.z + s.forward.z, 1, 0, 0, 0, 0);
         }
         var center = s.origin.add(s.forward.scale(step + 1));
@@ -100,7 +96,6 @@ public final class SpikanMoveset implements Moveset {
         var ground = s.level.getBlockState(BlockPos.containing(center).below());
         for (int i = -5; i <= 5; i++) {
             var v = center.add(side.scale(i * .4));
-            s.level.sendParticles(ParticleTypes.CRIT, v.x, v.y + .2, v.z, 3, .1, .15, .1, .08);
             if (!ground.isAir() && i % 2 == 0)
                 s.level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), v.x, v.y + .1, v.z, 3, .15, .05, .15, .1);
         }

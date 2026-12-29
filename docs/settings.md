@@ -23,7 +23,7 @@ Personal preferences only change your own game. World and server settings decide
 
 ## Companion HUD
 
-Open **Esc → Spectrobes → Configure HUD**. Drag the preview to move it, scroll or use − / + to resize it (50–150%, default 85%), switch the team slots between a row and a column, or reset it. These settings are saved on your computer.
+Open **Esc → Spectrobes → Configure HUD**. Drag the preview to move it, scroll or use − / + to resize it (50–150%, default 100%), choose the corner it sits in (bottom left by default; the child goes above the team in the bottom corners and below it in the top ones), or reset it. Next to the hotbar it rises above the hearts and hunger bar when it would cover them. These settings are saved on your computer.
 
 ## Server settings {#server-settings}
 
@@ -49,7 +49,7 @@ In singleplayer your world is its own server. On a dedicated server, edit the wo
 
 ### Battle {#battle-settings}
 
-These tune [battles](krawl.md#battles) against Krawl.
+These tune [battles](vortices.md#battles) against Krawl.
 
 | Setting | Default | Effect |
 | --- | --- | --- |

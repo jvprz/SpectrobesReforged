@@ -43,6 +43,15 @@ public final class ModBlocks {
             )
         );
 
+    public static final DeferredBlock<com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock> HEALING_POD =
+        BLOCKS.register("healing_pod", () ->
+            new com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock(
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops().noOcclusion()
+                    .lightLevel(state -> state.getValue(com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock.HEALING) ? 12 : 5)
+            )
+        );
+
     /** Fossil ore properties: deepslate variants are darker, harder and sound like deepslate. */
     private static BlockBehaviour.Properties fossilOre(boolean deepslate) {
         return BlockBehaviour.Properties.of()
@@ -89,17 +98,34 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> DEEPSLATE_A_PLUS_MINERAL_ORE =
         mineralOre("deepslate_a_plus_mineral_ore", MineralTier.A_PLUS, true);
 
-    public static final DeferredBlock<Block> INCUBATOR = BLOCKS.register("incubator", () ->
-        new IncubatorBlock(
-            BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL)
-                .strength(2.0F)
-                .sound(SoundType.METAL)
-                .lightLevel(state -> state.getValue(IncubatorBlock.POWERED) ? 12 : 0)
-                .noOcclusion()
-                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
-        )
+    public static final java.util.List<String> DEVICE_COLORS = java.util.List.of(
+        "white", "light_gray", "gray", "black", "brown", "red", "orange", "yellow", "lime", "green", "cyan", "light_blue", "blue", "purple", "magenta", "pink"
     );
+
+    public static final DeferredBlock<Block> INCUBATOR = incubator("incubator");
+    public static final java.util.Map<String, DeferredBlock<Block>> INCUBATORS = incubators();
+
+    private static java.util.Map<String, DeferredBlock<Block>> incubators() {
+        var result = new java.util.LinkedHashMap<String, DeferredBlock<Block>>();
+        for (String color : DEVICE_COLORS) {
+            result.put(color, color.equals("white") ? INCUBATOR : incubator(color + "_incubator"));
+        }
+        return java.util.Collections.unmodifiableMap(result);
+    }
+
+    private static DeferredBlock<Block> incubator(String name) {
+        return BLOCKS.register(name, () ->
+            new IncubatorBlock(
+                BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> state.getValue(IncubatorBlock.POWERED) ? 12 : 0)
+                    .noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+            )
+        );
+    }
 
     public static final java.util.Map<String, DeferredBlock<Block>> ELEMENTAL_MINERAL_ORES = elementalMineralOres();
 

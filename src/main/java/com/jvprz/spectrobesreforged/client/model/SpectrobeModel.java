@@ -35,18 +35,24 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         originalHead = null;
     }
 
+    /** The form of the worn upgrade, or null without one. */
+    private static String form(SpectrobeEntity entity) {
+        return entity.part() == 0 ? null : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.forModel(entity.getSpeciesKey(), entity.part());
+    }
+
     @Override
     public ResourceLocation getModelResource(SpectrobeEntity entity) {
         // A worn upgrade swaps in the model of its form, "<species>_<form>".
-        String part = entity.part() == 0 ? null : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.forModel(entity.getSpeciesKey(), entity.part());
-        if (part != null) return ModelResources.spectrobeModel(entity.getSpeciesKey() + "_" + part);
+        String form = form(entity);
+        if (form != null) return ModelResources.spectrobeModel(entity.getSpeciesKey() + "_" + form);
         return ModelResources.spectrobeModel(entity.getSpeciesKey());
     }
 
     @Override
     public ResourceLocation getTextureResource(SpectrobeEntity entity) {
-        // Some bundled species only have their base color painted so far; ModelResources falls back.
-        return ModelResources.spectrobeTexture(entity.getSpeciesKey(), entity.getTextureVariant());
+        // Some bundled species only have their base color painted so far, and most forms share the species'
+        // texture; ModelResources falls back in both cases.
+        return ModelResources.spectrobeTexture(entity.getSpeciesKey(), form(entity), entity.getTextureVariant());
     }
 
     @Override
@@ -61,6 +67,11 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         AnimationState<SpectrobeEntity> animationState
     ) {
         super.setCustomAnimations(animatable, instanceId, animationState);
+        // Keep attack planes out of the bind pose, previews and interrupted attacks.
+        GeoBone effects = getAnimationProcessor().getBone("strike_fx");
+        if (effects != null) {
+            effects.setChildrenHidden(animatable.isPrizmodPreview() || animatable.strike() == 0 || animatable.strike() == SpectrobeEntity.CHARGING);
+        }
         if (animatable.isPrizmodPreview()) return;
 
         // Species with companion.carry.mouth_angle hold their mouth open while carrying (Spiko: half its cry).

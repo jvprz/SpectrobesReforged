@@ -48,6 +48,7 @@ public final class SpectrobeIcons {
     /** Called from {@code ModelResources}' reload listener. */
     public static void clear() {
         CACHE.clear();
+        com.jvprz.spectrobesreforged.client.hud.HudPortraits.clear();
     }
 
     private static ResourceLocation location(String species, int color) {

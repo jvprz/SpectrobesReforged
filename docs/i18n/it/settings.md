@@ -23,7 +23,7 @@ Le preferenze personali cambiano solo il tuo gioco. Le impostazioni del mondo e 
 
 ## HUD del compagno
 
-Apri **Esc → Spectrobes → Posiziona HUD**. Trascina l’anteprima per spostarla, usa la rotella o − / + per ridimensionarla (50–150%, predefinito 85%), disponi gli slot della squadra in riga o in colonna, oppure ripristinala. Queste impostazioni vengono salvate sul tuo computer.
+Apri **Esc → Spectrobes → Posiziona HUD**. Trascina l’anteprima per spostarla, usa la rotella o − / + per ridimensionarla (50–150%, predefinito 100%), scegli l’angolo in cui si trova (in basso a sinistra di default; negli angoli in basso il cucciolo sta sopra la squadra, in quelli in alto sotto), oppure ripristinala. Accanto alla barra rapida sale sopra cuori e fame se li coprirebbe. Queste impostazioni vengono salvate sul tuo computer.
 
 ## Impostazioni del server {#server-settings}
 
@@ -49,7 +49,7 @@ In giocatore singolo il tuo mondo è il proprio server. Su un server dedicato, m
 
 ### Combattimento {#battle-settings}
 
-Regolano le [battaglie](krawl.md#battles) contro i Krawl.
+Regolano le [battaglie](vortices.md#battles) contro i Krawl.
 
 | Impostazione | Predefinito | Effetto |
 | --- | --- | --- |

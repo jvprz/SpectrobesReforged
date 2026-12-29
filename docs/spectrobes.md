@@ -1,10 +1,10 @@
 # Spectrobes
 
-All **22 Child species** can be found, awakened and raised, and **Spikan**, **Zozane** and **Shakor** are the first Adult forms in the mod. Click a name to open its profile with its model, colors and stats.
+All **22 Child species** can be found, awakened and raised, and **Spikan**, **Zozane**, **Shakor** and **Komanoto** are the first Adult forms in the mod. Click a name to open its profile with its model, colors and stats.
 
 !!! glance "At a glance"
     - **Children** 22 species
-    - **Adults** Spikan, Zozane and Shakor
+    - **Adults** Spikan, Zozane, Shakor and Komanoto
     - **Properties** Corona, Aurora and Flash
     - **Evolution** Child → Adult → Evolved
 

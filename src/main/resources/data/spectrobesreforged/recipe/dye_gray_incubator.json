@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "spectrobesreforged:incubator_dyeing",
+  "ingredients": [
+    {
+      "tag": "spectrobesreforged:incubators"
+    },
+    {
+      "item": "minecraft:gray_dye"
+    }
+  ],
+  "result": {
+    "id": "spectrobesreforged:gray_incubator",
+    "count": 1
+  }
+}

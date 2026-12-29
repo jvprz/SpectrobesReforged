@@ -45,7 +45,7 @@ class ChildRosterTest {
         for (var d : definitions()) {
             var s = SpectrobeSpeciesRegistry.getByKey(d.get("key").getAsString());
             assertNotNull(s);
-            assertEquals(Set.of("spikan","shakor","zozane").contains(s.key()) ? SpectrobeStage.ADULT : SpectrobeStage.CHILD, s.initialStage());
+            assertEquals(Set.of("spikan","shakor","zozane","komanoto").contains(s.key()) ? SpectrobeStage.ADULT : SpectrobeStage.CHILD, s.initialStage());
             assertTrue(s.stats().hp().base() > 0);
         }
     }
@@ -288,7 +288,7 @@ class ChildRosterTest {
                     case "vilar" -> "r";
                     case "shakin", "segu", "masetto", "samukabu", "kasumi", "mossari" -> "body";
                     case "kubaku" -> "disc";
-                    case "spikan", "shakor", "zozane" -> "jaw";
+                    case "spikan", "shakor", "zozane", "komanoto" -> "jaw";
                     case "grilda" -> "jawC";
                     default -> "mouth";
                 };

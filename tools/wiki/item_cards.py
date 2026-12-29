@@ -7,12 +7,12 @@ import shutil
 
 VANILLA = 'https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.21.1/assets/minecraft/textures/'
 LABELS = {
-    'en': ['Shaped crafting', 'Shapeless crafting', 'Any planks', 'Any Prizmod', 'Ingredients', 'Item images', 'Any mineral'],
-    'es': ['Crafteo con forma', 'Crafteo sin forma', 'Cualquier tablón', 'Cualquier Prizmod', 'Ingredientes', 'Imágenes de objetos', 'Cualquier mineral'],
-    'fr': ['Recette avec forme', 'Recette sans forme', 'Toutes les planches', 'Tout Prizmod', 'Ingrédients', 'Images des objets', 'Tout minéral'],
-    'de': ['Geformtes Rezept', 'Formloses Rezept', 'Beliebige Bretter', 'Beliebiges Prizmod', 'Zutaten', 'Gegenstandsbilder', 'Beliebiges Mineral'],
-    'it': ['Ricetta con forma', 'Ricetta senza forma', 'Qualsiasi assi', 'Qualsiasi Prizmod', 'Ingredienti', 'Immagini degli oggetti', 'Qualsiasi minerale'],
-    'pt-BR': ['Receita com formato', 'Receita sem formato', 'Qualquer tábua', 'Qualquer Prizmod', 'Ingredientes', 'Imagens dos itens', 'Qualquer mineral']
+    'en': ['Shaped crafting', 'Shapeless crafting', 'Any planks', 'Any Prizmod', 'Ingredients', 'Item images', 'Any mineral', 'Any incubator'],
+    'es': ['Crafteo con forma', 'Crafteo sin forma', 'Cualquier tablón', 'Cualquier Prizmod', 'Ingredientes', 'Imágenes de objetos', 'Cualquier mineral', 'Cualquier incubadora'],
+    'fr': ['Recette avec forme', 'Recette sans forme', 'Toutes les planches', 'Tout Prizmod', 'Ingrédients', 'Images des objets', 'Tout minéral', 'Tout incubateur'],
+    'de': ['Geformtes Rezept', 'Formloses Rezept', 'Beliebige Bretter', 'Beliebiges Prizmod', 'Zutaten', 'Gegenstandsbilder', 'Beliebiges Mineral', 'Beliebiger Inkubator'],
+    'it': ['Ricetta con forma', 'Ricetta senza forma', 'Qualsiasi assi', 'Qualsiasi Prizmod', 'Ingredienti', 'Immagini degli oggetti', 'Qualsiasi minerale', 'Qualsiasi incubatrice'],
+    'pt-BR': ['Receita com formato', 'Receita sem formato', 'Qualquer tábua', 'Qualquer Prizmod', 'Ingredientes', 'Imagens dos itens', 'Qualquer mineral', 'Qualquer incubadora']
 }
 # Mod items drawn with a vanilla texture and a tint colour (their item colour handler in the game).
 TINTED = {'mineral_pouch': ('item/bundle', 0x6FD3DB)}
@@ -38,11 +38,12 @@ class ItemCards:
         if identifier == '#minecraft:planks': return self.ui[2]
         if identifier == '#spectrobesreforged:prizmods': return self.ui[3]
         if identifier == '#spectrobesreforged:minerals': return self.ui[6]
+        if identifier == '#spectrobesreforged:incubators': return self.ui[7]
         if identifier.startswith('minecraft:'): return self.vanilla_names[key]
         return self.names.get('item.spectrobesreforged.'+key, self.names.get('block.spectrobesreforged.'+key, key.replace('_',' ').title()))
 
     def texture(self, identifier):
-        identifier = {'#minecraft:planks':'minecraft:oak_planks', '#spectrobesreforged:prizmods':'spectrobesreforged:white_prizmod','#spectrobesreforged:minerals':'spectrobesreforged:coronium_c'}.get(identifier,identifier)
+        identifier = {'#minecraft:planks':'minecraft:oak_planks', '#spectrobesreforged:prizmods':'spectrobesreforged:white_prizmod','#spectrobesreforged:minerals':'spectrobesreforged:coronium_c','#spectrobesreforged:incubators':'spectrobesreforged:incubator'}.get(identifier,identifier)
         namespace, key = identifier.split(':')
         if namespace == 'spectrobesreforged' and key in TINTED:
             return '__ITEM_ASSETS__/tinted/'+key+'.png'
@@ -95,7 +96,7 @@ class ItemCards:
             ('extraction', ['excavation_recovery']),
             ('minerals', ['agate', 'lazuli', 'jade', 'amber', 'fluorite', 'coral'])
         ]
-        available={p.stem for p in (self.data/'recipe').glob('*.json') if 'prizmod' not in p.stem and p.stem not in ['incubator','excavation_table','mineral_pouch']}
+        available={p.stem for p in (self.data/'recipe').glob('*.json') if 'prizmod' not in p.stem and 'incubator' not in p.stem and 'serum' not in p.stem and p.stem not in ['incubator','excavation_table','mineral_pouch','healing_pod']}
         listed=[key for _,keys in groups for key in keys]
         assert len(listed)==len(set(listed)) and set(listed)==available, 'Assign each recipe to one wiki category'
         prerequisites={'excavation_fire':'excavation_drill','excavation_water':'excavation_drill'}
@@ -115,8 +116,8 @@ class ItemCards:
             sections.append('<section class="recipe-group" aria-labelledby="recipes-'+slug+'"><h3 id="recipes-'+slug+'">'+escape(labels[i+1])+' <span class="recipe-count">'+str(len(keys))+'</span></h3><div class="recipe-gallery">'+''.join(rendered)+'</div></section>')
         return jump+''.join(sections)
 
-    def group(self, prefix):
-        return '<div class="recipe-gallery">'+''.join(self.recipe(p.stem) for p in sorted((self.data/'recipe').glob(prefix+'*.json')))+'</div>'
+    def group(self, prefix, suffix=''):
+        return '<div class="recipe-gallery">'+''.join(self.recipe(p.stem) for p in sorted((self.data/'recipe').glob(prefix+'*'+suffix+'.json')))+'</div>'
 
     def credits(self):
         return '<p class="item-credits">'+self.ui[5]+': Spectrobes Reforged · <a href="https://github.com/InventivetalentDev/minecraft-assets/tree/1.21.1">Minecraft 1.21.1 / Mojang (minecraft-assets)</a> · <a href="https://minecraft.wiki/">Minecraft Wiki</a>.</p>'

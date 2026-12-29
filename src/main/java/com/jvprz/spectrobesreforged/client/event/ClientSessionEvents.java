@@ -53,6 +53,7 @@ public final class ClientSessionEvents {
     @SubscribeEvent
     public static void clone(ClientPlayerNetworkEvent.Clone event) {
         com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
+        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.clear();
     }
 
     @SubscribeEvent
@@ -60,6 +61,7 @@ public final class ClientSessionEvents {
         com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.clear();
         com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.clear();
         com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
+        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.clear();
         SyncedGameData.clear();
         ClientPrizmodState.setSnapshot(List.of(), List.of(), null);
         ClientPrizmodState.setIndex(java.util.Map.of());

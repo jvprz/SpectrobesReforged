@@ -12,7 +12,8 @@ public final class Movesets {
     private static final Map<String, Moveset> BY_SPECIES = Map.of(
         "spikan", new SpikanMoveset(),
         "zozane", new ZozaneMoveset(),
-        "shakor", new ShakorMoveset()
+        "shakor", new ShakorMoveset(),
+        "komanoto", new KomanotoMoveset()
     );
 
     private static final Moveset FALLBACK = new BasicMoveset(1F, 1.6F);

@@ -74,8 +74,14 @@ public final class SpectrobeManager {
         );
     }
 
+    /** The child may be out: its owner carries a Prizmod and no vortex raid is holding it back. */
+    public static boolean companionAllowed(ServerPlayer owner) {
+        return com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(owner) &&
+            !VortexEncounters.companionSuppressed(owner);
+    }
+
     public static void recoverBaby(ServerPlayer owner, SpectrobeEntry entry) {
-        if (VortexEncounters.companionSuppressed(owner) || entry.hpCur() <= 0) return;
+        if (!companionAllowed(owner) || entry.hpCur() <= 0) return;
         ServerLevel destination = owner.serverLevel();
         SpectrobeEntity previous = null;
         var playerData = owner.getPersistentData();
@@ -118,7 +124,7 @@ public final class SpectrobeManager {
     }
 
     public static boolean spawnBaby(ServerLevel level, ServerPlayer owner, SpectrobeEntry entry) {
-        if (VortexEncounters.companionSuppressed(owner)) return false;
+        if (!companionAllowed(owner)) return false;
         if (entry == null) return false;
 
         if (entry.hpCur() <= 0) return false;

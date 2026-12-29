@@ -1,0 +1,62 @@
+{
+ "en": {
+  "special": {
+   "plasova": "**Plasova** fires two shots from up to 12 blocks away and backs off if you get closer than 4.",
+   "swarmec": "**Swarmec** keeps 5–10 blocks away and lobs a bomb at your feet. The bomb blinks and shows its blast ring on the ground for almost two seconds before it explodes: step out of the ring. Damage is highest at the centre. Hitting Swarmec before it throws cancels the throw.",
+   "moldova": "**Moldova** breathes a short spore cloud when you are within 4 blocks.",
+   "petrova": "**Petrova** and **Pildova** slam the ground and send a shockwave forward.",
+   "pildova": "**Petrova** and **Pildova** slam the ground and send a shockwave forward.",
+   "swatwig": "**Swatwig** strikes three times in a row."
+  }
+ },
+ "es": {
+  "special": {
+   "plasova": "**Plasova** dispara dos veces desde hasta 12 bloques y retrocede si te acercas a menos de 4.",
+   "swarmec": "**Swarmec** se mantiene a 5–10 bloques y te lanza una bomba a los pies. La bomba parpadea y marca su radio en el suelo durante casi dos segundos antes de explotar: sal del círculo. Hace más daño en el centro. Si golpeas a Swarmec antes de que la lance, cancelas el lanzamiento.",
+   "moldova": "**Moldova** suelta una nube corta de esporas cuando estás a menos de 4 bloques.",
+   "petrova": "**Petrova** y **Pildova** golpean el suelo y lanzan una onda hacia delante.",
+   "pildova": "**Petrova** y **Pildova** golpean el suelo y lanzan una onda hacia delante.",
+   "swatwig": "**Swatwig** golpea tres veces seguidas."
+  }
+ },
+ "de": {
+  "special": {
+   "plasova": "**Plasova** schießt zweimal aus bis zu 12 Blöcken und weicht zurück, wenn du näher als 4 kommst.",
+   "swarmec": "**Swarmec** hält 5–10 Blöcke Abstand und wirft dir eine Bombe vor die Füße. Die Bombe blinkt und zeigt ihren Radius am Boden fast zwei Sekunden lang, bevor sie explodiert: Verlass den Kreis. In der Mitte ist der Schaden am höchsten. Triffst du Swarmec vor dem Wurf, bricht er ab.",
+   "moldova": "**Moldova** stößt eine kurze Sporenwolke aus, wenn du näher als 4 Blöcke bist.",
+   "petrova": "**Petrova** und **Pildova** schlagen auf den Boden und schicken eine Druckwelle nach vorn.",
+   "pildova": "**Petrova** und **Pildova** schlagen auf den Boden und schicken eine Druckwelle nach vorn.",
+   "swatwig": "**Swatwig** schlägt dreimal hintereinander zu."
+  }
+ },
+ "fr": {
+  "special": {
+   "plasova": "**Plasova** tire deux fois jusqu’à 12 blocs et recule si vous approchez à moins de 4.",
+   "swarmec": "**Swarmec** reste à 5–10 blocs et lance une bombe à vos pieds. La bombe clignote et marque sa zone au sol pendant près de deux secondes avant d’exploser : sortez du cercle. Les dégâts sont maximaux au centre. Frapper Swarmec avant son lancer l’annule.",
+   "moldova": "**Moldova** souffle un court nuage de spores quand vous êtes à moins de 4 blocs.",
+   "petrova": "**Petrova** et **Pildova** frappent le sol et envoient une onde de choc vers l’avant.",
+   "pildova": "**Petrova** et **Pildova** frappent le sol et envoient une onde de choc vers l’avant.",
+   "swatwig": "**Swatwig** frappe trois fois de suite."
+  }
+ },
+ "it": {
+  "special": {
+   "plasova": "**Plasova** spara due colpi fino a 12 blocchi e indietreggia se ti avvicini a meno di 4.",
+   "swarmec": "**Swarmec** resta a 5–10 blocchi e ti lancia una bomba ai piedi. La bomba lampeggia e segna il suo raggio a terra per quasi due secondi prima di esplodere: esci dal cerchio. Il danno è massimo al centro. Colpire Swarmec prima del lancio lo annulla.",
+   "moldova": "**Moldova** emette una breve nube di spore quando sei entro 4 blocchi.",
+   "petrova": "**Petrova** e **Pildova** colpiscono il suolo e mandano un’onda d’urto in avanti.",
+   "pildova": "**Petrova** e **Pildova** colpiscono il suolo e mandano un’onda d’urto in avanti.",
+   "swatwig": "**Swatwig** colpisce tre volte di fila."
+  }
+ },
+ "pt-BR": {
+  "special": {
+   "plasova": "**Plasova** dispara duas vezes de até 12 blocos e recua se você chegar a menos de 4.",
+   "swarmec": "**Swarmec** fica a 5–10 blocos e lança uma bomba aos seus pés. A bomba pisca e marca o raio no chão por quase dois segundos antes de explodir: saia do círculo. O dano é maior no centro. Acertar o Swarmec antes do arremesso o cancela.",
+   "moldova": "**Moldova** solta uma nuvem curta de esporos quando você está a menos de 4 blocos.",
+   "petrova": "**Petrova** e **Pildova** golpeiam o chão e lançam uma onda de choque para a frente.",
+   "pildova": "**Petrova** e **Pildova** golpeiam o chão e lançam uma onda de choque para a frente.",
+   "swatwig": "**Swatwig** golpeia três vezes seguidas."
+  }
+ }
+}

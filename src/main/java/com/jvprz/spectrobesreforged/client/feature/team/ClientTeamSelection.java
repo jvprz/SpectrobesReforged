@@ -23,6 +23,7 @@ public final class ClientTeamSelection {
         for (int step = 1; step <= 6; step++) {
             int slot = Math.floorMod(from + direction * step, 6);
             if (occupied(slot)) {
+                if (slot != from) com.jvprz.spectrobesreforged.client.hud.SpectrobeHudOverlay.uiSound("hud.select", .35F);
                 selected = slot;
                 return;
             }

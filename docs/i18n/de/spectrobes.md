@@ -1,10 +1,10 @@
 # Spectrobes
 
-Alle **22 Kind-Arten** lassen sich finden, erwecken und aufziehen, und **Spikan**, **Zozane** und **Shakor** sind die ersten erwachsenen Formen im Mod. Klicke auf einen Namen, um seinen Steckbrief mit Modell, Farben und Werten zu öffnen.
+Alle **22 Kind-Arten** lassen sich finden, erwecken und aufziehen, und **Spikan**, **Zozane**, **Shakor** und **Komanoto** sind die ersten erwachsenen Formen im Mod. Klicke auf einen Namen, um seinen Steckbrief mit Modell, Farben und Werten zu öffnen.
 
 !!! glance "Auf einen Blick"
     - **Kinder** 22 Arten
-    - **Erwachsene** Spikan, Zozane und Shakor
+    - **Erwachsene** Spikan, Zozane, Shakor und Komanoto
     - **Eigenschaften** Corona, Aurora und Flash
     - **Entwicklung** Kind → Erwachsen → Entwickelt
 
