@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu;
 import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
 import net.minecraft.world.flag.FeatureFlags;
@@ -30,10 +31,10 @@ public final class ModMenus {
 
     public static final DeferredHolder<
         MenuType<?>,
-        MenuType<com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu>
+        MenuType<ExcavationMenu>
     > EXCAVATION_MENU = MENUS.register("excavation_menu", () ->
         new MenuType<>(
-            com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu::new,
+            ExcavationMenu::new,
             FeatureFlags.DEFAULT_FLAGS
         )
     );

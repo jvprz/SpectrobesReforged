@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.feature.cube;
 
+import com.jvprz.spectrobesreforged.client.feature.cube.ClientCubeEffect;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
@@ -55,6 +56,6 @@ public final class CubeEffect extends MobEffect {
 
     @Override
     public void initializeClient(java.util.function.Consumer<net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions> consumer) {
-        consumer.accept(com.jvprz.spectrobesreforged.client.feature.cube.ClientCubeEffect.EXTENSIONS);
+        consumer.accept(ClientCubeEffect.EXTENSIONS);
     }
 }

@@ -1,8 +1,11 @@
 package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
+import java.util.UUID;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +21,8 @@ public final class EvolutionShow {
 
     /** Ticks until the flash that swaps the model, and until the scene ends. */
     public static final int FLASH = 30, END = 64;
-    static final String TO = "EvolutionTo", ID = "EvolutionId", OWNER = "EvolutionOwner";
+    /** What a scene mob turns into, which Prizmod entry it is, and whose. Never saved: the scene is not either. */
+    record Scene(String adult, UUID entry, UUID owner) {}
 
     private EvolutionShow() {}
 
@@ -33,18 +37,15 @@ public final class EvolutionShow {
         show.setNoAi(true);
         show.setNoGravity(true);
         show.setInvulnerable(true);
-        var tag = show.getPersistentData();
-        tag.putString(TO, adult);
-        tag.putUUID(ID, child.id());
-        tag.putUUID(OWNER, owner.getUUID());
+        show.evolutionScene = new Scene(adult, child.id(), owner.getUUID());
         show.moveTo(at.x, at.y, at.z, owner.getYRot() + 180, 0);
         show.yBodyRot = show.yHeadRot = owner.getYRot() + 180;
         if (!level.addFreshEntity(show)) return;
-        level.playSound(null, show.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("spectrobe.evolve_glow"), SoundSource.NEUTRAL, 1F, 1F);
+        level.playSound(null, show.blockPosition(), ModSounds.sfx("spectrobe.evolve_glow"), SoundSource.NEUTRAL, 1F, 1F);
     }
 
     static boolean isShow(SpectrobeEntity mob) {
-        return mob.getPersistentData().contains(TO);
+        return mob.evolutionScene != null;
     }
 
     /** One server tick of the scene; returns false once the scene is over and the mob was removed. */
@@ -62,19 +63,19 @@ public final class EvolutionShow {
             }
         }
         if (t == FLASH) {
-            mob.setSpeciesKey(mob.getPersistentData().getString(TO));
+            mob.setSpeciesKey(mob.evolutionScene.adult());
             mob.setStage(SpectrobeStage.ADULT);
             mob.refreshDimensions();
             level.sendParticles(ParticleTypes.FLASH, mob.getX(), mob.getY() + height * .5, mob.getZ(), 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.END_ROD, mob.getX(), mob.getY() + height * .5, mob.getZ(), 60, .5, .6, .5, .18);
-            level.playSound(null, mob.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("spectrobe.evolve_flash"), SoundSource.NEUTRAL, 1.2F, 1F);
+            level.playSound(null, mob.blockPosition(), ModSounds.sfx("spectrobe.evolve_flash"), SoundSource.NEUTRAL, 1.2F, 1F);
         }
         if (t > FLASH && t % 4 == 0)
             level.sendParticles(ParticleTypes.END_ROD, mob.getX(), mob.getY() + mob.getBbHeight() * .6, mob.getZ(), 2, .5, .5, .5, .02);
         if (t >= END) {
-            var tag = mob.getPersistentData();
-            if (level.getServer().getPlayerList().getPlayer(tag.getUUID(OWNER)) instanceof ServerPlayer owner)
-                TeamCombat.sendOut(owner, tag.getUUID(ID));
+            var scene = mob.evolutionScene;
+            if (level.getServer().getPlayerList().getPlayer(scene.owner()) instanceof ServerPlayer owner)
+                TeamDeploy.sendOut(owner, scene.entry());
             mob.discard();
         }
     }

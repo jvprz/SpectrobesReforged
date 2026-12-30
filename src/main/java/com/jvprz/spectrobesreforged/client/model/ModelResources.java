@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.client.model;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
@@ -118,7 +119,7 @@ public final class ModelResources {
             SPECTROBES.clear();
             KRAWLS.clear();
             FORM_TEXTURES.clear();
-            com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.clear();
+            SpectrobeIcons.clear();
         });
     }
 }

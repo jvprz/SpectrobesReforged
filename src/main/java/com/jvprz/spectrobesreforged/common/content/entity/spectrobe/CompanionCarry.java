@@ -2,8 +2,10 @@ package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
 import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.item.MineralItem;
+import com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +52,7 @@ final class CompanionCarry {
         if (++wait < Config.mineralPatienceTicks()) return;
         var food = mob.getMainHandItem().copyWithCount(1);
         var mineral = (MineralItem) food.getItem();
-        if (mineral.feedTo(owner, mob.getPersistentData().getUUID("SpectrobeId"), food, mob)) {
+        if (mineral.feedTo(owner, mob.entryId(), food, mob)) {
             mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             wait = 0;
         } else wait = -1; // No effect: keep it for retrieval instead of destroying it or spamming retries.
@@ -65,7 +67,7 @@ final class CompanionCarry {
         wait = 0;
         var copy = mob.getMainHandItem().copy();
         // A mineral pouch with room takes it first.
-        if (com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.absorb(player, copy) > 0) {
+        if (MineralPouchItem.absorb(player, copy) > 0) {
             mob.setItemSlot(EquipmentSlot.MAINHAND, copy.copy());
             if (copy.isEmpty()) {
                 mob.playSound(ModSounds.MINERAL_DELIVERY.get(), .34F, 1F);

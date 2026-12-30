@@ -1,15 +1,25 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
+import com.jvprz.spectrobesreforged.client.ui.UiSounds;
 import static com.jvprz.spectrobesreforged.common.network.C2SOrganizePrizmod.Action.*;
 
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientCombat;
+import com.jvprz.spectrobesreforged.client.feature.team.PartBadge;
 import com.jvprz.spectrobesreforged.client.screen.prizmod.*;
+import com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodGuidePanel;
 import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
-import com.jvprz.spectrobesreforged.common.content.item.MineralItem;
+import com.jvprz.spectrobesreforged.client.ui.HealthBar;
+import com.jvprz.spectrobesreforged.common.content.item.SerumItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
 import com.jvprz.spectrobesreforged.common.feature.training.*;
+import com.jvprz.spectrobesreforged.common.feature.training.MedalSprites;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.network.*;
+import com.jvprz.spectrobesreforged.common.network.C2SEvolveSpectrobe;
+import com.jvprz.spectrobesreforged.common.network.C2SUseSerum;
+import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.*;
@@ -49,7 +59,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private UUID selected;
     private PrizmodTradePanel tradePanel;
     private PrizmodIndexPanel indexPanel;
-    private com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodGuidePanel guidePanel;
+    private PrizmodGuidePanel guidePanel;
     // A single client-only display entity, never inserted into the world or ticked for AI.
     private final PrizmodCollection collection = new PrizmodCollection();
     private PrizmodDetailsPanel details;
@@ -154,10 +164,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         return button;
     }
 
-    private void uiSound(String name) {
-        if (minecraft != null) minecraft.getSoundManager().play(
-            net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(name), 1F, .7F));
+    private static void uiSound(String name) {
+        UiSounds.play(name, .7F);
     }
 
     private void changePage(int destination) {
@@ -212,44 +220,16 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         return -1;
     }
 
-    /** A mineral to feed: in inventory slot {@code slot}, or at {@code pouchIndex} inside the pouch there. */
-    private record MineralSource(int slot, int pouchIndex, ItemStack stack) {}
-
-    /** Minerals in the inventory and its pouches, scanned once per tick instead of every frame and per feed button. */
-    private List<MineralSource> mineralSlots = List.of();
-
-    private List<MineralSource> minerals() {
-        return mineralSlots;
-    }
+    /** Minerals and serums the player carries, scanned once per tick instead of every frame and per feed button. */
+    private PrizmodFeeding.Supplies supplies = PrizmodFeeding.Supplies.NONE;
 
     private void scanMinerals() {
-        List<MineralSource> sources = new ArrayList<>();
-        if (minecraft != null && minecraft.player != null) for (int i = 0; i < 36; i++) {
-            var stack = minecraft.player.getInventory().getItem(i);
-            if (stack.isEmpty()) continue;
-            if (stack.getItem() instanceof MineralItem) sources.add(new MineralSource(i, C2SFeedSpectrobe.INVENTORY, stack));
-            else if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem) {
-                var inside = com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.items(stack);
-                for (int j = 0; j < inside.size(); j++)
-                    if (inside.get(j).getItem() instanceof MineralItem) sources.add(new MineralSource(i, j, inside.get(j)));
-            }
-        }
-        mineralSlots = sources;
-        List<MineralSource> serums = new ArrayList<>();
-        if (minecraft != null && minecraft.player != null) for (int i = 0; i < 36; i++) {
-            var stack = minecraft.player.getInventory().getItem(i);
-            if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.SerumItem)
-                serums.add(new MineralSource(i, C2SFeedSpectrobe.INVENTORY, stack));
-        }
-        serumSlots = serums;
+        supplies = PrizmodFeeding.scan(minecraft == null ? null : minecraft.player);
     }
 
-    /** Serums in the inventory, scanned with the minerals. */
-    private List<MineralSource> serumSlots = List.of();
-
     /** What the open list offers: serums or minerals. */
-    private List<MineralSource> listed() {
-        return healing ? serumSlots : mineralSlots;
+    private List<PrizmodFeeding.Source> listed() {
+        return healing ? supplies.serums() : supplies.minerals();
     }
 
     /** Last tooltip key per button, so refresh() does not rebuild unchanged tooltips every tick. */
@@ -290,7 +270,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 leftPos+290,topPos+6,66,16,b->indexPanel=new PrizmodIndexPanel(()->indexPanel=null)));
         index.setTooltip(Tooltip.create(text("index_hint")));
         var guide=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.guide.button"),
-                leftPos+252,topPos+6,36,16,b->guidePanel=new com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodGuidePanel(()->guidePanel=null)));
+                leftPos+252,topPos+6,36,16,b->guidePanel=new PrizmodGuidePanel(()->guidePanel=null)));
         guide.setTooltip(Tooltip.create(Component.translatable("gui.spectrobesreforged.guide.title")));
         search = addRenderableWidget(new EditBox(font, leftPos + GRID_X, topPos + 26, 96, 18, text("search")));
         search.setMaxLength(64);
@@ -323,7 +303,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         });
         evolve = button("evolve", 10, 204, DETAILS_WIDTH, b -> {
             var hit = selection();
-            if (hit != null) PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2SEvolveSpectrobe(hit.entry().id()));
+            if (hit != null) PacketDistributor.sendToServer(new C2SEvolveSpectrobe(hit.entry().id()));
         });
         feed = button("feed", 90, 179, 76, b -> {
             feeding = true;
@@ -411,7 +391,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         if (hit == null || at >= sources.size()) return;
         var source = sources.get(at);
         if (healing) {
-            PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2SUseSerum(
+            PacketDistributor.sendToServer(new C2SUseSerum(
                 hit.entry().id(), source.slot(), BuiltInRegistries.ITEM.getId(source.stack().getItem())
             ));
             return;
@@ -432,7 +412,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 : filter == 5
                   ? Component.literal("★")
                   : filter == 4
-                    ? com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.perfect()
+                    ? MedalSprites.perfect()
                     : Component.translatable(
                           "tooltip.spectrobesreforged.type." + PrizmodCollection.ELEMENT_FILTERS[filter]
                       )
@@ -480,19 +460,19 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         store.active = selected != null && selected.type() != 0;
         team.active = selected != null && !child && selected.type() != 1 && freeTeam() >= 0 && selected.entry().hpCur() > 0;
         tooltip(team, "team_hint", () -> text("team_hint"));
-        feed.active = selected != null && selected.entry().hpCur() > 0 && !minerals().isEmpty();
+        feed.active = selected != null && selected.entry().hpCur() > 0 && !supplies.minerals().isEmpty();
         heal.visible = !feeding && selected != null && !child;
-        heal.active = selected != null && selected.entry().hpCur() < selected.entry().hp() && !serumSlots.isEmpty();
+        heal.active = selected != null && selected.entry().hpCur() < selected.entry().hp() && !supplies.serums().isEmpty();
         tooltip(heal, "heal_hint", () -> text("heal_hint"));
         // A Child whose Adult form is playable can evolve from here once it meets its species' requirements.
-        String adult = child && selected != null ? com.jvprz.spectrobesreforged.common.network.SyncedGameData.playableAdult(selected.entry().species()) : null;
+        String adult = child && selected != null ? SyncedGameData.playableAdult(selected.entry().species()) : null;
         evolve.visible = !feeding && adult != null && holding.isEmpty() && marked.isEmpty();
         if (adult != null) {
             var e = selected.entry();
-            var rules = com.jvprz.spectrobesreforged.common.network.SyncedGameData.evolution(e.species());
+            var rules = SyncedGameData.evolution(e.species());
             boolean ready = rules == null || (e.mineralsFed() >= rules.minerals() && e.level() >= rules.level() && e.battles() >= rules.battles());
             evolve.active = ready && freeTeam() >= 0;
-            evolve.setMessage(text("evolve", com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(adult, false)));
+            evolve.setMessage(text("evolve", SpectrobeNames.name(adult, false)));
             String evolveHint = !ready ? "evolve_not_ready" : freeTeam() < 0 ? "evolve_team_full" : "evolve_hint";
             tooltip(evolve, evolveHint, () -> text(evolveHint));
         }
@@ -636,15 +616,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
      */
     private boolean dropHeldOnTeam(double x, double y) {
         if (holding.size() != 1) return false;
-        var hit = collection.find(holding.getFirst());
-        if (hit == null || hit.type() == PrizmodHit.BABY) return false;
-        int target = teamSlotAt(x, y);
-        if (target >= 0) {
-            if (hit.entry().stage().equalsIgnoreCase("CHILD") || (hit.type() == PrizmodHit.TEAM && hit.index() == target)) return false;
-            PacketDistributor.sendToServer(new C2SMoveSpectrobe(hit.type(), hit.index(), PrizmodHit.TEAM, target, hit.entry().id()));
-        } else if (hit.type() == PrizmodHit.TEAM && gridSlot(x, y) >= 0) {
-            PacketDistributor.sendToServer(new C2SMoveSpectrobe(PrizmodHit.TEAM, hit.index(), PrizmodHit.BOX, Integer.MAX_VALUE, hit.entry().id()));
-        } else return false;
+        var move = PrizmodFeeding.drop(collection.find(holding.getFirst()), teamSlotAt(x, y), gridSlot(x, y) >= 0);
+        if (move == null) return false;
+        PacketDistributor.sendToServer(move);
         holding = List.of();
         marked.clear();
         refresh();
@@ -856,7 +830,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         icon(g, entry, px + 6, py + 3, 16);
         if (favorites().contains(entry.id())) star(g, px + 22, py + 2);
         if (entry.hpCur() < entry.hp()) {
-            int health = (int) ((22L * entry.hpCur()) / Math.max(1, entry.hp()));
+            int health = HealthBar.pixels(entry.hpCur(), entry.hp(), 22);
             g.fill(px + 3, py + 21, px + 25, py + 22, 0xff172831);
             g.fill(px + 3, py + 21, px + 3 + health, py + 22, 0xff73cfa9);
         }
@@ -975,9 +949,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 DeviceUi.ACCENT
             );
             icon(g, entry, leftPos + x + 5, topPos + 233, 16);
-            if (entry != null) com.jvprz.spectrobesreforged.client.feature.team.PartBadge.render(g, entry.progress().part(), leftPos + x + 18, topPos + 241);
+            if (entry != null) PartBadge.render(g, entry.progress().part(), leftPos + x + 18, topPos + 241);
             // The member that is out wears a small light in the corner of its slot.
-            if (entry != null && com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.isOut(entry.id()))
+            if (entry != null && ClientCombat.isOut(entry.id()))
                 g.fill(leftPos + x + 21, topPos + 233, leftPos + x + 25, topPos + 237, 0xff7fe0a0);
         }
     }
@@ -1028,7 +1002,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 var selected = selection();
                 List<Component> lines = new ArrayList<>();
                 lines.add(stack.getHoverName());
-                if (stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.SerumItem serum) {
+                if (stack.getItem() instanceof SerumItem serum) {
                     lines.add(serum.effect());
                     lines.add(text("one_serum"));
                     g.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
@@ -1044,7 +1018,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 );
                 lines.add(text("one_mineral"));
                 int at = feedPage * 6 + row;
-                if (at < minerals().size() && minerals().get(at).pouchIndex() != C2SFeedSpectrobe.INVENTORY)
+                if (at < supplies.minerals().size() && supplies.minerals().get(at).inPouch())
                     lines.add(text("from_pouch"));
                 g.renderTooltip(font, lines, Optional.empty(), mouseX, mouseY);
             }

@@ -2,10 +2,11 @@ package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
-import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
-import com.jvprz.spectrobesreforged.common.content.entity.krawl.PlasovaScreen;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlHazard;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.PlasovaScreen;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -27,9 +28,9 @@ public final class ModEntities {
         () -> EntityType.Builder.of(SpectrobeEntity::new, MobCategory.CREATURE).sized(0.7f, 0.9f).build("spectrobe")
     );
 
-    public static final DeferredHolder<EntityType<?>, EntityType<com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb>> SLUDGE_BOMB =
-        ENTITIES.register("sludge_bomb", () -> EntityType.Builder.<com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb>of(
-            com.jvprz.spectrobesreforged.common.content.entity.krawl.SludgeBomb::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<SludgeBomb>> SLUDGE_BOMB =
+        ENTITIES.register("sludge_bomb", () -> EntityType.Builder.<SludgeBomb>of(
+            SludgeBomb::new, MobCategory.MISC)
             .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(1).noSave().build("sludge_bomb"));
     public static final DeferredHolder<EntityType<?>, EntityType<KrawlHazard>> SPORES = hazard("spores");
 

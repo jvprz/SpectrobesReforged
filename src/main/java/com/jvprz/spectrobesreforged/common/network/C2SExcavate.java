@@ -32,11 +32,7 @@ public record C2SExcavate(int containerId, int x, int y, int tool) implements Cu
 
     public static void handle(C2SExcavate packet, ServerPlayer player) {
         if (!player.isAlive() || player.isSpectator()) return;
-        if (
-            player.containerMenu instanceof ExcavationMenu menu &&
-            menu.containerId == packet.containerId &&
-            menu.stillValid(player) &&
-            menu.table() != null
-        ) menu.table().work(player, packet.x, packet.y, packet.tool);
+        var table = ExcavationMenu.tableOf(player, packet.containerId);
+        if (table != null) table.work(player, packet.x, packet.y, packet.tool);
     }
 }

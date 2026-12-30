@@ -1,14 +1,16 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
 
 public final class RawFossilItem extends Item {
 
@@ -24,16 +26,16 @@ public final class RawFossilItem extends Item {
     }
 
     public List<String> candidates() {
-        var loaded = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.all()
+        var loaded = SpectrobeSpeciesRegistry.all()
             .stream()
             .filter(
                 species ->
                     species.type() == element &&
                     species.initialStage() ==
-                        com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD
+                        SpectrobeStage.CHILD
             )
-            .map(com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies::key)
-            .filter(key -> com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks.get(key) != null)
+            .map(SpectrobeSpecies::key)
+            .filter(key -> ExcavationMasks.get(key) != null)
             .sorted()
             .toList();
         if (!loaded.isEmpty()) return loaded;
@@ -45,14 +47,10 @@ public final class RawFossilItem extends Item {
         };
     }
 
-    public static CompoundTag data(ItemStack stack) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-    }
-
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.spectrobesreforged.raw_fossil"));
-        if (data(stack).contains("Excavation")) lines.add(
+        if (ItemData.hasBoard(stack)) lines.add(
             Component.translatable("tooltip.spectrobesreforged.excavation_saved")
         );
     }

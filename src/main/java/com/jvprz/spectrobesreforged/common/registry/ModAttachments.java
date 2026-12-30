@@ -1,7 +1,9 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationProgress;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -25,10 +27,10 @@ public final class ModAttachments {
     );
 
     public static final Supplier<
-        AttachmentType<com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationProgress>
+        AttachmentType<ExcavationProgress>
     > EXCAVATION = ATTACHMENT_TYPES.register("excavation", () ->
-        AttachmentType.builder(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationProgress::new)
-            .serialize(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationProgress.CODEC)
+        AttachmentType.builder(ExcavationProgress::new)
+            .serialize(ExcavationProgress.CODEC)
             .copyOnDeath()
             .build()
     );
@@ -40,6 +42,16 @@ public final class ModAttachments {
                 .xmap(list -> (java.util.Set<String>) new java.util.HashSet<>(list), set -> new java.util.ArrayList<>(set)))
             .copyOnDeath()
             .build()
+    );
+
+    /** Who is out with the player, ability charge, scanner recharge and vortex pause; see {@link PlayerState}. */
+    public static final Supplier<AttachmentType<PlayerState>> PLAYER = ATTACHMENT_TYPES.register("player", () ->
+        AttachmentType.builder(PlayerState::new).serialize(PlayerState.CODEC).build()
+    );
+
+    /** On a field blast charge (a primed TNT): the player who placed it. Present only on those charges. */
+    public static final Supplier<AttachmentType<java.util.UUID>> FIELD_BLAST = ATTACHMENT_TYPES.register("field_blast", () ->
+        AttachmentType.builder(() -> new java.util.UUID(0, 0)).serialize(net.minecraft.core.UUIDUtil.CODEC).build()
     );
 
     public static void register(IEventBus modEventBus) {

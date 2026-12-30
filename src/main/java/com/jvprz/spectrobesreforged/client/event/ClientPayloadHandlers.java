@@ -2,7 +2,12 @@ package com.jvprz.spectrobesreforged.client.event;
 
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu;
+import com.jvprz.spectrobesreforged.common.network.S2CExcavationBoard;
+import com.jvprz.spectrobesreforged.common.network.S2CExcavationCoop;
 import com.jvprz.spectrobesreforged.common.network.S2CGameData;
+import com.jvprz.spectrobesreforged.common.network.S2CPrizmodDelta;
 import com.jvprz.spectrobesreforged.common.network.S2CPrizmodSnapshot;
 import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import net.minecraft.client.Minecraft;
@@ -42,7 +47,7 @@ public final class ClientPayloadHandlers {
         );
     }
 
-    public static void prizmodDelta(com.jvprz.spectrobesreforged.common.network.S2CPrizmodDelta packet) {
+    public static void prizmodDelta(S2CPrizmodDelta packet) {
         ClientPrizmodState.applyDelta(
             packet.boxOrder(),
             packet.upserts().stream().map(ClientPayloadHandlers::client).toList(),
@@ -56,25 +61,26 @@ public final class ClientPayloadHandlers {
         SyncedGameData.apply(packet.snapshot());
         var level = Minecraft.getInstance().level;
         if (level != null) for (var entity : level.entitiesForRendering())
-            if (entity instanceof KrawlEntity) entity.refreshDimensions();
+            if (entity instanceof KrawlEntity || entity instanceof SpectrobeEntity)
+                entity.refreshDimensions();
     }
 
-    public static void excavation(com.jvprz.spectrobesreforged.common.network.S2CExcavationCoop packet) {
+    public static void excavation(S2CExcavationCoop packet) {
         var player = Minecraft.getInstance().player;
         if (
             player != null &&
             player.containerMenu instanceof
-                com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu menu &&
+                ExcavationMenu menu &&
             menu.containerId == packet.container()
         ) menu.setCoop(packet.cursors());
     }
 
-    public static void excavationBoard(com.jvprz.spectrobesreforged.common.network.S2CExcavationBoard packet) {
+    public static void excavationBoard(S2CExcavationBoard packet) {
         var player = Minecraft.getInstance().player;
         if (
             player != null &&
             player.containerMenu instanceof
-                com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMenu menu &&
+                ExcavationMenu menu &&
             menu.containerId == packet.container()
         ) menu.applyBoard(packet);
     }

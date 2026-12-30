@@ -41,9 +41,11 @@ class ExcavationResourcesTest {
                     var entry = raw.get(i).getAsJsonObject();
                     assertEquals("spectrobesreforged:raw_aurorium_mineral", entry.get("name").getAsString());
                     var function = entry.getAsJsonArray("functions").get(0).getAsJsonObject();
-                    assertEquals("minecraft:set_custom_data", function.get("function").getAsString());
+                    assertEquals("minecraft:set_components", function.get("function").getAsString());
                     String result = "aurorium_" + grade;
-                    assertEquals("{Mineral:\"" + result + "\"}", function.get("tag").getAsString());
+                    var specimen = function.getAsJsonObject("components").getAsJsonObject("spectrobesreforged:specimen");
+                    assertEquals(result, specimen.get("key").getAsString());
+                    assertEquals("aurorium", specimen.get("family").getAsString());
                     assertNotNull(ExcavationMasks.get(result));
                 }
             }

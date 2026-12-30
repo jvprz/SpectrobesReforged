@@ -1,6 +1,6 @@
 package com.jvprz.spectrobesreforged.common.feature.incubator.logic;
 
-import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
@@ -59,13 +59,13 @@ public final class AwakenedSpectrobes {
             0
         );
 
-        var excavation = RawFossilItem.data(fossil);
+        var excavation = ItemData.result(fossil);
         entry = SpectrobeLevels.fromFossil(
             entry,
-            excavation.contains("ExcavationIntegrity") ? excavation.getInt("ExcavationIntegrity") : -1,
-            excavation.getBoolean("ExcavationCrown")
+            excavation != null ? excavation.integrity() : -1,
+            excavation != null && excavation.crown()
         );
-        if (excavation.getBoolean("ExcavationCooperative")) {
+        if (excavation != null && excavation.cooperative()) {
             entry = entry.withProgress(entry.progress().withCooperative());
         }
         return entry;
@@ -73,7 +73,7 @@ public final class AwakenedSpectrobes {
 
     /** Whether the fossil carried the excavation crown, which stays attached to the individual. */
     public static boolean crowned(ItemStack fossil) {
-        return RawFossilItem.data(fossil).getBoolean("ExcavationCrown");
+        return ItemData.crowned(fossil);
     }
 
     /** Display name used when no translation exists: the key with its first letter capitalized. */

@@ -1,13 +1,20 @@
 package com.jvprz.spectrobesreforged.common.feature.excavation;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
+import com.jvprz.spectrobesreforged.common.content.item.data.Specimen;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock;
 import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
+import com.jvprz.spectrobesreforged.common.content.item.RawMineralItem;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.vortex.VortexClimate;
+import com.jvprz.spectrobesreforged.common.feature.vortex.VortexRules;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,7 +52,7 @@ public final class ExcavationTerrainEvents {
         for (var entity : event.getDrops()) {
             var stack = entity.getItem();
             // Table contents retain their previous environment and progress when the table breaks.
-            if (!ExcavationSpecimen.accepts(stack) || RawFossilItem.data(stack).contains("Excavation")) continue;
+            if (!ExcavationSpecimen.accepts(stack) || ItemData.hasBoard(stack)) continue;
             String block = BuiltInRegistries.BLOCK.getKey(event.getState().getBlock()).getPath();
             var deposit = ExcavationDeposits.find(block);
             int originalEnvironment = deposit
@@ -54,20 +61,13 @@ public final class ExcavationTerrainEvents {
             int originalRock = deposit
                 .map(ExcavationDeposits.Deposit::rock)
                 .orElse(block.startsWith("deepslate_") ? ExcavationProfile.DEEPSLATE : ExcavationProfile.STONE);
-            String climateFamily = switch (
-                com.jvprz.spectrobesreforged.common.feature.vortex.VortexRules.element(
-                    com.jvprz.spectrobesreforged.common.feature.vortex.VortexClimate.krawl(
-                        event.getLevel().getBiome(event.getPos())
-                    )
-                )
-            ) {
-                case "corona" -> "coronium";
-                case "aurora" -> "aurorium";
-                default -> "flashium";
-            };
+            String climateFamily = SpectrobeType.byKey(
+                VortexRules.element(VortexClimate.krawl(event.getLevel().getBiome(event.getPos()))),
+                SpectrobeType.FLASH
+            ).mineral();
             var elemental =
                 event.getState().getBlock() instanceof
-                    com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock ore
+                    ElementalMineralOreBlock ore
                     ? ore
                     : null;
             String host =
@@ -92,18 +92,13 @@ public final class ExcavationTerrainEvents {
                 default -> originalRock;
             };
             String grade =
-                stack.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.RawMineralItem raw
+                stack.getItem() instanceof RawMineralItem raw
                     ? raw.grade(stack)
                     : "";
             String resultGrade = grade.equals("a_plus") && event.getLevel().random.nextInt(100) == 0 ? "s" : grade;
-            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
-                if (!grade.isEmpty()) {
-                    tag.putString("MineralFamily", family);
-                    tag.putString("Mineral", family + "_" + resultGrade);
-                }
-                if (!tag.contains("ExcavationTerrain")) tag.putInt("ExcavationTerrain", environment);
-                if (!tag.contains("ExcavationRock")) tag.putInt("ExcavationRock", rock);
-            });
+            ItemData.migrate(stack);
+            if (!grade.isEmpty()) stack.set(ModComponents.SPECIMEN.get(), new Specimen(family + "_" + resultGrade, family));
+            stack.set(ModComponents.EXCAVATION_SITE.get(), ItemData.site(stack).orElse(environment, rock));
             if (stack.getItem() instanceof RawFossilItem fossil && block.endsWith("_fossil_ore")) {
                 // The species is settled where it was dug up, replacing the loot table's even pick:
                 // deeper fossils are likelier to be rare.
@@ -117,7 +112,7 @@ public final class ExcavationTerrainEvents {
                     FossilRarity.Depth.of(pos.getY(), surface),
                     event.getLevel().random.nextDouble()
                 );
-                if (!species.isEmpty()) CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString("Fossil", species));
+                if (!species.isEmpty()) stack.set(ModComponents.SPECIMEN.get(), ItemData.specimen(stack).withKey(species));
             }
             if (!grade.isEmpty()) {
                 String prefix = switch (host) {
@@ -128,7 +123,7 @@ public final class ExcavationTerrainEvents {
                     default -> "";
                 };
                 var replacement = new net.minecraft.world.item.ItemStack(
-                    com.jvprz.spectrobesreforged.common.registry.ModItems.RAW_ELEMENTAL_MINERALS.get(
+                    ModItems.RAW_ELEMENTAL_MINERALS.get(
                         prefix + "raw_" + family + "_mineral"
                     ).get(),
                     stack.getCount()

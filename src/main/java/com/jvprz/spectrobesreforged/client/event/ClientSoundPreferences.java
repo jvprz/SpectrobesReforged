@@ -2,6 +2,8 @@ package com.jvprz.spectrobesreforged.client.event;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.feature.audio.ModSoundBalance;
+import com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -20,8 +22,8 @@ public final class ClientSoundPreferences {
     private ClientSoundPreferences() {}
 
     private static long muteVortexUntil;
-    private static final com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown SCANNER_PINGS =
-        new com.jvprz.spectrobesreforged.common.feature.audio.SoundCooldown(2);
+    private static final SoundCooldown SCANNER_PINGS =
+        new SoundCooldown(2);
 
     @SubscribeEvent
     public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
@@ -66,7 +68,7 @@ public final class ClientSoundPreferences {
                 return;
             }
         }
-        if (sound instanceof ExcavationMusic.Track) return;
+        if (sound instanceof MusicLoops.Track) return;
         if (!(sound instanceof Scaled)) event.setSound(
             sound instanceof TickableSoundInstance ticking ? new ScaledTicking(ticking) : new Scaled(sound)
         );
@@ -113,7 +115,7 @@ public final class ClientSoundPreferences {
             return (
                 source.getVolume() *
                 ClientConfig.volume() *
-                com.jvprz.spectrobesreforged.common.feature.audio.ModSoundBalance.gain(source.getLocation().getPath()) *
+                ModSoundBalance.gain(source.getLocation().getPath()) *
                 (source.getLocation().getPath().startsWith("scanner") ? ClientConfig.scannerVolume() : 1)
             );
         }

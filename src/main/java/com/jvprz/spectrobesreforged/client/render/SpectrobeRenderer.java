@@ -4,6 +4,7 @@ import com.jvprz.spectrobesreforged.client.model.PrizmodSpectrobeModel;
 import com.jvprz.spectrobesreforged.client.model.SpectrobeModel;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -61,7 +62,7 @@ public class SpectrobeRenderer extends GeoEntityRenderer<SpectrobeEntity> {
         // While evolving it glows: full brightness, whatever the light around it.
         if (EvolutionShow.glow(entity.evolutionTicks(), partialTicks) > 0) packedLight = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
         // Si luego el scale depende del stage: entity.getStage() => 0.75/1.0/1.15 etc.
-        float scale = entity.isFighter() ? com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(entity.getSpeciesKey()).renderScale() : 0.75f;
+        float scale = entity.isFighter() ? Attacks.of(entity).scale() : 0.75f;
         poseStack.scale(scale, scale, scale);
         try {
             super.render(entity, entityYaw, partialTicks, poseStack, bufferSource, packedLight);

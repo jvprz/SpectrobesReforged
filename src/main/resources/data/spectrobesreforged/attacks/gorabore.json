@@ -1,0 +1,88 @@
+{
+  "move": "dash",
+  "reach": 8,
+  "ticks": 40,
+  "animation": "gorabore",
+  "power": 2.4,
+  "cry": {
+    "tick": 1,
+    "pitch": 0.85
+  },
+  "sounds": [
+    {
+      "tick": 1,
+      "sound": "ability.gorabore_charge",
+      "volume": 0.9,
+      "pitch": 1
+    }
+  ],
+  "windup": {
+    "until": 13,
+    "every": 2,
+    "particle": "electric_spark",
+    "forward": 1.1,
+    "up": 1,
+    "aim_every": 3
+  },
+  "dash": {
+    "from": 13,
+    "steps": 19,
+    "speed": 0.41,
+    "sound": {
+      "sound": "ability.gorabore_rush",
+      "volume": 1,
+      "pitch": 1
+    },
+    "release": [
+      {
+        "particle": "electric_spark",
+        "count": 24,
+        "spread": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "speed": 0.3,
+        "up": 1
+      },
+      {
+        "particle": "cloud",
+        "count": 6,
+        "spread": [
+          0.3,
+          0.1,
+          0.3
+        ],
+        "speed": 0.02,
+        "up": 0.4
+      }
+    ],
+    "trail": [
+      {
+        "particle": "electric_spark",
+        "count": 3,
+        "spread": [
+          0.15,
+          0.15,
+          0.15
+        ],
+        "speed": 0.05,
+        "forward": 1.1,
+        "up": 1
+      }
+    ]
+  },
+  "on_hit": [
+    {
+      "particle": "electric_spark",
+      "count": 16,
+      "spread": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "speed": 0.25,
+      "at": "target"
+    }
+  ]
+}

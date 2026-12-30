@@ -41,10 +41,8 @@ public record C2SFeedSpectrobe(UUID spectrobe, int slot, int pouchIndex, int exp
     }
 
     public static void handle(C2SFeedSpectrobe message, ServerPlayer player) {
-        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
-            !(player.containerMenu instanceof PrizmodMenu menu) ||
-            !menu.stillValid(player) ||
+            !PrizmodMenu.inUse(player) ||
             message.slot < 0 ||
             message.slot >= 36 ||
             message.pouchIndex < INVENTORY

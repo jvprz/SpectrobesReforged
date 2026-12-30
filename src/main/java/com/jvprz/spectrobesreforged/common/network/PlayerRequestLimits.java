@@ -35,6 +35,11 @@ public final class PlayerRequestLimits {
         return true;
     }
 
+    /** A living player who is not spectating, within this action's rate limit (only counted if the rest holds). */
+    public static boolean allowActive(ServerPlayer player, String action, int ticks) {
+        return player.isAlive() && !player.isSpectator() && allow(player, action, ticks);
+    }
+
     /** Older versions stored these timestamps in the player's persistent data; drop them once per login. */
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {

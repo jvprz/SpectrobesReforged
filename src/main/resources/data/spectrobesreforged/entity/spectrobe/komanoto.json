@@ -45,6 +45,11 @@
     "entity/spectrobe/komanoto/komanoto_color_1",
     "entity/spectrobe/komanoto/komanoto_color_2"
   ],
+  "combat": {
+    "size": [1.4, 2.0],
+    "basic": "pounce_bite",
+    "ability": "chawjaw"
+  },
   "companion": {
     "rig": "detailed",
     "temperament": {

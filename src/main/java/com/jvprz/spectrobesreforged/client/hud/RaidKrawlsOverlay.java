@@ -2,7 +2,9 @@ package com.jvprz.spectrobesreforged.client.hud;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls;
+import com.jvprz.spectrobesreforged.client.screen.HudLayoutScreen;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import com.jvprz.spectrobesreforged.common.network.S2CRaidKrawls;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
@@ -57,7 +59,7 @@ public final class RaidKrawlsOverlay {
             !ClientConfig.hudEnabled() ||
             mc.player == null ||
             mc.options.hideGui ||
-            mc.screen instanceof com.jvprz.spectrobesreforged.client.screen.HudLayoutScreen ||
+            mc.screen instanceof HudLayoutScreen ||
             mc.getDebugOverlay().showDebugScreen()
         ) return;
         long now = System.nanoTime();
@@ -190,11 +192,7 @@ public final class RaidKrawlsOverlay {
     }
 
     private static ResourceLocation slotTexture(String element) {
-        String key = switch (element == null ? "" : element) {
-            case "aurora" -> "aurora";
-            case "flash" -> "flash";
-            default -> "corona";
-        };
+        String key = SpectrobeType.byKey(element, SpectrobeType.CORONA).key();
         return ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/gui/hud/slot_krawl_" + key + ".png");
     }
 

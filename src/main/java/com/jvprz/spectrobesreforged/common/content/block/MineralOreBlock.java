@@ -1,14 +1,10 @@
 package com.jvprz.spectrobesreforged.common.content.block;
 
 import com.jvprz.spectrobesreforged.common.feature.mineral.MineralTier;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 
-public class MineralOreBlock extends Block {
+public class MineralOreBlock extends DustOreBlock {
 
     private final MineralTier tier;
 
@@ -18,44 +14,23 @@ public class MineralOreBlock extends Block {
     }
 
     @Override
-    public void spawnAfterBreak(
-        BlockState state,
-        ServerLevel level,
-        BlockPos pos,
-        net.minecraft.world.item.ItemStack stack,
-        boolean dropExperience
-    ) {
-        super.spawnAfterBreak(state, level, pos, stack, dropExperience);
-
-        spawnParticles(level, pos);
+    protected Vector3f dustColor(BlockState state) {
+        return switch (tier) {
+            case C -> new Vector3f(1.0f, 0.9f, 0.1f); // yellow
+            case B -> new Vector3f(0.2f, 1.0f, 0.3f); // green
+            case A -> new Vector3f(1.0f, 0.2f, 0.7f); // pink
+            case A_PLUS -> new Vector3f(0.7f, 0.2f, 1.0f); // purple
+        };
     }
 
-    private void spawnParticles(ServerLevel level, BlockPos pos) {
-        Vector3f color = switch (tier) {
-            case C -> new Vector3f(1.0f, 0.9f, 0.1f); // amarillo
-            case B -> new Vector3f(0.2f, 1.0f, 0.3f); // verde
-            case A -> new Vector3f(1.0f, 0.2f, 0.7f); // rosa
-            case A_PLUS -> new Vector3f(0.7f, 0.2f, 1.0f); // morado
-        };
-
-        int count = switch (tier) {
+    /** Better grades burst brighter. */
+    @Override
+    protected int dustCount(BlockState state) {
+        return switch (tier) {
             case C -> 8;
             case B -> 10;
             case A -> 12;
-            case A_PLUS -> 16; // más épico
+            case A_PLUS -> 16;
         };
-
-        // One packet: the client spreads the dust over the block.
-        level.sendParticles(
-            new DustParticleOptions(color, 1.0f),
-            pos.getX() + 0.5,
-            pos.getY() + 0.5,
-            pos.getZ() + 0.5,
-            count,
-            0.35,
-            0.35,
-            0.35,
-            0
-        );
     }
 }

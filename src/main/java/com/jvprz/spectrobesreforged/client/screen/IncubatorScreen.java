@@ -1,8 +1,11 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
+import com.jvprz.spectrobesreforged.client.feature.incubator.MicrophoneInput;
 import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
+import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import java.util.Optional;
@@ -20,7 +23,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
 
     private static final int[] COLORS = { 0xff6abfe8, 0xff9b9de9, 0xffdb93dc };
     private Button action;
-    private com.jvprz.spectrobesreforged.client.feature.incubator.MicrophoneInput microphone;
+    private MicrophoneInput microphone;
     private int microphoneTicks;
     private float displayed;
     private int previousSeconds = -1,
@@ -92,7 +95,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
             menu.getAwakeningProgress() < 200
         ) {
             if (microphone == null) {
-                microphone = new com.jvprz.spectrobesreforged.client.feature.incubator.MicrophoneInput();
+                microphone = new MicrophoneInput();
                 microphone.start();
             }
             if (
@@ -170,7 +173,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
         var path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
         String species = path.endsWith("_fossil") ? path.substring(0, path.length() - 7) : "";
         if (complete && !species.isEmpty()) specimenName =
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(species, false);
+            SpectrobeNames.name(species, false);
         g.drawCenteredString(
             font,
             font.plainSubstrByWidth(specimenName.getString(), 184),
@@ -189,8 +192,8 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
             g.fill(leftPos + 73, topPos + scan, leftPos + 143, topPos + scan + 1, 0x305bd7ee);
         }
         if (complete && !species.isEmpty()) {
-            var icon = com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.icon(species, selectedColor);
-            if (com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons.exists(species, selectedColor)) g.blit(
+            var icon = SpectrobeIcons.icon(species, selectedColor);
+            if (SpectrobeIcons.exists(species, selectedColor)) g.blit(
                 icon,
                 leftPos + 96,
                 topPos + 57,

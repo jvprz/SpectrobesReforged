@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.feature.spectrobe.guard;
 
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 
@@ -12,9 +13,8 @@ public final class ModSpectrobePortalGuard {
         Entity e = event.getEntity();
 
         // Si es tu bebé Prizmod, no puede cruzar dimensiones
-        if (e instanceof SpectrobeEntity) {
-            var tag = e.getPersistentData();
-            if (tag.getBoolean("PrizmodBaby")) {
+        if (e instanceof SpectrobeEntity spectrobe) {
+            if (spectrobe.isPrizmodBaby()) {
                 event.setCanceled(true);
             }
         }

@@ -1,8 +1,10 @@
 package com.jvprz.spectrobesreforged.common.feature.vortex;
 
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeTraining;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
+import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -88,14 +90,14 @@ public final class VortexRewards {
         }
         if (member.deaths() == 0 && player.getRandom().nextInt(10) == 0) extra(
             player,
-            com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.SEEDS.get(
+            ModMineralLoot.SEEDS.get(
                 new String[] { "hp", "atk", "def" }[player.getRandom().nextInt(3)]
             ).get()
         );
         // Evolution minerals stay out of Chapter 1: evolution is not playable yet.
         player.giveExperiencePoints(reward.xp());
         ModProgression.award(player, "seal_vortex");
-        if(raid.playerCount()>=2)com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.action(player,"vortex");
+        if(raid.playerCount()>=2)MultiplayerProgression.action(player,"vortex");
         SpectrobeTraining.victory(player, reward.trainingXp());
         player.displayClientMessage(
             Component.translatable(

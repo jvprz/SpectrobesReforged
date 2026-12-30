@@ -10,8 +10,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"bartor\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "bartor"
+                }
+              }
             }
           ]
         },
@@ -21,8 +25,12 @@
           "weight": 3,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"gejio\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "gejio"
+                }
+              }
             }
           ]
         },
@@ -32,8 +40,12 @@
           "weight": 4,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"grilda\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "grilda"
+                }
+              }
             }
           ]
         },
@@ -43,8 +55,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"kubaku\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kubaku"
+                }
+              }
             }
           ]
         },
@@ -54,8 +70,12 @@
           "weight": 3,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"masetto\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "masetto"
+                }
+              }
             }
           ]
         },
@@ -65,8 +85,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"segu\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "segu"
+                }
+              }
             }
           ]
         },
@@ -76,8 +100,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"spiko\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "spiko"
+                }
+              }
             }
           ]
         }

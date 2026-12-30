@@ -1,0 +1,54 @@
+{
+  "move": "dash",
+  "reach": 3.5,
+  "ticks": 24,
+  "bursts": [
+    {
+      "particle": "poof",
+      "count": 5,
+      "spread": [
+        0.4,
+        0.05,
+        0.4
+      ],
+      "speed": 0.03,
+      "up": 0.1,
+      "tick": 4
+    },
+    {
+      "particle": "block",
+      "count": 8,
+      "spread": [
+        0.4,
+        0.05,
+        0.4
+      ],
+      "speed": 0.15,
+      "up": 0.1,
+      "tick": 4
+    }
+  ],
+  "dash": {
+    "from": 6,
+    "steps": 14,
+    "speed": 0.23,
+    "sound": {
+      "sound": "spectrobe.swing",
+      "volume": 1,
+      "pitch": 1.2
+    }
+  },
+  "on_hit": [
+    {
+      "particle": "flame",
+      "count": 6,
+      "spread": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "speed": 0.08,
+      "at": "target"
+    }
+  ]
+}

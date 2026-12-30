@@ -1,12 +1,18 @@
 package com.jvprz.spectrobesreforged.client.hud;
 
+import com.jvprz.spectrobesreforged.client.ui.UiSounds;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown;
 import com.jvprz.spectrobesreforged.client.feature.team.ClientCombat;
 import com.jvprz.spectrobesreforged.client.feature.team.ClientTeamSelection;
+import com.jvprz.spectrobesreforged.client.screen.HudLayoutScreen;
+import com.jvprz.spectrobesreforged.client.ui.HealthBar;
 import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -52,11 +58,7 @@ public final class SpectrobeHudOverlay {
     }
 
     static ResourceLocation slot(String element, boolean fainted) {
-        String key = switch (element == null ? "" : element) {
-            case "aurora" -> "aurora";
-            case "flash" -> "flash";
-            default -> "corona";
-        };
+        String key = SpectrobeType.byKey(element, SpectrobeType.CORONA).key();
         return texture("slot_" + key + (fainted ? "_fainted" : ""));
     }
 
@@ -103,10 +105,10 @@ public final class SpectrobeHudOverlay {
             mc.options.hideGui ||
             mc.player.isSpectator() ||
             // The HUD belongs to the Prizmod: it shows only while the player carries one.
-            !com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(mc.player) ||
+            !carriesPrizmod(mc) ||
             // Like the vanilla HUD it stays under open screens (blurred behind the pause menu); the layout
             // editor draws its own preview instead.
-            mc.screen instanceof com.jvprz.spectrobesreforged.client.screen.HudLayoutScreen ||
+            mc.screen instanceof HudLayoutScreen ||
             mc.getDebugOverlay().showDebugScreen()
         ) return;
         var team = team();
@@ -114,6 +116,19 @@ public final class SpectrobeHudOverlay {
         if (team == null && child == null) return;
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
         draw(event.getGuiGraphics(), mc, team, team == null ? -1 : ClientTeamSelection.selected(), child, partial, false);
+    }
+
+    private static long carriesCheckedAt = Long.MIN_VALUE;
+    private static boolean carries;
+
+    /** Whether the player carries a Prizmod, scanned once per game tick rather than every frame. */
+    private static boolean carriesPrizmod(Minecraft mc) {
+        long now = mc.level.getGameTime();
+        if (now != carriesCheckedAt) {
+            carriesCheckedAt = now;
+            carries = PrizmodAccess.carries(mc.player);
+        }
+        return carries;
     }
 
     /** The adult team as the HUD shows it, or null when the team row is hidden or empty. */
@@ -126,12 +141,11 @@ public final class SpectrobeHudOverlay {
             var entry = ClientPrizmodState.TEAM.get(i);
             if (entry == null || !("ADULT".equalsIgnoreCase(entry.stage()) || "EVOLVED".equalsIgnoreCase(entry.stage()))) continue;
             boolean fainted = entry.hpCur() <= 0;
-            // Rounded up, so it reads 000 only when the Spectrobe has really fainted.
-            int health = fainted || entry.hp() <= 0 ? 0 : Mth.clamp((int) Math.ceil(entry.hpCur() * 100.0 / entry.hp()), 1, 100);
+            int health = HealthBar.percent(entry.hpCur(), entry.hp());
             members[i] = new Member(
                 entry.species(), entry.color(), entry.element(), entry.level(), health, fainted,
                 ClientCombat.isOut(entry.id()), Math.max(0, entry.hpCur()), Math.max(1, entry.hp()), entry.id(),
-                entry.progress().part() == null ? 0 : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.model(entry.progress().part())
+                entry.progress().part() == null ? 0 : CustomParts.model(entry.progress().part())
             );
             any = true;
         }
@@ -202,12 +216,6 @@ public final class SpectrobeHudOverlay {
         return sum + Math.max(0, shown - 1) * GAP;
     }
 
-    /** A very soft interface sound, heard only by this player. */
-    public static void uiSound(String name, float volume) {
-        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(name), 1F, volume));
-    }
-
     /** The team member that is out, or null. */
     private static Member fighter(Member[] team) {
         if (team != null) for (var member : team) if (member != null && member.out()) return member;
@@ -226,7 +234,7 @@ public final class SpectrobeHudOverlay {
         tickClock();
         boolean battle = !preview && inBattle(team);
         if (!preview && battle != wasBattle) {
-            uiSound(battle ? "hud.battle_in" : "hud.battle_out", .35F);
+            UiSounds.play(battle ? "hud.battle_in" : "hud.battle_out", .35F);
             wasBattle = battle;
         }
         trackFighter(battle ? fighter(team) : null);
@@ -397,7 +405,7 @@ public final class SpectrobeHudOverlay {
         int hx = x + 35, hy = y + 23, hw = end - 35 + 1 - label - 3, barW = hw - 2;
         g.fill(hx, hy, hx + hw, hy + 5, 0xff3b3b3b);
         g.fill(hx + 1, hy + 1, hx + hw - 1, hy + 4, 0xe6141414);
-        float frac = Mth.clamp(m.hpCur() / (float) m.hpMax(), 0, 1);
+        float frac = HealthBar.fraction(m.hpCur(), m.hpMax());
         float shown = frac, trail = frac;
         if (live) {
             long now = System.currentTimeMillis();
@@ -435,7 +443,7 @@ public final class SpectrobeHudOverlay {
             // Fills smoothly with each hit; empties quicker when the ability is used.
             if (actual >= 1 && lastCharge < 1) {
                 readyFlash = System.currentTimeMillis();
-                uiSound("hud.ability_ready", .4F);
+                UiSounds.play("hud.ability_ready", .4F);
             }
             lastCharge = actual;
             chargeShown = ease(chargeShown, actual, actual < chargeShown ? .05f : .1f, .003f);
@@ -543,9 +551,5 @@ public final class SpectrobeHudOverlay {
                 int dx = pass == 0 ? 1 : 0;
                 g.blit(DIGITS, x + i * 4 + dx, y + 24 + dx, d * 4, pass == 0 ? 8 + row : row, 3, 4, DIGITS_WIDTH, DIGITS_HEIGHT);
             }
-    }
-
-    public static boolean showsTeam() {
-        return team() != null;
     }
 }

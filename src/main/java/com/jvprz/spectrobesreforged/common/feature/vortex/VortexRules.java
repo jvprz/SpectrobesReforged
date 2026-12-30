@@ -15,10 +15,8 @@ public final class VortexRules {
     public static final int DETECTION_RADIUS = 40;
     public static final int RETENTION_RADIUS = 48;
     public static final int NEARBY_VORTEX_RADIUS = 96;
-    public static final double CHASE_SPEED = 0.25;
     /** A vortex that has chased for this long gives up and dissipates. */
     public static final int CHASE_GIVE_UP_TICKS = 600;
-    public static final String NEXT_DISCOVERY = "SpectrobesNextVortexDiscovery";
 
     public static String krawl(boolean hot, boolean temperate, boolean cold, float temperature) {
         if (hot) return "blovant";

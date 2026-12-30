@@ -1,10 +1,15 @@
 package com.jvprz.spectrobesreforged;
 
+import com.jvprz.spectrobesreforged.common.compat.OptionalEquipment;
+import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.event.CommonEvents;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.guard.ModSpectrobeFollowGuard;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.guard.ModSpectrobePortalGuard;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.spawn.ModSpectrobeAutoSpawn;
+import com.jvprz.spectrobesreforged.common.feature.trading.ExcavatorTrades;
+import com.jvprz.spectrobesreforged.common.network.ModNetwork;
 import com.jvprz.spectrobesreforged.common.registry.*;
+import com.jvprz.spectrobesreforged.common.registry.ModEffects;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -20,7 +25,7 @@ public class SpectrobesReforged {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public SpectrobesReforged(IEventBus modEventBus, ModContainer modContainer) {
-        com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.register(modEventBus);
+        OptionalEquipment.register(modEventBus);
 
         // Registries
         ModEntities.register(modEventBus);
@@ -33,10 +38,10 @@ public class SpectrobesReforged {
         ModAttachments.register(modEventBus);
         ModMenus.register(modEventBus);
         ModSounds.register(modEventBus);
-        com.jvprz.spectrobesreforged.common.registry.ModEffects.register(modEventBus);
+        ModEffects.register(modEventBus);
         ModParticles.register(modEventBus);
         ModVillagers.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(com.jvprz.spectrobesreforged.common.feature.trading.ExcavatorTrades::register);
+        NeoForge.EVENT_BUS.addListener(ExcavatorTrades::register);
 
         // NeoForge events
         NeoForge.EVENT_BUS.addListener(ModEvents::onRegisterCommands);
@@ -56,11 +61,11 @@ public class SpectrobesReforged {
 
         NeoForge.EVENT_BUS.addListener(CommonEvents::registerReloadListeners);
 
-        modEventBus.addListener(com.jvprz.spectrobesreforged.common.network.ModNetwork::register);
+        modEventBus.addListener(ModNetwork::register);
 
         modContainer.registerConfig(
             net.neoforged.fml.config.ModConfig.Type.SERVER,
-            com.jvprz.spectrobesreforged.common.config.Config.SPEC
+            Config.SPEC
         );
 
         LOGGER.info("Spectrobes Reforged loaded");

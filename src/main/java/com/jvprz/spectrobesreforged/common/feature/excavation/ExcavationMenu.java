@@ -173,6 +173,12 @@ public final class ExcavationMenu extends AbstractContainerMenu {
         addDataSlot(access);
     }
 
+    /** The table this player is working at through the menu with this id, or null if that menu is not open. */
+    public static ExcavationTableBlockEntity tableOf(ServerPlayer player, int containerId) {
+        return player.containerMenu instanceof ExcavationMenu menu && menu.containerId == containerId &&
+            menu.stillValid(player) ? menu.table() : null;
+    }
+
     public ExcavationTableBlockEntity table() {
         return container instanceof ExcavationTableBlockEntity table ? table : null;
     }

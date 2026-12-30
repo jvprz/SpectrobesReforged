@@ -4,8 +4,11 @@ import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
@@ -19,8 +22,8 @@ public final class SpectrobeTraining {
         var entity = SpectrobeManager.findActiveBaby(player.serverLevel(), player);
         if (
             entity == null ||
-            !entity.getPersistentData().hasUUID("SpectrobeId") ||
-            !entry.id().equals(entity.getPersistentData().getUUID("SpectrobeId"))
+            !entity.isFromPrizmod() ||
+            !entry.id().equals(entity.entryId())
         ) return;
         var attribute = entity.getAttribute(Attributes.MAX_HEALTH);
         if (attribute != null) attribute.setBaseValue(Math.max(1, entry.hp()));
@@ -43,7 +46,7 @@ public final class SpectrobeTraining {
             );
             player
                 .serverLevel()
-                .playSound(null, player.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("spectrobe.stat_up"), SoundSource.PLAYERS, .55F, 1F);
+                .playSound(null, player.blockPosition(), ModSounds.sfx("spectrobe.stat_up"), SoundSource.PLAYERS, .55F, 1F);
         }
     }
 
@@ -57,7 +60,7 @@ public final class SpectrobeTraining {
         for (var entry : data.getTeamView())
             if (entry != null && !entry.isChild() && !entry.isDead()) {
                 // The team member that was out fighting earns half as much again.
-                boolean fought = com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.isOut(player, entry.id());
+                boolean fought = TeamDeploy.isOut(player, entry.id());
                 var updated = SpectrobeLevels.award(
                     entry.withProgress(entry.progress().won()),
                     Math.clamp(fought ? xp * 3 / 2 : xp, 0, 90),

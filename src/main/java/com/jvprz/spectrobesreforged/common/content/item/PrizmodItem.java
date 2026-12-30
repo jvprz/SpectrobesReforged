@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,7 +20,7 @@ public class PrizmodItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
 
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
-            com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.open(serverPlayer);
+            PrizmodAccess.open(serverPlayer);
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);

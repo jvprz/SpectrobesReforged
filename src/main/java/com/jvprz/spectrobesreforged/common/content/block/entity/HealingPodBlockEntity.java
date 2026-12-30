@@ -1,9 +1,10 @@
 package com.jvprz.spectrobesreforged.common.content.block.entity;
 
 import com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -42,7 +43,7 @@ public final class HealingPodBlockEntity extends BlockEntity {
 
     /** Whether this player may start a cycle: carrying the Prizmod, with a hurt or fainted team member. */
     public static boolean canHeal(ServerPlayer player) {
-        return PrizmodAccess.carries(player) && TeamCombat.needsHealing(player);
+        return PrizmodAccess.carries(player) && TeamDeploy.needsHealing(player);
     }
 
     /** Starts a cycle for this player; false when one is running or the player cannot heal. */
@@ -51,7 +52,7 @@ public final class HealingPodBlockEntity extends BlockEntity {
         user = player.getUUID();
         remaining = CYCLE_TICKS;
         setHealing(true);
-        level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("heal.pod_start"), SoundSource.BLOCKS, 0.9F, 1F);
+        level.playSound(null, worldPosition, ModSounds.sfx("heal.pod_start"), SoundSource.BLOCKS, 0.9F, 1F);
         setChanged();
         return true;
     }
@@ -59,7 +60,13 @@ public final class HealingPodBlockEntity extends BlockEntity {
     /** Follows who stands on the pod; after a second there, and once a second after that, it tries to start. */
     private void watch(Level level, BlockPos pos) {
         var top = new AABB(pos.getX(), pos.getY() + .4, pos.getZ(), pos.getX() + 1, pos.getY() + 1.2, pos.getZ() + 1);
-        var on = level.getEntitiesOfClass(ServerPlayer.class, top, p -> !p.isSpectator() && p.isAlive()).stream().findFirst().orElse(null);
+        // There are far fewer players than entity sections to search, and this runs every tick.
+        ServerPlayer on = null;
+        for (var player : level.players())
+            if (player instanceof ServerPlayer sp && !sp.isSpectator() && sp.isAlive() && sp.getBoundingBox().intersects(top)) {
+                on = sp;
+                break;
+            }
         if (on == null) {
             standing = null;
             standTicks = 0;
@@ -91,9 +98,9 @@ public final class HealingPodBlockEntity extends BlockEntity {
         if (pod.remaining > 0) return;
         var player = level.getServer() == null ? null : level.getServer().getPlayerList().getPlayer(pod.user);
         boolean near = player != null && player.level() == level && player.distanceToSqr(pos.getCenter()) <= RANGE * RANGE;
-        if (near && TeamCombat.healTeam(player)) {
+        if (near && TeamDeploy.healTeam(player)) {
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.team_healed").withStyle(ChatFormatting.GREEN), true);
-            level.playSound(null, pos, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("heal.team_healed"), SoundSource.BLOCKS, 1.0F, 1F);
+            level.playSound(null, pos, ModSounds.sfx("heal.team_healed"), SoundSource.BLOCKS, 1.0F, 1F);
         } else if (player != null && !near) {
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.healing_pod.too_far"), true);
         }

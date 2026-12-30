@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.feature.vortex;
 
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
 import java.util.*;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerLevel;
@@ -67,7 +69,7 @@ public final class VortexEncounters extends SavedData {
                 if (
                     entry.getValue().status() == VortexProgress.Status.CANCELLED &&
                     level.getEntity(entry.getKey()) instanceof
-                        com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity vortex
+                        KrawlVortexEntity vortex
                 ) vortex.finishEncounter(entry.getValue());
             }
     }
@@ -134,7 +136,7 @@ public final class VortexEncounters extends SavedData {
         progress.cancel();
         get(raid.level()).setDirty();
         if (raid.level().getEntity(raid.vortex()) instanceof
-            com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity vortex) vortex.finishEncounter(progress);
+            KrawlVortexEntity vortex) vortex.finishEncounter(progress);
         else abandoned(raid.level(), progress);
         return true;
     }
@@ -157,7 +159,7 @@ public final class VortexEncounters extends SavedData {
             if (player == null) continue;
             VortexEvents.restAfterEncounter(player);
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.spectrobesreforged.vortex.cancelled"), false);
-            com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.returnAfterRaid(player, false);
+            TeamDeploy.returnAfterRaid(player);
         }
     }
 

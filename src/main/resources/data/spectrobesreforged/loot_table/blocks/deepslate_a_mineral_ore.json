@@ -61,8 +61,13 @@
           "name": "spectrobesreforged:raw_aurorium_mineral",
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Mineral:\"aurorium_a\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "aurorium_a",
+                  "family": "aurorium"
+                }
+              }
             }
           ]
         }

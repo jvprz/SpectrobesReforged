@@ -1,9 +1,15 @@
-// src/main/java/com/jvprz/spectrobesreforged/common/event/SpectrobeCombatEvents.java
 package com.jvprz.spectrobesreforged.common.event;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.battle.Battle;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,26 +27,26 @@ public final class SpectrobeCombatEvents {
 
     /** Krawl power from the server config ({@link #KRAWL_POWER} until it loads). */
     public static float krawlPower() {
-        return com.jvprz.spectrobesreforged.common.config.Config.krawlPower();
+        return Config.krawlPower();
     }
 
     /** A Krawl's hit on a team member goes through battle math: its Attack against the Spectrobe's Defense, and the element match-up. */
     @SubscribeEvent
     public static void onKrawlHit(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         if (!(event.getEntity() instanceof SpectrobeEntity spectrobe) || spectrobe.level().isClientSide || !spectrobe.isFighter()) return;
-        if (!(event.getSource().getEntity() instanceof com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity krawl)) return;
-        if (!spectrobe.getPersistentData().hasUUID("SpectrobeId") || !(spectrobe.getOwner().orElse(null) instanceof ServerPlayer sp)) return;
-        var entry = sp.getData(ModAttachments.PRIZMOD.get()).findAnywhere(spectrobe.getPersistentData().getUUID("SpectrobeId")).orElse(null);
+        if (!(event.getSource().getEntity() instanceof KrawlEntity krawl)) return;
+        if (!spectrobe.isFromPrizmod() || !(spectrobe.getOwner().orElse(null) instanceof ServerPlayer sp)) return;
+        var entry = sp.getData(ModAttachments.PRIZMOD.get()).findAnywhere(spectrobe.entryId()).orElse(null);
         if (entry == null) return;
-        var species = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(entry.species());
-        event.setAmount(com.jvprz.spectrobesreforged.common.feature.battle.Battle.damage(event.getAmount() * krawlPower(), krawl.battleAttack(),
+        var species = SpectrobeSpeciesRegistry.getByKey(entry.species());
+        event.setAmount(Battle.damage(event.getAmount() * krawlPower(), krawl.battleAttack(),
             entry.def(), krawl.element(), species == null ? "" : species.type().name(), spectrobe.getRandom()));
     }
 
     /** Teamwork: a player's hit right after their Spectrobe's is not swallowed by the Krawl's hurt cooldown. */
     @SubscribeEvent
     public static void onPlayerHitsKrawl(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity krawl &&
+        if (event.getEntity() instanceof KrawlEntity krawl &&
             event.getSource().getEntity() instanceof ServerPlayer && krawl.getLastHurtByMob() instanceof SpectrobeEntity)
             krawl.invulnerableTime = 0;
     }
@@ -49,14 +55,14 @@ public final class SpectrobeCombatEvents {
     public static void onSpectrobeDamagePost(LivingDamageEvent.Post event) {
         if (!(event.getEntity() instanceof SpectrobeEntity spectrobe)) return;
         if (
-            spectrobe.getStage() == com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD
+            spectrobe.getStage() == SpectrobeStage.CHILD
         ) return;
         if (spectrobe.level().isClientSide) return;
 
         // Solo spectrobes “del Prizmod”
-        if (!spectrobe.getPersistentData().hasUUID("SpectrobeId")) return;
+        if (!spectrobe.isFromPrizmod()) return;
 
-        UUID sid = spectrobe.getPersistentData().getUUID("SpectrobeId");
+        UUID sid = spectrobe.entryId();
 
         var owner = spectrobe.getOwner().orElse(null);
         if (!(owner instanceof ServerPlayer sp)) return;
@@ -65,7 +71,7 @@ public final class SpectrobeCombatEvents {
         if (amount <= 0) return;
 
         // Its health in the world is its HP divided by HP_SCALE, so the damage taken there counts that many times more.
-        int dmg = Math.max(1, (int) Math.ceil(amount * com.jvprz.spectrobesreforged.common.feature.battle.Battle.HP_SCALE - 1e-3));
+        int dmg = Math.max(1, (int) Math.ceil(amount * Battle.HP_SCALE - 1e-3));
 
         PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
 
@@ -75,6 +81,6 @@ public final class SpectrobeCombatEvents {
 
         // Hits come several times a second: the Prizmod view is batched, except when it faints.
         boolean fainted = data.findAnywhere(sid).map(e -> e.isDead()).orElse(true);
-        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.syncSoon(sp, fainted);
+        TeamDeploy.syncSoon(sp, fainted);
     }
 }

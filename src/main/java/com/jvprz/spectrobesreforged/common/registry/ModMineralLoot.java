@@ -1,6 +1,12 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.common.content.item.*;
+import com.jvprz.spectrobesreforged.common.content.item.CustomPartItem;
+import com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem;
+import com.jvprz.spectrobesreforged.common.content.item.PrismCubeItem;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import java.util.*;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.registries.*;
@@ -50,7 +56,7 @@ public final class ModMineralLoot {
         LOOT = new LinkedHashMap<>();
 
     public static void register(DeferredRegister.Items items) {
-        for (String family : List.of("coronium", "aurorium", "flashium"))
+        for (String family : SpectrobeType.MINERALS)
             for (String grade : GRADES) {
                 String id = family + "_" + grade;
                 ELEMENTALS.put(
@@ -95,17 +101,17 @@ public final class ModMineralLoot {
             MATERIALS.put(id, items.register(id, TradeMaterialItem::new));
         for (String cube : CUBES) {
             String id = "cube_" + cube;
-            var cubeKind = com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.byId(id);
-            LOOT.put(id, items.register(id, () -> new com.jvprz.spectrobesreforged.common.content.item.PrismCubeItem(
+            var cubeKind = PrismCube.byId(id);
+            LOOT.put(id, items.register(id, () -> new PrismCubeItem(
                 ModBlocks.PRISM_CUBES.get(id).get(), cubeKind)));
         }
         for (String id : List.of("relic_crystal", "neo"))
             LOOT.put(id, items.register(id, () -> new PreparedLootItem(true)));
         for (String shape : MYSTERIES) {
             String id = "mystery_stone_" + shape;
-            LOOT.put(id, items.register(id, () -> new com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem(shape)));
+            LOOT.put(id, items.register(id, () -> new MysteryStoneItem(shape)));
         }
-        for (var part : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL)
-            LOOT.put(part.id(), items.register(part.id(), () -> new com.jvprz.spectrobesreforged.common.content.item.CustomPartItem(part.id())));
+        for (var part : CustomParts.ALL)
+            LOOT.put(part.id(), items.register(part.id(), () -> new CustomPartItem(part.id())));
     }
 }

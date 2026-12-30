@@ -43,6 +43,11 @@
     "entity/spectrobe/zozane/zozane_color_1",
     "entity/spectrobe/zozane/zozane_color_2"
   ],
+  "combat": {
+    "size": [1.3, 2.2],
+    "basic": "spin_lunge",
+    "ability": "turbinder"
+  },
   "companion": {
     "rig": "detailed",
     "temperament": {

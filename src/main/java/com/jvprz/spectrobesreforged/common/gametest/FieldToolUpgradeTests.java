@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.common.gametest;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.BlowerItem;
+import com.jvprz.spectrobesreforged.common.content.item.ExtractionFieldToolItem;
 import com.jvprz.spectrobesreforged.common.content.item.FluidFieldToolItem;
 import com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools;
 import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle;
@@ -154,10 +155,10 @@ public final class FieldToolUpgradeTests {
         h.getLevel().setBlock(floor, Blocks.STONE.defaultBlockState(), 3);
         var ctx = new net.minecraft.world.item.context.UseOnContext(p, InteractionHand.MAIN_HAND,
             new net.minecraft.world.phys.BlockHitResult(floor.getCenter(), net.minecraft.core.Direction.UP, floor, false));
-        ((com.jvprz.spectrobesreforged.common.content.item.ExtractionFieldToolItem) tool.getItem()).activate(ctx);
+        ((ExtractionFieldToolItem) tool.getItem()).activate(ctx);
         var charge = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.PrimedTnt.class, new net.minecraft.world.phys.AABB(floor).inflate(2)).getFirst();
         h.runAfterDelay(20, () -> {
-            h.assertTrue(charge.getFuse() < com.jvprz.spectrobesreforged.common.content.item.ExtractionFieldToolItem.CHARGE_TIMEOUT - 15, "The fuse keeps counting down: " + charge.getFuse());
+            h.assertTrue(charge.getFuse() < ExtractionFieldToolItem.CHARGE_TIMEOUT - 15, "The fuse keeps counting down: " + charge.getFuse());
             charge.setFuse(5); // as if almost all of its 30 seconds had passed
         });
         h.runAfterDelay(40, () -> {

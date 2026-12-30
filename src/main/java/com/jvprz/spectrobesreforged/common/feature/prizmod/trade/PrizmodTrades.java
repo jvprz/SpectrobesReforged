@@ -1,19 +1,26 @@
 package com.jvprz.spectrobesreforged.common.feature.prizmod.trade;
+
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.*;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
+import com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
 import com.jvprz.spectrobesreforged.common.network.*;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModEffects;
 import java.util.*;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
 @EventBusSubscriber(modid=SpectrobesReforged.MODID)
 public final class PrizmodTrades {
     private static final Map<MinecraftServer,Map<UUID,Session>> SERVERS=new IdentityHashMap<>();
@@ -31,7 +38,7 @@ public final class PrizmodTrades {
         return p.isAlive() &&!p.isSpectator() &&!p.hasDisconnected() &&PrizmodAccess.canUse(p) &&!VortexEncounters.inActiveRaid(p);
     }
     private static boolean nearby(ServerPlayer a,ServerPlayer b) {
-        double reach=com.jvprz.spectrobesreforged.common.registry.ModEffects.has(a,com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.SIGMA)||com.jvprz.spectrobesreforged.common.registry.ModEffects.has(b,com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.SIGMA)?16:8;
+        double reach=ModEffects.has(a,PrismCube.SIGMA)||ModEffects.has(b,PrismCube.SIGMA)?16:8;
         return a!=b &&a.level()==b.level() &&a.distanceToSqr(b)<=reach*reach;
     }
     private static boolean valid(Session s) {
@@ -107,7 +114,7 @@ public final class PrizmodTrades {
         for(var p:List.of(s.a,s.b))if(!p.hasDisconnected()) {
             if(success) {
                 PrizmodSync.sync(p);
-                com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.action(p,"trade");
+                MultiplayerProgression.action(p,"trade");
             }
             PacketDistributor.sendToPlayer(p,new S2CPrizmodTrade(success?4:5,s.id,s.offers.revision(),
                     s.other(p).getGameProfile().getName(),List.of(),null,null,false,false,false,false,success?"complete":"cancelled"));
@@ -115,12 +122,12 @@ public final class PrizmodTrades {
     }
     /** One server log line per completed trade, so admins can trace where a Spectrobe went. */
     private static void log(Session s) {
-        if(!com.jvprz.spectrobesreforged.common.config.Config.logTrades())return;
+        if(!Config.logTrades())return;
         SpectrobesReforged.LOGGER.info("[Trade] {} ({}) gave {}; {} ({}) gave {}",
                 s.a.getGameProfile().getName(),s.a.getUUID(),describe(s.offers.offer(0)),
                 s.b.getGameProfile().getName(),s.b.getUUID(),describe(s.offers.offer(1)));
     }
-    private static String describe(com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry e) {
+    private static String describe(SpectrobeEntry e) {
         return e==null?"nothing":e.species()+" Lv"+e.level()+" ["+e.id()+"]";
     }
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {

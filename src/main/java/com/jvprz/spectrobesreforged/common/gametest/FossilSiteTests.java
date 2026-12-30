@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import com.jvprz.spectrobesreforged.common.worldgen.FossilSitePreview;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -73,7 +75,7 @@ public final class FossilSiteTests {
                 "All three property symbols stand on the pillars"
             );
         var items = open(h, origin.below(4));
-        h.assertTrue(items.stream().anyMatch(s -> s.is(com.jvprz.spectrobesreforged.common.registry.ModItems.RAW_CORONA_FOSSIL.get())), "The ruins chest holds a Corona fossil: " + items);
+        h.assertTrue(items.stream().anyMatch(s -> s.is(ModItems.RAW_CORONA_FOSSIL.get())), "The ruins chest holds a Corona fossil: " + items);
         FossilSitePreview.dump(h.getLevel(), origin, 6, 6, 8, "ancient_ruins");
         h.succeed();
     }
@@ -94,7 +96,7 @@ public final class FossilSiteTests {
         var chest = BlockPos.betweenClosedStream(origin.offset(-11, -8, -11), origin.offset(11, 4, 11))
             .filter(p -> h.getLevel().getBlockState(p).is(Blocks.CHEST)).findFirst().orElseThrow().immutable();
         var items = open(h, chest);
-        h.assertTrue(items.stream().anyMatch(s -> s.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.RawFossilItem), "The wreck chest holds a fossil: " + items);
+        h.assertTrue(items.stream().anyMatch(s -> s.getItem() instanceof RawFossilItem), "The wreck chest holds a fossil: " + items);
         FossilSitePreview.dump(h.getLevel(), origin, 11, 7, 5, "meteor_crater");
         h.succeed();
     }

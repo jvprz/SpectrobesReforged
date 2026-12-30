@@ -1,8 +1,10 @@
-// src/main/java/com/jvprz/spectrobesreforged/registry/ModItems.java
 package com.jvprz.spectrobesreforged.common.registry;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ExcavationSite;
+import com.jvprz.spectrobesreforged.common.content.item.data.Specimen;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.*;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -119,26 +121,14 @@ public final class ModItems {
             result.put(
                 id,
                 ITEMS.register(id, () -> {
-                    String family = id.contains("coronium")
-                        ? "coronium"
-                        : id.contains("aurorium")
-                          ? "aurorium"
-                          : "flashium";
-                    var tag = new net.minecraft.nbt.CompoundTag();
-                    tag.putString("MineralFamily", family);
-                    if (id.startsWith("ice_")) tag.putInt("ExcavationTerrain", 2);
-                    if (id.startsWith("sand_") || id.startsWith("red_sand_")) tag.putInt("ExcavationTerrain", 1);
-                    if (id.startsWith("mud_")) tag.putInt("ExcavationTerrain", 5);
-                    if (id.startsWith("sand_")) tag.putInt("ExcavationRock", 2);
-                    if (id.startsWith("red_sand_")) tag.putInt("ExcavationRock", 4);
-                    if (id.startsWith("mud_")) tag.putInt("ExcavationRock", 3);
-                    return new RawMineralItem(
-                        "c",
-                        new Item.Properties().component(
-                            net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                            net.minecraft.world.item.component.CustomData.of(tag)
-                        )
-                    );
+                    String family = SpectrobeType.ofMineral(id, SpectrobeType.FLASH).mineral();
+                    var properties = new Item.Properties().component(ModComponents.SPECIMEN.get(), new Specimen("", family));
+                    int terrain = id.startsWith("ice_") ? 2 : id.startsWith("sand_") || id.startsWith("red_sand_") ? 1
+                        : id.startsWith("mud_") ? 5 : -1;
+                    int rock = id.startsWith("sand_") ? 2 : id.startsWith("red_sand_") ? 4 : id.startsWith("mud_") ? 3 : -1;
+                    if (terrain >= 0 || rock >= 0)
+                        properties.component(ModComponents.EXCAVATION_SITE.get(), new ExcavationSite(terrain, rock));
+                    return new RawMineralItem("c", properties);
                 })
             );
         }
@@ -196,28 +186,7 @@ public final class ModItems {
         return Collections.unmodifiableMap(result);
     }
 
-    public static final DeferredItem<Item> VILAR_FOSSIL = FOSSILS.get("vilar");
-    public static final DeferredItem<Item> INKANA_FOSSIL = FOSSILS.get("inkana");
-    public static final DeferredItem<Item> DONGOR_FOSSIL = FOSSILS.get("dongor");
     public static final DeferredItem<Item> KOMAINU_FOSSIL = FOSSILS.get("komainu");
-    public static final DeferredItem<Item> ZOZA_FOSSIL = FOSSILS.get("zoza");
-    public static final DeferredItem<Item> DANAWA_FOSSIL = FOSSILS.get("danawa");
-    public static final DeferredItem<Item> TENKRO_FOSSIL = FOSSILS.get("tenkro");
-    public static final DeferredItem<Item> MESA_FOSSIL = FOSSILS.get("mesa");
-    public static final DeferredItem<Item> SEGU_FOSSIL = FOSSILS.get("segu");
-    public static final DeferredItem<Item> SPIKO_FOSSIL = FOSSILS.get("spiko");
-    public static final DeferredItem<Item> BARTOR_FOSSIL = FOSSILS.get("bartor");
-    public static final DeferredItem<Item> GRILDA_FOSSIL = FOSSILS.get("grilda");
-    public static final DeferredItem<Item> GEJIO_FOSSIL = FOSSILS.get("gejio");
-    public static final DeferredItem<Item> KUBAKU_FOSSIL = FOSSILS.get("kubaku");
-    public static final DeferredItem<Item> MASETTO_FOSSIL = FOSSILS.get("masetto");
-    public static final DeferredItem<Item> HARUMI_FOSSIL = FOSSILS.get("harumi");
-    public static final DeferredItem<Item> NAGU_FOSSIL = FOSSILS.get("nagu");
-    public static final DeferredItem<Item> AOI_FOSSIL = FOSSILS.get("aoi");
-    public static final DeferredItem<Item> SHAKIN_FOSSIL = FOSSILS.get("shakin");
-    public static final DeferredItem<Item> KASUMI_FOSSIL = FOSSILS.get("kasumi");
-    public static final DeferredItem<Item> SAMUKABU_FOSSIL = FOSSILS.get("samukabu");
-    public static final DeferredItem<Item> MOSSARI_FOSSIL = FOSSILS.get("mossari");
 
     // Block items
     public static final DeferredItem<BlockItem> CORONA_FOSSIL_ORE_ITEM = ITEMS.registerSimpleBlockItem(
@@ -490,21 +459,6 @@ public final class ModItems {
     }
 
     public static final DeferredItem<Item> WHITE_PRIZMOD = PRIZMODS.get("white");
-    public static final DeferredItem<Item> LIGHT_GRAY_PRIZMOD = PRIZMODS.get("light_gray");
-    public static final DeferredItem<Item> GRAY_PRIZMOD = PRIZMODS.get("gray");
-    public static final DeferredItem<Item> BLACK_PRIZMOD = PRIZMODS.get("black");
-    public static final DeferredItem<Item> BROWN_PRIZMOD = PRIZMODS.get("brown");
-    public static final DeferredItem<Item> RED_PRIZMOD = PRIZMODS.get("red");
-    public static final DeferredItem<Item> ORANGE_PRIZMOD = PRIZMODS.get("orange");
-    public static final DeferredItem<Item> YELLOW_PRIZMOD = PRIZMODS.get("yellow");
-    public static final DeferredItem<Item> LIME_PRIZMOD = PRIZMODS.get("lime");
-    public static final DeferredItem<Item> GREEN_PRIZMOD = PRIZMODS.get("green");
-    public static final DeferredItem<Item> CYAN_PRIZMOD = PRIZMODS.get("cyan");
-    public static final DeferredItem<Item> LIGHT_BLUE_PRIZMOD = PRIZMODS.get("light_blue");
-    public static final DeferredItem<Item> BLUE_PRIZMOD = PRIZMODS.get("blue");
-    public static final DeferredItem<Item> PURPLE_PRIZMOD = PRIZMODS.get("purple");
-    public static final DeferredItem<Item> MAGENTA_PRIZMOD = PRIZMODS.get("magenta");
-    public static final DeferredItem<Item> PINK_PRIZMOD = PRIZMODS.get("pink");
 
     public static final DeferredItem<Item> BLOVA_SPAWN_EGG = ITEMS.register("blova_spawn_egg", () ->
         new KrawlSpawnEggItem("blova", new Item.Properties().stacksTo(64))
@@ -565,16 +519,13 @@ public final class ModItems {
 
     private static java.util.Map<String, DeferredItem<Item>> environmentalRaws() {
         var entries = new java.util.LinkedHashMap<String, DeferredItem<Item>>();
-        for (var deposit : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()) {
+        for (var deposit : ExcavationDeposits.all()) {
             entries.put(
                 deposit.rawId(),
                 ITEMS.register(deposit.rawId(), () -> {
-                    var tag = new net.minecraft.nbt.CompoundTag();
-                    tag.putInt("ExcavationTerrain", deposit.terrain());
-                    tag.putInt("ExcavationRock", deposit.rock());
                     var properties = new Item.Properties().component(
-                        net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                        net.minecraft.world.item.component.CustomData.of(tag)
+                        ModComponents.EXCAVATION_SITE.get(),
+                        new ExcavationSite(deposit.terrain(), deposit.rock())
                     );
                     return deposit.fossil()
                         ? new RawFossilItem(
@@ -620,13 +571,13 @@ public final class ModItems {
     public static final List<DeferredItem<SerumItem>> SERUMS = List.of(BASIC_SERUM, DELUXE_SERUM, SUPER_SERUM, TOTAL_SERUM, REVIVE_SERUM);
 
     public static void register(IEventBus modEventBus) {
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
+        ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
             ITEMS.addAlias(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)
             )
         );
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
+        ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
             ITEMS.addAlias(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)

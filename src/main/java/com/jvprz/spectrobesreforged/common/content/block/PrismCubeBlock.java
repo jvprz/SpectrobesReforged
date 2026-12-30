@@ -1,5 +1,8 @@
 package com.jvprz.spectrobesreforged.common.content.block;
 
+import com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
+import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -60,7 +63,7 @@ public final class PrismCubeBlock extends Block implements net.minecraft.world.l
 
     @Override
     public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity(pos, state);
+        return new PrismCubeBlockEntity(pos, state);
     }
 
     @Override
@@ -69,16 +72,16 @@ public final class PrismCubeBlock extends Block implements net.minecraft.world.l
     public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
         net.minecraft.world.level.Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type
     ) {
-        if (level.isClientSide || type != com.jvprz.spectrobesreforged.common.registry.ModBlockEntities.PRISM_CUBE.get()) return null;
+        if (level.isClientSide || type != ModBlockEntities.PRISM_CUBE.get()) return null;
         return (net.minecraft.world.level.block.entity.BlockEntityTicker<T>)
-            (net.minecraft.world.level.block.entity.BlockEntityTicker<com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity>)
-            com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity::tick;
+            (net.minecraft.world.level.block.entity.BlockEntityTicker<PrismCubeBlockEntity>)
+            PrismCubeBlockEntity::tick;
     }
 
     /** Active cubes shed a few sparks; dormant ones (Delta, Zeta) stay still. */
     @Override
     public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
-        var cube = com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.byId(
+        var cube = PrismCube.byId(
             net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath());
         if (cube == null || !cube.obtainable() || random.nextInt(3) != 0) return;
         var center = getShape(state, level, pos, CollisionContext.empty()).bounds().getCenter();

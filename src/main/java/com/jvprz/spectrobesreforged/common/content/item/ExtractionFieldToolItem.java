@@ -1,8 +1,10 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.feature.fieldtools.FieldBlastEvents;
 import com.jvprz.spectrobesreforged.common.feature.fieldtools.FieldTools;
 import com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,12 +44,11 @@ public final class ExtractionFieldToolItem extends Item {
         var level = player.serverLevel();
         int count = 0;
         for (var charge : level.getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(TRIGGER_RANGE), e ->
-            e.getPersistentData().getBoolean("SpectrobesFieldBlast") && e.getPersistentData().hasUUID("FieldBlastOwner") &&
-            e.getPersistentData().getUUID("FieldBlastOwner").equals(player.getUUID()))) {
+            player.getUUID().equals(FieldBlastEvents.owner(e)))) {
             charge.setFuse(Math.min(charge.getFuse(), 6 + count * 3));
             count++;
         }
-        if (count > 0) level.playSound(null, player.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool("blast_trigger"), SoundSource.PLAYERS, .7f, 1f);
+        if (count > 0) level.playSound(null, player.blockPosition(), ModSounds.fieldTool("blast_trigger"), SoundSource.PLAYERS, .7f, 1f);
         return count;
     }
 
@@ -91,8 +92,7 @@ public final class ExtractionFieldToolItem extends Item {
             var charge = new PrimedTnt(level, place.getX() + .5, place.getY(), place.getZ() + .5, player);
             // Armed, not lit: it goes off when its owner uses the tool in the air, or on its own after 30 seconds.
             charge.setFuse(CHARGE_TIMEOUT);
-            charge.getPersistentData().putBoolean("SpectrobesFieldBlast", true);
-            charge.getPersistentData().putUUID("FieldBlastOwner", player.getUUID());
+            FieldBlastEvents.mark(charge, player.getUUID());
             if (!level.addFreshEntity(charge)) return InteractionResult.FAIL;
             stack.hurtAndBreak(
                 player.isCreative() ? 0 : 8,
@@ -100,7 +100,7 @@ public final class ExtractionFieldToolItem extends Item {
                 net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand())
             );
             player.getCooldowns().addCooldown(this, 20);
-            level.playSound(null, place, com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool("blast_arm"), SoundSource.PLAYERS, .6f, 1f);
+            level.playSound(null, place, ModSounds.fieldTool("blast_arm"), SoundSource.PLAYERS, .6f, 1f);
             return InteractionResult.CONSUME;
         }
         if (
@@ -124,7 +124,7 @@ public final class ExtractionFieldToolItem extends Item {
             net.minecraft.world.entity.LivingEntity.getSlotForHand(context.getHand())
         );
         player.getCooldowns().addCooldown(this, 20);
-        level.playSound(null, pos, com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool("giga"), SoundSource.PLAYERS, .6f, 1f);
+        level.playSound(null, pos, ModSounds.fieldTool("giga"), SoundSource.PLAYERS, .6f, 1f);
         return InteractionResult.CONSUME;
     }
 

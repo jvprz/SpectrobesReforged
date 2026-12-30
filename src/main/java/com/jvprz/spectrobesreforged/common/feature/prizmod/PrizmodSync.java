@@ -4,6 +4,8 @@ import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
+import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import com.jvprz.spectrobesreforged.common.network.S2CPrizmodDelta;
 import com.jvprz.spectrobesreforged.common.network.S2CPrizmodIndex;
 import com.jvprz.spectrobesreforged.common.network.S2CPrizmodSnapshot;
@@ -28,7 +30,7 @@ public final class PrizmodSync {
     public static void sync(ServerPlayer player, PrizmodData data) {
         data.restoreProtectedChildren();
         data.recordDiscoveries();
-        com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.collections(player, data.discovered());
+        ModProgression.collections(player, data.discovered());
 
         var legacy = player.getData(ModAttachments.EXCAVATION.get());
         var all = new java.util.ArrayList<SpectrobeEntry>(data.getBox());
@@ -42,7 +44,7 @@ public final class PrizmodSync {
 
         if (
             all.stream().anyMatch(entry -> entry.crowned() || legacy.hasCrown(entry.id()))
-        ) com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.award(player, "crowned_awakening");
+        ) ModProgression.award(player, "crowned_awakening");
         List<S2CPrizmodSnapshot.Entry> box = data.getBox().stream().map(PrizmodSync::toSnapshotEntry).toList();
 
         List<S2CPrizmodSnapshot.Entry> team = new ArrayList<>(6);
@@ -153,11 +155,11 @@ public final class PrizmodSync {
             entry.mineralAtkBonus(),
             entry.mineralDefBonus(),
             entry.progress(),
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(
+            SpectrobeSpeciesRegistry.getByKey(
                 entry.species()
             ) == null
                 ? "unknown"
-                : com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(
+                : SpectrobeSpeciesRegistry.getByKey(
                       entry.species()
                   )
                       .type()

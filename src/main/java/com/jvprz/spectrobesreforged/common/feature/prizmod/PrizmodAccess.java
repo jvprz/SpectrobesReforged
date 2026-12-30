@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.feature.prizmod;
 
+import com.jvprz.spectrobesreforged.common.compat.OptionalEquipment;
 import com.jvprz.spectrobesreforged.common.content.item.PrizmodItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenuProvider;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ public final class PrizmodAccess {
     private PrizmodAccess() {}
 
     public static boolean hasEquipped(Player player) {
-        return com.jvprz.spectrobesreforged.common.compat.OptionalEquipment.hasPrizmod(player);
+        return OptionalEquipment.hasPrizmod(player);
     }
 
     /**

@@ -44,6 +44,11 @@
     "entity/spectrobe/shakor/shakor_color_1",
     "entity/spectrobe/shakor/shakor_color_2"
   ],
+  "combat": {
+    "size": [1.15, 1.85],
+    "basic": "drill_rush",
+    "ability": "gorabore"
+  },
   "companion": {
     "rig": "detailed",
     "temperament": {

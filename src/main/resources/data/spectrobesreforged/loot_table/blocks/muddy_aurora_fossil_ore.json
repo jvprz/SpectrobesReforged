@@ -62,8 +62,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"bartor\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "bartor"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -73,8 +81,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"gejio\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "gejio"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -84,8 +100,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"grilda\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "grilda"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -95,8 +119,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"kubaku\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kubaku"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -106,8 +138,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"masetto\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "masetto"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -117,8 +157,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"segu\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "segu"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         },
@@ -128,8 +176,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"spiko\",ExcavationTerrain:5,ExcavationRock:3}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "spiko"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 5,
+                  "rock": 3
+                }
+              }
             }
           ]
         }

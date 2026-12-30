@@ -4,6 +4,7 @@ import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.compat.jei.JeiRecipes;
 import com.jvprz.spectrobesreforged.common.content.item.FossilItem;
 import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
+import com.jvprz.spectrobesreforged.common.content.item.RawMineralItem;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,7 +23,7 @@ public final class IntegrationRecipeTests {
         int rawItems = 0;
         for (var item : BuiltInRegistries.ITEM)
             if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(SpectrobesReforged.MODID)
-                && (item instanceof RawFossilItem || item instanceof com.jvprz.spectrobesreforged.common.content.item.RawMineralItem))
+                && (item instanceof RawFossilItem || item instanceof RawMineralItem))
                 rawItems++;
         helper.assertTrue(excavations.size() == rawItems, "Every raw specimen has an excavation entry: " + excavations.size() + "/" + rawItems);
         for (var recipe : excavations) {

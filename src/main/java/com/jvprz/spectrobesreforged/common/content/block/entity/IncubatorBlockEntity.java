@@ -1,19 +1,18 @@
 package com.jvprz.spectrobesreforged.common.content.block.entity;
 
+import com.jvprz.spectrobesreforged.common.feature.machine.GuardedMachine;
 import com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock;
+import com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import com.jvprz.spectrobesreforged.common.feature.incubator.logic.AwakenedSpectrobes;
 import com.jvprz.spectrobesreforged.common.feature.incubator.logic.AwakeningSignal;
 import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorAcoustics;
+import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorDelivery;
 import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorEffects;
-import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorMusic;
+import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorListener;
 import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
-import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
-import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
-import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
-import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
-import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -37,7 +36,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
@@ -56,27 +54,17 @@ import org.jetbrains.annotations.Nullable;
  * owner's Prizmod → a short transfer animation → idle. The sound captured on the last tick picks
  * the color variant.
  *
- * <p>Sound rules live in {@link IncubatorAcoustics} / {@link IncubatorMusic} / {@link AwakeningSignal},
- * particles in {@link IncubatorEffects} and the reward in {@link AwakenedSpectrobes}.
+ * <p>What it hears is {@link IncubatorListener} (rules in {@link IncubatorAcoustics} / {@link AwakeningSignal}),
+ * particles are {@link IncubatorEffects}, and handing the Spectrobe to its owner is {@link IncubatorDelivery}.
  */
-public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, net.minecraft.world.WorldlyContainer {
+public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, net.minecraft.world.WorldlyContainer, GuardedMachine {
 
     private static final int FOSSIL_SLOT = 0;
     private static final int INVENTORY_SIZE = 1;
 
     private static final int MAX_PROGRESS = 200;
-    private static final int MAX_FREQUENCY = IncubatorAcoustics.MAX_FREQUENCY;
 
     private static final int SOUND_LISTENER_RADIUS = 16;
-    private static final int JUKEBOX_RADIUS = 16;
-    private static final int JUKEBOX_SEARCH_INTERVAL = 10;
-
-    /** Signal source id shown in the menu while the owner's microphone drives the meter. */
-    private static final int MICROPHONE_SOURCE = 4;
-    /** Minimum ticks between two accepted microphone readings. */
-    private static final int MICROPHONE_MIN_INTERVAL = 3;
-    /** A microphone reading older than this many ticks counts as silence. */
-    private static final int MICROPHONE_TIMEOUT = 12;
 
     /** Awakening notes are intentionally sparse so the incubator is not visually overloaded. */
     private static final int AWAKENING_PARTICLE_INTERVAL = 12;
@@ -94,7 +82,6 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     private int awakeningProgress = 0;
     private int capturedFrequency = 0;
     private int selectedColor = 0;
-    private boolean microphoneMode;
 
     // Delivery animation state (saved)
     private boolean deliveringSpectrobe = false;
@@ -105,16 +92,8 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     private UUID deliveryPlayerUuid;
     private UUID viewerUuid;
 
-    // Temporary sound state (recalculated after loading)
-    private final AwakeningSignal signal = new AwakeningSignal();
-    private int signalSource;
-    private int microphoneLevel;
-    private long microphoneTick = Long.MIN_VALUE;
-
-    @Nullable
-    private BlockPos activeJukeboxPos;
-
-    private int jukeboxSearchCooldown = 0;
+    /** What it hears while awakening; only its microphone mode is saved. */
+    private final IncubatorListener listener;
 
     private final DynamicGameEventListener<GameEventListener> dynamicGameEventListener = new DynamicGameEventListener<>(
         new SoundListener()
@@ -130,7 +109,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
                 case 2 -> capturedFrequency;
                 case 3 -> selectedColor;
                 case 4 -> energized(getBlockState()) ? 1 : 0;
-                case 5 -> signalSource;
+                case 5 -> listener.source();
                 case 6 -> deliveringSpectrobe ? deliveredFossilId + 1 : 0;
                 default -> 0;
             };
@@ -156,6 +135,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
 
     public IncubatorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INCUBATOR.get(), pos, state);
+        this.listener = new IncubatorListener(pos);
     }
 
     @Override
@@ -189,7 +169,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     }
 
     private boolean iotaCubeNear() {
-        return level != null && com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, worldPosition, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.IOTA);
+        return level != null && CubeAuras.near(level, worldPosition, PrismCube.IOTA);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -221,10 +201,9 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         }
 
         // A placed Alpha cube nearby makes awakening 50% faster (one extra step every other tick).
-        boolean alpha = com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.ALPHA);
+        boolean alpha = CubeAuras.near(level, pos, PrismCube.ALPHA);
         incubator.awakeningProgress += alpha && incubator.awakeningProgress % 2 == 0 ? 2 : 1;
-        if(!incubator.microphoneMode)incubator.updateActiveJukebox(level);
-        incubator.setCapturedFrequency(incubator.currentSoundFrequency(level));
+        incubator.setCapturedFrequency(incubator.listener.hear(level));
 
         if (
             level instanceof ServerLevel serverLevel && incubator.awakeningProgress % AWAKENING_PARTICLE_INTERVAL == 0
@@ -242,18 +221,6 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             // Progress is saved about once a second instead of marking the chunk dirty every tick.
             incubator.setChanged();
         }
-    }
-
-    /** Frequency heard this tick: game sounds and jukebox, or only the microphone in microphone mode. */
-    private int currentSoundFrequency(Level level) {
-        if(this.microphoneMode) {
-            this.signalSource=MICROPHONE_SOURCE;
-            return this.microphoneTick!=Long.MIN_VALUE &&level.getGameTime()-this.microphoneTick<=MICROPHONE_TIMEOUT
-                    ?this.microphoneLevel:0;
-        }
-        int frequency=this.signal.tick(this.calculateJukeboxFrequency(level));
-        this.signalSource=this.signal.source();
-        return frequency;
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -286,82 +253,13 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             return false;
         }
 
-        SpectrobeEntry newEntry = AwakenedSpectrobes.create(species, this.selectedColor, fossilStack);
-        newEntry=newEntry.withProgress(newEntry.progress().withAwakener(player.getUUID(),player.getGameProfile().getName()));
-
-        // A new Child goes to the baby slot first, or to storage if that slot is taken.
-        PrizmodData prizmodData = player.getData(ModAttachments.PRIZMOD.get());
-        if (prizmodData.getBabySlot().isEmpty()) {
-            prizmodData.setBabySlot(newEntry);
-        } else {
-            prizmodData.addToBox(newEntry);
-        }
-
-        // Keep the excavation crown attached to this individual after consuming its fossil.
-        if (AwakenedSpectrobes.crowned(fossilStack)) {
-            var excavation = player.getData(ModAttachments.EXCAVATION.get());
-            excavation.rememberCrown(newEntry.id());
-            player.setData(ModAttachments.EXCAVATION.get(), excavation);
-        }
-
-        PrizmodSync.sync(player);
-        ModProgression.awakened(player, species.key());
-        if (newEntry.crowned()) {
-            ModProgression.award(player, "crowned_awakening");
-        }
-
+        IncubatorDelivery.award(player, species, this.selectedColor, fossilStack);
         // Consume the fossil only once the Spectrobe is safely in the Prizmod.
         this.items.set(FOSSIL_SLOT, ItemStack.EMPTY);
-
-        Component speciesName = Component.translatableWithFallback(
-            "spectrobesreforged.spectrobe." + species.key(),
-            AwakenedSpectrobes.fallbackName(species.key())
-        );
-        if (this.ownerAway(player, serverLevel)) {
-            this.notifyAwayOwner(player, serverLevel, speciesName);
-        } else {
-            player.displayClientMessage(
-                Component.translatable("message.spectrobesreforged.incubator.awakened", speciesName, this.selectedColor),
-                false
-            );
-        }
-
+        IncubatorDelivery.announce(player, serverLevel, this.worldPosition, this.getIncubatorCenter(), species, this.selectedColor);
         this.deliveredFossilId = BuiltInRegistries.ITEM.getId(fossilStack.getItem());
         this.startSpectrobeDelivery(player);
         return true;
-    }
-
-    /** Farther than this (or in another dimension) the owner gets a notice with the incubator's position. */
-    private static final double NOTICE_DISTANCE = 16;
-
-    private boolean ownerAway(ServerPlayer player, ServerLevel level) {
-        return player.serverLevel() != level ||
-            player.distanceToSqr(this.getIncubatorCenter()) > NOTICE_DISTANCE * NOTICE_DISTANCE;
-    }
-
-    /** Tells an owner who is away where the finished incubator is, with a sound only they hear. */
-    private void notifyAwayOwner(ServerPlayer player, ServerLevel level, Component speciesName) {
-        BlockPos pos = this.worldPosition;
-        Component where = player.serverLevel() == level
-            ? Component.translatable("message.spectrobesreforged.incubator.position", pos.getX(), pos.getY(), pos.getZ())
-            : Component.translatable(
-                "message.spectrobesreforged.incubator.position_dimension",
-                pos.getX(),
-                pos.getY(),
-                pos.getZ(),
-                level.dimension().location().toString()
-            );
-        player.displayClientMessage(
-            Component.translatable("message.spectrobesreforged.incubator.finished_away", speciesName, where)
-                .withStyle(net.minecraft.ChatFormatting.AQUA),
-            false
-        );
-        player.playNotifySound(
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.AWAKENING_COMPLETE.get(),
-            net.minecraft.sounds.SoundSource.BLOCKS,
-            .8F,
-            1F
-        );
     }
 
     /** Stops without consuming the fossil when its species cannot be resolved. */
@@ -381,7 +279,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         this.deliveringSpectrobe = true;
         this.deliveryTicks = 0;
         this.deliveryPlayerUuid = player.getUUID();
-        this.resetTemporarySoundState();
+        this.listener.reset();
         this.setChanged();
     }
 
@@ -424,15 +322,13 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     // ---------------------------------------------------------------------------------------------
 
     public void enableMicrophone() {
-        this.microphoneMode = true;
-        this.signalSource = MICROPHONE_SOURCE;
+        listener.enableMicrophone();
         this.setChanged();
     }
 
     /** Accepts a microphone reading from the owner while awakening in microphone mode (throttled). */
     public boolean receiveMicrophone(Player player, int value) {
         if (
-            !this.microphoneMode ||
             !this.awakening ||
             this.awakeningProgress >= MAX_PROGRESS ||
             this.level == null ||
@@ -440,68 +336,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         ) {
             return false;
         }
-        long now = this.level.getGameTime();
-        if (this.microphoneTick != Long.MIN_VALUE && now - this.microphoneTick < MICROPHONE_MIN_INTERVAL) {
-            return false;
-        }
-        this.microphoneTick = now;
-        this.microphoneLevel = Math.clamp(value, 0, MAX_FREQUENCY);
-        return true;
-    }
-
-    private void receiveSoundImpulse(int frequency) {
-        this.signal.receive(frequency, this.level == null ? 0 : this.level.getGameTime());
-    }
-
-    private void resetTemporarySoundState() {
-        this.signal.reset();
-        this.signalSource = 0;
-        this.microphoneMode = false;
-        this.microphoneLevel = 0;
-        this.microphoneTick = Long.MIN_VALUE;
-        this.activeJukeboxPos = null;
-        this.jukeboxSearchCooldown = 0;
-    }
-
-    private void updateActiveJukebox(Level level) {
-        if (this.jukeboxSearchCooldown > 0) {
-            this.jukeboxSearchCooldown--;
-            return;
-        }
-        this.jukeboxSearchCooldown = JUKEBOX_SEARCH_INTERVAL;
-        if (this.getActiveJukebox(level) == null) {
-            this.activeJukeboxPos = IncubatorMusic.findNearestPlayingJukebox(level, this.worldPosition, JUKEBOX_RADIUS);
-        }
-    }
-
-    /** The remembered jukebox if it is still in range and playing; forgets it otherwise. */
-    @Nullable
-    private JukeboxBlockEntity getActiveJukebox(Level level) {
-        if (this.activeJukeboxPos == null) {
-            return null;
-        }
-        if (
-            this.activeJukeboxPos.distSqr(this.worldPosition) > JUKEBOX_RADIUS * JUKEBOX_RADIUS ||
-            !(level.getBlockEntity(this.activeJukeboxPos) instanceof JukeboxBlockEntity jukebox) ||
-            !jukebox.getSongPlayer().isPlaying()
-        ) {
-            this.activeJukeboxPos = null;
-            return null;
-        }
-        return jukebox;
-    }
-
-    private int calculateJukeboxFrequency(Level level) {
-        JukeboxBlockEntity jukebox = this.getActiveJukebox(level);
-        if (jukebox == null) {
-            return 0;
-        }
-        return IncubatorMusic.frequency(
-            jukebox.getSongPlayer().getTicksSinceSongStarted(),
-            Math.sqrt(jukebox.getBlockPos().distSqr(this.worldPosition)),
-            JUKEBOX_RADIUS,
-            MAX_FREQUENCY
-        );
+        return listener.receiveMicrophone(this.level.getGameTime(), value);
     }
 
     private void setCapturedFrequency(int frequency) {
@@ -559,7 +394,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
             if (frequency <= 0) {
                 return false;
             }
-            receiveSoundImpulse(frequency);
+            listener.receiveImpulse(frequency, level.getGameTime());
             return true;
         }
     }
@@ -599,6 +434,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         return this.awakeningPlayerUuid;
     }
 
+    @Override
     public boolean claim(Player player) {
         if(level==null ||level.isClientSide ||!player.isAlive() ||player.isSpectator() ||!stillValid(player))return false;
         UUID id=player.getUUID();
@@ -607,6 +443,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         if(deliveringSpectrobe &&!id.equals(deliveryPlayerUuid))return false;
         viewerUuid=id;return true;
     }
+    @Override
     public void release(Player player) {
         if(player.getUUID().equals(viewerUuid))viewerUuid=null;
     }
@@ -617,9 +454,9 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
                 &&(!deliveringSpectrobe ||id.equals(deliveryPlayerUuid));
     }
     public boolean reserved() {return viewerUuid!=null ||awakening ||deliveringSpectrobe;}
+    @Override
     public boolean canBreak(Player player) {
-        // OPs and creative players can clear an abandoned incubator; its contents still drop.
-        if(player.isCreative() ||player.hasPermissions(2))return true;
+        if(GuardedMachine.bypass(player))return true;
         UUID owner=awakening?awakeningPlayerUuid:deliveringSpectrobe?deliveryPlayerUuid:viewerUuid;
         return owner==null ||owner.equals(player.getUUID());
     }
@@ -650,7 +487,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         this.deliveryTicks = 0;
         this.deliveryPlayerUuid = null;
         this.deliveredFossilId = 0;
-        this.resetTemporarySoundState();
+        this.listener.reset();
         this.setChanged();
     }
 
@@ -745,7 +582,7 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putBoolean("MicrophoneMode", this.microphoneMode);
+        tag.putBoolean("MicrophoneMode", this.listener.microphoneMode());
         if (this.deliveredFossilId > 0) {
             tag.putString(
                 "DeliveredFossil",
@@ -787,10 +624,6 @@ public class IncubatorBlockEntity extends BlockEntity implements MenuProvider, n
         this.deliveryPlayerUuid = tag.hasUUID("DeliveryPlayer") ? tag.getUUID("DeliveryPlayer") : null;
 
         // Sound impulses and the jukebox reference are runtime-only and recalculated after loading.
-        this.resetTemporarySoundState();
-        this.microphoneMode = tag.getBoolean("MicrophoneMode");
-        if (this.microphoneMode) {
-            this.signalSource = MICROPHONE_SOURCE;
-        }
+        this.listener.restore(tag.getBoolean("MicrophoneMode"));
     }
 }

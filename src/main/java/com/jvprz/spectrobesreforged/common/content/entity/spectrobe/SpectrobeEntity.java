@@ -1,11 +1,22 @@
 package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
 import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.content.item.CustomPartItem;
+import com.jvprz.spectrobesreforged.common.content.item.MineralItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionBaseGoals;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionLifeGoals;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
+import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,7 +52,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     private TeamCombat combat;
 
     /** The deployed fighter's combat state, created on first use (server side). */
-    TeamCombat combat() {
+    public TeamCombat combat() {
         if (combat == null && isFighter()) combat = new TeamCombat();
         return combat;
     }
@@ -53,7 +64,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     public int part() { return entityData.get(PART); }
     public void setPart(int model) { entityData.set(PART, model); }
-    /** The attack it is playing: 0 none, 1 the sweep, 2 the charged hammerlash. */
+    /** The attack it is playing: 0 none, 1 its basic attack, 2 its ability. */
     /** {@link #strike()} while it charges up its ability before striking. */
     public static final int CHARGING = 3;
 
@@ -64,14 +75,14 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public boolean shouldBeSaved() {
-        return !(isFighter() && getPersistentData().hasUUID("SpectrobeId")) && !EvolutionShow.isShow(this) && super.shouldBeSaved();
+        return !(isFighter() && isFromPrizmod()) && !EvolutionShow.isShow(this) && super.shouldBeSaved();
     }
 
     @Override
     protected net.minecraft.world.entity.EntityDimensions getDefaultDimensions(net.minecraft.world.entity.Pose pose) {
         if (!isFighter()) return super.getDefaultDimensions(pose);
-        var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(getSpeciesKey());
-        return net.minecraft.world.entity.EntityDimensions.scalable(moves.width(), moves.height());
+        var profile = Attacks.of(this);
+        return net.minecraft.world.entity.EntityDimensions.scalable(profile.width(), profile.height());
     }
 
     private static final EntityDataAccessor<String> SPECIES_KEY = SynchedEntityData.defineId(
@@ -130,8 +141,8 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
      */
     public CompanionProfile companionProfile() {
         String key = getSpeciesKey();
-        if (level().isClientSide) return com.jvprz.spectrobesreforged.common.network.SyncedGameData.companion(key);
-        var species = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(key);
+        if (level().isClientSide) return SyncedGameData.companion(key);
+        var species = SpectrobeSpeciesRegistry.getByKey(key);
         return species == null ? CompanionProfile.DEFAULT : species.companion();
     }
 
@@ -217,8 +228,8 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
         // A team member out with its owner fights beside players: their swings, sweeps and arrows never hurt it.
-        if (getPersistentData().hasUUID("SpectrobeId") && source.getEntity() instanceof Player) return false;
-        return getStage() != SpectrobeStage.CHILD && super.hurt(source, part() == 2 ? amount * (1 - com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.DEFENSE_BONUS) : amount);
+        if (isFromPrizmod() && source.getEntity() instanceof Player) return false;
+        return getStage() != SpectrobeStage.CHILD && super.hurt(source, part() == 2 ? amount * (1 - CustomParts.DEFENSE_BONUS) : amount);
     }
 
     @Override
@@ -245,17 +256,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         return getStage() != SpectrobeStage.CHILD && super.causeFallDamage(distance, multiplier, source);
     }
 
-    protected String getDefaultSpeciesKey() {
-        return "unknown";
-    }
-
-    protected SpectrobeStage getDefaultStage() {
-        return SpectrobeStage.CHILD;
-    }
-
-    protected int getTextureVariantCount() {
-        return 3;
-    }
+    /** Species and colour count before its data is known. */
+    private static final String DEFAULT_SPECIES = "unknown";
+    private static final int TEXTURE_VARIANTS = 3;
 
     public static AttributeSupplier.Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
@@ -271,9 +274,9 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         builder.define(STRIKE, 0);
         builder.define(EVOLVING, 0);
         builder.define(OWNER, Optional.empty());
-        builder.define(SPECIES_KEY, safeKey(getDefaultSpeciesKey()));
+        builder.define(SPECIES_KEY, safeKey(DEFAULT_SPECIES));
         builder.define(TEXTURE_VARIANT, 0);
-        builder.define(STAGE, getDefaultStage().name());
+        builder.define(STAGE, SpectrobeStage.CHILD.name());
         builder.define(RANGE_PAUSED, false);
         builder.define(LIFE_GESTURE, 0);
         builder.define(REACTION, 0);
@@ -292,7 +295,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void setTextureVariant(int variant) {
-        int maxIdx = Math.max(0, getTextureVariantCount() - 1);
+        int maxIdx = Math.max(0, TEXTURE_VARIANTS - 1);
         this.entityData.set(TEXTURE_VARIANT, Mth.clamp(variant, 0, maxIdx));
     }
 
@@ -419,46 +422,29 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        if (!isFighter()) configureStageGoals(getStage());
+        // Children live as companions; fighters are driven by TeamCombat instead of goals.
+        if (!isFighter()) configureChildGoals();
     }
 
-    protected void configureStageGoals(SpectrobeStage stage) {
-        if (stage == null) stage = SpectrobeStage.CHILD;
-
-        switch (stage) {
-            case CHILD -> configureChildGoals();
-            case ADULT -> configureAdultGoals();
-            case EVOLVED -> configureEvolvedGoals();
-        }
-    }
-
-    private com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal socialGoal;
-    public com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal socialGoal() {return socialGoal;}
+    private ChildSocialGoal socialGoal;
+    public ChildSocialGoal socialGoal() {return socialGoal;}
 
     protected void configureChildGoals() {
         this.goalSelector.addGoal(2, new CompanionBaseGoals.HoldRangePause(this));
         this.goalSelector.addGoal(2, new CompanionLifeGoals.KomainuEatingPause(this));
         this.goalSelector.addGoal(
             2,
-            new com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.FetchGoal(this)
+            new MineralFetch.FetchGoal(this)
         );
         this.goalSelector.addGoal(3, new CompanionLifeGoals.WatchMineral(this));
         this.goalSelector.addGoal(3, new CompanionBaseGoals.FollowOwnerSide(this, 1.2));
-        socialGoal=new com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildSocialGoal(this);
+        socialGoal=new ChildSocialGoal(this);
         this.goalSelector.addGoal(4,socialGoal);
         this.goalSelector.addGoal(4, new CompanionLifeGoals.KomainuPlayfulJump(this));
         this.goalSelector.addGoal(4, new CompanionLifeGoals.CuriousPause(this));
         this.goalSelector.addGoal(5, new CompanionLifeGoals.NearbyStroll(this));
         this.goalSelector.addGoal(4, new CompanionBaseGoals.LookAtPlayer(this, Player.class, 8.0F));
         this.goalSelector.addGoal(5, new CompanionBaseGoals.RandomLookAround(this));
-    }
-
-    protected void configureAdultGoals() {
-        configureChildGoals();
-    }
-
-    protected void configureEvolvedGoals() {
-        configureAdultGoals();
     }
 
     public void refreshGoalsForCurrentStage() {
@@ -485,7 +471,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         }
         if (isFighter()) {
             super.tick();
-            if (level() instanceof ServerLevel server && isAlive() && getPersistentData().hasUUID("SpectrobeId")) {
+            if (level() instanceof ServerLevel server && isAlive() && isFromPrizmod()) {
                 if (combat == null) combat = new TeamCombat();
                 combat.tick(this, server);
             }
@@ -510,7 +496,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     public boolean hasCarriedMineral() {
         return (
             !getMainHandItem().isEmpty() &&
-            getMainHandItem().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.MineralItem
+            getMainHandItem().getItem() instanceof MineralItem
         );
     }
 
@@ -528,12 +514,12 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         net.minecraft.world.InteractionHand hand
     ) {
         // Right-clicking the team member that is out with a custom part puts it on.
-        if (getStage() != SpectrobeStage.CHILD && hand == net.minecraft.world.InteractionHand.MAIN_HAND && getPersistentData().hasUUID("SpectrobeId")) {
+        if (getStage() != SpectrobeStage.CHILD && hand == net.minecraft.world.InteractionHand.MAIN_HAND && isFromPrizmod()) {
             var held = player.getItemInHand(hand);
-            boolean partClick = held.getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.CustomPartItem || (held.isEmpty() && player.isShiftKeyDown());
+            boolean partClick = held.getItem() instanceof CustomPartItem || (held.isEmpty() && player.isShiftKeyDown());
             if (partClick) {
                 if (player instanceof net.minecraft.server.level.ServerPlayer server)
-                    com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.interact(server, this, held);
+                    PartEquipment.interact(server, this, held);
                 return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
             }
         }
@@ -552,7 +538,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
                 .orElse(false)
         ) {
             if (!level().isClientSide && carry.affectionReady()) {
-                com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.react(this, true);
+                MineralFetch.react(this, true);
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -607,11 +593,76 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
         return cache;
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // Link to the Prizmod (saved; older versions kept it in the entity's persistent data)
+    // ---------------------------------------------------------------------------------------------
+
+    /** The Prizmod entry this Spectrobe is, when it is a player's companion or team member. */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID entryId;
+    /** The player whose Prizmod it belongs to. */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID prizmodOwner;
+    /** Whether it is the Child following its owner (the Prizmod's baby slot). */
+    private boolean prizmodBaby;
+    /** The evolution scene this mob is playing, if any; never saved. */
+    @org.jetbrains.annotations.Nullable
+    EvolutionShow.Scene evolutionScene;
+
+    /** The Prizmod entry this Spectrobe is, or null for a wild one. */
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID entryId() {
+        return entryId;
+    }
+
+    /** Whether it is a Spectrobe from a player's Prizmod. */
+    public boolean isFromPrizmod() {
+        return entryId != null;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID prizmodOwner() {
+        return prizmodOwner;
+    }
+
+    public boolean isPrizmodBaby() {
+        return prizmodBaby;
+    }
+
+    /** Links it to this Prizmod entry of this player; {@code baby} for the Child that follows them. */
+    public void linkToPrizmod(java.util.UUID entry, @org.jetbrains.annotations.Nullable java.util.UUID owner, boolean baby) {
+        entryId = entry;
+        prizmodOwner = owner;
+        prizmodBaby = baby;
+    }
+
+    private static final String ENTRY_KEY = SaveKeys.SPECTROBE_ID, OWNER_KEY = SaveKeys.PRIZMOD_OWNER,
+        BABY_KEY = SaveKeys.PRIZMOD_BABY;
+
+    private void saveLink(CompoundTag tag) {
+        if (entryId != null) tag.putUUID(ENTRY_KEY, entryId);
+        if (prizmodOwner != null) tag.putUUID(OWNER_KEY, prizmodOwner);
+        if (prizmodBaby) tag.putBoolean(BABY_KEY, true);
+    }
+
+    /** Reads the link, from the entity's own data or, for older saves, from its persistent data (then removed). */
+    private void loadLink(CompoundTag tag) {
+        var legacy = getPersistentData();
+        var source = tag.hasUUID(ENTRY_KEY) || tag.hasUUID(OWNER_KEY) || tag.contains(BABY_KEY) ? tag : legacy;
+        entryId = source.hasUUID(ENTRY_KEY) ? source.getUUID(ENTRY_KEY) : null;
+        prizmodOwner = source.hasUUID(OWNER_KEY) ? source.getUUID(OWNER_KEY) : null;
+        prizmodBaby = source.getBoolean(BABY_KEY);
+        legacy.remove(ENTRY_KEY);
+        legacy.remove(OWNER_KEY);
+        legacy.remove(BABY_KEY);
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
 
         entityData.get(OWNER).ifPresent(owner -> tag.putUUID("Owner", owner));
+        saveLink(tag);
 
         carry.save(tag);
         tag.putString("SpeciesKey", getSpeciesKey());
@@ -625,6 +676,7 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        loadLink(tag);
         carry.load(tag);
         setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0);
 
@@ -652,10 +704,10 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
         rangePause.load(tag);
         var oldName = getCustomName();
-        if (oldName != null && getPersistentData().getBoolean("PrizmodBaby")) {
+        if (oldName != null && prizmodBaby) {
             var text = oldName.getString();
             if (text.contains("♛") || text.contains("⚒")) setCustomName(
-                com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(
+                SpectrobeNames.name(
                     getSpeciesKey(),
                     text.contains("♛"),
                     text.contains("⚒")
@@ -675,11 +727,11 @@ public class SpectrobeEntity extends PathfinderMob implements GeoEntity {
 
         if (!this.level().isClientSide) {
             if ("unknown".equals(getSpeciesKey())) {
-                setSpeciesKey(getDefaultSpeciesKey());
+                setSpeciesKey(DEFAULT_SPECIES);
             }
 
             if (reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.COMMAND) {
-                int count = Math.max(1, getTextureVariantCount());
+                int count = TEXTURE_VARIANTS;
                 setTextureVariant(this.random.nextInt(count));
             }
 

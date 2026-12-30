@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.client.feature.prizmod;
 
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeProgress;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,7 @@ public final class ClientPrizmodState {
         int mineralHpBonus,
         int mineralAtkBonus,
         int mineralDefBonus,
-        com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeProgress progress,
+        SpectrobeProgress progress,
         String element
     ) {
         public int xp() {

@@ -2,6 +2,10 @@ package com.jvprz.spectrobesreforged.client.event;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
+import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState;
+import com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls;
 import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import java.util.List;
 import net.neoforged.api.distmarker.Dist;
@@ -52,16 +56,16 @@ public final class ClientSessionEvents {
     /** Respawn and dimension travel: the server sends the raid allies again if they still apply. */
     @SubscribeEvent
     public static void clone(ClientPlayerNetworkEvent.Clone event) {
-        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
-        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.clear();
+        ClientRaidAllies.clear();
+        ClientRaidKrawls.clear();
     }
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.clear();
-        com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.clear();
-        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.clear();
-        com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.clear();
+        ClientTradeState.clear();
+        ClientScanCooldown.clear();
+        ClientRaidAllies.clear();
+        ClientRaidKrawls.clear();
         SyncedGameData.clear();
         ClientPrizmodState.setSnapshot(List.of(), List.of(), null);
         ClientPrizmodState.setIndex(java.util.Map.of());

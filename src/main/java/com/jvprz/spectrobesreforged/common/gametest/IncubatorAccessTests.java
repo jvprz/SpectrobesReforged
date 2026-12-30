@@ -1,6 +1,9 @@
 package com.jvprz.spectrobesreforged.common.gametest;
+
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock;
 import com.jvprz.spectrobesreforged.common.content.block.entity.*;
+import com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorProtection;
 import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
 import com.jvprz.spectrobesreforged.common.registry.*;
 import com.mojang.authlib.GameProfile;
@@ -14,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.*;
+
 @GameTestHolder(SpectrobesReforged.MODID)
 @PrefixGameTestTemplate(false)
 public final class IncubatorAccessTests {
@@ -85,18 +89,18 @@ public final class IncubatorAccessTests {
     public static void bothHalvesRespectTheIncubatorReservationWhenAnotherPlayerTriesToBreakThem(GameTestHelper h) {
         var block=incubator(h);var a=player(h);var b=player(h);
         var foot=block.getBlockPos();var footState=block.getBlockState();
-        var head=foot.relative(footState.getValue(com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock.FACING).getCounterClockWise());
-        h.getLevel().setBlock(head,footState.setValue(com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock.PART,
+        var head=foot.relative(footState.getValue(IncubatorBlock.FACING).getCounterClockWise());
+        h.getLevel().setBlock(head,footState.setValue(IncubatorBlock.PART,
                 net.minecraft.world.level.block.state.properties.BedPart.HEAD),3);
         h.assertTrue(block.claim(a),"Owner reserves the complete incubator");
         for(var pos:java.util.List.of(foot,head)) {
             var event=new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(h.getLevel(),pos,h.getLevel().getBlockState(pos),b);
-            com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorProtection.breaking(event);
+            IncubatorProtection.breaking(event);
             h.assertTrue(event.isCanceled(),"Another player cannot bypass reservation by breaking either half");
         }
         block.release(a);
         var idle=new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(h.getLevel(),head,h.getLevel().getBlockState(head),b);
-        com.jvprz.spectrobesreforged.common.feature.incubator.logic.IncubatorProtection.breaking(idle);
+        IncubatorProtection.breaking(idle);
         h.assertFalse(idle.isCanceled(),"An idle, unused incubator is not permanently protected");h.succeed();
     }
 

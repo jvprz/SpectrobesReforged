@@ -32,7 +32,7 @@ public final class FossilRarityTests {
         for (int i = 0; i < total; i++) {
             var raw = FieldTools.specimen(player, pos);
             h.assertTrue(raw.getItem() instanceof RawFossilItem, "A fossil ore drops a raw fossil");
-            String species = RawFossilItem.data(raw).getString("Fossil");
+            String species = LegacyItemView.data(raw).getString("Fossil");
             h.assertTrue(ExcavationSpecimen.candidates(raw).contains(species), "The rolled species belongs to the ore's element: " + species);
             counts.merge(species, 1, Integer::sum);
             if (FossilRarity.tier(species) == FossilRarity.Tier.RARE) rare++;

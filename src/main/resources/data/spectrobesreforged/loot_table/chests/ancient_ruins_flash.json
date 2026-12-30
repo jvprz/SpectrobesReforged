@@ -10,8 +10,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"aoi\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "aoi"
+                }
+              }
             }
           ]
         },
@@ -21,8 +25,12 @@
           "weight": 3,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"harumi\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "harumi"
+                }
+              }
             }
           ]
         },
@@ -32,8 +40,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"kasumi\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kasumi"
+                }
+              }
             }
           ]
         },
@@ -43,8 +55,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"mossari\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mossari"
+                }
+              }
             }
           ]
         },
@@ -54,8 +70,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"nagu\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "nagu"
+                }
+              }
             }
           ]
         },
@@ -65,8 +85,12 @@
           "weight": 3,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"samukabu\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "samukabu"
+                }
+              }
             }
           ]
         },
@@ -76,8 +100,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"shakin\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "shakin"
+                }
+              }
             }
           ]
         }

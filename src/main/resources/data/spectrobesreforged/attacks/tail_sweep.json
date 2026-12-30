@@ -1,0 +1,23 @@
+{
+  "move": "sweep",
+  "reach": 2.45,
+  "ticks": 20,
+  "sounds": [
+    {
+      "tick": 4,
+      "sound": "spectrobe.swing",
+      "volume": 0.8,
+      "pitch": 0.9
+    },
+    {
+      "tick": 10,
+      "sound": "spectrobe.sweep",
+      "volume": 1,
+      "pitch": 1
+    }
+  ],
+  "sweep": {
+    "tick": 10,
+    "radius": 3
+  }
+}

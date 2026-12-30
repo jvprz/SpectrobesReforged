@@ -1,7 +1,15 @@
 package com.jvprz.spectrobesreforged.client.init;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.client.event.ClientEvents;
+import com.jvprz.spectrobesreforged.client.registry.ClientParticleRegistry;
+import com.jvprz.spectrobesreforged.client.screen.ModSettingsScreen;
+import com.jvprz.spectrobesreforged.client.ui.tooltip.MineralPouchTooltipRenderer;
 import com.jvprz.spectrobesreforged.client.ui.tooltip.TypeTooltipRenderer;
+import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
+import com.jvprz.spectrobesreforged.common.ui.tooltip.MineralPouchTooltip;
 import com.jvprz.spectrobesreforged.common.ui.tooltip.TypeTooltipComponent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModContainer;
@@ -16,18 +24,18 @@ public class SpectrobesReforgedClient {
     public SpectrobesReforgedClient(ModContainer container) {
         container.registerConfig(
             net.neoforged.fml.config.ModConfig.Type.CLIENT,
-            com.jvprz.spectrobesreforged.common.config.ClientConfig.SPEC
+            ClientConfig.SPEC
         );
         var bus = container.getEventBus();
-        bus.addListener(com.jvprz.spectrobesreforged.client.event.ClientEvents::onClientSetup);
-        bus.addListener(com.jvprz.spectrobesreforged.client.event.ClientEvents::registerRenderers);
-        bus.addListener(com.jvprz.spectrobesreforged.client.event.ClientEvents::registerScreens);
-        bus.addListener(com.jvprz.spectrobesreforged.client.registry.ClientParticleRegistry::registerParticleProviders);
+        bus.addListener(ClientEvents::onClientSetup);
+        bus.addListener(ClientEvents::registerRenderers);
+        bus.addListener(ClientEvents::registerScreens);
+        bus.addListener(ClientParticleRegistry::registerParticleProviders);
 
         // Config screen
         container.registerExtensionPoint(
             IConfigScreenFactory.class,
-            com.jvprz.spectrobesreforged.client.screen.ModSettingsScreen::new
+            ModSettingsScreen::new
         );
 
         // Registrar eventos client
@@ -38,8 +46,8 @@ public class SpectrobesReforgedClient {
     private void registerTooltips(RegisterClientTooltipComponentFactoriesEvent event) {
         event.register(TypeTooltipComponent.class, TypeTooltipRenderer::new);
         event.register(
-            com.jvprz.spectrobesreforged.common.ui.tooltip.MineralPouchTooltip.class,
-            com.jvprz.spectrobesreforged.client.ui.tooltip.MineralPouchTooltipRenderer::new
+            MineralPouchTooltip.class,
+            MineralPouchTooltipRenderer::new
         );
     }
 
@@ -47,9 +55,9 @@ public class SpectrobesReforgedClient {
     private void registerItemColors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
         event.register(
             (stack, layer) -> layer == 0
-                ? 0xFF000000 | com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem.COLOR
+                ? 0xFF000000 | MineralPouchItem.COLOR
                 : -1,
-            com.jvprz.spectrobesreforged.common.registry.ModItems.MINERAL_POUCH.get()
+            ModItems.MINERAL_POUCH.get()
         );
     }
 }

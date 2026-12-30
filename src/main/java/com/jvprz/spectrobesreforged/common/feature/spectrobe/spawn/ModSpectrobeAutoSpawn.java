@@ -1,14 +1,14 @@
 package com.jvprz.spectrobesreforged.common.feature.spectrobe.spawn;
 
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
-import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public final class ModSpectrobeAutoSpawn {
 
@@ -19,7 +19,7 @@ public final class ModSpectrobeAutoSpawn {
         //scheduleRefresh(player);
 
         PrizmodData data = player.getData(ModAttachments.PRIZMOD.get());
-        ModSnapshotSender.sendSnapshot(player, data);
+        PrizmodSync.sync(player, data);
     }
 
     public static void onPlayerRespawn(PlayerRespawnEvent event) {

@@ -5,9 +5,6 @@ import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,7 +22,6 @@ import net.minecraft.world.item.ItemStack;
 public final class PrizmodGuidePanel {
 
     private static final int LIST_WIDTH = 118, ROW = 20;
-    private static java.lang.reflect.Field progressField;
 
     private final Runnable close;
     private final List<Button> buttons = new ArrayList<>();
@@ -40,27 +36,14 @@ public final class PrizmodGuidePanel {
     }
 
     /** Whether the player has this advancement, read from what the server has sent the client. */
-    @SuppressWarnings("unchecked")
     private static boolean advancement(String path) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection == null) return false;
         ClientAdvancements advancements = connection.getAdvancements();
         var holder = advancements.get(ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, path));
         if (holder == null) return false;
-        try {
-            if (progressField == null) {
-                for (var field : ClientAdvancements.class.getDeclaredFields())
-                    if (Map.class.isAssignableFrom(field.getType())) {
-                        field.setAccessible(true);
-                        progressField = field;
-                        break;
-                    }
-            }
-            var progress = ((Map<AdvancementHolder, AdvancementProgress>) progressField.get(advancements)).get(holder);
-            return progress != null && progress.isDone();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return false;
-        }
+        var progress = advancements.progress.get(holder);
+        return progress != null && progress.isDone();
     }
 
     static boolean done(GuideChapters.Step step) {

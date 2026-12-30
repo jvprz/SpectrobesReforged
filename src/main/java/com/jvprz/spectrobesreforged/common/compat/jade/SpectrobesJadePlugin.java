@@ -4,6 +4,7 @@ import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock;
 import com.jvprz.spectrobesreforged.common.content.block.entity.IncubatorBlockEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import java.util.Locale;
@@ -100,9 +101,9 @@ public final class SpectrobesJadePlugin implements IWailaPlugin {
             if (!(accessor.getEntity() instanceof SpectrobeEntity spectrobe)) return;
             if (!(spectrobe.getOwner().orElse(null) instanceof ServerPlayer owner)) return;
             data.putString("Owner", owner.getGameProfile().getName());
-            if (!spectrobe.getPersistentData().hasUUID("SpectrobeId")) return;
+            if (!spectrobe.isFromPrizmod()) return;
             owner.getData(ModAttachments.PRIZMOD.get())
-                .findAnywhere(spectrobe.getPersistentData().getUUID("SpectrobeId"))
+                .findAnywhere(spectrobe.entryId())
                 .ifPresent(entry -> {
                     data.putInt("Level", entry.level());
                     data.putInt("Health", entry.hpCur());

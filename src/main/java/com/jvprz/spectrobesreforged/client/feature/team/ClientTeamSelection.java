@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.client.feature.team;
 
+import com.jvprz.spectrobesreforged.client.ui.UiSounds;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 
 /** Which team member the selection keys point at; it only ever rests on an occupied slot. */
@@ -23,7 +24,7 @@ public final class ClientTeamSelection {
         for (int step = 1; step <= 6; step++) {
             int slot = Math.floorMod(from + direction * step, 6);
             if (occupied(slot)) {
-                if (slot != from) com.jvprz.spectrobesreforged.client.hud.SpectrobeHudOverlay.uiSound("hud.select", .35F);
+                if (slot != from) UiSounds.play("hud.select", .35F);
                 selected = slot;
                 return;
             }

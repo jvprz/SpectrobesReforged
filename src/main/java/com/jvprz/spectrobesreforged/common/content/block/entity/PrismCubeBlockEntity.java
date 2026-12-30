@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.content.block.entity;
 
 import com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras;
+import com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses;
 import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
 import com.jvprz.spectrobesreforged.common.registry.ModEffects;
@@ -61,9 +62,9 @@ public final class PrismCubeBlockEntity extends BlockEntity {
         var area = new AABB(pos).inflate(PrismCube.RADIUS);
         for (var player : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, area, Player::isAlive)) {
             // Every cube adds its bonus to one shared "Prism cubes" effect instead of an icon of its own.
-            com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses.refresh(player, kind);
+            CubeBonuses.refresh(player, kind);
             player.addEffect(new MobEffectInstance(ModEffects.PRISM_CUBES, PrismCube.EFFECT_TICKS, 0, true, true, true));
-            com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses.update(player);
+            CubeBonuses.update(player);
         }
     }
 }

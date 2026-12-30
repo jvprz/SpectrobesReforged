@@ -1,6 +1,14 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers;
+import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
+import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState;
+import com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientCombat;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies;
+import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls;
+import com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,7 +31,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public final class ModNetwork {
 
     /** Bump whenever any payload's wire format changes. */
-    private static final String PROTOCOL_VERSION = "29";
+    private static final String PROTOCOL_VERSION = "30";
 
     private ModNetwork() {}
 
@@ -32,39 +40,39 @@ public final class ModNetwork {
 
         // Server -> client
         toClient(registrar, S2CExcavationCoop.TYPE, S2CExcavationCoop.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavation(packet)
+            ClientPayloadHandlers.excavation(packet)
         );
         toClient(registrar, S2CExcavationBoard.TYPE, S2CExcavationBoard.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.excavationBoard(packet)
+            ClientPayloadHandlers.excavationBoard(packet)
         );
         toClient(registrar, S2CGameData.TYPE, S2CGameData.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.definitions(packet)
+            ClientPayloadHandlers.definitions(packet)
         );
         toClient(registrar, S2CPrizmodSnapshot.TYPE, S2CPrizmodSnapshot.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmod(packet)
+            ClientPayloadHandlers.prizmod(packet)
         );
         toClient(registrar, S2CPrizmodIndex.TYPE, S2CPrizmodIndex.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState.setIndex(packet.discovered())
+            ClientPrizmodState.setIndex(packet.discovered())
         );
         toClient(registrar, S2CPrizmodDelta.TYPE, S2CPrizmodDelta.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.event.ClientPayloadHandlers.prizmodDelta(packet)
+            ClientPayloadHandlers.prizmodDelta(packet)
         );
 
         toClient(registrar, S2CCubeBonuses.TYPE, S2CCubeBonuses.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses.applyClient(packet.mask()));
+            CubeBonuses.applyClient(packet.mask()));
         toClient(registrar, S2CTeamOut.TYPE, S2CTeamOut.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.applyOut(packet.out().orElse(null)));
+            ClientCombat.applyOut(packet.out().orElse(null)));
         toClient(registrar, S2CRaidAllies.TYPE, S2CRaidAllies.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.feature.team.ClientRaidAllies.apply(packet.allies()));
+            ClientRaidAllies.apply(packet.allies()));
         toClient(registrar, S2CRaidKrawls.TYPE, S2CRaidKrawls.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls.apply(packet));
+            ClientRaidKrawls.apply(packet));
         toClient(registrar, S2CAbilityCooldown.TYPE, S2CAbilityCooldown.STREAM_CODEC, packet ->
-            com.jvprz.spectrobesreforged.client.feature.team.ClientCombat.applyCooldown(packet.remaining()));
+            ClientCombat.applyCooldown(packet.remaining()));
         toClient(registrar,S2CScanCooldown.TYPE,S2CScanCooldown.STREAM_CODEC,packet->
-                com.jvprz.spectrobesreforged.client.feature.scanner.ClientScanCooldown.apply(packet.remaining(),packet.duration()));
+                ClientScanCooldown.apply(packet.remaining(),packet.duration()));
 
         toClient(registrar,S2CPrizmodTrade.TYPE,S2CPrizmodTrade.STREAM_CODEC,packet->
-            com.jvprz.spectrobesreforged.client.feature.prizmod.ClientTradeState.apply(packet));
+            ClientTradeState.apply(packet));
         toServer(registrar,C2SPrizmodTrade.TYPE,C2SPrizmodTrade.STREAM_CODEC,C2SPrizmodTrade::handle);
         // Client -> server
         toServer(registrar, C2SExcavationCursor.TYPE, C2SExcavationCursor.STREAM_CODEC, C2SExcavationCursor::handle);

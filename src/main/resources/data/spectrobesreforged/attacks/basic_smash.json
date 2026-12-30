@@ -1,0 +1,25 @@
+{
+  "move": "strike",
+  "reach": 2.6,
+  "ticks": 24,
+  "power": 1.8,
+  "sounds": [
+    {
+      "tick": 5,
+      "sound": "spectrobe.swing",
+      "volume": 1,
+      "pitch": 0.8
+    },
+    {
+      "tick": 12,
+      "sound": "spectrobe.smash",
+      "volume": 1,
+      "pitch": 1.1
+    }
+  ],
+  "strike": {
+    "tick": 12,
+    "radius": 2.5,
+    "ring": true
+  }
+}

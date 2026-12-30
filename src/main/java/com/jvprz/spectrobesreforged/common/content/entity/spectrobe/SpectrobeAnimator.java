@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.common.content.entity.spectrobe;
 
 import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.KomainuMotion;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
@@ -70,12 +71,12 @@ final class SpectrobeAnimator {
         if (mob.isPreviewAnimationFrozen()) return PlayState.STOP;
         if (mob.isPrizmodPreview()) return state.setAndContinue(IDLE);
         if (mob.isFighter()) {
-            var moves = com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Movesets.of(mob.getSpeciesKey());
-            if (mob.strike() == 1) return state.setAndContinue(clip(moves.basicAnimation()));
-            if (mob.strike() == 2) return state.setAndContinue(clip(moves.abilityAnimation()));
-            if (mob.strike() == SpectrobeEntity.CHARGING && moves.chargeAnimation() != null)
-                return state.setAndContinue(clip(moves.chargeAnimation()));
-            if (mob.hurtTime > 0) return state.setAndContinue(clip(moves.hurtAnimation()));
+            var profile = Attacks.of(mob);
+            if (mob.strike() == 1) return state.setAndContinue(clip(profile.basic().animation()));
+            if (mob.strike() == 2) return state.setAndContinue(clip(profile.ability().animation()));
+            if (mob.strike() == SpectrobeEntity.CHARGING && profile.ability().chargeAnimation() != null)
+                return state.setAndContinue(clip(profile.ability().chargeAnimation()));
+            if (mob.hurtTime > 0) return state.setAndContinue(clip("hurt"));
             return state.setAndContinue(state.isMoving() ? (mob.getDeltaMovement().horizontalDistanceSqr() > .04 ? RUN : WALK) : IDLE);
         }
         if (mob.hasExtendedMovement()) return extended(state);

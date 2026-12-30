@@ -1,10 +1,21 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock;
+import com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock;
 import com.jvprz.spectrobesreforged.common.content.item.*;
+import com.jvprz.spectrobesreforged.common.content.item.CustomPartItem;
+import com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem;
+import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
+import com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationTerrainEvents;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.*;
+import com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import com.jvprz.spectrobesreforged.common.registry.*;
+import com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature;
 import com.mojang.authlib.GameProfile;
 import java.util.*;
 import net.minecraft.gametest.framework.*;
@@ -26,11 +37,11 @@ public final class MineralExpansionTests {
         );
         var centre = h.absolutePos(new net.minecraft.core.BlockPos(4, 4, 4));
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature.buried(level, centre),
+            ExcavationPatchFeature.buried(level, centre),
             "Closed underground cell can host a deposit"
         );
         h.assertFalse(
-            com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature.buried(
+            ExcavationPatchFeature.buried(
                 level,
                 h.absolutePos(new net.minecraft.core.BlockPos(4, 8, 4))
             ),
@@ -39,34 +50,34 @@ public final class MineralExpansionTests {
         var cave = centre.north();
         level.setBlock(cave, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
         h.assertFalse(
-            com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature.buried(level, centre),
+            ExcavationPatchFeature.buried(level, centre),
             "Cave wall cannot expose a patch"
         );
         level.setBlock(cave, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 3);
         h.assertFalse(
-            com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature.buried(level, centre),
+            ExcavationPatchFeature.buried(level, centre),
             "Water boundary cannot expose a patch"
         );
         level.setBlock(cave, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
         for (var block : ModBlocks.ELEMENTAL_MINERAL_ORES.values())
             h.assertTrue(
-                com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.kind(block.get().defaultBlockState()) ==
-                    com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.Kind.MINERAL,
+                ScanTargets.kind(block.get().defaultBlockState()) ==
+                    ScanTargets.Kind.MINERAL,
                 "Child recognizes every elemental host"
             );
-        for (var d : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()) {
+        for (var d : ExcavationDeposits.all()) {
             var expected = d.fossil()
-                ? com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.Kind.FOSSIL
-                : com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.Kind.MINERAL;
+                ? ScanTargets.Kind.FOSSIL
+                : ScanTargets.Kind.MINERAL;
             h.assertTrue(
-                com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.kind(
+                ScanTargets.kind(
                     ModBlocks.ENVIRONMENTAL_ORES.get(d.id()).get().defaultBlockState()
                 ) == expected,
                 "Child recognizes environmental and legacy deposits"
             );
         }
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.kind(
+            ScanTargets.kind(
                 net.minecraft.world.level.block.Blocks.BLUE_ICE.defaultBlockState()
             ) == null,
             "Plain host blocks do not produce false scanner signals"
@@ -90,12 +101,12 @@ public final class MineralExpansionTests {
         h.assertTrue(ModBlocks.ELEMENTAL_MINERAL_ORES.size() == 10, "Ten visible elemental ore variants");
         for (var entry : ModBlocks.ELEMENTAL_MINERAL_ORES.entrySet())
             for (int grade = 0; grade < 4; grade++) {
-                var ore = (com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock) entry
+                var ore = (ElementalMineralOreBlock) entry
                     .getValue()
                     .get();
                 var state = ore
                     .defaultBlockState()
-                    .setValue(com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock.GRADE, grade);
+                    .setValue(ElementalMineralOreBlock.GRADE, grade);
                 h.assertTrue(
                     iron.isCorrectToolForDrops(state),
                     "New ore remains mineable with iron: " + entry.getKey()
@@ -105,7 +116,7 @@ public final class MineralExpansionTests {
                 var raw = drops.getFirst();
                 String expected = ore.family() + "_" + List.of("c", "b", "a", "a_plus").get(grade);
                 h.assertTrue(
-                    RawFossilItem.data(raw).getString("Mineral").equals(expected),
+                    LegacyItemView.data(raw).getString("Mineral").equals(expected),
                     "Ore loot preserves hidden grade: " + expected
                 );
                 h.assertTrue(
@@ -128,9 +139,9 @@ public final class MineralExpansionTests {
                     null,
                     iron
                 );
-                com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationTerrainEvents.drops(event);
+                ExcavationTerrainEvents.drops(event);
                 h.assertTrue(
-                    RawFossilItem.data(entity.getItem()).getString("MineralFamily").equals(ore.family()),
+                    LegacyItemView.data(entity.getItem()).getString("MineralFamily").equals(ore.family()),
                     "Block family wins over placement biome"
                 );
                 var silkDrops = net.minecraft.world.level.block.Block.getDrops(
@@ -193,7 +204,7 @@ public final class MineralExpansionTests {
         }
         var titanium = ModMineralLoot.MATERIALS.get("titanium").get();
         h.assertTrue(
-            titanium instanceof com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem && !(titanium instanceof MineralItem),
+            titanium instanceof TradeMaterialItem && !(titanium instanceof MineralItem),
             "Titanium is material, not food"
         );
         h.assertFalse(
@@ -238,8 +249,8 @@ public final class MineralExpansionTests {
             null,
             net.minecraft.world.item.Items.DIAMOND_PICKAXE.getDefaultInstance()
         );
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationTerrainEvents.drops(event);
-        var saved = RawFossilItem.data(raw);
+        ExcavationTerrainEvents.drops(event);
+        var saved = LegacyItemView.data(raw);
         String family = saved.getString("MineralFamily");
         h.assertTrue(
             List.of("coronium", "aurorium", "flashium").contains(family),
@@ -313,7 +324,7 @@ public final class MineralExpansionTests {
         for (var item : ModItems.RAW_ELEMENTAL_MINERALS.values())
             for (String grade : List.of("c", "b", "a", "a_plus", "s")) {
                 var raw = item.get().getDefaultInstance();
-                String family = com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(raw).getString(
+                String family = LegacyItemView.data(raw).getString(
                     "MineralFamily"
                 );
                 String result = family + "_" + grade;
@@ -334,7 +345,7 @@ public final class MineralExpansionTests {
             "All mineral families registered"
         );
         h.assertTrue(
-            ModMineralLoot.LOOT.size() == 30 + com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL.size() &&
+            ModMineralLoot.LOOT.size() == 30 + CustomParts.ALL.size() &&
                 ModMineralLoot.MATERIALS.size() == 3,
             "20 cubes, two relics, eight mysteries, the custom parts and three materials"
         );
@@ -342,15 +353,15 @@ public final class MineralExpansionTests {
             var item = entry.getValue().get();
             if (entry.getKey().startsWith("cube_")) h.assertTrue(
                 item instanceof net.minecraft.world.item.BlockItem block &&
-                    block.getBlock() instanceof com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock,
+                    block.getBlock() instanceof PrismCubeBlock,
                 "Cubes are placeable prism blocks: " + entry.getKey()
             );
             else if (entry.getKey().startsWith("mystery_stone_")) h.assertTrue(
-                item instanceof com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem,
+                item instanceof MysteryStoneItem,
                 "Mystery stones break open into their treasure: " + entry.getKey()
             );
-            else if (com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(entry.getKey()) != null) h.assertTrue(
-                item instanceof com.jvprz.spectrobesreforged.common.content.item.CustomPartItem,
+            else if (CustomParts.byId(entry.getKey()) != null) h.assertTrue(
+                item instanceof CustomPartItem,
                 "Custom parts are equippable items: " + entry.getKey()
             );
             else h.assertTrue(item instanceof PreparedLootItem, "Prepared objects have no loot-opening behavior");
@@ -362,7 +373,7 @@ public final class MineralExpansionTests {
     public static void retiredDepositsLoadAsTheirNaturalReplacements(GameTestHelper h) {
         java.util.function.Function<String, net.minecraft.resources.ResourceLocation> id = path ->
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, path);
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) -> {
+        ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) -> {
             h.assertTrue(
                 net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id.apply(from)) ==
                     net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(id.apply(to)),
@@ -374,7 +385,7 @@ public final class MineralExpansionTests {
                 "Old block item " + from + " must load as " + to
             );
         });
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
+        ExcavationDeposits.RETIRED_RAWS.forEach((from, to) ->
             h.assertTrue(
                 net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(from)) ==
                     net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id.apply(to)) &&

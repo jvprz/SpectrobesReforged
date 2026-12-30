@@ -258,8 +258,6 @@ public class PrizmodData {
         return false;
     }
 
-    // ===== CAMBIOS COMUNES =====
-
     public boolean updateColorVariant(UUID spectrobeId, int color) {
         Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
         if (found.isEmpty()) return false;
@@ -291,44 +289,6 @@ public class PrizmodData {
         Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
         if (found.isEmpty()) return false;
         return replaceEntry(spectrobeId, found.get().healFull());
-    }
-
-    public boolean updateStage(UUID spectrobeId, String newStage) {
-        Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
-        if (found.isEmpty()) return false;
-        return replaceEntry(spectrobeId, found.get().withStage(newStage));
-    }
-
-    public boolean updateStats(UUID spectrobeId, int hp, int hpCur, int atk, int def) {
-        Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
-        if (found.isEmpty()) return false;
-        return replaceEntry(spectrobeId, found.get().withStats(hp, hpCur, atk, def));
-    }
-
-    public boolean addMineralsFed(UUID spectrobeId, int amount) {
-        if (spectrobeId == null || amount <= 0) return false;
-
-        Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
-        if (found.isEmpty()) return false;
-
-        SpectrobeEntry e = found.get();
-        return replaceEntry(spectrobeId, e.withMineralsFed(e.mineralsFed() + amount));
-    }
-
-    public boolean updateMineralBonuses(UUID spectrobeId, int hpBonus, int atkBonus, int defBonus) {
-        Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
-        if (found.isEmpty()) return false;
-
-        SpectrobeEntry e = found.get();
-        return replaceEntry(spectrobeId, e.withMineralBonuses(hpBonus, atkBonus, defBonus));
-    }
-
-    public boolean applyMineral(UUID spectrobeId, int addHp, int addAtk, int addDef) {
-        Optional<SpectrobeEntry> found = findAnywhere(spectrobeId);
-        if (found.isEmpty()) return false;
-
-        SpectrobeEntry e = found.get();
-        return replaceEntry(spectrobeId, e.applyMineralBonuses(addHp, addAtk, addDef));
     }
 
     public void healEquippedFull() {

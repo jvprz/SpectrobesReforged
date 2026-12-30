@@ -1,9 +1,12 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
 import com.jvprz.spectrobesreforged.common.feature.fieldtools.FieldTools;
+import com.jvprz.spectrobesreforged.common.network.PlayerRequestLimits;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,7 +16,6 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
@@ -40,13 +42,12 @@ public final class FluidFieldToolItem extends Item {
     }
 
     public static int water(ItemStack stack) {
-        return Math.clamp(RawFossilItem.data(stack).getInt("FieldWater"), 0, 16);
+        return Math.clamp(ItemData.fieldWater(stack), 0, 16);
     }
 
     private void water(ItemStack stack, int value) {
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag ->
-            tag.putInt("FieldWater", Math.clamp(value, 0, capacity()))
-        );
+        ItemData.migrate(stack);
+        stack.set(ModComponents.FIELD_WATER.get(), Math.clamp(value, 0, capacity()));
     }
 
     @Override
@@ -90,7 +91,7 @@ public final class FluidFieldToolItem extends Item {
             stack.isEmpty() ||
             !player.isAlive() ||
             player.isSpectator() ||
-            !com.jvprz.spectrobesreforged.common.network.PlayerRequestLimits.allow(player, "field_fluid", 8)
+            !PlayerRequestLimits.allow(player, "field_fluid", 8)
         ) return false;
         var level = player.serverLevel();
         var hit = getPlayerPOVHitResult(
@@ -166,7 +167,7 @@ public final class FluidFieldToolItem extends Item {
             level.playSound(
                 null,
                 pos,
-                com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool(kind == Kind.FIRE ? "fire" : kind == Kind.WATER ? "water" : "vacuum"),
+                ModSounds.fieldTool(kind == Kind.FIRE ? "fire" : kind == Kind.WATER ? "water" : "vacuum"),
                 SoundSource.PLAYERS,
                 .5f,
                 .95f + level.random.nextFloat() * .1f

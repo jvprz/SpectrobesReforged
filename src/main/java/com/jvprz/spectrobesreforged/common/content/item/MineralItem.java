@@ -1,12 +1,24 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades;
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.training.MedalSprites;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeTraining;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModEffects;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -19,7 +31,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -87,7 +98,7 @@ public class MineralItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        if (!spectrobe.getPersistentData().hasUUID("SpectrobeId")) {
+        if (!spectrobe.isFromPrizmod()) {
             sp.displayClientMessage(
                 Component.translatable("message.spectrobesreforged.not_linked").withStyle(ChatFormatting.RED),
                 true
@@ -95,14 +106,14 @@ public class MineralItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        UUID spectrobeId = spectrobe.getPersistentData().getUUID("SpectrobeId");
+        UUID spectrobeId = spectrobe.entryId();
 
         feedTo(sp, spectrobeId, stack, spectrobe);
         return InteractionResult.CONSUME;
     }
 
     public boolean feedTo(ServerPlayer sp, UUID spectrobeId, ItemStack stack, SpectrobeEntity spectrobe) {
-        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(sp))return false;
+        if(PrizmodTrades.isTrading(sp))return false;
         if (stack.isEmpty() || stack.getItem() != this) return false;
         PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
         var found = data.findAnywhere(spectrobeId);
@@ -126,9 +137,9 @@ public class MineralItem extends Item {
             return false;
         }
 
-        int xpGain = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.mineralXp(
+        int xpGain = SpectrobeLevels.mineralXp(
             entry,
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.mineralPercent(
+            SpectrobeLevels.mineralPercent(
                 net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath()
             )
         );
@@ -142,11 +153,11 @@ public class MineralItem extends Item {
 
         int newHp = applyStat(
             oldHp,
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().hp().base(),
                 entry.excavationQuality()
             ),
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().hp().max(),
                 entry.excavationQuality()
             ),
@@ -156,11 +167,11 @@ public class MineralItem extends Item {
 
         int newAtk = applyStat(
             oldAtk,
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().attack().base(),
                 entry.excavationQuality()
             ),
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().attack().max(),
                 entry.excavationQuality()
             ),
@@ -170,11 +181,11 @@ public class MineralItem extends Item {
 
         int newDef = applyStat(
             oldDef,
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().defense().base(),
                 entry.excavationQuality()
             ),
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.boosted(
+            SpectrobeLevels.boosted(
                 species.stats().defense().max(),
                 entry.excavationQuality()
             ),
@@ -216,7 +227,7 @@ public class MineralItem extends Item {
             entry.progress()
         );
 
-        updated = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.award(updated, xpGain, species);
+        updated = SpectrobeLevels.award(updated, xpGain, species);
         return finishFeeding(sp, entry, updated, stack, spectrobe);
     }
 
@@ -227,23 +238,23 @@ public class MineralItem extends Item {
         ItemStack stack,
         SpectrobeEntity spectrobe
     ) {
-        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(sp))return false;
-        if (com.jvprz.spectrobesreforged.common.registry.ModEffects.has(sp, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.GAMMA)) {
-            long gained = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.totalXp(updated)
-                - com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.totalXp(entry);
-            if (gained >= 5) updated = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.award(
+        if(PrizmodTrades.isTrading(sp))return false;
+        if (ModEffects.has(sp, PrismCube.GAMMA)) {
+            long gained = SpectrobeLevels.totalXp(updated)
+                - SpectrobeLevels.totalXp(entry);
+            if (gained >= 5) updated = SpectrobeLevels.award(
                 updated, (int) Math.min(Integer.MAX_VALUE, gained / 5),
-                com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(updated.species()));
+                SpectrobeSpeciesRegistry.getByKey(updated.species()));
         }
         var data = sp.getData(ModAttachments.PRIZMOD.get());
         data.replaceEntry(entry.id(), updated);
-        if (spectrobe != null && com.jvprz.spectrobesreforged.common.config.Config.livingCompanions()) {
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.react(spectrobe, true);
+        if (spectrobe != null && Config.livingCompanions()) {
+            MineralFetch.react(spectrobe, true);
             spectrobe.reactToCare(true);
         }
         ModProgression.award(sp, "feed");
 
-        com.jvprz.spectrobesreforged.common.feature.training.SpectrobeTraining.syncActive(sp, updated);
+        SpectrobeTraining.syncActive(sp, updated);
         double fx = spectrobe == null ? sp.getX() : spectrobe.getX(),
             fy = spectrobe == null ? sp.getY() : spectrobe.getY(),
             fz = spectrobe == null ? sp.getZ() : spectrobe.getZ();
@@ -251,7 +262,7 @@ public class MineralItem extends Item {
             // sonido de comer
             float pitch = 1.15F + sl.random.nextFloat() * 0.2F;
 
-            sl.playSound(null, sp.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("mineral.feed"), SoundSource.PLAYERS, 0.9F, pitch);
+            sl.playSound(null, sp.blockPosition(), ModSounds.sfx("mineral.feed"), SoundSource.PLAYERS, 0.9F, pitch);
 
             // partículas del mineral
             sl.sendParticles(
@@ -270,15 +281,15 @@ public class MineralItem extends Item {
             sl.sendParticles(ParticleTypes.GLOW, fx, fy + 0.8, fz, 4, 0.25, 0.25, 0.25, 0.01);
         }
 
-        boolean kept = com.jvprz.spectrobesreforged.common.registry.ModEffects.has(sp, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.BETA) && sp.getRandom().nextInt(10) == 0;
+        boolean kept = ModEffects.has(sp, PrismCube.BETA) && sp.getRandom().nextInt(10) == 0;
         if (!sp.getAbilities().instabuild && !kept) {
             stack.shrink(1);
         }
         if (kept && sp.level() instanceof ServerLevel keptLevel)
             keptLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, fx, fy + 0.9, fz, 6, 0.25, 0.2, 0.25, 0.01);
 
-        com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync.sync(sp, data);
-        com.jvprz.spectrobesreforged.common.feature.training.SpectrobeTraining.levelled(sp, entry, updated);
+        PrizmodSync.sync(sp, data);
+        SpectrobeTraining.levelled(sp, entry, updated);
         return true;
     }
 
@@ -301,9 +312,9 @@ public class MineralItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         var name = Component.empty().append(super.getName(stack));
-        if (RawFossilItem.data(stack).getBoolean("ExcavationCooperative")) name.append(
+        if (ItemData.cooperative(stack)) name.append(
             Component.literal(" ").append(
-                com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.cooperative()
+                MedalSprites.cooperative()
             )
         );
         return name;
@@ -311,7 +322,7 @@ public class MineralItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (RawFossilItem.data(stack).getBoolean("ExcavationCooperative")) tooltip.add(
+        if (ItemData.cooperative(stack)) tooltip.add(
             Component.translatable("tooltip.spectrobesreforged.excavation_cooperative").withStyle(ChatFormatting.AQUA)
         );
 
@@ -319,7 +330,7 @@ public class MineralItem extends Item {
         addStatLine(tooltip, attack, attackMax, "tooltip.spectrobesreforged.minergy.attack", ChatFormatting.RED);
         addStatLine(tooltip, defense, defenseMax, "tooltip.spectrobesreforged.minergy.defense", ChatFormatting.BLUE);
 
-        int xpPercent = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.mineralPercent(
+        int xpPercent = SpectrobeLevels.mineralPercent(
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath()
         );
         if (xpPercent > 0) tooltip.add(

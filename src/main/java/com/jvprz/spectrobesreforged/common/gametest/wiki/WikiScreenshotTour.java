@@ -1,7 +1,14 @@
 package com.jvprz.spectrobesreforged.common.gametest.wiki;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.network.C2STriggerSpectrobeRangeScan;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModBlocks;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
@@ -201,8 +208,8 @@ public final class WikiScreenshotTour {
                     var entry = data.removeBoxAt(data.getBox().size() - 1);
                     data.setBabySlot(entry);
                     data.recordDiscoveries();
-                    com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync.sync(player, data);
-                    com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.recoverBaby(player, entry);
+                    PrizmodSync.sync(player, data);
+                    SpectrobeManager.recoverBaby(player, entry);
                 }
             });
             camera(120, 3, 6, 120, 0, 0);
@@ -212,7 +219,7 @@ public final class WikiScreenshotTour {
             hideHud(false);
             camera(120, 3, 6, 120, 0, 0);
         });
-        then(20, () -> PacketDistributor.sendToServer(new com.jvprz.spectrobesreforged.common.network.C2STriggerSpectrobeRangeScan()));
+        then(20, () -> PacketDistributor.sendToServer(new C2STriggerSpectrobeRangeScan()));
         then(30, () -> shot("scan"));
         // The excavation table part-way through a dig, to show its interface (dev check, not used by the wiki).
         then(5, () -> {
@@ -222,12 +229,12 @@ public final class WikiScreenshotTour {
                 var player = server.getPlayerList().getPlayer(id);
                 tablePos = player.blockPosition().relative(player.getDirection(), 2);
                 player.serverLevel().setBlockAndUpdate(tablePos,
-                    com.jvprz.spectrobesreforged.common.registry.ModBlocks.EXCAVATION_TABLE.get().defaultBlockState());
+                    ModBlocks.EXCAVATION_TABLE.get().defaultBlockState());
                 if (player.serverLevel().getBlockEntity(tablePos)
-                        instanceof com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity table
+                        instanceof ExcavationTableBlockEntity table
                         && table.claim(player)) {
                     table.setItem(0, new net.minecraft.world.item.ItemStack(
-                        com.jvprz.spectrobesreforged.common.registry.ModItems.RAW_CORONA_FOSSIL.get()));
+                        ModItems.RAW_CORONA_FOSSIL.get()));
                     table.insertedBy(player);
                     player.openMenu(table);
                 }
@@ -244,10 +251,10 @@ public final class WikiScreenshotTour {
                 server.execute(() -> {
                     var player = server.getPlayerList().getPlayer(id);
                     if (tablePos != null && player.serverLevel().getBlockEntity(tablePos)
-                            instanceof com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity table) {
+                            instanceof ExcavationTableBlockEntity table) {
                         // Break the cover layers first, then drill a band across the board.
-                        int tool = step < 8 ? com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle.TAP
-                            : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle.HEAVY;
+                        int tool = step < 8 ? ExcavationPuzzle.TAP
+                            : ExcavationPuzzle.HEAVY;
                         table.work(player, 6 + (step * 7) % 40, 8 + (step / 6) % 16, tool);
                     }
                 });

@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
@@ -70,10 +71,8 @@ public record C2SOrganizePrizmod(
     }
 
     public static void handle(C2SOrganizePrizmod packet, ServerPlayer player) {
-        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
-            !(player.containerMenu instanceof PrizmodMenu menu) ||
-            !menu.stillValid(player) ||
+            !PrizmodMenu.inUse(player) ||
             !PlayerRequestLimits.allow(player, "prizmod_organize", 2)
         ) return;
         var data = player.getData(ModAttachments.PRIZMOD.get());
@@ -90,6 +89,6 @@ public record C2SOrganizePrizmod(
                 }
             }
         }
-        ModSnapshotSender.sendSnapshot(player, data);
+        PrizmodSync.sync(player, data);
     }
 }

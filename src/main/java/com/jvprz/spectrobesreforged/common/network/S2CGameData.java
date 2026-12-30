@@ -4,8 +4,11 @@ import com.google.gson.Gson;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.CombatProfile;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.UpcomingForms;
 import java.util.*;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -62,8 +65,20 @@ public record S2CGameData(String json) implements CustomPacketPayload {
         List<KrawlDefinition> krawl,
         Map<String, EvolutionRequirements> evolution,
         Map<String, CompanionProfile> companions,
-        Map<String, IndexEntry> index
+        Map<String, IndexEntry> index,
+        Map<String, CombatProfile> combat,
+        CombatProfile defaultCombat
     ) {
+        public Snapshot(
+            Map<String, Integer> ranges,
+            List<KrawlDefinition> krawl,
+            Map<String, EvolutionRequirements> evolution,
+            Map<String, CompanionProfile> companions,
+            Map<String, IndexEntry> index
+        ) {
+            this(ranges, krawl, evolution, companions, index, Map.of(), null);
+        }
+
         public Snapshot(Map<String, Integer> ranges, List<KrawlDefinition> krawl) {
             this(ranges, krawl, Map.of(), Map.of(), Map.of());
         }
@@ -97,6 +112,9 @@ public record S2CGameData(String json) implements CustomPacketPayload {
             );
             index = index == null ? Map.of() : Map.copyOf(index);
             if (!ranges.keySet().containsAll(index.keySet())) throw new IllegalArgumentException("Unknown index species");
+            combat = combat == null ? Map.of() : Map.copyOf(combat);
+            if (!ranges.keySet().containsAll(combat.keySet())) throw new IllegalArgumentException("Unknown combat species");
+            for (var profile : combat.values()) if (profile == null) throw new IllegalArgumentException("Invalid combat profile");
             var keys = new HashSet<String>();
             for (var def : krawl)
                 if (
@@ -126,10 +144,13 @@ public record S2CGameData(String json) implements CustomPacketPayload {
         Map<String, EvolutionRequirements> evolution = new TreeMap<>();
         Map<String, CompanionProfile> companions = new TreeMap<>();
         Map<String, IndexEntry> index = new TreeMap<>();
+        Map<String, CombatProfile> combat = new TreeMap<>();
         SpectrobeSpeciesRegistry.all().forEach(species -> {
+            // Only species with their own moves; the rest use the default profile sent once.
+            if (species.hasOwnCombat()) combat.put(species.key(), Attacks.profile(species.key()));
             ranges.put(species.key(), species.range());
             companions.put(species.key(), species.companion());
-            var line = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.UpcomingForms.lineOf(species);
+            var line = UpcomingForms.lineOf(species);
             index.put(
                 species.key(),
                 new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT), line.adult(), line.evolved())
@@ -140,6 +161,6 @@ public record S2CGameData(String json) implements CustomPacketPayload {
                 new EvolutionRequirements(rules.mineralsRequired(), rules.levelRequired(), rules.battlesRequired())
             );
         });
-        return new S2CGameData(GSON.toJson(new Snapshot(ranges, List.copyOf(KrawlRegistry.all()), evolution, companions, index)));
+        return new S2CGameData(GSON.toJson(new Snapshot(ranges, List.copyOf(KrawlRegistry.all()), evolution, companions, index, combat, Attacks.fallback())));
     }
 }

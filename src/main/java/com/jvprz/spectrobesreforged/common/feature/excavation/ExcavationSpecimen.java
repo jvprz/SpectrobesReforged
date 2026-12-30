@@ -1,5 +1,7 @@
 package com.jvprz.spectrobesreforged.common.feature.excavation;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import net.minecraft.nbt.CompoundTag;
 import com.jvprz.spectrobesreforged.common.content.item.*;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
@@ -9,15 +11,12 @@ public final class ExcavationSpecimen {
     private ExcavationSpecimen() {}
 
     public static void appendGeology(ItemStack stack, java.util.List<net.minecraft.network.chat.Component> lines) {
-        var tag = RawFossilItem.data(stack);
-        if (!tag.contains("ExcavationTerrain") && !tag.contains("Excavation")) return;
-        var saved = tag.getCompound("Excavation");
-        int terrain = Math.clamp(
-            saved.contains("Terrain") ? saved.getInt("Terrain") : tag.getInt("ExcavationTerrain"),
-            0,
-            5
-        );
-        int rock = Math.clamp(saved.contains("Rock") ? saved.getInt("Rock") : tag.getInt("ExcavationRock"), 0, 4);
+        var site = ItemData.site(stack);
+        var saved = ItemData.board(stack);
+        if (!site.knowsTerrain() && saved == null) return;
+        if (saved == null) saved = new net.minecraft.nbt.CompoundTag();
+        int terrain = Math.clamp(saved.contains("Terrain") ? saved.getInt("Terrain") : site.terrainOrZero(), 0, 5);
+        int rock = Math.clamp(saved.contains("Rock") ? saved.getInt("Rock") : site.rockOrZero(), 0, 4);
         lines.add(
             net.minecraft.network.chat.Component.translatable(
                 "tooltip.spectrobesreforged.geology",

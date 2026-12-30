@@ -1,10 +1,11 @@
-// src/main/java/com/jvprz/spectrobesreforged/common/network/C2STriggerSpectrobeRangeScan.java
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -29,26 +30,24 @@ public record C2STriggerSpectrobeRangeScan() implements CustomPacketPayload {
     public static void handle(C2STriggerSpectrobeRangeScan msg, ServerPlayer player) {
         if (
             player == null ||
-            !player.isAlive() ||
-            player.isSpectator() ||
             player.containerMenu != player.inventoryMenu ||
-            !PlayerRequestLimits.allow(player, "range_scan", 20) ||
+            !PlayerRequestLimits.allowActive(player, "range_scan", 20) ||
             VortexEncounters.companionSuppressed(player)
         ) return;
-        if (!com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(player)) {
+        if (!PrizmodAccess.carries(player)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.spectrobesreforged.prizmod.required"), true);
             return;
         }
 
-        if(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(player)>0) {
-            com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.sync(player);return;
+        if(ScanCooldown.remaining(player)>0) {
+            ScanCooldown.sync(player);return;
         }
         ServerLevel level = player.serverLevel();
 
         SpectrobeEntity spectrobe = SpectrobeManager.findActiveBaby(level, player);
-        if(!com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.canScan(spectrobe))return;
-        if(!com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.begin(player))return;
-        com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.sync(player);
+        if(!ScanCooldown.canScan(spectrobe))return;
+        if(!ScanCooldown.begin(player))return;
+        ScanCooldown.sync(player);
 
         spectrobe.triggerRangePause();
         ModProgression.award(player, "scan");

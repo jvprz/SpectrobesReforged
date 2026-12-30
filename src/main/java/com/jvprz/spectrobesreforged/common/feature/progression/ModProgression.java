@@ -1,6 +1,10 @@
 package com.jvprz.spectrobesreforged.common.feature.progression;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModEffects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -25,7 +29,7 @@ public final class ModProgression {
     public static void collections(ServerPlayer player, java.util.Map<String, Integer> discovered) {
         for (var seen : discovered.entrySet()) {
             if (seen.getValue() == 0) continue;
-            var species = com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.getByKey(seen.getKey());
+            var species = SpectrobeSpeciesRegistry.getByKey(seen.getKey());
             if (species == null) continue;
             award(player, "collection", "species_" + species.key());
             award(player, "properties", species.type().name().toLowerCase(java.util.Locale.ROOT));
@@ -55,9 +59,9 @@ public final class ModProgression {
         var seen = new java.util.HashSet<java.util.UUID>();
         for (var player : workers) {
             if (!seen.add(player.getUUID()) || !player.isAlive() || player.isSpectator()) continue;
-            var skill = player.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get());
-            skill.complete(result, com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.TAU) ? earned + Math.max(1, earned / 10) : earned);
-            player.setData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get(), skill);
+            var skill = player.getData(ModAttachments.EXCAVATION.get());
+            skill.complete(result, ModEffects.has(player, PrismCube.TAU) ? earned + Math.max(1, earned / 10) : earned);
+            player.setData(ModAttachments.EXCAVATION.get(), skill);
             excavated(player, crown, terrain, skill.level(), skill.completed());
         }
     }

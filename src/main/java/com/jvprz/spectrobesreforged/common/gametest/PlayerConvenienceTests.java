@@ -1,13 +1,15 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
 import com.jvprz.spectrobesreforged.common.content.item.MineralPouchItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.trade.TradeOffers;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.network.C2SFeedSpectrobe;
 import com.jvprz.spectrobesreforged.common.network.C2SPrizmodTrade;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
@@ -33,7 +35,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class PlayerConvenienceTests {
 
-    private static final String ACTIVE = "SpectrobesActiveSpikan";
+    private static final String ACTIVE = SaveKeys.ACTIVE_MEMBER;
 
     private static ServerPlayer player(GameTestHelper h, String name) {
         var p = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
@@ -100,15 +102,15 @@ public final class PlayerConvenienceTests {
         team.setTeamSlot(1, fainted);
         team.setTeamSlot(3, reserve);
 
-        TeamCombat.switchNext(p);
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(lead.id()), "With nobody out, the first able member comes out");
-        TeamCombat.switchNext(p);
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(reserve.id()), "The fainted member is skipped");
-        TeamCombat.switchNext(p);
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(lead.id()), "It wraps around the team");
+        TeamDeploy.switchNext(p);
+        h.assertTrue(PlayerState.of(p).activeMember().equals(lead.id()), "With nobody out, the first able member comes out");
+        TeamDeploy.switchNext(p);
+        h.assertTrue(PlayerState.of(p).activeMember().equals(reserve.id()), "The fainted member is skipped");
+        TeamDeploy.switchNext(p);
+        h.assertTrue(PlayerState.of(p).activeMember().equals(lead.id()), "It wraps around the team");
         team.setTeamSlot(3, null);
-        TeamCombat.switchNext(p);
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(lead.id()), "The only able member stays out");
+        TeamDeploy.switchNext(p);
+        h.assertTrue(PlayerState.of(p).activeMember().equals(lead.id()), "The only able member stays out");
         h.succeed();
     }
 

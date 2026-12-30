@@ -1,9 +1,23 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.content.block.entity.IncubatorBlockEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown;
+import com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionLifeGoals;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModBlocks;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import com.mojang.authlib.GameProfile;
@@ -25,18 +39,18 @@ public final class CompanionLifeTests {
     @GameTest(template="raid_arena",timeoutTicks=220)
     public static void scanRechargeRejectsSpamWithoutExtendingItsDeadline(GameTestHelper h) {
         var player=owner(h);
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.begin(player),"First scan is available");
-        int duration=com.jvprz.spectrobesreforged.common.config.Config.scanCooldownTicks();
+        h.assertTrue(ScanCooldown.begin(player),"First scan is available");
+        int duration=Config.scanCooldownTicks();
         h.assertTrue(duration==160,"Default scan interval is eight seconds");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(player)==duration,"Recharge begins only on success");
-        for(int i=0;i<20;i++)h.assertFalse(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.begin(player),"Repeated requests cannot restart scan");
+        h.assertTrue(ScanCooldown.remaining(player)==duration,"Recharge begins only on success");
+        for(int i=0;i<20;i++)h.assertFalse(ScanCooldown.begin(player),"Repeated requests cannot restart scan");
         var clone=owner(h);
-        com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.clonePlayer(
+        PlayerState.clone(
                 new net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone(clone,player,true));
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(clone)==duration,"Recharge survives respawn cloning");
+        h.assertTrue(ScanCooldown.remaining(clone)==duration,"Recharge survives respawn cloning");
         h.runAfterDelay(duration+1,()-> {
-            h.assertTrue(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.remaining(player)==0,"Timer expires despite rejected spam");
-            h.assertTrue(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.begin(player),"Next scan becomes available");
+            h.assertTrue(ScanCooldown.remaining(player)==0,"Timer expires despite rejected spam");
+            h.assertTrue(ScanCooldown.begin(player),"Next scan becomes available");
             h.succeed();
         });
     }
@@ -48,14 +62,14 @@ public final class CompanionLifeTests {
             mob.setLifeGesture(1);
             var item=new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),mob.getX()+.2,mob.getY()+.2,mob.getZ(),new ItemStack(ModItems.POWER_C.get()));
             item.setNoPickUpDelay();h.getLevel().addFreshEntity(item);
-            h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob,item),"Mineral is picked up");
+            h.assertTrue(MineralFetch.pickUp(mob,item),"Mineral is picked up");
             h.assertTrue(mob.hasCarriedMineral() &&mob.getLifeGesture()==0,"Pickup clears stale authored curiosity pose");
             h.assertFalse(new CompanionLifeGoals.CuriousPause(mob).canUse(),"Cannot start curiosity while holding mineral");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new ItemStack(ModItems.POWER_C.get()));
             h.assertFalse(new CompanionLifeGoals.WatchMineral(mob).canUse(),"Offered food cannot replace carrying pose");
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
-            h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.available(mob),"No wandering while delivering");
-            h.assertFalse(com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown.canScan(mob),"Scanner cannot interrupt the carried mineral");
+            h.assertFalse(ChildRoaming.available(mob),"No wandering while delivering");
+            h.assertFalse(ScanCooldown.canScan(mob),"Scanner cannot interrupt the carried mineral");
             h.assertTrue(mob.getMainHandItem().getCount()==1,"Mineral is retained exactly once");
             mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);mob.discard();
         }
@@ -70,7 +84,7 @@ public final class CompanionLifeTests {
     @GameTest(template="raid_arena",timeoutTicks=100)
     public static void everyChildCanRoamWhileOwnerMovesAndYieldsToTasks(GameTestHelper h) {
         roamingFloor(h);var player=owner(h);player.setSprinting(true);
-        for(var species:com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry.all()) {
+        for(var species:SpectrobeSpeciesRegistry.all()) {
             var mob=companion(h,player,10);mob.setSpeciesKey(species.key());mob.setOnGround(true);mob.tickCount=1000;
             var goal=new CompanionLifeGoals.NearbyStroll(mob);
             boolean chose=false;
@@ -81,7 +95,7 @@ public final class CompanionLifeTests {
             h.assertFalse(goal.canContinueToUse(),"Scanning immediately cancels detours");
             goal.stop();mob.stopRangePause();
             mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new ItemStack(ModItems.POWER_C.get()));
-            h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.available(mob),"Carried minerals retain delivery priority");
+            h.assertFalse(ChildRoaming.available(mob),"Carried minerals retain delivery priority");
             mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);
             mob.tickCount+=500;
             chose=false;
@@ -90,7 +104,7 @@ public final class CompanionLifeTests {
             player.setPos(player.getX()+12,player.getY(),player.getZ());
             h.assertFalse(goal.canContinueToUse(),"A distant owner immediately wins over wandering");goal.stop();
             player.setPos(player.getX()-12,player.getY(),player.getZ());
-            mob.setStage(com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.ADULT);mob.tickCount+=500;
+            mob.setStage(SpectrobeStage.ADULT);mob.tickCount+=500;
             h.assertFalse(goal.canUse(),"Adults retain their previous resting-only strolls");mob.discard();
         }
         h.succeed();
@@ -99,18 +113,18 @@ public final class CompanionLifeTests {
     public static void childDetoursRejectWaterFireAndUnsupportedLedges(GameTestHelper h) {
         roamingFloor(h);var player=owner(h);var mob=companion(h,player,10);
         var feet=h.absolutePos(new BlockPos(14,2,12));
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.safeFeet(mob,feet),"Dry supported terrain is accepted");
+        h.assertTrue(ChildRoaming.safeFeet(mob,feet),"Dry supported terrain is accepted");
         for(var hazard:new net.minecraft.world.level.block.Block[]{net.minecraft.world.level.block.Blocks.WATER,
                 net.minecraft.world.level.block.Blocks.LAVA,net.minecraft.world.level.block.Blocks.POWDER_SNOW,
                 net.minecraft.world.level.block.Blocks.FIRE,net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH}) {
             h.getLevel().setBlockAndUpdate(feet,hazard.defaultBlockState());
-            h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.safeFeet(mob,feet),"Detours avoid "+hazard);
+            h.assertFalse(ChildRoaming.safeFeet(mob,feet),"Detours avoid "+hazard);
         }
         h.getLevel().setBlockAndUpdate(feet,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         h.getLevel().setBlockAndUpdate(feet.below(),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.safeFeet(mob,feet),"No unsupported destination at a ledge");
+        h.assertFalse(ChildRoaming.safeFeet(mob,feet),"No unsupported destination at a ledge");
         h.getLevel().setBlockAndUpdate(feet.below(),net.minecraft.world.level.block.Blocks.MAGMA_BLOCK.defaultBlockState());
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.ChildRoaming.safeFeet(mob,feet),"No damaging ground");
+        h.assertFalse(ChildRoaming.safeFeet(mob,feet),"No damaging ground");
         mob.discard();h.succeed();
     }
     @GameTest(template="raid_arena",timeoutTicks=260)
@@ -129,15 +143,14 @@ public final class CompanionLifeTests {
     @GameTest(template="raid_arena",timeoutTicks=100)
     public static void indexedCompanionLookupPreservesLegacyRangeAndOwnerChecks(GameTestHelper h) {
         var player=owner(h);var mob=linked(h,player,10);
-        mob.getPersistentData().putBoolean("PrizmodBaby",true);
-        mob.getPersistentData().putUUID("PrizmodOwner",player.getUUID());
+        mob.linkToPrizmod(mob.entryId(),player.getUUID(),true);
         h.assertTrue(SpectrobeManager.hasBabyNearby(h.getLevel(),player),"Old saves still adopt their linked companion");
         h.assertTrue(SpectrobeManager.findActiveBaby(h.getLevel(),player)==mob,"Recorded UUID resolves original companion");
         var initial=mob.position();
         mob.setPos(player.getX()+65.5,player.getY(),player.getZ());
         h.assertTrue(SpectrobeManager.findActiveBaby(h.getLevel(),player)==null,"UUID cannot bypass the old bounding-box range");
         mob.setPos(initial);
-        mob.getPersistentData().putUUID("PrizmodOwner",UUID.randomUUID());
+        mob.linkToPrizmod(mob.entryId(),UUID.randomUUID(),true);
         h.assertTrue(SpectrobeManager.findActiveBaby(h.getLevel(),player)==null,"UUID cannot bypass owner validation");
         mob.discard();h.succeed();
     }
@@ -147,10 +160,10 @@ public final class CompanionLifeTests {
         var pos = h.absolutePos(new BlockPos(11, 2, 12));
         level.setBlockAndUpdate(
             pos,
-            com.jvprz.spectrobesreforged.common.registry.ModBlocks.INCUBATOR.get().defaultBlockState()
+            ModBlocks.INCUBATOR.get().defaultBlockState()
         );
         var incubator =
-            (com.jvprz.spectrobesreforged.common.content.block.entity.IncubatorBlockEntity) level.getBlockEntity(pos);
+            (IncubatorBlockEntity) level.getBlockEntity(pos);
         var player = owner(h);
         var other = owner(h);
         incubator.setItem(0, new ItemStack(ModItems.KOMAINU_FOSSIL.get()));
@@ -160,9 +173,9 @@ public final class CompanionLifeTests {
         h.assertTrue(player.getUUID().equals(incubator.getAwakeningPlayerUuid()), "First starter remains the owner");
         player.setPos(pos.getX()+.5,pos.getY(),pos.getZ()+1.5);
         other.setPos(player.position());
-        var ownerMenu=new com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu(
+        var ownerMenu=new IncubatorMenu(
                 31,player.getInventory(),incubator,new net.minecraft.world.inventory.SimpleContainerData(7));
-        var otherMenu=new com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu(
+        var otherMenu=new IncubatorMenu(
                 32,other.getInventory(),incubator,new net.minecraft.world.inventory.SimpleContainerData(7));
         h.assertFalse(otherMenu.clickMenuButton(other,1), "Other viewers cannot cancel the owner's awakening");
         h.assertTrue(incubator.isAwakening(), "Rejected cancellation leaves the awakening running");
@@ -196,7 +209,7 @@ public final class CompanionLifeTests {
                 cover,
                 snow.setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, layers)
             );
-            var point = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+            var point = ScanSurface.at(
                 level,
                 cover.getX() + .5,
                 cover.getZ() + .5,
@@ -209,7 +222,7 @@ public final class CompanionLifeTests {
         }
         level.setBlockAndUpdate(cover, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(floor, net.minecraft.world.level.block.Blocks.STONE_SLAB.defaultBlockState());
-        var slab = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+        var slab = ScanSurface.at(
             level,
             floor.getX() + .5,
             floor.getZ() + .5,
@@ -218,7 +231,7 @@ public final class CompanionLifeTests {
         h.assertTrue(Math.abs(slab.y - (floor.getY() + .5 + .018)) < .001, "Bottom slabs use half-block height");
         level.setBlockAndUpdate(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(cover, net.minecraft.world.level.block.Blocks.WHITE_CARPET.defaultBlockState());
-        var carpet = com.jvprz.spectrobesreforged.common.feature.scanner.ScanSurface.at(
+        var carpet = ScanSurface.at(
             level,
             cover.getX() + .5,
             cover.getZ() + .5,
@@ -342,9 +355,9 @@ public final class CompanionLifeTests {
         var mob = companion(h, owner, x);
         var id = UUID.randomUUID();
         owner
-            .getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+            .getData(ModAttachments.PRIZMOD.get())
             .setBabySlot(
-                new com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry(
+                new SpectrobeEntry(
                     id,
                     "komainu",
                     0,
@@ -360,12 +373,12 @@ public final class CompanionLifeTests {
                     0
                 )
             );
-        mob.getPersistentData().putUUID("SpectrobeId", id);
+        mob.linkToPrizmod(id, null, false);
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.linkedOwner(mob) != null,
+            MineralFetch.linkedOwner(mob) != null,
             "Linked owner must resolve"
         );
-        h.assertTrue(com.jvprz.spectrobesreforged.common.config.Config.fetchMinerals(), "Fetch config must be enabled");
+        h.assertTrue(Config.fetchMinerals(), "Fetch config must be enabled");
         return mob;
     }
 
@@ -373,9 +386,7 @@ public final class CompanionLifeTests {
     public static void distantCompanionIsRemovedAndOldCopyCannotBecomeActive(GameTestHelper h) {
         var player = owner(h);
         var original = linked(h, player, 10);
-        var tag = original.getPersistentData();
-        tag.putBoolean("PrizmodBaby", true);
-        tag.putUUID("PrizmodOwner", player.getUUID());
+        original.linkToPrizmod(original.entryId(), player.getUUID(), true);
         h.assertTrue(SpectrobeManager.hasBabyNearby(h.getLevel(), player), "The linked companion is adopted");
 
         var origin = player.position();
@@ -385,7 +396,7 @@ public final class CompanionLifeTests {
 
         player.setPos(origin);
         var entry = player
-            .getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+            .getData(ModAttachments.PRIZMOD.get())
             .getBabySlot()
             .orElseThrow();
         h.assertTrue(SpectrobeManager.spawnBaby(h.getLevel(), player, entry), "A replacement can appear");
@@ -393,7 +404,7 @@ public final class CompanionLifeTests {
         h.assertTrue(replacement != null, "The replacement is registered as active");
 
         var oldCopy = companion(h, player, 12);
-        oldCopy.getPersistentData().merge(tag);
+        oldCopy.linkToPrizmod(original.entryId(), player.getUUID(), true);
         h.assertTrue(
             SpectrobeManager.findActiveBaby(h.getLevel(), player) == replacement,
             "A returning copy of the same collection entry cannot replace the active entity"
@@ -407,14 +418,13 @@ public final class CompanionLifeTests {
     public static void recoveredCompanionKeepsItsMineral(GameTestHelper h) {
         var player = owner(h);
         var original = linked(h, player, 10);
-        original.getPersistentData().putBoolean("PrizmodBaby", true);
-        original.getPersistentData().putUUID("PrizmodOwner", player.getUUID());
+        original.linkToPrizmod(original.entryId(), player.getUUID(), true);
         h.assertTrue(SpectrobeManager.hasBabyNearby(h.getLevel(), player), "The original is active");
         var mineral = new ItemStack(ModItems.POWER_C.get());
         original.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, mineral);
         original.triggerRangePause(30);
         var entry = player
-            .getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+            .getData(ModAttachments.PRIZMOD.get())
             .getBabySlot()
             .orElseThrow();
 
@@ -464,12 +474,12 @@ public final class CompanionLifeTests {
         var item = dropped(h, mob, 2);
         item.setTarget(UUID.randomUUID());
         h.assertFalse(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Reserved item belongs to someone else"
         );
         item.setTarget(owner.getUUID());
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.eligible(item, owner),
+            MineralFetch.eligible(item, owner),
             "Eligible fixture"
         );
         var ray = h
@@ -495,7 +505,7 @@ public final class CompanionLifeTests {
                 item.position()
         );
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Owner-reserved mineral can be fetched"
         );
         h.assertTrue(item.getItem().getCount() == 1 && mob.getMainHandItem().getCount() == 1, "Take one unit only");
@@ -504,7 +514,7 @@ public final class CompanionLifeTests {
         h.assertFalse(mob.claimCarriedMineral(owner), "A second click cannot duplicate it");
         h.assertTrue(owner.getInventory().countItem(ModItems.POWER_C.get()) == 1, "Exactly one delivered mineral");
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Pick up remaining unit"
         );
         owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ModItems.POWER_C.get(), 4));
@@ -512,7 +522,7 @@ public final class CompanionLifeTests {
         h.assertFalse(mob.hasCarriedMineral(), "Right click must retrieve even when holding a mineral");
         h.assertTrue(
             owner
-                .getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get())
+                .getData(ModAttachments.PRIZMOD.get())
                 .getBabySlot()
                 .orElseThrow()
                 .mineralsFed() == 0,
@@ -529,12 +539,12 @@ public final class CompanionLifeTests {
         var item = dropped(h, mob, 1);
         mob.triggerRangePause(20);
         h.assertFalse(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Scanner owns movement and pickup"
         );
         mob.stopRangePause();
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Pickup resumes after scan"
         );
         for (int i = 0; i < 36; i++) owner
@@ -552,7 +562,7 @@ public final class CompanionLifeTests {
         var mob = linked(h, owner, 10);
         var item = dropped(h, mob, 1);
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Must pick up fixture mineral"
         );
         var saved = mob.saveWithoutId(new net.minecraft.nbt.CompoundTag());
@@ -565,12 +575,12 @@ public final class CompanionLifeTests {
         };
         saved.putInt(
             "CarriedMineralWait",
-            com.jvprz.spectrobesreforged.common.config.Config.mineralPatienceTicks() - 1
+            Config.mineralPatienceTicks() - 1
         );
         restored.load(saved);
         h.assertTrue(restored.hasCarriedMineral(), "Vanilla equipment serialization preserves the mineral");
         restored.tick();
-        var data = owner.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.PRIZMOD.get());
+        var data = owner.getData(ModAttachments.PRIZMOD.get());
         h.assertFalse(restored.hasCarriedMineral(), "Ignored mineral must be eaten");
         h.assertTrue(restored.getReaction() == 2, "Eating must trigger the eating animation state");
         h.assertTrue(data.getBabySlot().orElseThrow().mineralsFed() == 1, "Normal feeding awarded once");
@@ -586,7 +596,7 @@ public final class CompanionLifeTests {
         var mob = linked(h, owner, 10);
         var item = dropped(h, mob, 1);
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.MineralFetch.pickUp(mob, item),
+            MineralFetch.pickUp(mob, item),
             "Pickup fixture"
         );
         var center = mob.getBoundingBox().inflate(2);

@@ -1,11 +1,12 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -60,7 +61,7 @@ public class SerumItem extends Item {
     public String use(ServerPlayer player, UUID id, ItemStack stack) {
         if (!PrizmodAccess.carries(player)) return "message.spectrobesreforged.serum.no_prizmod";
         if (revive) {
-            if (!TeamCombat.healTeam(player)) return "message.spectrobesreforged.serum.healthy";
+            if (!TeamDeploy.healTeam(player)) return "message.spectrobesreforged.serum.healthy";
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.team_healed").withStyle(ChatFormatting.GREEN), true);
         } else {
             var book = player.getData(ModAttachments.PRIZMOD.get());
@@ -77,7 +78,7 @@ public class SerumItem extends Item {
                 healed - found.hpCur()
             ).withStyle(ChatFormatting.GREEN), true);
         }
-        player.serverLevel().playSound(null, player.blockPosition(), com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(revive ? "heal.revive" : "heal.serum"), SoundSource.PLAYERS, 1F, 1F);
+        player.serverLevel().playSound(null, player.blockPosition(), ModSounds.sfx(revive ? "heal.revive" : "heal.serum"), SoundSource.PLAYERS, 1F, 1F);
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1, player.getZ(), 8, .4, .5, .4, 0);
         if (!player.getAbilities().instabuild) stack.shrink(1);
         return null;
@@ -87,7 +88,7 @@ public class SerumItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!(player instanceof ServerPlayer server)) return InteractionResultHolder.success(stack);
-        UUID out = TeamCombat.outId(server);
+        UUID out = TeamDeploy.outId(server);
         String problem = !revive && out == null ? "message.spectrobesreforged.serum.no_spectrobe" : use(server, out, stack);
         if (problem != null) {
             server.displayClientMessage(Component.translatable(problem), true);

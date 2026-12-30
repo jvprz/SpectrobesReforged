@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.*;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import java.util.List;
@@ -32,6 +33,7 @@ public class SpectrobeSpeciesLoader extends SimpleJsonResourceReloadListener {
         SpectrobesReforged.LOGGER.info("Loading Spectrobe species...");
 
         SpectrobeSpeciesRegistry.clear();
+        Attacks.invalidate();
 
         for (Map.Entry<ResourceLocation, JsonElement> entry : jsonMap.entrySet()) {
             ResourceLocation id = entry.getKey();
@@ -128,7 +130,8 @@ public class SpectrobeSpeciesLoader extends SimpleJsonResourceReloadListener {
             evolution,
             textures,
             CompanionProfile.parse(json.getAsJsonObject("companion")),
-            favoriteBiomes(json.getAsJsonObject("habitat"))
+            favoriteBiomes(json.getAsJsonObject("habitat")),
+            SpeciesCombat.parse(json.getAsJsonObject("combat"))
         );
         return species;
     }

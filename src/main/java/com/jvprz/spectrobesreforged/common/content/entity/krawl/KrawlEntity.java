@@ -1,11 +1,15 @@
 package com.jvprz.spectrobesreforged.common.content.entity.krawl;
 
+import com.jvprz.spectrobesreforged.common.feature.battle.Battle;
 import com.jvprz.spectrobesreforged.common.feature.krawl.*;
 import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlAttack;
 import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlMeleeAttackGoal;
+import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlRangedAttackGoal;
+import com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlTargeting;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlStats;
 import com.jvprz.spectrobesreforged.common.feature.krawl.sound.KrawlSoundHelper;
+import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
 import java.util.Objects;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -210,7 +214,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     }
 
     public KrawlDefinition getDefinition() {
-        if (level().isClientSide) return com.jvprz.spectrobesreforged.common.network.SyncedGameData.krawl(
+        if (level().isClientSide) return SyncedGameData.krawl(
             this.entityData.get(KRAWL_KEY)
         );
 
@@ -226,14 +230,25 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         }
 
         if (definition == null) {
-            definition = KrawlRegistry.all().stream().findFirst().orElse(null);
-
-            if (definition != null) {
-                krawlKey = definition.key();
-            }
+            // No species yet (spawned without one): the plain Blova. A saved species that no longer exists keeps
+            // its key so the first tick can discard it instead of turning it into another species.
+            definition = KrawlRegistry.getByKey("blova");
+            if (definition == null) definition = KrawlRegistry.all().stream().findFirst().orElse(null);
+            if (definition != null && (krawlKey == null || krawlKey.isBlank())) krawlKey = definition.key();
         }
 
         return definition;
+    }
+
+    /** Whether the species it was saved with still exists; checked once, on its first tick. */
+    private boolean speciesChecked;
+
+    private boolean unknownSpecies() {
+        if (speciesChecked) return false;
+        speciesChecked = true;
+        if (krawlKey == null || krawlKey.isBlank() || KrawlRegistry.all().isEmpty() || KrawlRegistry.getByKey(krawlKey) != null) return false;
+        com.jvprz.spectrobesreforged.SpectrobesReforged.LOGGER.warn("Removing Krawl {} at {}: species '{}' no longer exists", getUUID(), blockPosition(), krawlKey);
+        return true;
     }
 
     /** idle, walk and attack per Krawl species, built once instead of on every animation frame. */
@@ -299,7 +314,7 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         // Its HP, Attack and Defense share the Spectrobes' scale; in the world its health is HP / HP_SCALE, and its own
         // hits deal the damage of its combat data (Battle math adjusts them against Spectrobes).
         Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH))
-            .setBaseValue(Math.round(stats.hp() / (float) com.jvprz.spectrobesreforged.common.feature.battle.Battle.HP_SCALE * (leader ? LEADER_HEALTH : 1.0F)));
+            .setBaseValue(Math.round(stats.hp() / (float) Battle.HP_SCALE * (leader ? LEADER_HEALTH : 1.0F)));
         Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(currentDefinition.combat().damage() * (leader ? LEADER_DAMAGE : 1.0F));
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(ARMOR);
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(stats.moveSpeed());
@@ -435,6 +450,24 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
         tag.putFloat("VoicePitch", getVoicePitch());
         if (isLeader()) tag.putBoolean("Leader", true);
+        if (vortex != null) tag.putUUID(KrawlVortexEntity.ENCOUNTER_TAG, vortex);
+    }
+
+    /** The vortex whose raid this Krawl belongs to, or null for a wild one. Saved with it. */
+    @org.jetbrains.annotations.Nullable
+    private java.util.UUID vortex;
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID vortex() {
+        return vortex;
+    }
+
+    public boolean isFromVortex() {
+        return vortex != null;
+    }
+
+    public void setVortex(@org.jetbrains.annotations.Nullable java.util.UUID id) {
+        vortex = id;
     }
 
     @Override
@@ -442,6 +475,11 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
         super.readAdditionalSaveData(tag);
 
         loadedFromSave = true;
+        // Older saves kept the vortex in the persistent data.
+        var legacy = getPersistentData();
+        var source = tag.hasUUID(KrawlVortexEntity.ENCOUNTER_TAG) ? tag : legacy;
+        vortex = source.hasUUID(KrawlVortexEntity.ENCOUNTER_TAG) ? source.getUUID(KrawlVortexEntity.ENCOUNTER_TAG) : null;
+        legacy.remove(KrawlVortexEntity.ENCOUNTER_TAG);
 
         if (tag.contains("KrawlKey")) {
             this.krawlKey = tag.getString("KrawlKey");
@@ -461,13 +499,13 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
     }
 
     /** Who it goes for: the nearest, spread out among the wave, preferring whoever hurts it most. */
-    private final com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlTargeting targeting =
-        new com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlTargeting();
+    private final KrawlTargeting targeting =
+        new KrawlTargeting();
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new com.jvprz.spectrobesreforged.common.feature.krawl.ai.KrawlRangedAttackGoal(this));
+        goalSelector.addGoal(1, new KrawlRangedAttackGoal(this));
         goalSelector.addGoal(2, new KrawlMeleeAttackGoal(this, 1.0D, true));
         goalSelector.addGoal(7, new RandomStrollGoal(this, 0.8D));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -478,6 +516,10 @@ public class KrawlEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void tick() {
+        if (!level().isClientSide && unknownSpecies()) {
+            discard();
+            return;
+        }
         super.tick();
 
         if (!level().isClientSide) {

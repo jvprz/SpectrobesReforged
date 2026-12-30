@@ -1,9 +1,14 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.item.FossilItem;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits;
 import com.jvprz.spectrobesreforged.common.feature.progression.ChapterOne;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -50,26 +55,8 @@ public final class ModTabs {
             category("spectrobes_tools", null)
                 .icon(() -> ModItems.WHITE_PRIZMOD.get().getDefaultInstance())
                 .displayItems(chapterOne((parameters, output) -> {
-                    output.accept(ModItems.WHITE_PRIZMOD.get());
-                    // Keep the complete Prizmod palette together, then machines and tools.
-                    for (var item : List.of(
-                        ModItems.LIGHT_GRAY_PRIZMOD,
-                        ModItems.GRAY_PRIZMOD,
-                        ModItems.BLACK_PRIZMOD,
-                        ModItems.BROWN_PRIZMOD,
-                        ModItems.RED_PRIZMOD,
-                        ModItems.ORANGE_PRIZMOD,
-                        ModItems.YELLOW_PRIZMOD,
-                        ModItems.LIME_PRIZMOD,
-                        ModItems.GREEN_PRIZMOD,
-                        ModItems.CYAN_PRIZMOD,
-                        ModItems.LIGHT_BLUE_PRIZMOD,
-                        ModItems.BLUE_PRIZMOD,
-                        ModItems.PURPLE_PRIZMOD,
-                        ModItems.MAGENTA_PRIZMOD,
-                        ModItems.PINK_PRIZMOD
-                    ))
-                        output.accept(item.get());
+                    // The whole Prizmod palette in dye order (white first), then machines and tools.
+                    ModItems.PRIZMODS.values().forEach(item -> output.accept(item.get()));
                     output.accept(ModItems.EXCAVATION_TABLE.get());
                     ModItems.INCUBATORS.values().forEach(item -> output.accept(item.get()));
                     output.accept(ModItems.HEALING_POD.get());
@@ -87,41 +74,21 @@ public final class ModTabs {
                     output.accept(ModItems.RAW_CORONA_FOSSIL.get());
                     output.accept(ModItems.RAW_AURORA_FOSSIL.get());
                     output.accept(ModItems.RAW_FLASH_FOSSIL.get());
-                    com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()
+                    ExcavationDeposits.all()
                         .stream()
                         .filter(d -> d.naturalFossil())
                         .sorted(
                             Comparator.comparingInt(
-                                com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.Deposit::hostOrder
+                                ExcavationDeposits.Deposit::hostOrder
                             ).thenComparingInt(d -> d.contentOrder())
                         )
                         .forEach(d -> output.accept(ModItems.ENVIRONMENTAL_RAWS.get(d.rawId()).get()));
-                    // Every registered fossil is now playable; group by Corona / Aurora / Flash.
-                    for (var item : List.of(
-                        ModItems.DANAWA_FOSSIL,
-                        ModItems.DONGOR_FOSSIL,
-                        ModItems.INKANA_FOSSIL,
-                        ModItems.KOMAINU_FOSSIL,
-                        ModItems.MESA_FOSSIL,
-                        ModItems.TENKRO_FOSSIL,
-                        ModItems.VILAR_FOSSIL,
-                        ModItems.ZOZA_FOSSIL,
-                        ModItems.BARTOR_FOSSIL,
-                        ModItems.GEJIO_FOSSIL,
-                        ModItems.GRILDA_FOSSIL,
-                        ModItems.KUBAKU_FOSSIL,
-                        ModItems.MASETTO_FOSSIL,
-                        ModItems.SEGU_FOSSIL,
-                        ModItems.SPIKO_FOSSIL,
-                        ModItems.AOI_FOSSIL,
-                        ModItems.HARUMI_FOSSIL,
-                        ModItems.KASUMI_FOSSIL,
-                        ModItems.MOSSARI_FOSSIL,
-                        ModItems.NAGU_FOSSIL,
-                        ModItems.SAMUKABU_FOSSIL,
-                        ModItems.SHAKIN_FOSSIL
-                    ))
-                        output.accept(item.get());
+                    // Clean fossils grouped Corona / Aurora / Flash, alphabetical within each element.
+                    ModItems.FOSSILS.entrySet()
+                        .stream()
+                        .sorted(Comparator.comparing((Map.Entry<String, DeferredItem<Item>> e) ->
+                            ((FossilItem) e.getValue().get()).getType()).thenComparing(Map.Entry::getKey))
+                        .forEach(e -> output.accept(e.getValue().get()));
                 }))
                 .build()
         );
@@ -146,11 +113,11 @@ public final class ModTabs {
                 .displayItems(chapterOne((parameters, output) -> {
                     ModMineralLoot.MATERIALS.values().forEach(item -> output.accept(item.get()));
                     for (String id : List.of("relic_crystal", "neo")) output.accept(ModMineralLoot.LOOT.get(id).get());
-                    for (var cube : com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.values())
+                    for (var cube : PrismCube.values())
                         output.accept(ModMineralLoot.LOOT.get(cube.id()).get());
                     for (String shape : ModMineralLoot.MYSTERIES)
                         output.accept(ModMineralLoot.LOOT.get("mystery_stone_" + shape).get());
-                    for (var part : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.ALL)
+                    for (var part : CustomParts.ALL)
                         output.accept(ModMineralLoot.LOOT.get(part.id()).get());
                 }))
                 .build()
@@ -179,7 +146,7 @@ public final class ModTabs {
                             );
                     }
                     for (String host : List.of("frozen", "sandy", "red_sandy", "muddy")) {
-                        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()
+                        ExcavationDeposits.all()
                             .stream()
                             .filter(d -> d.naturalFossil() && d.host().equals(host))
                             .sorted(Comparator.comparingInt(d -> d.contentOrder()))

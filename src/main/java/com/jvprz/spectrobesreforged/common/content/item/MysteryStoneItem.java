@@ -1,5 +1,7 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import java.util.ArrayList;
@@ -13,8 +15,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -64,7 +64,8 @@ public final class MysteryStoneItem extends Item {
 
     /** Remembers which element the skull's fossil had, so it opens into an upgrade of that element. */
     public static void markElement(ItemStack skull, SpectrobeType element) {
-        CustomData.update(DataComponents.CUSTOM_DATA, skull, tag -> tag.putString("Element", element.name()));
+        ItemData.migrate(skull);
+        skull.set(ModComponents.STONE_ELEMENT.get(), element.name());
     }
 
     /** The upgrades a skull of this element can hold; every discoverable one if no Adult has that element yet. */
@@ -81,7 +82,7 @@ public final class MysteryStoneItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (level instanceof ServerLevel server) {
-            var element = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getString("Element");
+            var element = ItemData.stoneElement(stack);
             var found = holdsParts() ? upgrade(element, level.random) : contents(level.random);
             if (found.isEmpty()) return InteractionResultHolder.fail(stack);
             server.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.copyWithCount(1)), player.getX(), player.getEyeY() - .3, player.getZ(), 16, .2, .2, .2, .08);

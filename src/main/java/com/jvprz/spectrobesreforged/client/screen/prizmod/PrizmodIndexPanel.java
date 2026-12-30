@@ -116,15 +116,6 @@ public final class PrizmodIndexPanel {
         return true;
     }
 
-    private static int elementColor(String element) {
-        return switch (element) {
-            case "corona" -> 0xffe0795a;
-            case "aurora" -> 0xff4fbf7d;
-            case "flash" -> 0xff8f86e8;
-            default -> 0xff536e72;
-        };
-    }
-
     private int tableX() {
         return x + (w - SCROLLBAR - 4 - TABLE_WIDTH) / 2;
     }
@@ -189,7 +180,7 @@ public final class PrizmodIndexPanel {
 
     private void drawRow(GuiGraphics g, Row row, int line, int ry, Cell hover) {
         var font = Minecraft.getInstance().font;
-        int color = elementColor(row.element());
+        int color = PrizmodUi.elementColor(row.element());
         int tx = tableX();
         // The line number badge, and the rail that links the forms of one line.
         g.fill(tx, ry + 3, tx + BADGE, ry + ROW_HEIGHT - 3, 0xff23505a);

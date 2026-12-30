@@ -62,8 +62,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"aoi\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "aoi"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -73,8 +81,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"harumi\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "harumi"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -84,8 +100,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"kasumi\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kasumi"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -95,8 +119,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"mossari\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mossari"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -106,8 +138,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"nagu\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "nagu"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -117,8 +157,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"samukabu\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "samukabu"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         },
@@ -128,8 +176,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"shakin\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "shakin"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         }

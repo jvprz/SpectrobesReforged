@@ -44,6 +44,11 @@
     "entity/spectrobe/spikan/spikan_color_1",
     "entity/spectrobe/spikan/spikan_color_2"
   ],
+  "combat": {
+    "size": [1.1, 2.2],
+    "basic": "tail_sweep",
+    "ability": "hammerlash"
+  },
   "companion": {
     "rig": "detailed",
     "temperament": {

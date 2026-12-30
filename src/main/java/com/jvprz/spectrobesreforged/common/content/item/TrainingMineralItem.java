@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.content.item;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import com.jvprz.spectrobesreforged.common.feature.training.MineralTraining;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import java.util.*;
 import net.minecraft.network.chat.Component;
@@ -68,7 +69,7 @@ public final class TrainingMineralItem extends MineralItem {
         if (kind == Kind.ELEMENTAL) lines.add(
             Component.translatable(
                 "tooltip.spectrobesreforged.training_xp",
-                com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.mineralPercent(
+                SpectrobeLevels.mineralPercent(
                     family + "_" + grade
                 )
             )

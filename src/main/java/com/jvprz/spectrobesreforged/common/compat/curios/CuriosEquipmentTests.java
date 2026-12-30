@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.compat.curios;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.item.PrizmodItem;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
@@ -35,7 +36,7 @@ public final class CuriosEquipmentTests {
         );
         int colors = 0;
         for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM)
-            if (item instanceof com.jvprz.spectrobesreforged.common.content.item.PrizmodItem) {
+            if (item instanceof PrizmodItem) {
                 helper.assertTrue(
                     top.theillusivec4.curios.api.CuriosApi.isStackValid(context, new ItemStack(item)),
                     "Every Prizmod color must fit"

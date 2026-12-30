@@ -1,14 +1,25 @@
 package com.jvprz.spectrobesreforged.common.content.block.entity;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
+import com.jvprz.spectrobesreforged.common.content.item.data.ExcavationResult;
+import com.jvprz.spectrobesreforged.common.feature.machine.GuardedMachine;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.*;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
-import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
+import com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools;
+import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression;
+import com.jvprz.spectrobesreforged.common.network.S2CExcavationCoop;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.jvprz.spectrobesreforged.common.registry.ModBlockEntities;
+import com.jvprz.spectrobesreforged.common.registry.ModEffects;
+import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
+import com.jvprz.spectrobesreforged.common.registry.ModVillagers;
 import java.util.UUID;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -19,12 +30,11 @@ import net.minecraft.world.*;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class ExcavationTableBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider {
+public final class ExcavationTableBlockEntity extends BlockEntity implements net.minecraft.world.WorldlyContainer, MenuProvider, GuardedMachine {
 
     public static final int ROTATION_DATA = 19,
         HEADERS = 20,
@@ -94,7 +104,12 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         ItemStack source = items.get(1).isEmpty() ? items.get(0) : items.get(1);
         if (source.isEmpty()) return ItemStack.EMPTY;
         ItemStack copy = source.copyWithCount(1);
-        copy.remove(DataComponents.CUSTOM_DATA);
+        // Nothing about the specimen either: what it holds is found by digging.
+        ItemData.migrate(copy);
+        copy.remove(ModComponents.EXCAVATION_BOARD.get());
+        copy.remove(ModComponents.SPECIMEN.get());
+        copy.remove(ModComponents.EXCAVATION_SITE.get());
+        copy.remove(ModComponents.EXCAVATION_RESULT.get());
         return copy;
     }
 
@@ -159,6 +174,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         return player == null ? null : player.getData(ModAttachments.EXCAVATION.get());
     }
 
+    @Override
     public boolean claim(Player player) {
         if (level == null || !player.isAlive() || player.isSpectator() || !stillValid(player)) return false;
         UUID id=player.getUUID();
@@ -173,6 +189,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         return true;
     }
 
+    @Override
     public void release(Player player) {
         flush();
         coop.leave(player.getUUID());
@@ -201,9 +218,9 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             |(canInsert(player)?8:0) |(canTake(player,0)?16:0) |(canTake(player,1)?32:0);
     }
     public boolean hasProtectedItems() {return inputOwner!=null ||outputOwner!=null;}
+    @Override
     public boolean canBreak(Player player) {
-        // OPs and creative players can clear an abandoned table; its contents still drop.
-        if(player.isCreative() ||player.hasPermissions(2))return true;
+        if(GuardedMachine.bypass(player))return true;
         return (inputOwner==null ||inputOwner.equals(player.getUUID()))
             &&(outputOwner==null ||outputOwner.equals(player.getUUID()))
             &&(coop.isEmpty() ||access.leader(player.getUUID()));
@@ -214,7 +231,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             status != 1 ||
             !items.get(1).isEmpty() ||
             (tool == ExcavationPuzzle.GIGA && !player.getData(ModAttachments.EXCAVATION.get()).knows(resultPath)) ||
-            !com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(player, tool)
+            !CarriedTools.available(player, tool)
         ) using = false;
         coop.touch(player.getUUID(), x, y, tool, using, level.getGameTime());
     }
@@ -258,7 +275,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
                     .registryAccess()
                     .registryOrThrow(net.minecraft.core.registries.Registries.POINT_OF_INTEREST_TYPE)
                     .getHolderOrThrow(
-                        com.jvprz.spectrobesreforged.common.registry.ModVillagers.EXCAVATION_SITE.getKey()
+                        ModVillagers.EXCAVATION_SITE.getKey()
                     );
                 manager.add(pos, site);
             }
@@ -301,7 +318,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
                     table.cursorSync.shouldSend(id, menu.containerId, snapshot)
                 ) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
                     player,
-                    new com.jvprz.spectrobesreforged.common.network.S2CExcavationCoop(menu.containerId, snapshot)
+                    new S2CExcavationCoop(menu.containerId, snapshot)
                 );
         }
     }
@@ -316,13 +333,14 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             items.getFirst() == rejectedSpecimen
         ) return;
         var stack = items.getFirst();
-        var tag = RawFossilItem.data(stack);
         boolean fossil = stack.getItem() instanceof RawFossilItem;
-        specimenKey = tag.getString(fossil ? "Fossil" : "Mineral");
+        specimenKey = ItemData.specimen(stack).key();
+        var board = ItemData.board(stack);
+        var site = ItemData.site(stack);
         var candidates = ExcavationSpecimen.candidates(stack);
         // Keep started legacy boards, but migrate unopened legacy stat-food specimens.
         if (
-            !fossil && !tag.contains("Excavation") && specimenKey.matches("(power|defense|health)_(c|b|a|a_plus)")
+            !fossil && board == null && specimenKey.matches("(power|defense|health)_(c|b|a|a_plus)")
         ) specimenKey = "";
         if (specimenKey.isEmpty()) {
             var normal = candidates
@@ -345,8 +363,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             return;
         }
         try {
-            if (tag.contains("Excavation")) {
-                var saved = tag.getCompound("Excavation");
+            if (board != null) {
+                var saved = board;
                 specimenRotation = Math.clamp(saved.getInt("Rotation"), 0, 3);
                 puzzle = ExcavationPuzzle.restore(
                     new ExcavationPuzzle.State(
@@ -367,14 +385,14 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
                     )
                 );
             } else {
-                int terrain = tag.getInt("ExcavationTerrain");
+                int terrain = site.terrainOrZero();
                 long seed = level.random.nextLong();
                 specimenRotation = (int) (seed >>> 62);
                 puzzle = new ExcavationPuzzle(
                     ExcavationMasks.place(ExcavationMasks.rotate(mask, specimenRotation), seed),
                     seed,
                     terrain,
-                    ExcavationProfile.forSpecimen(specimenKey, terrain, tag.getInt("ExcavationRock"))
+                    ExcavationProfile.forSpecimen(specimenKey, terrain, site.rockOrZero())
                 );
             }
         } catch (IllegalArgumentException invalid) {
@@ -382,7 +400,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             rejectedSpecimen = stack;
             return;
         }
-        var helpers = tag.getCompound("Excavation").getList("Contributors", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        var helpers = (board == null ? new CompoundTag() : board).getList("Contributors", net.minecraft.nbt.Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(helpers.size(), 64); i++) if (
             helpers.getCompound(i).hasUUID("Id")
         ) contributors.add(helpers.getCompound(i).getUUID("Id"));
@@ -428,11 +446,10 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             helpers.add(helper);
         }
         saved.put("Contributors", helpers);
-        String key = items.getFirst().getItem() instanceof RawFossilItem ? "Fossil" : "Mineral";
-        CustomData.update(DataComponents.CUSTOM_DATA, items.getFirst(), tag -> {
-            tag.putString(key, specimenKey);
-            tag.put("Excavation", saved);
-        });
+        var input = items.getFirst();
+        ItemData.migrate(input);
+        input.set(ModComponents.SPECIMEN.get(), ItemData.specimen(input).withKey(specimenKey));
+        input.set(ModComponents.EXCAVATION_BOARD.get(), saved);
         return true;
     }
 
@@ -455,7 +472,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             y >= ExcavationPuzzle.HEIGHT
         ) return;
         // Advanced tools only work while their real item is carried.
-        if (!com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools.available(player, tool)) return;
+        if (!CarriedTools.available(player, tool)) return;
         var skill = player.getData(ModAttachments.EXCAVATION.get());
         if (tool == ExcavationPuzzle.GIGA && !skill.knows(resultPath)) {
             feedback = 1;
@@ -468,7 +485,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             beforeOpening = puzzle.overburden();
         int integrityBefore = puzzle.integrity();
         if (!puzzle.work(x, y, tool, skill.level(), skill.knows(resultPath))) return;
-        if (com.jvprz.spectrobesreforged.common.registry.ModEffects.has(player, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.RHO)) puzzle.softenDamage(integrityBefore);
+        if (ModEffects.has(player, PrismCube.RHO)) puzzle.softenDamage(integrityBefore);
         if (contributors.size() < 64) contributors.add(player.getUUID());
         setChanged();
         if (puzzle.integrity() == 0) {
@@ -476,19 +493,19 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             inputOwner=null;
             status = 2;
             setChanged();
-            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.shatter"), SoundSource.BLOCKS, .8F, 1F);
+            level.playSound(null, worldPosition, ModSounds.sfx("excavation.shatter"), SoundSource.BLOCKS, .8F, 1F);
             player.displayClientMessage(Component.translatable("message.spectrobesreforged.excavation_broken"), true);
         } else if (beforeOpening > puzzle.overburden()) {
             // Each layer sounds a little higher as the board opens up.
-            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.layer_break"), SoundSource.BLOCKS, .6F,
+            level.playSound(null, worldPosition, ModSounds.sfx("excavation.layer_break"), SoundSource.BLOCKS, .6F,
                 .9F + (4 - beforeOpening) * .08F);
         } else if (tool == ExcavationPuzzle.RECOVERY) {
-            com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.award(player, "excavation_repair");
-            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.repair"), SoundSource.BLOCKS, .6F, 1F);
+            ModProgression.award(player, "excavation_repair");
+            level.playSound(null, worldPosition, ModSounds.sfx("excavation.repair"), SoundSource.BLOCKS, .6F, 1F);
         } else if (puzzle.integrity() < before) {
-            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.crack"), SoundSource.BLOCKS, .6F, .95F + level.random.nextFloat() * .1F);
+            level.playSound(null, worldPosition, ModSounds.sfx("excavation.crack"), SoundSource.BLOCKS, .6F, .95F + level.random.nextFloat() * .1F);
         } else if (tool == ExcavationPuzzle.BLAST) {
-            level.playSound(null, worldPosition, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("excavation.blast"), SoundSource.BLOCKS, .7F, 1F);
+            level.playSound(null, worldPosition, ModSounds.sfx("excavation.blast"), SoundSource.BLOCKS, .7F, 1F);
         } else if (level.getGameTime() % 4 == 0) {
             boolean drill =
                 tool == ExcavationPuzzle.DRILL ||
@@ -499,7 +516,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             level.playSound(
                 null,
                 worldPosition,
-                com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(drill ? "excavation.dig_rock" : "excavation.dig_soil"),
+                ModSounds.sfx(drill ? "excavation.dig_rock" : "excavation.dig_soil"),
                 SoundSource.BLOCKS,
                 .3F,
                 .9F + level.random.nextFloat() * .2F
@@ -541,13 +558,13 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             }
         }
         boolean crown = puzzle.crowned() && resultPath.endsWith("_fossil");
-        if (!stone) CustomData.update(DataComponents.CUSTOM_DATA, reward, tag -> {
-            tag.putBoolean("ExcavationCooperative", contributors.size() >= 2 && !puzzle.automatic());
-            tag.putBoolean("ExcavationCrown", crown);
-            tag.putInt("ExcavationIntegrity", puzzle.integrity());
-            tag.putInt("ExcavationSeconds", puzzle.elapsedTicks() / 20);
-            tag.putBoolean("ExcavationAutomatic", puzzle.automatic());
-        });
+        if (!stone) reward.set(ModComponents.EXCAVATION_RESULT.get(), new ExcavationResult(
+            contributors.size() >= 2 && !puzzle.automatic(),
+            crown,
+            puzzle.automatic(),
+            puzzle.integrity(),
+            puzzle.elapsedTicks() / 20
+        ));
         // All rewards and catalogue updates occur only after extraction succeeds, never per click.
         outputOwner=inputOwner;
         inputOwner=null;
@@ -562,10 +579,10 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
                 var helper = extractor.server.getPlayerList().getPlayer(id);
                 if (helper != null && helper.level() == level && stillValid(helper)) recipients.put(id, helper);
             }
-            if(!puzzle.automatic())com.jvprz.spectrobesreforged.common.feature.progression.MultiplayerProgression.excavation(
+            if(!puzzle.automatic())MultiplayerProgression.excavation(
                     recipients.values(),crown);
             for(var worker:recipients.values())
-                com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.completedExcavation(
+                ModProgression.completedExcavation(
                     java.util.List.of(worker),resultPath,
                     worker.getUUID().equals(outputOwner)?lastReward:(lastReward==0?0:Math.max(1,lastReward/2)),
                     crown,puzzle.terrain());
@@ -574,7 +591,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         if (level != null) level.playSound(
             null,
             worldPosition,
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx(crown ? "excavation.perfect" : "excavation.complete"),
+            ModSounds.sfx(crown ? "excavation.perfect" : "excavation.complete"),
             SoundSource.BLOCKS,
             .7F,
             1F

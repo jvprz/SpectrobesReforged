@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.event;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.network.S2CGameData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -17,7 +18,7 @@ public final class DefinitionSyncEvents {
         if (event.getPlayer() == null) for (var level : event.getPlayerList().getServer().getAllLevels())
             for (var entity : level.getAllEntities())
                 if (
-                    entity instanceof com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity krawl
+                    entity instanceof KrawlEntity krawl
                 ) krawl.refreshDefinitionFromRegistry();
         var packet = S2CGameData.capture();
         event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player, packet));

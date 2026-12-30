@@ -1,7 +1,10 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity;
+import com.jvprz.spectrobesreforged.common.content.block.entity.HealingPodBlockEntity;
 import com.jvprz.spectrobesreforged.common.content.block.entity.IncubatorBlockEntity;
+import com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -25,24 +28,24 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<
         BlockEntityType<?>,
-        BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity>
+        BlockEntityType<ExcavationTableBlockEntity>
     > EXCAVATION_TABLE = BLOCK_ENTITIES.register("excavation_table", () ->
         BlockEntityType.Builder.of(
-            com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity::new,
+            ExcavationTableBlockEntity::new,
             ModBlocks.EXCAVATION_TABLE.get()
         ).build(null)
     );
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity>> PRISM_CUBE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PrismCubeBlockEntity>> PRISM_CUBE =
         BLOCK_ENTITIES.register("prism_cube", () -> BlockEntityType.Builder.of(
-            com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity::new,
+            PrismCubeBlockEntity::new,
             ModBlocks.PRISM_CUBES.values().stream().map(net.neoforged.neoforge.registries.DeferredBlock::get)
                 .toArray(net.minecraft.world.level.block.Block[]::new)
         ).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jvprz.spectrobesreforged.common.content.block.entity.HealingPodBlockEntity>> HEALING_POD =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HealingPodBlockEntity>> HEALING_POD =
         BLOCK_ENTITIES.register("healing_pod", () -> BlockEntityType.Builder.of(
-            com.jvprz.spectrobesreforged.common.content.block.entity.HealingPodBlockEntity::new,
+            HealingPodBlockEntity::new,
             ModBlocks.HEALING_POD.get()
         ).build(null));
 

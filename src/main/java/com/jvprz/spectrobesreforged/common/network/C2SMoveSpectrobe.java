@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.*;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.menu.PrizmodMenu;
@@ -48,10 +49,8 @@ public record C2SMoveSpectrobe(
     }
 
     public static void handle(C2SMoveSpectrobe message, ServerPlayer player) {
-        if(com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(player))return;
         if (
-            !(player.containerMenu instanceof PrizmodMenu menu) ||
-            !menu.stillValid(player) ||
+            !PrizmodMenu.inUse(player) ||
             message.expected == null ||
             !PlayerRequestLimits.allow(player, "prizmod_move", 2)
         ) return;
@@ -71,6 +70,6 @@ public record C2SMoveSpectrobe(
             data.getBabySlot().ifPresent(entry -> SpectrobeManager.spawnBaby(player.serverLevel(), player, entry));
         }
         // Also refresh a rejected stale selection; the client never moves records optimistically.
-        ModSnapshotSender.sendSnapshot(player, data);
+        PrizmodSync.sync(player, data);
     }
 }

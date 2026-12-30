@@ -1,7 +1,9 @@
 package com.jvprz.spectrobesreforged.common.feature.team;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexProgress;
 import com.jvprz.spectrobesreforged.common.network.S2CRaidAllies;
@@ -94,9 +96,9 @@ public final class TeamRoster {
 
     /** The team member the player has out, if it is alive. */
     private static SpectrobeEntity fighter(ServerPlayer player) {
-        var tag = player.getPersistentData();
-        if (!tag.hasUUID("SpikanMob")) return null;
-        return player.serverLevel().getEntity(tag.getUUID("SpikanMob")) instanceof SpectrobeEntity fighter && fighter.isAlive()
+        UUID id = PlayerState.of(player).deployedFighter();
+        if (id == null) return null;
+        return player.serverLevel().getEntity(id) instanceof SpectrobeEntity fighter && fighter.isAlive()
             ? fighter
             : null;
     }

@@ -2,6 +2,9 @@ package com.jvprz.spectrobesreforged.common.gametest;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
+import com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry;
+import com.jvprz.spectrobesreforged.common.feature.krawl.factory.KrawlFactory;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexSafety;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
@@ -76,18 +79,18 @@ public final class VortexSafetyTests {
     @GameTest(template = "server_smoke", timeoutTicks = 100)
     public static void emergingKrawlHoldTheirAttacks(GameTestHelper helper) {
         var level = helper.getLevel();
-        var mob = com.jvprz.spectrobesreforged.common.feature.krawl.factory.KrawlFactory.create(level,
-            com.jvprz.spectrobesreforged.common.feature.krawl.KrawlRegistry.getByKey("blova"));
+        var mob = KrawlFactory.create(level,
+            KrawlRegistry.getByKey("blova"));
         var pos = helper.absolutePos(new BlockPos(1, 2, 1));
         mob.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
         level.addFreshEntity(mob);
         var pig = net.minecraft.world.entity.EntityType.PIG.create(level);
         pig.moveTo(pos.getX() + 1.5, pos.getY(), pos.getZ() + .5, 0, 0);
         level.addFreshEntity(pig);
-        mob.holdAttacks(com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity.EMERGE_TICKS);
+        mob.holdAttacks(KrawlEntity.EMERGE_TICKS);
         mob.startDelayedAttack(pig);
         helper.assertFalse(mob.isAttackingAnimation(), "No attack while emerging");
-        helper.runAfterDelay(com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity.EMERGE_TICKS + 2, () -> {
+        helper.runAfterDelay(KrawlEntity.EMERGE_TICKS + 2, () -> {
             helper.assertFalse(mob.holdingAttacks(), "The hold wears off");
             mob.startDelayedAttack(pig);
             helper.assertTrue(mob.isAttackingAnimation(), "Then it attacks normally");

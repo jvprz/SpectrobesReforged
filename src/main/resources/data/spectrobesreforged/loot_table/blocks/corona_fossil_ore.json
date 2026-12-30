@@ -62,8 +62,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"danawa\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "danawa"
+                }
+              }
             }
           ]
         },
@@ -73,8 +77,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"dongor\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "dongor"
+                }
+              }
             }
           ]
         },
@@ -84,8 +92,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"inkana\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "inkana"
+                }
+              }
             }
           ]
         },
@@ -95,8 +107,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"komainu\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "komainu"
+                }
+              }
             }
           ]
         },
@@ -106,8 +122,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"mesa\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mesa"
+                }
+              }
             }
           ]
         },
@@ -117,8 +137,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"tenkro\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "tenkro"
+                }
+              }
             }
           ]
         },
@@ -128,8 +152,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"vilar\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "vilar"
+                }
+              }
             }
           ]
         },
@@ -139,8 +167,12 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"zoza\"}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "zoza"
+                }
+              }
             }
           ]
         }

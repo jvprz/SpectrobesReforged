@@ -1,7 +1,9 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
+import com.jvprz.spectrobesreforged.common.feature.fieldtools.FieldBlastEvents;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.item.*;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen;
 import com.jvprz.spectrobesreforged.common.feature.fieldtools.*;
 import com.jvprz.spectrobesreforged.common.registry.*;
 import com.mojang.authlib.GameProfile;
@@ -173,8 +175,7 @@ public final class FieldToolTests {
                 centre.getZ() + .5,
                 p
             );
-            source.getPersistentData().putBoolean("SpectrobesFieldBlast", true);
-            source.getPersistentData().putUUID("FieldBlastOwner", p.getUUID());
+            FieldBlastEvents.mark(source, p.getUUID());
             h.getLevel().explode(
                 source,
                 source.getX(),
@@ -198,7 +199,7 @@ public final class FieldToolTests {
                 );
             h.assertTrue(drops.size() <= destroyed, "At most one clean item per destroyed ore");
             for (var drop : drops) {
-                var data = RawFossilItem.data(drop.getItem());
+                var data = LegacyItemView.data(drop.getItem());
                 h.assertTrue(
                     data.getBoolean("ExcavationAutomatic") &&
                         !data.getBoolean("ExcavationCrown") &&
@@ -213,7 +214,7 @@ public final class FieldToolTests {
                         net.minecraft.world.entity.item.ItemEntity.class,
                         new AABB(centre).inflate(3),
                         e ->
-                            com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen.accepts(
+                            ExcavationSpecimen.accepts(
                                 e.getItem()
                             )
                     )
@@ -344,7 +345,7 @@ public final class FieldToolTests {
         var raw = ModItems.RAW_CORONA_FOSSIL.get().getDefaultInstance();
         CustomData.update(DataComponents.CUSTOM_DATA, raw, t -> t.putString("Fossil", "komainu"));
         var clean = FieldTools.clean(raw, 85);
-        var data = RawFossilItem.data(clean);
+        var data = LegacyItemView.data(clean);
         h.assertTrue(
             !clean.isEmpty() &&
                 data.getInt("ExcavationIntegrity") == 85 &&
@@ -381,7 +382,7 @@ public final class FieldToolTests {
         h.assertTrue(
             charges.size() == 1 &&
                 charges.getFirst().getFuse() == ExtractionFieldToolItem.CHARGE_TIMEOUT &&
-                charges.getFirst().getPersistentData().getUUID("FieldBlastOwner").equals(p.getUUID()),
+                p.getUUID().equals(FieldBlastEvents.owner(charges.getFirst())),
             "Charge keeps fuse and owner"
         );
         // Using the tool in the air triggers the armed charge within a few ticks.

@@ -77,8 +77,17 @@
           "name": "spectrobesreforged:ice_raw_flashium_mineral",
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Mineral:\"flashium_c\",MineralFamily:\"flashium\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "flashium_c",
+                  "family": "flashium"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         }
@@ -122,8 +131,17 @@
           "name": "spectrobesreforged:ice_raw_flashium_mineral",
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Mineral:\"flashium_b\",MineralFamily:\"flashium\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "flashium_b",
+                  "family": "flashium"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         }
@@ -167,8 +185,17 @@
           "name": "spectrobesreforged:ice_raw_flashium_mineral",
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Mineral:\"flashium_a\",MineralFamily:\"flashium\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "flashium_a",
+                  "family": "flashium"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         }
@@ -212,8 +239,17 @@
           "name": "spectrobesreforged:ice_raw_flashium_mineral",
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Mineral:\"flashium_a_plus\",MineralFamily:\"flashium\",ExcavationTerrain:2,ExcavationRock:0}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "flashium_a_plus",
+                  "family": "flashium"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 2,
+                  "rock": 0
+                }
+              }
             }
           ]
         }

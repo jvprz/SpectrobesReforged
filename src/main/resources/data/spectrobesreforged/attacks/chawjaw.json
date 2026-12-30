@@ -1,0 +1,161 @@
+{
+  "move": "bite",
+  "reach": 6,
+  "ticks": 30,
+  "animation": "chawjaw",
+  "charge_animation": "charge",
+  "power": 2.4,
+  "cry": {
+    "tick": 1,
+    "pitch": 0.78
+  },
+  "sounds": [
+    {
+      "tick": 1,
+      "sound": "ability.chawjaw_stoke",
+      "volume": 1,
+      "pitch": 1
+    },
+    {
+      "tick": 14,
+      "sound": "spectrobe.swing",
+      "volume": 1,
+      "pitch": 0.7
+    }
+  ],
+  "bursts": [
+    {
+      "particle": "flame",
+      "count": 3,
+      "spread": [
+        0.5,
+        0.3,
+        0.5
+      ],
+      "speed": 0.01,
+      "forward": 1.2,
+      "up": 1,
+      "from": 2,
+      "to": 12,
+      "every": 2,
+      "shrink": 0.05
+    },
+    {
+      "particle": "smoke",
+      "count": 2,
+      "spread": [
+        0.15,
+        0.1,
+        0.15
+      ],
+      "speed": 0.01,
+      "forward": 1.2,
+      "up": 1.2,
+      "from": 4,
+      "to": 12,
+      "every": 4
+    },
+    {
+      "particle": "flame",
+      "count": 14,
+      "spread": [
+        0.4,
+        0.1,
+        0.4
+      ],
+      "speed": 0.05,
+      "up": 0.3,
+      "tick": 14
+    },
+    {
+      "particle": "poof",
+      "count": 5,
+      "spread": [
+        0.4,
+        0.05,
+        0.4
+      ],
+      "speed": 0.02,
+      "up": 0.1,
+      "tick": 14
+    }
+  ],
+  "bite": {
+    "from": 15,
+    "to": 21,
+    "speed": 0.45,
+    "tick": 22,
+    "range": 1.6,
+    "width": 0.6,
+    "sound": {
+      "sound": "ability.chawjaw_bite",
+      "volume": 1,
+      "pitch": 1
+    },
+    "trail": [
+      {
+        "particle": "flame",
+        "count": 4,
+        "spread": [
+          0.3,
+          0.25,
+          0.3
+        ],
+        "speed": 0.02,
+        "forward": 1.2,
+        "up": 1
+      }
+    ],
+    "bursts": [
+      {
+        "particle": "flame",
+        "count": 20,
+        "spread": [
+          0.5,
+          0.35,
+          0.5
+        ],
+        "speed": 0.12,
+        "forward": 1.2,
+        "up": 1
+      },
+      {
+        "particle": "lava",
+        "count": 4,
+        "spread": [
+          0.3,
+          0.2,
+          0.3
+        ],
+        "speed": 0,
+        "forward": 1.2,
+        "up": 1
+      },
+      {
+        "particle": "large_smoke",
+        "count": 4,
+        "spread": [
+          0.3,
+          0.2,
+          0.3
+        ],
+        "speed": 0.02,
+        "forward": 1.2,
+        "up": 1.2
+      }
+    ]
+  },
+  "on_hit": [
+    {
+      "particle": "flame",
+      "count": 14,
+      "spread": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "speed": 0.08,
+      "at": "target"
+    }
+  ]
+}

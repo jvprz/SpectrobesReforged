@@ -17,11 +17,11 @@ public final class SpectrobeNames {
             Component.translatableWithFallback("spectrobesreforged.spectrobe." + species, fallback)
         );
         if (crown) text.append(
-            Component.literal(" ").append(com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.perfect())
+            Component.literal(" ").append(MedalSprites.perfect())
         );
         if (cooperative) text.append(
             Component.literal(" ").append(
-                com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.cooperative()
+                MedalSprites.cooperative()
             )
         );
         return text;

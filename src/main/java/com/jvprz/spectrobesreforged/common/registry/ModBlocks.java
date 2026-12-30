@@ -1,13 +1,16 @@
-// src/main/java/com/jvprz/spectrobesreforged/registry/ModBlocks.java
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock;
+import com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock;
 import com.jvprz.spectrobesreforged.common.content.block.FossilOreBlock;
+import com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock;
 import com.jvprz.spectrobesreforged.common.content.block.IncubatorBlock;
 import com.jvprz.spectrobesreforged.common.content.block.MineralOreBlock;
+import com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits;
 import com.jvprz.spectrobesreforged.common.feature.mineral.MineralTier;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
-import com.jvprz.spectrobesreforged.common.content.block.PrismCubeBlock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
@@ -36,19 +39,19 @@ public final class ModBlocks {
         }
     }
 
-    public static final DeferredBlock<com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock> EXCAVATION_TABLE =
+    public static final DeferredBlock<ExcavationTableBlock> EXCAVATION_TABLE =
         BLOCKS.register("excavation_table", () ->
-            new com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock(
+            new ExcavationTableBlock(
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD)
             )
         );
 
-    public static final DeferredBlock<com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock> HEALING_POD =
+    public static final DeferredBlock<HealingPodBlock> HEALING_POD =
         BLOCKS.register("healing_pod", () ->
-            new com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock(
-                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops().noOcclusion()
-                    .lightLevel(state -> state.getValue(com.jvprz.spectrobesreforged.common.content.block.HealingPodBlock.HEALING) ? 12 : 5)
+            new HealingPodBlock(
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F, 6.0F).sound(SoundType.METAL)
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(HealingPodBlock.HEALING) ? 12 : 5)
             )
         );
 
@@ -143,14 +146,14 @@ public final class ModBlocks {
             "red_sandy_coronium_ore",
             "muddy_aurorium_ore"
         )) {
-            String family = id.contains("coronium") ? "coronium" : id.contains("aurorium") ? "aurorium" : "flashium";
+            String family = SpectrobeType.ofMineral(id, SpectrobeType.FLASH).mineral();
             String host = id.substring(0, id.indexOf(family));
             host = host.isEmpty() ? "stone" : host.substring(0, host.length() - 1);
             final String material = host;
             result.put(
                 id,
                 BLOCKS.register(id, () ->
-                    new com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock(
+                    new ElementalMineralOreBlock(
                         family,
                         material,
                         BlockBehaviour.Properties.of()
@@ -176,7 +179,7 @@ public final class ModBlocks {
 
     private static java.util.Map<String, DeferredBlock<Block>> environmentalOres() {
         var entries = new java.util.LinkedHashMap<String, DeferredBlock<Block>>();
-        for (var deposit : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()) {
+        for (var deposit : ExcavationDeposits.all()) {
             entries.put(
                 deposit.id(),
                 BLOCKS.register(deposit.id(), () -> {
@@ -206,7 +209,7 @@ public final class ModBlocks {
     }
 
     public static void register(IEventBus modEventBus) {
-        com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
+        ExcavationDeposits.RETIRED_BLOCKS.forEach((from, to) ->
             BLOCKS.addAlias(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, from),
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, to)

@@ -23,6 +23,7 @@ public final class PrizmodUi {
     }
 
     /** Accent colour of an element (lower-case key), as the HUD uses it. */
+    /** The one element palette of the Prizmod screens: its details and its species index. */
     public static int elementColor(String element) {
         return switch (element) {
             case "corona" -> 0xffe7a16e;

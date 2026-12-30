@@ -1,6 +1,9 @@
 package com.jvprz.spectrobesreforged.client.model;
 
+import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import software.bernie.geckolib.animation.AnimationState;
@@ -37,7 +40,7 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
 
     /** The form of the worn upgrade, or null without one. */
     private static String form(SpectrobeEntity entity) {
-        return entity.part() == 0 ? null : com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.forModel(entity.getSpeciesKey(), entity.part());
+        return entity.part() == 0 ? null : CustomParts.forModel(entity.getSpeciesKey(), entity.part());
     }
 
     @Override
@@ -102,7 +105,7 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         EntityModelData modelData = animationState.getData(DataTickets.ENTITY_MODEL_DATA);
         if (modelData == null) return;
 
-        boolean life = com.jvprz.spectrobesreforged.common.config.Config.livingCompanions();
+        boolean life = Config.livingCompanions();
         float weight = life ? .65F : .25F;
         float yaw = Mth.clamp(modelData.netHeadYaw(), -24, 24) * Mth.DEG_TO_RAD * weight;
         float pitch = Mth.clamp(modelData.headPitch(), -12, 12) * Mth.DEG_TO_RAD * weight;
@@ -110,7 +113,7 @@ public class SpectrobeModel extends GeoModel<SpectrobeEntity> {
         if (
             life &&
             !animationState.isMoving() &&
-            !com.jvprz.spectrobesreforged.common.config.ClientConfig.reducedMotion()
+            !ClientConfig.reducedMotion()
         ) {
             double time = animationState.getAnimationTick() + animatable.getId() * 13.7;
             roll = (float) Math.sin(time * .045) * .012F;

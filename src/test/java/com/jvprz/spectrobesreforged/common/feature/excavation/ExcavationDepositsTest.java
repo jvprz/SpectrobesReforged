@@ -118,16 +118,16 @@ class ExcavationDepositsTest {
                     .getAsString()
             );
             for (var entry : pools.get(1).getAsJsonObject().getAsJsonArray("entries")) {
-                String data = entry
+                var components = entry
                     .getAsJsonObject()
                     .getAsJsonArray("functions")
                     .get(0)
                     .getAsJsonObject()
-                    .get("tag")
-                    .getAsString();
-                assertTrue(data.contains("ExcavationTerrain:" + d.terrain()));
-                assertTrue(data.contains("ExcavationRock:" + d.rock()));
-                assertTrue(data.contains(d.fossil() ? "Fossil:" : "Mineral:"));
+                    .getAsJsonObject("components");
+                var site = components.getAsJsonObject("spectrobesreforged:excavation_site");
+                assertEquals(d.terrain(), site.get("terrain").getAsInt());
+                assertEquals(d.rock(), site.get("rock").getAsInt());
+                assertFalse(components.getAsJsonObject("spectrobesreforged:specimen").get("key").getAsString().isEmpty());
             }
             load("assets/spectrobesreforged/blockstates/" + d.id() + ".json");
             var model = load("assets/spectrobesreforged/models/block/" + d.id() + ".json");

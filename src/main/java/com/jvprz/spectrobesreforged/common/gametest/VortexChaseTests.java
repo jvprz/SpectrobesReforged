@@ -136,8 +136,7 @@ public final class VortexChaseTests {
             var progress = VortexEncounters.get(h.getLevel()).find(vortex.getUUID());
             h.assertTrue(progress != null, "Touching the vortex starts a raid");
             var wave = h.getLevel().getEntitiesOfClass(KrawlEntity.class, player.getBoundingBox().inflate(16),
-                k -> k.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG) &&
-                    k.getPersistentData().getUUID(KrawlVortexEntity.ENCOUNTER_TAG).equals(vortex.getUUID()));
+                k -> vortex.getUUID().equals(k.vortex()));
             h.assertTrue(wave.size() == 3, "Three Krawl per player (got " + wave.size() + ")");
             h.assertTrue(wave.stream().filter(KrawlEntity::isLeader).count() == 1, "Exactly one leader");
             h.assertTrue(wave.stream().map(k -> k.getDefinition().family()).distinct().count() == 1,

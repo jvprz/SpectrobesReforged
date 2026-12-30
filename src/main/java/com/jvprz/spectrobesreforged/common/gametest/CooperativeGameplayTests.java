@@ -1,13 +1,20 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock;
 import com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.*;
+import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits;
 import com.jvprz.spectrobesreforged.common.feature.krawl.*;
 import com.jvprz.spectrobesreforged.common.feature.krawl.factory.KrawlFactory;
+import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.vortex.*;
 import com.jvprz.spectrobesreforged.common.registry.*;
+import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.mojang.authlib.GameProfile;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -50,7 +57,7 @@ public final class CooperativeGameplayTests {
             var mob = KrawlFactory.create(level, definition);
             var pos = h.absolutePos(new BlockPos(6 + i * 5, 1, 6));
             mob.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
-            mob.getPersistentData().putUUID(KrawlVortexEntity.ENCOUNTER_TAG, vortex.getUUID());
+            mob.setVortex(vortex.getUUID());
             level.addFreshEntity(mob);
             mobs.add(mob);
         }
@@ -67,7 +74,7 @@ public final class CooperativeGameplayTests {
         table.setItem(0, new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
         table.data().get(0); // Create the persisted board before closing.
         table.flush();
-        var saved = table.getItem(0).get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        var saved = table.getItem(0).get(ModComponents.EXCAVATION_BOARD.get());
         for (int i = 0; i < 100; i++) ExcavationTableBlockEntity.serverTick(
             h.getLevel(),
             pos,
@@ -75,7 +82,7 @@ public final class CooperativeGameplayTests {
             table
         );
         h.assertTrue(
-            saved == table.getItem(0).get(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            saved != null && saved == table.getItem(0).get(ModComponents.EXCAVATION_BOARD.get()),
             "An unattended table must retain its existing saved component rather than rebuilding NBT"
         );
         h.succeed();
@@ -236,13 +243,13 @@ public final class CooperativeGameplayTests {
             "Chunk watchers need one visible specimen"
         );
         h.assertTrue(
-            !display.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            !display.has(ModComponents.EXCAVATION_BOARD.get()) && !display.has(ModComponents.SPECIMEN.get()),
             "Display must not expose the board, seed or private specimen data"
         );
         for (var facing : net.minecraft.core.Direction.Plane.HORIZONTAL) {
             var state = ModBlocks.EXCAVATION_TABLE.get()
                 .defaultBlockState()
-                .setValue(com.jvprz.spectrobesreforged.common.content.block.ExcavationTableBlock.FACING, facing);
+                .setValue(ExcavationTableBlock.FACING, facing);
             h.getLevel().setBlock(pos, state, 3);
             h.assertTrue(
                 h.getLevel().getBlockEntity(pos) == table && table.getItem(0).getCount() == 3,
@@ -286,7 +293,7 @@ public final class CooperativeGameplayTests {
         table.work(a, 15, 15, ExcavationPuzzle.TAP);
         ExcavationTableBlockEntity.serverTick(h.getLevel(), pos, table.getBlockState(), table);
         h.assertTrue(
-            !table.getItem(0).has(net.minecraft.core.component.DataComponents.CUSTOM_DATA),
+            !table.getItem(0).has(ModComponents.EXCAVATION_BOARD.get()),
             "Blocked raw piece must not initialize, tick or accept tool strokes"
         );
         table.removeItem(1, 1);
@@ -328,14 +335,14 @@ public final class CooperativeGameplayTests {
         table.setItem(0, new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
         table.work(a, 15, 15, ExcavationPuzzle.TAP);
         table.flush(); // Strokes no longer rewrite the item; persist explicitly before inspecting it.
-        var saved = com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(table.getItem(0)).getCompound(
+        var saved = LegacyItemView.data(table.getItem(0)).getCompound(
             "Excavation"
         );
         h.assertTrue(saved.getList("Contributors", 10).size() == 1, "Watching alone must not count as cooperation");
         table.cursor(a, 75, 75, ExcavationPuzzle.TAP, false);
         table.work(b, 15, 15, ExcavationPuzzle.TAP);
         var raw = table.removeItem(0, 1);
-        var data = com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(raw);
+        var data = LegacyItemView.data(raw);
         saved = data.getCompound("Excavation");
         h.assertTrue(
             saved.getList("Contributors", 10).size() == 2,
@@ -354,7 +361,7 @@ public final class CooperativeGameplayTests {
         table.setItem(0, raw);
         h.assertTrue(table.extract(a), "Restored specimen can be extracted");
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(table.getItem(1)).getBoolean(
+            LegacyItemView.data(table.getItem(1)).getBoolean(
                 "ExcavationCooperative"
             ),
             "Clean fossil must retain its cooperative badge"
@@ -363,7 +370,7 @@ public final class CooperativeGameplayTests {
         table.setItem(0, new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
         table.data().get(9);
         h.assertTrue(
-            com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(table.getItem(0))
+            LegacyItemView.data(table.getItem(0))
                 .getCompound("Excavation")
                 .getList("Contributors", 10)
                 .isEmpty(),
@@ -409,7 +416,7 @@ public final class CooperativeGameplayTests {
                     "excavation_perfect"
                 )
             );
-        com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.completedExcavation(
+        ModProgression.completedExcavation(
             List.of(a, b, a),
             "komainu_fossil",
             100,
@@ -417,7 +424,7 @@ public final class CooperativeGameplayTests {
             2
         );
         for (var p : List.of(a, b)) {
-            var skill = p.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get());
+            var skill = p.getData(ModAttachments.EXCAVATION.get());
             h.assertTrue(
                 skill.completed() == 1 && skill.xp() == 100 && skill.knows("komainu_fossil"),
                 "Each worker receives one discovery and normal skill XP"
@@ -431,7 +438,7 @@ public final class CooperativeGameplayTests {
                 "Both workers earn the perfect finding advancement"
             );
         }
-        com.jvprz.spectrobesreforged.common.feature.progression.ModProgression.completedExcavation(
+        ModProgression.completedExcavation(
             List.of(a, b),
             "komainu_fossil",
             0,
@@ -439,7 +446,7 @@ public final class CooperativeGameplayTests {
             2
         );
         h.assertTrue(
-            a.getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get()).completed() == 1,
+            a.getData(ModAttachments.EXCAVATION.get()).completed() == 1,
             "Automatic or repeated empty extraction must not add discovery credit"
         );
         h.succeed();
@@ -449,7 +456,7 @@ public final class CooperativeGameplayTests {
     public static void childrenRejectEnvironmentalAndCombatDamage(GameTestHelper h) {
         var child = ModEntities.SPECTROBE.get().create(h.getLevel());
         child.setSpeciesKey("komainu");
-        child.setStage(com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage.CHILD);
+        child.setStage(SpectrobeStage.CHILD);
         var pos = h.absolutePos(new BlockPos(12, 1, 12));
         child.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, 0, 0);
         h.getLevel().addFreshEntity(child);
@@ -521,7 +528,7 @@ public final class CooperativeGameplayTests {
     public static void everyEnvironmentalBlockDropsItsOwnPortableSpecimen(GameTestHelper h) {
         var worker = player(h, "GeologyDrops");
         var pos = h.absolutePos(new BlockPos(2, 1, 2));
-        for (var deposit : com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationDeposits.all()) {
+        for (var deposit : ExcavationDeposits.all()) {
             var block = ModBlocks.ENVIRONMENTAL_ORES.get(deposit.id()).get();
             String rawId = deposit.fossil()
                 ? deposit.rawId()
@@ -547,7 +554,7 @@ public final class CooperativeGameplayTests {
                 "Environmental ore must drop exactly its matching raw item: " + deposit.id()
             );
             var raw = drops.getFirst();
-            var tag = com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(raw);
+            var tag = LegacyItemView.data(raw);
             h.assertTrue(
                 tag.getInt("ExcavationTerrain") == deposit.terrain() && tag.getInt("ExcavationRock") == deposit.rock(),
                 "Drop must preserve host geology"
@@ -559,7 +566,7 @@ public final class CooperativeGameplayTests {
             );
             var creative = expected.getDefaultInstance();
             h.assertTrue(
-                com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(creative).getInt(
+                LegacyItemView.data(creative).getInt(
                     "ExcavationTerrain"
                 ) == deposit.terrain(),
                 "Creative raw must carry its own geology without needing a mined block"
@@ -612,7 +619,7 @@ public final class CooperativeGameplayTests {
             );
             h.assertTrue(
                 p.getAdvancements().getOrStartProgress(first).isDone() ==
-                    item instanceof com.jvprz.spectrobesreforged.common.content.item.RawFossilItem,
+                    item instanceof RawFossilItem,
                 "Only fossil raws should award the first fossil milestone"
             );
         }

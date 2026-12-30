@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.feature.krawl.ai;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -56,10 +57,15 @@ public final class KrawlTargeting {
         for (var player : krawl.level().players()) if (valid(krawl, player, range)) candidates.add(player);
         candidates.addAll(krawl.level().getEntitiesOfClass(SpectrobeEntity.class, krawl.getBoundingBox().inflate(range),
             c -> valid(krawl, c, range)));
+        if (candidates.isEmpty()) return;
+        // The other Krawl that could be crowding any candidate (24 blocks around it, plus room for both boxes),
+        // looked up once instead of once per candidate.
+        var others = krawl.level().getEntitiesOfClass(KrawlEntity.class, krawl.getBoundingBox().inflate(range + 27),
+            k -> k != krawl && k.isAlive() && k.getTarget() != null);
         for (var candidate : candidates) {
             boolean known = candidate == current || damage.containsKey(candidate.getUUID());
             if (!raid && !known && !krawl.hasLineOfSight(candidate)) continue;
-            double score = score(krawl, candidate, current);
+            double score = score(krawl, candidate, current, crowd(others, candidate));
             if (score < bestScore) {
                 bestScore = score;
                 best = candidate;
@@ -69,7 +75,11 @@ public final class KrawlTargeting {
     }
 
     double score(KrawlEntity krawl, LivingEntity candidate, LivingEntity current) {
-        double score = krawl.distanceTo(candidate) + CROWD * crowd(krawl, candidate);
+        return score(krawl, candidate, current, crowd(krawl, candidate));
+    }
+
+    double score(KrawlEntity krawl, LivingEntity candidate, LivingEntity current, int crowd) {
+        double score = krawl.distanceTo(candidate) + CROWD * crowd;
         float hurt = damage.getOrDefault(candidate.getUUID(), 0F);
         if (hurt > 0) score -= 3 + Math.min(8, hurt / krawl.getMaxHealth() * 20);
         if (candidate == current) score -= STICKY;
@@ -82,6 +92,14 @@ public final class KrawlTargeting {
             k -> k != krawl && k.isAlive() && k.getTarget() == candidate).size();
     }
 
+    /** The same count from Krawl already looked up: those going for it within 24 blocks of it. */
+    static int crowd(java.util.List<KrawlEntity> others, LivingEntity candidate) {
+        var area = candidate.getBoundingBox().inflate(24);
+        int count = 0;
+        for (var k : others) if (k.getTarget() == candidate && k.getBoundingBox().intersects(area)) count++;
+        return count;
+    }
+
     /** Whether another Krawl is in the middle of attacking this target, so this one should wait its turn. */
     public static boolean othersAttacking(KrawlEntity krawl, LivingEntity target) {
         return !krawl.level().getEntitiesOfClass(KrawlEntity.class, krawl.getBoundingBox().inflate(16),
@@ -89,7 +107,7 @@ public final class KrawlTargeting {
     }
 
     static boolean raid(KrawlEntity krawl) {
-        return krawl.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG);
+        return krawl.isFromVortex();
     }
 
     static double range(KrawlEntity krawl) {
@@ -109,6 +127,6 @@ public final class KrawlTargeting {
         if (!target.isAlive() || target.isSpectator() || target.level() != krawl.level() || !krawl.canAttack(target)) return false;
         if (krawl.distanceToSqr(target) > range * range) return false;
         if (target instanceof Player player) return !player.isCreative();
-        return target instanceof SpectrobeEntity spectrobe && spectrobe.isFighter() && spectrobe.getPersistentData().hasUUID("SpectrobeId");
+        return target instanceof SpectrobeEntity spectrobe && spectrobe.isFighter() && spectrobe.isFromPrizmod();
     }
 }

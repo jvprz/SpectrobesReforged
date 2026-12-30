@@ -1,0 +1,35 @@
+{
+  "move": "wave",
+  "reach": 7,
+  "ticks": 53,
+  "animation": "hammerlash",
+  "animation_end": 36,
+  "power": 0.8,
+  "cry": {
+    "tick": 1,
+    "pitch": 0.8
+  },
+  "sounds": [
+    {
+      "tick": 14,
+      "sound": "spectrobe.swing",
+      "volume": 1,
+      "pitch": 0.7
+    }
+  ],
+  "wave": {
+    "from": 20,
+    "count": 3,
+    "interval": 12,
+    "steps": 9,
+    "width": 2.1,
+    "depth": 0.65,
+    "height": 1.6,
+    "sound": {
+      "sound": "ability.hammerlash_wave",
+      "volume": 1,
+      "pitch": 0.99,
+      "pitch_step": 0.024
+    }
+  }
+}

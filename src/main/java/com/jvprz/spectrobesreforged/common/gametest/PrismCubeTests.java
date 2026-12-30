@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.gametest;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.block.entity.PrismCubeBlockEntity;
+import com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses;
 import com.jvprz.spectrobesreforged.common.feature.cube.CubeEvents;
 import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import com.jvprz.spectrobesreforged.common.feature.scanner.ScanCooldown;
@@ -87,7 +88,7 @@ public final class PrismCubeTests {
     @GameTest(template = "server_smoke", timeoutTicks = 100)
     public static void kappaShortensTheScannerRecharge(GameTestHelper h) {
         var p = player(h, h.absolutePos(new BlockPos(1, 2, 1)));
-        com.jvprz.spectrobesreforged.common.feature.cube.CubeBonuses.refresh(p, PrismCube.KAPPA);
+        CubeBonuses.refresh(p, PrismCube.KAPPA);
         h.assertTrue(ScanCooldown.begin(p), "The scan starts");
         h.assertTrue(ScanCooldown.duration(p) == Math.min(1200, Config.scanCooldownTicks() * 3 / 4), "Kappa shortens the recharge by a quarter");
         p.discard();

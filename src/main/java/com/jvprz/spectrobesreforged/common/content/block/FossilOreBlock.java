@@ -1,15 +1,10 @@
 package com.jvprz.spectrobesreforged.common.content.block;
 
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 
-public class FossilOreBlock extends Block {
+public class FossilOreBlock extends DustOreBlock {
 
     private final SpectrobeType type;
 
@@ -23,39 +18,16 @@ public class FossilOreBlock extends Block {
     }
 
     @Override
-    public void spawnAfterBreak(
-        BlockState state,
-        ServerLevel level,
-        BlockPos pos,
-        net.minecraft.world.item.ItemStack stack,
-        boolean dropExperience
-    ) {
-        super.spawnAfterBreak(state, level, pos, stack, dropExperience);
-
-        spawnParticles(level, pos);
+    protected Vector3f dustColor(BlockState state) {
+        return switch (type) {
+            case CORONA -> new Vector3f(1.0f, 0.1f, 0.1f); // red
+            case AURORA -> new Vector3f(0.1f, 1.0f, 0.3f); // green
+            case FLASH -> new Vector3f(0.2f, 0.6f, 1.0f); // blue
+        };
     }
 
-    private void spawnParticles(ServerLevel level, BlockPos pos) {
-        Vector3f color = switch (type) {
-            case CORONA -> new Vector3f(1.0f, 0.1f, 0.1f); // rojo
-            case AURORA -> new Vector3f(0.1f, 1.0f, 0.3f); // verde
-            case FLASH -> new Vector3f(0.2f, 0.6f, 1.0f); // azul
-        };
-
-        RandomSource random = level.random;
-
-        for (int i = 0; i < 12; i++) {
-            level.sendParticles(
-                new DustParticleOptions(color, 1.0f),
-                pos.getX() + random.nextDouble(),
-                pos.getY() + random.nextDouble(),
-                pos.getZ() + random.nextDouble(),
-                1,
-                0,
-                0,
-                0,
-                0
-            );
-        }
+    @Override
+    protected int dustCount(BlockState state) {
+        return 12;
     }
 }

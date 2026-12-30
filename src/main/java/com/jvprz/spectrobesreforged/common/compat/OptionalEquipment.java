@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.compat;
 
+import com.jvprz.spectrobesreforged.common.compat.curios.CuriosIntegration;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -14,10 +15,10 @@ public final class OptionalEquipment {
     }
 
     public static void register(IEventBus bus) {
-        if (hasCurios()) bus.addListener(com.jvprz.spectrobesreforged.common.compat.curios.CuriosIntegration::setup);
+        if (hasCurios()) bus.addListener(CuriosIntegration::setup);
     }
 
     public static boolean hasPrizmod(Player player) {
-        return hasCurios() && com.jvprz.spectrobesreforged.common.compat.curios.CuriosIntegration.hasEquipped(player);
+        return hasCurios() && CuriosIntegration.hasEquipped(player);
     }
 }

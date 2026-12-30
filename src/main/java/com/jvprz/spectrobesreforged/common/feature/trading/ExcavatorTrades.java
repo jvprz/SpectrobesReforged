@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.feature.trading;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
 import com.jvprz.spectrobesreforged.common.registry.ModVillagers;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.event.village.VillagerTradesEvent;
  */
 public final class ExcavatorTrades {
 
-    private static final List<String> FAMILIES = List.of("coronium", "aurorium", "flashium");
+    private static final List<String> FAMILIES = SpectrobeType.MINERALS;
 
     /** A field material bought with two elemental minerals. */
     public record Recipe(String material, String gradeA, int minA, int maxA, String gradeB, int minB, int maxB, int uses, int xp) {}

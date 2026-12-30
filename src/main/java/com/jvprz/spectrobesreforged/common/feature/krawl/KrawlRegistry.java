@@ -27,17 +27,8 @@ public final class KrawlRegistry {
         return KRAWLS.get(normalize(key));
     }
 
-    public static boolean exists(String key) {
-        if (key == null) return false;
-        return KRAWLS.containsKey(normalize(key));
-    }
-
     public static Collection<KrawlDefinition> all() {
         return KRAWLS.values();
-    }
-
-    public static Collection<String> keys() {
-        return KRAWLS.keySet();
     }
 
     public static void clear() {

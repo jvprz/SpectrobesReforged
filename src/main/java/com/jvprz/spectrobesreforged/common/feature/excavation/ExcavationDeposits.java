@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.feature.excavation;
 
 import com.google.gson.JsonParser;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -40,11 +41,7 @@ public final class ExcavationDeposits {
 
         public int contentOrder() {
             return fossil()
-                ? switch (element) {
-                      case "corona" -> 0;
-                      case "aurora" -> 1;
-                      default -> 2;
-                  }
+                ? SpectrobeType.byKey(element, SpectrobeType.FLASH).ordinal()
                 : switch (grade) {
                       case "c" -> 3;
                       case "b" -> 4;

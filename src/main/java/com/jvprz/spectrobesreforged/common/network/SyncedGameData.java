@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.Attacks;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.combat.CombatProfile;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.CompanionProfile;
 import java.util.*;
 
@@ -14,15 +16,22 @@ public final class SyncedGameData {
         Map<String, KrawlDefinition> krawl,
         Map<String, S2CGameData.EvolutionRequirements> evolution,
         Map<String, CompanionProfile> companions,
-        Map<String, S2CGameData.IndexEntry> index
+        Map<String, S2CGameData.IndexEntry> index,
+        Map<String, CombatProfile> combat,
+        CombatProfile defaultCombat
     ) {}
 
-    private static volatile State state = new State(Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+    private static volatile State state = empty();
+
+    private static State empty() {
+        return new State(Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), null);
+    }
 
     public static void apply(S2CGameData.Snapshot snapshot) {
         Map<String, KrawlDefinition> krawl = new HashMap<>();
         snapshot.krawl().forEach(def -> krawl.put(def.key(), def));
-        state = new State(snapshot.ranges(), Map.copyOf(krawl), snapshot.evolution(), snapshot.companions(), snapshot.index());
+        state = new State(snapshot.ranges(), Map.copyOf(krawl), snapshot.evolution(), snapshot.companions(), snapshot.index(),
+            snapshot.combat(), snapshot.defaultCombat());
     }
 
     public static int range(String species) {
@@ -53,7 +62,15 @@ public final class SyncedGameData {
         return state.index;
     }
 
+    /** How this species fights, as the server sent it; species it sent nothing about use the default profile. */
+    public static CombatProfile combat(String species) {
+        var s = state;
+        var profile = s.combat.get(species);
+        if (profile != null) return profile;
+        return s.defaultCombat != null ? s.defaultCombat : Attacks.fallback();
+    }
+
     public static void clear() {
-        state = new State(Map.of(), Map.of(), Map.of(), Map.of(), Map.of());
+        state = empty();
     }
 }

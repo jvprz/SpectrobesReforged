@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.feature.vortex;
 
 import com.jvprz.spectrobesreforged.common.config.Config;
+import com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras;
+import com.jvprz.spectrobesreforged.common.feature.cube.PrismCube;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +17,7 @@ public final class VortexSafety {
 
     /** Whether {@code pos} lies inside {@code player}'s safe zone around their bed or respawn anchor. */
     public static boolean inSafeZone(ServerPlayer player, BlockPos pos) {
-        if (com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(player.level(), pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.UPSILON)) return true;
+        if (CubeAuras.near(player.level(), pos, PrismCube.UPSILON)) return true;
         int radius = Config.safeRadius();
         if (radius <= 0) return false;
         var home = player.getRespawnPosition();
@@ -26,7 +28,7 @@ public final class VortexSafety {
 
     /** Whether {@code pos} lies inside any player's safe zone in this level. */
     public static boolean inAnySafeZone(ServerLevel level, BlockPos pos) {
-        if (com.jvprz.spectrobesreforged.common.feature.cube.CubeAuras.near(level, pos, com.jvprz.spectrobesreforged.common.feature.cube.PrismCube.UPSILON)) return true;
+        if (CubeAuras.near(level, pos, PrismCube.UPSILON)) return true;
         for (var player : level.players()) if (inSafeZone(player, pos)) return true;
         return false;
     }
@@ -107,8 +109,13 @@ public final class VortexSafety {
 
     /** The discovery chance for this player right now, with day, campfires and home taken into account. */
     public static double discoveryChance(ServerLevel level, ServerPlayer player) {
+        return discoveryChance(level, player, fires(level, player.blockPosition()));
+    }
+
+    /** The same, with the campfires around the player already looked up. */
+    public static double discoveryChance(ServerLevel level, ServerPlayer player, Fires fires) {
         return chance(Config.discoveryChance(), calmDay(level), Config.dayDiscoveryMultiplier(),
-            fires(level, player.blockPosition()), homeMultiplier(player));
+            fires, homeMultiplier(player));
     }
 
     /** Players who have not pressed anything for a minute get no new vortices. */

@@ -16,6 +16,7 @@ public final class SpectrobeSpecies {
     private final List<String> textures;
     private final CompanionProfile companion;
     private final java.util.Set<String> favoriteBiomes;
+    private final SpeciesCombat combat;
 
     public SpectrobeSpecies(
         int id,
@@ -56,6 +57,23 @@ public final class SpectrobeSpecies {
         CompanionProfile companion,
         List<String> favoriteBiomes
     ) {
+        this(id, key, type, initialStage, range, stats, evolution, textures, companion, favoriteBiomes, null);
+    }
+
+    public SpectrobeSpecies(
+        int id,
+        String key,
+        SpectrobeType type,
+        SpectrobeStage initialStage,
+        int range,
+        SpectrobeStats stats,
+        EvolutionData evolution,
+        List<String> textures,
+        CompanionProfile companion,
+        List<String> favoriteBiomes,
+        SpeciesCombat combat
+    ) {
+        this.combat = combat;
         this.id = id;
         this.key = normalizeKey(key);
         this.type = type;
@@ -71,6 +89,16 @@ public final class SpectrobeSpecies {
     /** Biome ids (for example {@code minecraft:desert}) where this species' fossils turn up more often. */
     public java.util.Set<String> favoriteBiomes() {
         return favoriteBiomes;
+    }
+
+    /** Fighter size and attack names from the species JSON's {@code combat} block, or the defaults. */
+    public SpeciesCombat combat() {
+        return combat != null ? combat : SpeciesCombat.DEFAULT;
+    }
+
+    /** Whether the species JSON sets its own combat block. */
+    public boolean hasOwnCombat() {
+        return combat != null;
     }
 
     /** Companion behavior and rendering hints from the species JSON's {@code companion} block. */

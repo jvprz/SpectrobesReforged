@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.worldgen;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import com.jvprz.spectrobesreforged.common.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -28,7 +29,7 @@ final class FossilSites {
 
     private static final TagKey<Biome> HOT = biomes("hot"), TEMPERATE = biomes("temperate"), COLD = biomes("cold");
 
-    static final String[] ELEMENTS = { "corona", "aurora", "flash" };
+    static final String[] ELEMENTS = { SpectrobeType.CORONA.key(), SpectrobeType.AURORA.key(), SpectrobeType.FLASH.key() };
 
     /** The property of a fossil biome, or {@code null} outside them. */
     static String element(Holder<Biome> biome) {

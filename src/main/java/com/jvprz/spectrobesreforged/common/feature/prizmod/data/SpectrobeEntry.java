@@ -1,6 +1,6 @@
-// src/main/java/com/jvprz/spectrobesreforged/common/feature/prizmod/data/SpectrobeEntry.java
 package com.jvprz.spectrobesreforged.common.feature.prizmod.data;
 
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
@@ -147,7 +147,7 @@ public record SpectrobeEntry(
         stage = stage.trim().toUpperCase(Locale.ROOT);
 
         if (level < 1) level = 1;
-        int needed = com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.required(level);
+        int needed = SpectrobeLevels.required(level);
         if (needed == 0) progress = progress.withXp(0);
         else if (progress.xp() >= needed) progress = progress.withXp(needed - 1);
 

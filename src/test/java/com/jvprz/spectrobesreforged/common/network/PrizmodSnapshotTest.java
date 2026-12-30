@@ -41,34 +41,9 @@ class PrizmodSnapshotTest {
     }
 
     @Test
-    void oldVersionThreeUsesNeutralProgress() {
-        var buf = new FriendlyByteBuf(Unpooled.buffer());
-        UUID id = UUID.randomUUID();
-        try {
-            buf.writeVarInt(3);
-            buf.writeVarInt(1);
-            buf.writeUUID(id);
-            buf.writeUtf("komainu");
-            buf.writeVarInt(0);
-            buf.writeUtf("CHILD");
-            for (int n : new int[] { 1, 120, 100, 65, 55, 2, 0, 0, 0 }) buf.writeVarInt(n);
-            buf.writeVarInt(0);
-            buf.writeBoolean(false);
-            var decoded = S2CPrizmodSnapshot.STREAM_CODEC.decode(buf);
-            assertEquals(id, decoded.box().getFirst().id());
-            assertEquals(SpectrobeProgress.EMPTY, decoded.box().getFirst().progress());
-            assertEquals(2, decoded.box().getFirst().mineralsFed());
-            assertEquals(0, buf.readableBytes());
-        } finally {
-            buf.release();
-        }
-    }
-
-    @Test
-    void malformedCurrentSnapshotIsRejected() {
+    void oversizedSnapshotIsRejected() {
         var buf = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            buf.writeVarInt(4);
             buf.writeVarInt(S2CPrizmodSnapshot.MAX_ENTRIES + 1);
             assertThrows(IllegalArgumentException.class, () -> S2CPrizmodSnapshot.STREAM_CODEC.decode(buf));
         } finally {

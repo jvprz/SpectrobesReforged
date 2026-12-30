@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.client.render;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.team.ClientRaidKrawls;
+import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -59,7 +60,7 @@ public final class RaidAtmosphere {
         var player = mc.player;
         if (level == null || player == null || mc.isPaused()) return;
         var random = level.random;
-        float rate = amount * (com.jvprz.spectrobesreforged.common.config.ClientConfig.reducedMotion() ? 1.5F : 3F);
+        float rate = amount * (ClientConfig.reducedMotion() ? 1.5F : 3F);
         int count = (int) rate + (random.nextFloat() < rate % 1 ? 1 : 0);
         for (int i = 0; i < count; i++) {
             double x = player.getX() + (random.nextDouble() - .5) * 28;

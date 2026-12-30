@@ -1,6 +1,9 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
+import com.jvprz.spectrobesreforged.common.feature.training.MedalSprites;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -24,12 +27,12 @@ public class FossilItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         var name = Component.empty().append(super.getName(stack));
-        if (RawFossilItem.data(stack).getBoolean("ExcavationCrown")) name.append(
-            Component.literal(" ").append(com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.perfect())
+        if (ItemData.crowned(stack)) name.append(
+            Component.literal(" ").append(MedalSprites.perfect())
         );
-        if (RawFossilItem.data(stack).getBoolean("ExcavationCooperative")) name.append(
+        if (ItemData.cooperative(stack)) name.append(
             Component.literal(" ").append(
-                com.jvprz.spectrobesreforged.common.feature.training.MedalSprites.cooperative()
+                MedalSprites.cooperative()
             )
         );
         return name;
@@ -37,26 +40,21 @@ public class FossilItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        if (RawFossilItem.data(stack).getBoolean("ExcavationCooperative")) tooltip.add(
+        var excavation = ItemData.result(stack);
+        if (excavation == null) return;
+        if (excavation.cooperative()) tooltip.add(
             Component.translatable("tooltip.spectrobesreforged.excavation_cooperative").withStyle(ChatFormatting.AQUA)
         );
-        var excavation = RawFossilItem.data(stack);
-        if (excavation.getBoolean("ExcavationCrown")) tooltip.add(
+        if (excavation.crown()) tooltip.add(
             Component.translatable("tooltip.spectrobesreforged.excavation_crown").withStyle(ChatFormatting.GOLD)
         );
-        if (excavation.contains("ExcavationIntegrity")) tooltip.add(
-            Component.translatable(
-                "tooltip.spectrobesreforged.excavation_quality",
-                excavation.getInt("ExcavationIntegrity"),
-                excavation.getInt("ExcavationSeconds")
-            )
+        tooltip.add(
+            Component.translatable("tooltip.spectrobesreforged.excavation_quality", excavation.integrity(), excavation.seconds())
         );
-        if (excavation.contains("ExcavationIntegrity")) tooltip.add(
+        tooltip.add(
             Component.translatable(
                 "tooltip.spectrobesreforged.quality_bonus",
-                com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels.qualityPercent(
-                    excavation.getInt("ExcavationIntegrity")
-                )
+                SpectrobeLevels.qualityPercent(excavation.integrity())
             ).withStyle(ChatFormatting.AQUA)
         );
         // Línea vacía para el icono (tooltip image)
@@ -66,17 +64,9 @@ public class FossilItem extends Item {
         tooltip.add(
             Component.translatable(
                 "tooltip.spectrobesreforged.type_line",
-                Component.translatable(typeKey(type)).withStyle(typeColor(type))
+                Component.translatable(type.translationKey()).withStyle(typeColor(type))
             )
         );
-    }
-
-    private static String typeKey(SpectrobeType t) {
-        return switch (t) {
-            case AURORA -> "tooltip.spectrobesreforged.type.aurora";
-            case FLASH -> "tooltip.spectrobesreforged.type.flash";
-            case CORONA -> "tooltip.spectrobesreforged.type.corona";
-        };
     }
 
     private static ChatFormatting typeColor(SpectrobeType t) {

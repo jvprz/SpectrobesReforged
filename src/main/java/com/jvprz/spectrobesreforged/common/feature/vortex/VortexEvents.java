@@ -1,13 +1,15 @@
 package com.jvprz.spectrobesreforged.common.feature.vortex;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,9 +57,7 @@ public final class VortexEvents {
     }
 
     public static void restAfterEncounter(ServerPlayer player) {
-        player
-            .getPersistentData()
-            .putLong(VortexRules.NEXT_DISCOVERY, player.serverLevel().getGameTime() + Config.cooldownTicks());
+        PlayerState.of(player).setNextVortexDiscovery(player.serverLevel().getGameTime() + Config.cooldownTicks());
     }
 
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
@@ -67,10 +67,10 @@ public final class VortexEvents {
         if (
             event.getEntity() instanceof KrawlEntity mob &&
             mob.level() instanceof ServerLevel level &&
-            mob.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG)
+            mob.isFromVortex()
         ) {
             VortexEncounters.get(level).defeated(
-                mob.getPersistentData().getUUID(KrawlVortexEntity.ENCOUNTER_TAG),
+                mob.vortex(),
                 mob.getUUID()
             );
         }
@@ -88,10 +88,10 @@ public final class VortexEvents {
             !(event.getEntity() instanceof KrawlEntity mob) ||
             mob.tickCount % 20 != 0 ||
             !(mob.level() instanceof ServerLevel level) ||
-            !mob.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG)
+            !mob.isFromVortex()
         ) return;
         var encounter = VortexEncounters.get(level).find(
-            mob.getPersistentData().getUUID(KrawlVortexEntity.ENCOUNTER_TAG)
+            mob.vortex()
         );
         // A raid whose vortex is unloaded times out in unloadedRaids, which also tells its players.
         if (
@@ -112,7 +112,7 @@ public final class VortexEvents {
     public static void raidDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
         if (
             event.getEntity() instanceof KrawlEntity mob &&
-            mob.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG)
+            mob.isFromVortex()
         ) event.getDrops().clear();
     }
 
@@ -120,7 +120,7 @@ public final class VortexEvents {
     public static void raidExperience(net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent event) {
         if (
             event.getEntity() instanceof KrawlEntity mob &&
-            mob.getPersistentData().hasUUID(KrawlVortexEntity.ENCOUNTER_TAG)
+            mob.isFromVortex()
         ) event.setDroppedExperience(0);
     }
 
@@ -134,22 +134,28 @@ public final class VortexEvents {
             !player.isAlive()
         ) return;
         ServerLevel level = player.serverLevel();
-        if (VortexSafety.afk(player) || VortexSafety.enclosed(player)) return;
-        var fires = VortexSafety.fires(level, player.blockPosition());
-        // A lit soul campfire shortens the personal pause to a third.
-        long pause = player.getPersistentData().getLong(VortexRules.NEXT_DISCOVERY);
-        if (fires.attracting()) pause -= Config.cooldownTicks() * 2L / 3;
+        // The cheap checks first; the campfire search walks the block entities of the nearby chunks.
         if (
             !Config.naturalVortices() ||
             !naturalDimension(level) ||
             level.getDifficulty() == Difficulty.PEACEFUL ||
-            !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
+            !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
+        ) return;
+        long pause = PlayerState.of(player).nextVortexDiscovery();
+        long soulCut = Config.cooldownTicks() * 2L / 3;
+        // Even a soul campfire cannot end the pause yet: no need to look for fires.
+        if (level.getGameTime() < pause - soulCut) return;
+        if (VortexSafety.afk(player) || VortexSafety.enclosed(player)) return;
+        var fires = VortexSafety.fires(level, player.blockPosition());
+        // A lit soul campfire shortens the personal pause to a third.
+        if (fires.attracting()) pause -= soulCut;
+        if (
             level.getGameTime() < pause ||
             VortexEncounters.companionSuppressed(player) ||
             !level.canSeeSky(player.blockPosition()) ||
             blacklistedBiome(level, player.blockPosition()) ||
             VortexSafety.inSafeZone(player, player.blockPosition()) ||
-            level.random.nextDouble() >= VortexSafety.discoveryChance(level, player)
+            level.random.nextDouble() >= VortexSafety.discoveryChance(level, player, fires)
         ) return;
         if (
             !level
@@ -203,7 +209,7 @@ public final class VortexEvents {
                 level.addFreshEntity(vortex)
             ) {
                 level.playSound(
-                    null, pos, com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("vortex.appear"),
+                    null, pos, ModSounds.sfx("vortex.appear"),
                     net.minecraft.sounds.SoundSource.HOSTILE, 1F, 1F
                 );
                 player.displayClientMessage(Component.translatable("message.spectrobesreforged.vortex.appeared"), true);

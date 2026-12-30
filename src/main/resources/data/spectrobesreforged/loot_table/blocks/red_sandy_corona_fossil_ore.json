@@ -62,8 +62,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"danawa\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "danawa"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -73,8 +81,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"dongor\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "dongor"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -84,8 +100,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"inkana\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "inkana"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -95,8 +119,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"komainu\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "komainu"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -106,8 +138,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"mesa\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mesa"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -117,8 +157,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"tenkro\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "tenkro"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -128,8 +176,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"vilar\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "vilar"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         },
@@ -139,8 +195,16 @@
           "weight": 1,
           "functions": [
             {
-              "function": "minecraft:set_custom_data",
-              "tag": "{Fossil:\"zoza\",ExcavationTerrain:1,ExcavationRock:4}"
+              "function": "minecraft:set_components",
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "zoza"
+                },
+                "spectrobesreforged:excavation_site": {
+                  "terrain": 1,
+                  "rock": 4
+                }
+              }
             }
           ]
         }

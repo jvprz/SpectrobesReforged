@@ -1,13 +1,19 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
+import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.CompanionReport;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodBackups;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
-import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
+import com.jvprz.spectrobesreforged.common.feature.vortex.VortexRules;
+import com.jvprz.spectrobesreforged.common.worldgen.FossilSiteLocator;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -58,14 +64,14 @@ public final class ModCommands {
             Commands.literal("spectrobes")
                 .then(give(Commands.literal("give")))
                 .then(heal(Commands.literal("heal")))
-                .then(Commands.literal("info").executes(ctx -> com.jvprz.spectrobesreforged.common.feature.prizmod.CompanionReport.send(ctx.getSource())))
+                .then(Commands.literal("info").executes(ctx -> CompanionReport.send(ctx.getSource())))
                 .then(
                     Commands.literal("locate")
                         .requires(cs -> cs.hasPermission(2))
                         .then(Commands.literal("ruins").executes(ctx ->
-                            locateSite(ctx.getSource(), com.jvprz.spectrobesreforged.common.worldgen.FossilSiteLocator.Kind.RUINS)))
+                            locateSite(ctx.getSource(), FossilSiteLocator.Kind.RUINS)))
                         .then(Commands.literal("crater").executes(ctx ->
-                            locateSite(ctx.getSource(), com.jvprz.spectrobesreforged.common.worldgen.FossilSiteLocator.Kind.CRATER)))
+                            locateSite(ctx.getSource(), FossilSiteLocator.Kind.CRATER)))
                 )
                 .then(
                     Commands.literal("vortex")
@@ -235,7 +241,7 @@ public final class ModCommands {
             return 0;
         }
         if (VortexEncounters.inActiveRaid(target) ||
-            com.jvprz.spectrobesreforged.common.feature.prizmod.trade.PrizmodTrades.isTrading(target)) {
+            PrizmodTrades.isTrading(target)) {
             source.sendFailure(Component.translatable("commands.spectrobesreforged.prizmod.restore.busy", target.getDisplayName()));
             return 0;
         }
@@ -247,8 +253,8 @@ public final class ModCommands {
         }
         // Spectrobes out in the world belong to the old collection: bring them back before swapping it.
         target.closeContainer();
-        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.returnAfterRaid(target, false);
-        com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.despawnBabyEverywhere(target.server, target);
+        TeamDeploy.returnAfterRaid(target);
+        SpectrobeManager.despawnBabyEverywhere(target.server, target);
         target.setData(ModAttachments.PRIZMOD.get(), restored);
         PrizmodSync.sync(target, restored);
         target.displayClientMessage(Component.translatable("commands.spectrobesreforged.prizmod.restore.notice").withStyle(ChatFormatting.YELLOW), false);
@@ -266,13 +272,13 @@ public final class ModCommands {
             () -> Component.translatable("message.spectrobesreforged.team_healed").withStyle(ChatFormatting.GREEN),
             false
         );
-        ModSnapshotSender.sendSnapshot(player, data);
+        PrizmodSync.sync(player, data);
         return 1;
     }
 
     private static int spawnVortex(CommandSourceStack source, String krawl) {
         var level = source.getLevel();
-        if (!krawl.isEmpty() && !com.jvprz.spectrobesreforged.common.feature.vortex.VortexRules.supported(krawl)) {
+        if (!krawl.isEmpty() && !VortexRules.supported(krawl)) {
             source.sendFailure(Component.translatable("message.spectrobesreforged.vortex_command.unknown", krawl));
             return 0;
         }
@@ -294,7 +300,7 @@ public final class ModCommands {
         var center = source.getPosition();
         var box = new net.minecraft.world.phys.AABB(center, center).inflate(radius);
         var vortices = source.getLevel().getEntitiesOfClass(
-            com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlVortexEntity.class, box,
+            KrawlVortexEntity.class, box,
             vortex -> vortex.position().distanceToSqr(center) <= (double) radius * radius);
         // Discarding a vortex mid-raid cancels the raid and removes its Krawl, as when it collapses.
         vortices.forEach(net.minecraft.world.entity.Entity::discard);
@@ -306,10 +312,10 @@ public final class ModCommands {
     /** Search radius of /spectrobes locate, in chunks (about 1600 blocks). */
     private static final int LOCATE_RADIUS_CHUNKS = 48;
 
-    private static int locateSite(CommandSourceStack source, com.jvprz.spectrobesreforged.common.worldgen.FossilSiteLocator.Kind kind) {
+    private static int locateSite(CommandSourceStack source, FossilSiteLocator.Kind kind) {
         var from = net.minecraft.core.BlockPos.containing(source.getPosition());
         var name = Component.translatable("message.spectrobesreforged.locate." + kind.key());
-        var found = com.jvprz.spectrobesreforged.common.worldgen.FossilSiteLocator.find(source.getLevel(), from, kind, LOCATE_RADIUS_CHUNKS);
+        var found = FossilSiteLocator.find(source.getLevel(), from, kind, LOCATE_RADIUS_CHUNKS);
         if (found.isEmpty()) {
             source.sendFailure(Component.translatable("message.spectrobesreforged.locate.none", name, LOCATE_RADIUS_CHUNKS * 16));
             return 0;
@@ -389,7 +395,7 @@ public final class ModCommands {
             false
         );
 
-        ModSnapshotSender.sendSnapshot(player, data);
+        PrizmodSync.sync(player, data);
         return 1;
     }
 }

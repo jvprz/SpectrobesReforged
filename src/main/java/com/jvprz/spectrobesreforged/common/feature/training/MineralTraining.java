@@ -13,11 +13,7 @@ public final class MineralTraining {
         String family,
         String grade
     ) {
-        String expected = switch (species.type()) {
-            case CORONA -> "coronium";
-            case AURORA -> "aurorium";
-            case FLASH -> "flashium";
-        };
+        String expected = species.type().mineral();
         int percent = SpectrobeLevels.mineralPercent(family + "_" + grade);
         if (!expected.equals(family)) percent /= 2;
         int xp = SpectrobeLevels.mineralXp(entry, percent);

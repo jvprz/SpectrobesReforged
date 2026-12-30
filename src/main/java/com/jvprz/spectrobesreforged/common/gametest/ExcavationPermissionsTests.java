@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.gametest;
+
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity;
+import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
 import com.jvprz.spectrobesreforged.common.registry.*;
 import com.mojang.authlib.GameProfile;
@@ -11,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.*;
+
 @GameTestHolder(SpectrobesReforged.MODID)
 @PrefixGameTestTemplate(false)
 public final class ExcavationPermissionsTests {
@@ -80,7 +83,7 @@ public final class ExcavationPermissionsTests {
         ownerMenu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
         table.work(b,15,15,ExcavationPuzzle.TAP);
         var raw=table.removeItem(0,1);
-        var data=com.jvprz.spectrobesreforged.common.content.item.RawFossilItem.data(raw);
+        var data=LegacyItemView.data(raw);
         var saved=data.getCompound("Excavation");var cells=saved.getByteArray("Cells");
         for(int i=0;i<cells.length;i++)cells[i]=(byte)(cells[i]&ExcavationPuzzle.FOSSIL);
         saved.putByteArray("Cells",cells);saved.putInt("Overburden",0);data.put("Excavation",saved);

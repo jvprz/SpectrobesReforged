@@ -1,10 +1,12 @@
 package com.jvprz.spectrobesreforged.common.feature.fieldtools;
 
+import com.jvprz.spectrobesreforged.common.content.item.data.ItemData;
+import com.jvprz.spectrobesreforged.common.registry.ModComponents;
+import com.jvprz.spectrobesreforged.common.content.item.data.ExcavationResult;
 import com.jvprz.spectrobesreforged.common.content.item.RawFossilItem;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
 import java.util.*;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
@@ -106,8 +107,7 @@ public final class FieldTools {
     }
 
     public static String resultKey(ItemStack raw) {
-        var tag = RawFossilItem.data(raw);
-        String fixed = tag.getString(raw.getItem() instanceof RawFossilItem ? "Fossil" : "Mineral");
+        String fixed = ItemData.specimen(raw).key();
         return ExcavationSpecimen.candidates(raw).contains(fixed) ? fixed : "";
     }
 
@@ -118,13 +118,7 @@ public final class FieldTools {
         var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("spectrobesreforged", id));
         if (item == Items.AIR) return ItemStack.EMPTY;
         var result = new ItemStack(item);
-        CustomData.update(DataComponents.CUSTOM_DATA, result, tag -> {
-            tag.putBoolean("ExcavationAutomatic", true);
-            tag.putBoolean("ExcavationCrown", false);
-            tag.putBoolean("ExcavationCooperative", false);
-            tag.putInt("ExcavationIntegrity", Math.clamp(integrity, 1, 99));
-            tag.putInt("ExcavationSeconds", 0);
-        });
+        result.set(ModComponents.EXCAVATION_RESULT.get(), new ExcavationResult(false, false, true, Math.clamp(integrity, 1, 99), 0));
         return result;
     }
 

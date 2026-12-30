@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.compat.jei;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.progression.ChapterOne;
 import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import java.util.ArrayList;
 import mezz.jei.api.IModPlugin;
@@ -50,7 +51,7 @@ public final class SpectrobesJeiPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(mezz.jei.api.runtime.IJeiRuntime runtime) {
         var hidden = new ArrayList<net.minecraft.world.item.ItemStack>();
-        for (String id : com.jvprz.spectrobesreforged.common.feature.progression.ChapterOne.UNAVAILABLE)
+        for (String id : ChapterOne.UNAVAILABLE)
             net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
                 net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jvprz.spectrobesreforged.SpectrobesReforged.MODID, id)
             ).ifPresent(item -> hidden.add(item.getDefaultInstance()));

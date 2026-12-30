@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.worldgen;
 
 import com.jvprz.spectrobesreforged.common.content.block.ElementalMineralOreBlock;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexClimate;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexRules;
 import com.jvprz.spectrobesreforged.common.registry.ModBlocks;
@@ -18,11 +19,9 @@ public final class ElementalMineralOreFeature extends Feature<OreConfiguration> 
 
     @Override
     public boolean place(FeaturePlaceContext<OreConfiguration> context) {
-        String family = switch (VortexRules.element(VortexClimate.krawl(context.level().getBiome(context.origin())))) {
-            case "corona" -> "coronium";
-            case "aurora" -> "aurorium";
-            default -> "flashium";
-        };
+        String family = SpectrobeType.byKey(
+            VortexRules.element(VortexClimate.krawl(context.level().getBiome(context.origin()))), SpectrobeType.FLASH
+        ).mineral();
         var targets = context
             .config()
             .targetStates.stream()

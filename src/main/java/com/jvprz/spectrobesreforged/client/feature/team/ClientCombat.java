@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.client.feature.team;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.team.AbilityCharge;
 import com.jvprz.spectrobesreforged.common.network.C2SSpectrobeCommand;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -62,7 +63,7 @@ public final class ClientCombat {
 
     /** How charged the ability is, from 0 just used to 1 ready. */
     public static float abilityReady() {
-        return 1 - Math.clamp(cooldown / (float) com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat.CHARGE_MAX, 0F, 1F);
+        return 1 - Math.clamp(cooldown / (float) AbilityCharge.CHARGE_MAX, 0F, 1F);
     }
 
     /** Charge still missing before the ability is ready; 0 when it can be used. */

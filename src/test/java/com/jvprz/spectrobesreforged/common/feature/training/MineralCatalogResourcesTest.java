@@ -3,6 +3,7 @@ package com.jvprz.spectrobesreforged.common.feature.training;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.*;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks;
 import java.nio.file.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class MineralCatalogResourcesTest {
                 assertTrue(text.has("item.spectrobesreforged." + id), lang + ":" + id);
             }
             if (data.get("category").getAsString().equals("elemental")) {
-                var mask = com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationMasks.get(id);
+                var mask = ExcavationMasks.get(id);
                 assertNotNull(mask);
                 var sprite = javax.imageio.ImageIO.read(
                     root.resolve("assets/spectrobesreforged/textures/item/minerals/" + id + ".png").toFile()

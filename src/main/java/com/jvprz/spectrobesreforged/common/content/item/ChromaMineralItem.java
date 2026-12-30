@@ -1,11 +1,12 @@
-// src/main/java/com/jvprz/spectrobesreforged/common/content/item/ChromaMineralItem.java
 package com.jvprz.spectrobesreforged.common.content.item;
 
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.progression.ModProgression;
-import com.jvprz.spectrobesreforged.common.network.ModSnapshotSender;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -71,8 +72,8 @@ public class ChromaMineralItem extends Item {
         }
 
         // A Prizmod Spectrobe changes only if its entry does, so a failed update keeps the mineral.
-        if (spectrobe.getPersistentData().hasUUID("SpectrobeId")) {
-            UUID spectrobeId = spectrobe.getPersistentData().getUUID("SpectrobeId");
+        if (spectrobe.isFromPrizmod()) {
+            UUID spectrobeId = spectrobe.entryId();
             PrizmodData data = sp.getData(ModAttachments.PRIZMOD.get());
             if (!data.updateColorVariant(spectrobeId, variant)) {
                 sp.displayClientMessage(
@@ -85,7 +86,7 @@ public class ChromaMineralItem extends Item {
                 data.replaceEntry(spectrobeId, entry.withMineralsFed(entry.mineralsFed() + 1))
             );
             ModProgression.award(sp, "chroma");
-            ModSnapshotSender.sendSnapshot(sp, data);
+            PrizmodSync.sync(sp, data);
         }
 
         spectrobe.setTextureVariant(variant);
@@ -93,7 +94,7 @@ public class ChromaMineralItem extends Item {
         sl.playSound(
             null,
             spectrobe.blockPosition(),
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.sfx("mineral.chroma"),
+            ModSounds.sfx("mineral.chroma"),
             SoundSource.PLAYERS,
             1.0F,
             1.2F

@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity;
+import com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem;
 import com.jvprz.spectrobesreforged.common.feature.trading.ExcavatorTrades;
 import com.jvprz.spectrobesreforged.common.registry.*;
 import java.util.HashSet;
@@ -22,14 +24,14 @@ public final class ExcavatorTradeTests {
         var pos = h.absolutePos(new net.minecraft.core.BlockPos(12, 2, 10));
         level.setBlockAndUpdate(pos, ModBlocks.EXCAVATION_TABLE.get().defaultBlockState());
         var table =
-            (com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity) level.getBlockEntity(
+            (ExcavationTableBlockEntity) level.getBlockEntity(
                 pos
             );
         var manager = level.getPoiManager();
         manager.remove(pos);
         h.assertTrue(manager.getType(pos).isEmpty(), "Simulate an older saved table with no job-site entry");
         table.onLoad();
-        com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity.serverTick(
+        ExcavationTableBlockEntity.serverTick(
             level,
             pos,
             level.getBlockState(pos),
@@ -54,7 +56,7 @@ public final class ExcavatorTradeTests {
             "Villager can claim repaired site"
         );
         table.onLoad();
-        com.jvprz.spectrobesreforged.common.content.block.entity.ExcavationTableBlockEntity.serverTick(
+        ExcavationTableBlockEntity.serverTick(
             level,
             pos,
             level.getBlockState(pos),
@@ -141,7 +143,7 @@ public final class ExcavatorTradeTests {
                 boolean tool = ModItems.EXCAVATION_TOOLS.values().stream().anyMatch(item -> offer.getResult().is(item.get()));
                 h.assertTrue(
                     !offer.getCostB().isEmpty() && (tool
-                        ? offer.getCostA().getItem() instanceof com.jvprz.spectrobesreforged.common.content.item.TradeMaterialItem
+                        ? offer.getCostA().getItem() instanceof TradeMaterialItem
                         : offer.getCostB().getCount() >= 8),
                     "Every trade retains a substantial second cost"
                 );

@@ -1,9 +1,11 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -15,12 +17,10 @@ public record C2SDeploySpectrobe(int slot, UUID expected) implements CustomPacke
         ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "deploy_spectrobe")
     );
 
-    public static final StreamCodec<FriendlyByteBuf, C2SDeploySpectrobe> STREAM_CODEC = StreamCodec.of(
-        (buf, v) -> {
-            buf.writeVarInt(v.slot);
-            buf.writeUUID(v.expected);
-        },
-        buf -> new C2SDeploySpectrobe(buf.readVarInt(), buf.readUUID())
+    public static final StreamCodec<FriendlyByteBuf, C2SDeploySpectrobe> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT, C2SDeploySpectrobe::slot,
+        UUIDUtil.STREAM_CODEC, C2SDeploySpectrobe::expected,
+        C2SDeploySpectrobe::new
     );
 
     @Override
@@ -29,8 +29,7 @@ public record C2SDeploySpectrobe(int slot, UUID expected) implements CustomPacke
     }
 
     public static void handle(C2SDeploySpectrobe message, ServerPlayer player) {
-        if (message.slot < 0 || message.slot >= 6 || !player.isAlive() || player.isSpectator()) return;
-        if (!PlayerRequestLimits.allow(player, "team_deploy", 10)) return;
-        TeamCombat.toggle(player, message.slot, message.expected);
+        if (message.slot < 0 || message.slot >= 6 || !PlayerRequestLimits.allowActive(player, "team_deploy", 10)) return;
+        TeamDeploy.toggle(player, message.slot, message.expected);
     }
 }

@@ -1,7 +1,7 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
+import com.jvprz.spectrobesreforged.common.feature.team.AbilityCharge;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -23,8 +23,7 @@ public record C2SSpectrobeCommand() implements CustomPacketPayload {
     }
 
     public static void handle(C2SSpectrobeCommand message, ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator()) return;
-        if (!PlayerRequestLimits.allow(player, "spectrobe_command", 4)) return;
-        TeamCombat.command(player);
+        if (!PlayerRequestLimits.allowActive(player, "spectrobe_command", 4)) return;
+        AbilityCharge.command(player);
     }
 }

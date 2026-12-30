@@ -1,6 +1,8 @@
 package com.jvprz.spectrobesreforged.common.content.item;
 
 import com.jvprz.spectrobesreforged.common.feature.fieldtools.FieldTools;
+import com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.network.chat.Component;
@@ -45,7 +47,7 @@ public final class FieldMiningToolItem extends PickaxeItem {
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
         boolean result = super.mineBlock(stack, level, state, pos, entity);
         if (!level.isClientSide && state.getDestroySpeed(level, pos) > 0) level.playSound(null, pos,
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool(area ? "piton" : "drill"),
+            ModSounds.fieldTool(area ? "piton" : "drill"),
             net.minecraft.sounds.SoundSource.PLAYERS, area ? .7F : .45F, .9F + level.random.nextFloat() * .2F);
         if (
             !area ||
@@ -74,7 +76,7 @@ public final class FieldMiningToolItem extends PickaxeItem {
                     other.isAir() ||
                     other.hasBlockEntity() ||
                     // Fossil and mineral ores around the struck block are left in place, exposed for careful extraction.
-                    com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets.kind(other) != null ||
+                    ScanTargets.kind(other) != null ||
                     strength < 0 ||
                     strength > Math.max(1, hardness) * 1.5f ||
                     !stack.isCorrectToolForDrops(other) ||

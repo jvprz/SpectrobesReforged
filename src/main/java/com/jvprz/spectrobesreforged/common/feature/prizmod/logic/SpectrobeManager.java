@@ -1,12 +1,15 @@
-// src/main/java/com/jvprz/spectrobesreforged/common/feature/prizmod/logic/SpectrobeManager.java
 package com.jvprz.spectrobesreforged.common.feature.prizmod.logic;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.ai.CompanionPlacement;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.feature.vortex.VortexEncounters;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
 import com.jvprz.spectrobesreforged.common.registry.ModEntities;
@@ -25,13 +28,8 @@ public final class SpectrobeManager {
 
     private SpectrobeManager() {}
 
-    private static final String ACTIVE_COMPANION = "PrizmodActiveCompanion";
-
     private static boolean isBabyOf(SpectrobeEntity entity, UUID ownerId) {
-        var tag = entity.getPersistentData();
-        return (
-            tag.getBoolean("PrizmodBaby") && tag.hasUUID("PrizmodOwner") && ownerId.equals(tag.getUUID("PrizmodOwner"))
-        );
+        return entity.isPrizmodBaby() && ownerId.equals(entity.prizmodOwner());
     }
 
     public static void despawnBabyEverywhere(MinecraftServer server, ServerPlayer owner) {
@@ -56,27 +54,24 @@ public final class SpectrobeManager {
     }
 
     public static boolean isStaleBaby(SpectrobeEntity companion, ServerLevel level) {
-        var tag = companion.getPersistentData();
-        if (!tag.getBoolean("PrizmodBaby") || !tag.hasUUID("PrizmodOwner")) return false;
-        var owner = level.getServer().getPlayerList().getPlayer(tag.getUUID("PrizmodOwner"));
+        if (!companion.isPrizmodBaby() || companion.prizmodOwner() == null) return false;
+        var owner = level.getServer().getPlayerList().getPlayer(companion.prizmodOwner());
         return owner != null && (owner.serverLevel() != level || !matchesActiveSlot(companion, owner));
     }
 
     private static boolean matchesActiveSlot(SpectrobeEntity companion, ServerPlayer owner) {
-        var entityData = companion.getPersistentData();
-        var playerData = owner.getPersistentData();
+        UUID active = PlayerState.of(owner).activeCompanion();
         var entry = owner.getData(ModAttachments.PRIZMOD.get()).getBabySlot().orElse(null);
         return (
             entry != null &&
-            entityData.hasUUID("SpectrobeId") &&
-            entry.id().equals(entityData.getUUID("SpectrobeId")) &&
-            (!playerData.hasUUID(ACTIVE_COMPANION) || companion.getUUID().equals(playerData.getUUID(ACTIVE_COMPANION)))
+            entry.id().equals(companion.entryId()) &&
+            (active == null || companion.getUUID().equals(active))
         );
     }
 
     /** The child may be out: its owner carries a Prizmod and no vortex raid is holding it back. */
     public static boolean companionAllowed(ServerPlayer owner) {
-        return com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(owner) &&
+        return PrizmodAccess.carries(owner) &&
             !VortexEncounters.companionSuppressed(owner);
     }
 
@@ -84,9 +79,8 @@ public final class SpectrobeManager {
         if (!companionAllowed(owner) || entry.hpCur() <= 0) return;
         ServerLevel destination = owner.serverLevel();
         SpectrobeEntity previous = null;
-        var playerData = owner.getPersistentData();
-        if (playerData.hasUUID(ACTIVE_COMPANION)) {
-            UUID activeId = playerData.getUUID(ACTIVE_COMPANION);
+        UUID activeId = PlayerState.of(owner).activeCompanion();
+        if (activeId != null) {
             for (ServerLevel level : owner.server.getAllLevels()) {
                 if (
                     level.getEntity(activeId) instanceof SpectrobeEntity companion &&
@@ -120,7 +114,7 @@ public final class SpectrobeManager {
                 replacement.resetCarriedWait();
             }
         }
-        discardOtherBabies(owner.server, owner, playerData.getUUID(ACTIVE_COMPANION));
+        discardOtherBabies(owner.server, owner, PlayerState.of(owner).activeCompanion());
     }
 
     public static boolean spawnBaby(ServerLevel level, ServerPlayer owner, SpectrobeEntry entry) {
@@ -146,10 +140,10 @@ public final class SpectrobeManager {
         boolean crown =
             entry.crowned() ||
             owner
-                .getData(com.jvprz.spectrobesreforged.common.registry.ModAttachments.EXCAVATION.get())
+                .getData(ModAttachments.EXCAVATION.get())
                 .hasCrown(entry.id());
         spectrobe.setCustomName(
-            com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames.name(
+            SpectrobeNames.name(
                 entry.species(),
                 crown,
                 entry.cooperative()
@@ -167,12 +161,10 @@ public final class SpectrobeManager {
 
         spectrobe.refreshGoalsForCurrentStage();
 
-        spectrobe.getPersistentData().putBoolean("PrizmodBaby", true);
-        spectrobe.getPersistentData().putUUID("PrizmodOwner", owner.getUUID());
-        spectrobe.getPersistentData().putUUID("SpectrobeId", entry.id());
+        spectrobe.linkToPrizmod(entry.id(), owner.getUUID(), true);
 
         if (!level.addFreshEntity(spectrobe)) return false;
-        owner.getPersistentData().putUUID(ACTIVE_COMPANION, spectrobe.getUUID());
+        PlayerState.of(owner).setActiveCompanion(spectrobe.getUUID());
 
         if (!level.noCollision(spectrobe)) {
             spectrobe.teleportTo(owner.getX(), owner.getY() + 0.2, owner.getZ());
@@ -182,9 +174,9 @@ public final class SpectrobeManager {
     }
 
     public static SpectrobeEntity findActiveBaby(ServerLevel level, ServerPlayer owner) {
-        var saved=owner.getPersistentData();
-        if(saved.hasUUID(ACTIVE_COMPANION)
-                &&level.getEntity(saved.getUUID(ACTIVE_COMPANION)) instanceof SpectrobeEntity companion
+        UUID saved=PlayerState.of(owner).activeCompanion();
+        if(saved!=null
+                &&level.getEntity(saved) instanceof SpectrobeEntity companion
                 &&!companion.isRemoved() &&isBabyOf(companion,owner.getUUID()) &&matchesActiveSlot(companion,owner)
                 &&companion.getBoundingBox().intersects(owner.getBoundingBox().inflate(64)))return companion;
         return level
@@ -273,9 +265,7 @@ public final class SpectrobeManager {
         var companion = findActiveBaby(level, owner);
         if (companion == null) return false;
         // Adopt one companion from saves created before the active entity was recorded.
-        if (!owner.getPersistentData().hasUUID(ACTIVE_COMPANION)) {
-            owner.getPersistentData().putUUID(ACTIVE_COMPANION, companion.getUUID());
-        }
+        if (PlayerState.of(owner).activeCompanion() == null) PlayerState.of(owner).setActiveCompanion(companion.getUUID());
         return true;
     }
 }

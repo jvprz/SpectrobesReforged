@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.client.ui.icon;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.client.hud.HudPortraits;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -48,7 +49,7 @@ public final class SpectrobeIcons {
     /** Called from {@code ModelResources}' reload listener. */
     public static void clear() {
         CACHE.clear();
-        com.jvprz.spectrobesreforged.client.hud.HudPortraits.clear();
+        HudPortraits.clear();
     }
 
     private static ResourceLocation location(String species, int color) {

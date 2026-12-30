@@ -1,7 +1,12 @@
 package com.jvprz.spectrobesreforged.common.feature.fieldtools;
 
+import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import java.util.UUID;
+import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.Nullable;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.common.feature.scanner.ScanTargets;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
@@ -14,15 +19,41 @@ public final class FieldBlastEvents {
 
     private FieldBlastEvents() {}
 
+    /** Marks this primed TNT as a field blast charge placed by this player. */
+    public static void mark(Entity charge, UUID owner) {
+        charge.setData(ModAttachments.FIELD_BLAST.get(), owner);
+    }
+
+    public static boolean isCharge(Entity entity) {
+        return entity.hasData(ModAttachments.FIELD_BLAST.get());
+    }
+
+    /** Who placed this charge, or null if it is not one. */
+    @Nullable
+    public static UUID owner(Entity entity) {
+        return isCharge(entity) ? entity.getData(ModAttachments.FIELD_BLAST.get()) : null;
+    }
+
+    /** Charges armed by an older version kept the mark in their persistent data. */
+    @SubscribeEvent
+    public static void migrate(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.item.PrimedTnt charge)) return;
+        var legacy = charge.getPersistentData();
+        if (!legacy.getBoolean("SpectrobesFieldBlast")) return;
+        mark(charge, legacy.hasUUID("FieldBlastOwner") ? legacy.getUUID("FieldBlastOwner") : new UUID(0, 0));
+        legacy.remove("SpectrobesFieldBlast");
+        legacy.remove("FieldBlastOwner");
+    }
+
     /** An armed charge left alone beeps every second, faster in its last five seconds, and then goes off. */
     @SubscribeEvent
     public static void beep(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof net.minecraft.world.entity.item.PrimedTnt charge) || charge.level().isClientSide ||
-            !charge.getPersistentData().getBoolean("SpectrobesFieldBlast")) return;
+            !isCharge(charge)) return;
         int fuse = charge.getFuse();
         boolean last = fuse <= 100;
         if (fuse > 0 && fuse % (last ? 5 : 20) == 0) charge.level().playSound(null, charge.blockPosition(),
-            com.jvprz.spectrobesreforged.common.registry.ModSounds.fieldTool("blast_arm"), net.minecraft.sounds.SoundSource.BLOCKS,
+            ModSounds.fieldTool("blast_arm"), net.minecraft.sounds.SoundSource.BLOCKS,
             last ? .5F : .3F, last ? 1.4F : 1F);
     }
 
@@ -31,17 +62,15 @@ public final class FieldBlastEvents {
         var source = event.getExplosion().getDirectSourceEntity();
         if (
             source == null ||
-            !source.getPersistentData().getBoolean("SpectrobesFieldBlast") ||
+            !isCharge(source) ||
             !(event.getLevel() instanceof ServerLevel level)
         ) return;
-        var owner = source.getPersistentData();
+        UUID owner = owner(source);
         ServerPlayer player =
             source instanceof net.minecraft.world.entity.item.PrimedTnt tnt &&
             tnt.getOwner() instanceof ServerPlayer online
                 ? online
-                : owner.hasUUID("FieldBlastOwner")
-                  ? level.getServer().getPlayerList().getPlayer(owner.getUUID("FieldBlastOwner"))
-                  : null;
+                : level.getServer().getPlayerList().getPlayer(owner);
         if (player == null || player.isRemoved() || player.level() != level) {
             event.getAffectedBlocks().clear();
             event.getAffectedEntities().clear();

@@ -2,6 +2,7 @@ package com.jvprz.spectrobesreforged.common.feature.prizmod.data;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.jvprz.spectrobesreforged.common.network.S2CPrizmodSnapshot;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.UUID;
@@ -68,7 +69,7 @@ class PrizmodLayoutTest {
     void pagesAndPositionsReachTheClient() {
         var id = UUID.randomUUID();
         var layout = new PrizmodLayout(List.of("", "Aurora"), java.util.Map.of(id, 48), List.of(id));
-        var packet = new com.jvprz.spectrobesreforged.common.network.S2CPrizmodSnapshot(
+        var packet = new S2CPrizmodSnapshot(
             List.of(),
             List.of(),
             null,
@@ -76,7 +77,7 @@ class PrizmodLayoutTest {
         );
         var buf = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         try {
-            var codec = com.jvprz.spectrobesreforged.common.network.S2CPrizmodSnapshot.STREAM_CODEC;
+            var codec = S2CPrizmodSnapshot.STREAM_CODEC;
             codec.encode(buf, packet);
             assertEquals(packet, codec.decode(buf));
             assertEquals(0, buf.readableBytes());

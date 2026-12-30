@@ -1,10 +1,23 @@
 package com.jvprz.spectrobesreforged.common.gametest;
 
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.PlayerState;
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
-import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.TeamCombat;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
+import com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeEvolution;
+import com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment;
+import com.jvprz.spectrobesreforged.common.feature.team.TeamDeploy;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
+import com.jvprz.spectrobesreforged.common.registry.ModMineralLoot;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -21,7 +34,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class TeamDeployTests {
 
-    private static final String ACTIVE = "SpectrobesActiveSpikan";
+    private static final String ACTIVE = SaveKeys.ACTIVE_MEMBER;
 
     private static ServerPlayer player(GameTestHelper h) {
         var p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), new GameProfile(UUID.randomUUID(), "TeamTester"), ClientInformation.createDefault());
@@ -34,7 +47,7 @@ public final class TeamDeployTests {
     }
 
     private static net.minecraft.world.item.ItemStack prizmod() {
-        return new net.minecraft.world.item.ItemStack(com.jvprz.spectrobesreforged.common.registry.ModItems.PRIZMODS.get("white").get());
+        return new net.minecraft.world.item.ItemStack(ModItems.PRIZMODS.get("white").get());
     }
 
     @GameTest(template = "server_smoke", timeoutTicks = 60)
@@ -47,20 +60,20 @@ public final class TeamDeployTests {
         data.setBabySlot(baby);
 
         p.getInventory().clearContent();
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodAccess.carries(p), "The Prizmod is gone");
-        TeamCombat.toggle(p, 2, ready.id());
-        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "Without a Prizmod the key sends nobody out");
-        TeamCombat.deployLead(p);
-        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "Nor does a raid");
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.companionAllowed(p), "The child stays in the Prizmod");
+        h.assertFalse(PrizmodAccess.carries(p), "The Prizmod is gone");
+        TeamDeploy.toggle(p, 2, ready.id());
+        h.assertFalse(PlayerState.of(p).activeMember() != null, "Without a Prizmod the key sends nobody out");
+        TeamDeploy.deployLead(p);
+        h.assertFalse(PlayerState.of(p).activeMember() != null, "Nor does a raid");
+        h.assertFalse(SpectrobeManager.companionAllowed(p), "The child stays in the Prizmod");
         h.assertTrue(data.getTeamSlot(2).map(e -> e.id().equals(ready.id())).orElse(false), "The team is kept");
         h.assertTrue(data.getBabySlot().map(e -> e.id().equals(baby.id())).orElse(false), "The child slot is kept");
 
         p.getInventory().add(prizmod());
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.prizmod.logic.SpectrobeManager.companionAllowed(p), "With the Prizmod back the child may come out");
-        TeamCombat.toggle(p, 2, ready.id());
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(ready.id()), "And the same team member comes out again");
-        TeamCombat.toggle(p, 2, ready.id());
+        h.assertTrue(SpectrobeManager.companionAllowed(p), "With the Prizmod back the child may come out");
+        TeamDeploy.toggle(p, 2, ready.id());
+        h.assertTrue(PlayerState.of(p).activeMember().equals(ready.id()), "And the same team member comes out again");
+        TeamDeploy.toggle(p, 2, ready.id());
         h.succeed();
     }
 
@@ -79,21 +92,21 @@ public final class TeamDeployTests {
         team.setTeamSlot(2, ready);
         team.setTeamSlot(4, reserve);
 
-        TeamCombat.deployLead(p);
-        h.assertTrue(p.getPersistentData().hasUUID(ACTIVE), "Someone comes out");
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(ready.id()), "A fainted first slot is skipped: the next able member comes out");
+        TeamDeploy.deployLead(p);
+        h.assertTrue(PlayerState.of(p).activeMember() != null, "Someone comes out");
+        h.assertTrue(PlayerState.of(p).activeMember().equals(ready.id()), "A fainted first slot is skipped: the next able member comes out");
 
-        TeamCombat.toggle(p, 4, reserve.id());
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(reserve.id()), "The key sends out the selected member instead");
-        TeamCombat.deployLead(p);
-        h.assertTrue(p.getPersistentData().getUUID(ACTIVE).equals(ready.id()), "A new raid brings back the first able member");
+        TeamDeploy.toggle(p, 4, reserve.id());
+        h.assertTrue(PlayerState.of(p).activeMember().equals(reserve.id()), "The key sends out the selected member instead");
+        TeamDeploy.deployLead(p);
+        h.assertTrue(PlayerState.of(p).activeMember().equals(ready.id()), "A new raid brings back the first able member");
 
-        TeamCombat.toggle(p, 2, ready.id());
-        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "Pressing it again calls it back");
-        TeamCombat.toggle(p, 0, fainted.id());
-        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "A fainted member cannot come out");
-        TeamCombat.toggle(p, 2, reserve.id());
-        h.assertFalse(p.getPersistentData().hasUUID(ACTIVE), "A stale request for another slot is ignored");
+        TeamDeploy.toggle(p, 2, ready.id());
+        h.assertFalse(PlayerState.of(p).activeMember() != null, "Pressing it again calls it back");
+        TeamDeploy.toggle(p, 0, fainted.id());
+        h.assertFalse(PlayerState.of(p).activeMember() != null, "A fainted member cannot come out");
+        TeamDeploy.toggle(p, 2, reserve.id());
+        h.assertFalse(PlayerState.of(p).activeMember() != null, "A stale request for another slot is ignored");
         h.succeed();
     }
 
@@ -135,31 +148,31 @@ public final class TeamDeployTests {
         var data = p.getData(ModAttachments.PRIZMOD.get());
         var adult = spikan(120);
         data.setTeamSlot(0, adult);
-        var loot = com.jvprz.spectrobesreforged.common.registry.ModMineralLoot.LOOT;
+        var loot = ModMineralLoot.LOOT;
         p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spikan_attack_upgrade").get()));
         p.getInventory().add(new net.minecraft.world.item.ItemStack(loot.get("spikan_defense_upgrade").get()));
 
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_attack_upgrade"), "It puts on Spincher");
+        h.assertTrue(PartEquipment.equip(p, adult.id(), "spikan_attack_upgrade"), "It puts on Spincher");
         h.assertTrue(worn(data, adult).equals("spikan_attack_upgrade") && count(p, "spikan_attack_upgrade") == 0, "Spincher leaves the inventory");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "It swaps to Spinker");
+        h.assertTrue(PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "It swaps to Spinker");
         h.assertTrue(worn(data, adult).equals("spikan_defense_upgrade") && count(p, "spikan_attack_upgrade") == 1 && count(p, "spikan_defense_upgrade") == 0, "Spincher comes back");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), ""), "It takes the part off");
+        h.assertTrue(PartEquipment.equip(p, adult.id(), ""), "It takes the part off");
         h.assertTrue(worn(data, adult).isEmpty() && count(p, "spikan_defense_upgrade") == 1, "Spinker comes back too");
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade") &&
-            com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "The same part twice changes nothing");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.model(worn(data, adult)) == 2, "Spinker uses the defense model");
+        h.assertFalse(PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade") &&
+            PartEquipment.equip(p, adult.id(), "spikan_defense_upgrade"), "The same part twice changes nothing");
+        h.assertTrue(CustomParts.model(worn(data, adult)) == 2, "Spinker uses the defense model");
 
         var stone = new net.minecraft.world.item.ItemStack(loot.get("mystery_stone_skull").get());
-        h.assertFalse(com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationSpecimen.accepts(stone), "Mystery stones are broken open, not excavated");
-        h.assertTrue(com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem.upgrades("AURORA").equals(java.util.List.of("spikan_attack_upgrade", "spikan_defense_upgrade")),
+        h.assertFalse(ExcavationSpecimen.accepts(stone), "Mystery stones are broken open, not excavated");
+        h.assertTrue(MysteryStoneItem.upgrades("AURORA").equals(java.util.List.of("spikan_attack_upgrade", "spikan_defense_upgrade")),
             "An Aurora fossil's skull holds an Aurora Adult's upgrade");
-        var plate = (com.jvprz.spectrobesreforged.common.content.item.MysteryStoneItem) loot.get("mystery_stone_plate").get();
+        var plate = (MysteryStoneItem) loot.get("mystery_stone_plate").get();
         int minerals = plate.contents(h.getLevel().random).stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
         h.assertTrue(minerals == 5, "The plate opens into five common minerals (" + minerals + ")");
         h.succeed();
     }
 
-    private static String worn(com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData data, SpectrobeEntry entry) {
+    private static String worn(PrizmodData data, SpectrobeEntry entry) {
         return data.getTeamView().stream().filter(e -> e != null && e.id().equals(entry.id())).findFirst().orElseThrow().progress().part();
     }
 
@@ -172,18 +185,18 @@ public final class TeamDeployTests {
 
     @GameTest(template = "server_smoke", timeoutTicks = 120)
     public static void evolvingGlowsWhiteFlashesIntoTheAdultAndEnds(GameTestHelper h) {
-        int flash = com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.FLASH,
-            end = com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.END;
-        h.assertTrue(com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.glow(0, 0) == 0 &&
-            com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.glow(flash, 0) == 1 &&
-            com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.glow(end, 0) == 0, "The glow rises to full white at the flash, then fades");
+        int flash = EvolutionShow.FLASH,
+            end = EvolutionShow.END;
+        h.assertTrue(EvolutionShow.glow(0, 0) == 0 &&
+            EvolutionShow.glow(flash, 0) == 1 &&
+            EvolutionShow.glow(end, 0) == 0, "The glow rises to full white at the flash, then fades");
         var p = player(h);
         var child = child("spiko", 3);
         var at = h.absolutePos(new BlockPos(2, 2, 2));
-        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.start(p, child, "spikan", net.minecraft.world.phys.Vec3.atBottomCenterOf(at));
+        EvolutionShow.start(p, child, "spikan", net.minecraft.world.phys.Vec3.atBottomCenterOf(at));
         var area = new net.minecraft.world.phys.AABB(at).inflate(3);
-        java.util.function.Supplier<java.util.List<com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity>> mobs = () ->
-            h.getLevel().getEntitiesOfClass(com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity.class, area, m -> m.isAlive());
+        java.util.function.Supplier<java.util.List<SpectrobeEntity>> mobs = () ->
+            h.getLevel().getEntitiesOfClass(SpectrobeEntity.class, area, m -> m.isAlive());
         h.runAfterDelay(10, () -> {
             var mob = mobs.get();
             h.assertTrue(mob.size() == 1 && mob.getFirst().getSpeciesKey().equals("spiko") && mob.getFirst().evolutionTicks() > 0,

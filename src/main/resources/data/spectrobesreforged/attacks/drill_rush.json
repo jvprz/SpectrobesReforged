@@ -1,0 +1,46 @@
+{
+  "move": "dash",
+  "reach": 3.5,
+  "ticks": 24,
+  "windup": {
+    "until": 8,
+    "every": 2,
+    "particle": "electric_spark",
+    "forward": 1.1,
+    "up": 1
+  },
+  "dash": {
+    "from": 8,
+    "steps": 11,
+    "speed": 0.26,
+    "sound": {
+      "sound": "spectrobe.swing",
+      "volume": 1,
+      "pitch": 1.2
+    },
+    "release": [
+      {
+        "particle": "electric_spark",
+        "count": 10,
+        "spread": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "speed": 0.3,
+        "up": 1
+      },
+      {
+        "particle": "cloud",
+        "count": 3,
+        "spread": [
+          0.3,
+          0.1,
+          0.3
+        ],
+        "speed": 0.02,
+        "up": 0.4
+      }
+    ]
+  }
+}

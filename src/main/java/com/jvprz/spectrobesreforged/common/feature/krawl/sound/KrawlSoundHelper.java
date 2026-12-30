@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.feature.krawl.sound;
 
 import com.jvprz.spectrobesreforged.common.content.entity.krawl.KrawlEntity;
+import com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvent;
@@ -18,7 +19,7 @@ public final class KrawlSoundHelper {
      * The usual voice of a species. Every Krawl shares the same sounds, so each species gets its own pitch: bigger
      * bodies sound deeper, and a fixed offset from the species key keeps look-alikes of the same size apart.
      */
-    public static float speciesPitch(com.jvprz.spectrobesreforged.common.feature.krawl.data.KrawlDefinition definition) {
+    public static float speciesPitch(KrawlDefinition definition) {
         if (definition == null) return 1.0F;
         float size = definition.entity().width() * definition.entity().height();
         float bySize = 1.32F - 0.14F * size;

@@ -1,5 +1,6 @@
 package com.jvprz.spectrobesreforged.common.feature.battle;
 
+import com.jvprz.spectrobesreforged.common.config.Config;
 import java.util.Locale;
 import net.minecraft.util.RandomSource;
 
@@ -32,12 +33,12 @@ public final class Battle {
 
     /** The configured advantage, or {@link #ADVANTAGE} before the server config loads. */
     public static float advantage() {
-        return com.jvprz.spectrobesreforged.common.config.Config.typeAdvantage();
+        return Config.typeAdvantage();
     }
 
     /** The configured disadvantage, or {@link #DISADVANTAGE} before the server config loads. */
     public static float disadvantage() {
-        return com.jvprz.spectrobesreforged.common.config.Config.typeDisadvantage();
+        return Config.typeDisadvantage();
     }
 
     /** The element this one is strong against, or "" for none. */

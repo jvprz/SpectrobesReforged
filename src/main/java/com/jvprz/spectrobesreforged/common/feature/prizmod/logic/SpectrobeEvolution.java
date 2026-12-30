@@ -1,8 +1,11 @@
 package com.jvprz.spectrobesreforged.common.feature.prizmod.logic;
 
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow;
+import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.PrizmodSync;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodData;
 import com.jvprz.spectrobesreforged.common.feature.prizmod.data.SpectrobeEntry;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpecies;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
@@ -73,8 +76,8 @@ public final class SpectrobeEvolution {
         var look = player.getLookAngle().multiply(1, 0, 1);
         var stage = look.lengthSqr() < 1e-4 ? player.position() : player.position().add(look.normalize().scale(2.2));
         for (var mob : player.serverLevel().getEntitiesOfClass(
-            com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity.class, player.getBoundingBox().inflate(32),
-            m -> m.getPersistentData().hasUUID("SpectrobeId") && m.getPersistentData().getUUID("SpectrobeId").equals(id)))
+            SpectrobeEntity.class, player.getBoundingBox().inflate(32),
+            m -> m.isFromPrizmod() && m.entryId().equals(id)))
             stage = mob.position();
         if (baby.isPresent()) {
             data.setBabySlot(null);
@@ -87,7 +90,7 @@ public final class SpectrobeEvolution {
         data.recordDiscoveries();
         PrizmodSync.sync(player, data);
         player.closeContainer();
-        com.jvprz.spectrobesreforged.common.content.entity.spectrobe.EvolutionShow.start(player, child, adult.key(), stage);
+        EvolutionShow.start(player, child, adult.key(), stage);
         player.displayClientMessage(Component.translatable("spectrobesreforged.evolution.done", name,
             Component.translatable("spectrobesreforged.spectrobe." + adult.key())), true);
         return Result.EVOLVED;

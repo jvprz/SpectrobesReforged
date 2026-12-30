@@ -5,6 +5,7 @@ import static com.jvprz.spectrobesreforged.client.screen.prizmod.PrizmodUi.text;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
 import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
 import com.jvprz.spectrobesreforged.common.feature.battle.Battle;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeLevels;
 import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.network.SyncedGameData;
@@ -105,8 +106,8 @@ public final class PrizmodDetailsPanel {
                 : text("evolution_minerals", Math.min(e.mineralsFed(), rules.minerals()), rules.minerals());
         g.drawString(font, font.plainSubstrByWidth(progress.getString(), WIDTH - 10), x, y + 146, 0xff93a9b7, false);
         // An Adult's custom part and what it does.
-        var part = com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.byId(e.progress().part());
-        if (part != null) scaled(g, text(part.type() == com.jvprz.spectrobesreforged.common.feature.spectrobe.parts.CustomParts.Type.ATTACK ? "part_attack" : "part_defense",
+        var part = CustomParts.byId(e.progress().part());
+        if (part != null) scaled(g, text(part.type() == CustomParts.Type.ATTACK ? "part_attack" : "part_defense",
             Component.translatable(part.formKey())), x, y + 170, WIDTH - 10F, 0xfff4e3a1);
     }
 

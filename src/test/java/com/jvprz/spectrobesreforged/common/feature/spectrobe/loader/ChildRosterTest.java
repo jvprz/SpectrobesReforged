@@ -147,9 +147,11 @@ class ChildRosterTest {
                             .getAsJsonArray("functions")
                             .get(0)
                             .getAsJsonObject()
-                            .get("tag")
+                            .getAsJsonObject("components")
+                            .getAsJsonObject("spectrobesreforged:specimen")
+                            .get("key")
                             .getAsString()
-                            .contains("Fossil:\"" + key + "\"")
+                            .equals(key)
                     ),
                 key
             );

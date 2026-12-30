@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpeciesCries;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +26,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KOMAINU_CRY = registerSound("entity.komainu.cry");
 
     static {
-        for (String key : com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpeciesCries.KEYS)
+        for (String key : SpeciesCries.KEYS)
             if (!key.equals("komainu") && !key.equals("spiko")) registerSound("entity." + key + ".cry");
     }
 

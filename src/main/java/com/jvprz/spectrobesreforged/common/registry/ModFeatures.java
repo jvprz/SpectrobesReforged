@@ -1,7 +1,10 @@
 package com.jvprz.spectrobesreforged.common.registry;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.worldgen.AncientRuinsFeature;
+import com.jvprz.spectrobesreforged.common.worldgen.ElementalMineralOreFeature;
 import com.jvprz.spectrobesreforged.common.worldgen.ExcavationPatchFeature;
+import com.jvprz.spectrobesreforged.common.worldgen.MeteorCraterFeature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.neoforged.bus.api.IEventBus;
@@ -19,16 +22,16 @@ public final class ModFeatures {
         "excavation_patch",
         ExcavationPatchFeature::new
     );
-    public static final java.util.function.Supplier<com.jvprz.spectrobesreforged.common.worldgen.ElementalMineralOreFeature> ELEMENTAL_MINERAL_ORE =
+    public static final java.util.function.Supplier<ElementalMineralOreFeature> ELEMENTAL_MINERAL_ORE =
         FEATURES.register(
             "elemental_mineral_ore",
-            com.jvprz.spectrobesreforged.common.worldgen.ElementalMineralOreFeature::new
+            ElementalMineralOreFeature::new
         );
 
-    public static final java.util.function.Supplier<com.jvprz.spectrobesreforged.common.worldgen.AncientRuinsFeature> ANCIENT_RUINS =
-        FEATURES.register("ancient_ruins", com.jvprz.spectrobesreforged.common.worldgen.AncientRuinsFeature::new);
-    public static final java.util.function.Supplier<com.jvprz.spectrobesreforged.common.worldgen.MeteorCraterFeature> METEOR_CRATER =
-        FEATURES.register("meteor_crater", com.jvprz.spectrobesreforged.common.worldgen.MeteorCraterFeature::new);
+    public static final java.util.function.Supplier<AncientRuinsFeature> ANCIENT_RUINS =
+        FEATURES.register("ancient_ruins", AncientRuinsFeature::new);
+    public static final java.util.function.Supplier<MeteorCraterFeature> METEOR_CRATER =
+        FEATURES.register("meteor_crater", MeteorCraterFeature::new);
 
     public static void register(IEventBus bus) {
         FEATURES.register(bus);

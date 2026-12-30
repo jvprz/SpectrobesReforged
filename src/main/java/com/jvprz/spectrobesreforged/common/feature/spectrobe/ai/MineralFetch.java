@@ -3,9 +3,11 @@ package com.jvprz.spectrobesreforged.common.feature.spectrobe.ai;
 import com.jvprz.spectrobesreforged.common.config.Config;
 import com.jvprz.spectrobesreforged.common.content.entity.spectrobe.SpectrobeEntity;
 import com.jvprz.spectrobesreforged.common.content.item.MineralItem;
+import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SaveKeys;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
 import com.jvprz.spectrobesreforged.common.registry.ModAttachments;
+import com.jvprz.spectrobesreforged.common.registry.ModSounds;
 import java.util.Comparator;
 import java.util.EnumSet;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,9 +31,9 @@ public final class MineralFetch {
             !(mob.getOwner().orElse(null) instanceof ServerPlayer owner) ||
             !owner.isAlive() ||
             owner.isSpectator() ||
-            !mob.getPersistentData().hasUUID("SpectrobeId")
+            !mob.isFromPrizmod()
         ) return null;
-        var id = mob.getPersistentData().getUUID("SpectrobeId");
+        var id = mob.entryId();
         return owner
             .getData(ModAttachments.PRIZMOD.get())
             .getBabySlot()
@@ -90,7 +92,7 @@ public final class MineralFetch {
         mob.setDropChance(EquipmentSlot.MAINHAND, 0);
         mob.resetCarriedWait();
         react(mob, false);
-        mob.playSound(com.jvprz.spectrobesreforged.common.registry.ModSounds.MINERAL_PICKUP.get(), .30F, 1F);
+        mob.playSound(ModSounds.MINERAL_PICKUP.get(), .30F, 1F);
         return true;
     }
 
@@ -152,13 +154,16 @@ public final class MineralFetch {
             if (mob.tickCount < nextSearch) return false;
             nextSearch = mob.tickCount + 10;
             double range = range(mob);
-            target = mob
+            var candidates = mob
                 .level()
                 .getEntitiesOfClass(
                     ItemEntity.class,
                     mob.getBoundingBox().inflate(range),
                     e -> eligible(e, owner) && mob.distanceToSqr(e) <= range * range
-                )
+                );
+            if (candidates.isEmpty()) return false;
+            // Pathfinding is the expensive part: only the nearest few, and only a search per tick at most.
+            target = candidates
                 .stream()
                 .sorted(Comparator.comparingDouble(mob::distanceToSqr))
                 .limit(8)
@@ -168,6 +173,8 @@ public final class MineralFetch {
                 })
                 .findFirst()
                 .orElse(null);
+            // Minerals it cannot reach stay unreachable for a while: wait two seconds before trying all those paths again.
+            if (target == null) nextSearch = mob.tickCount + 40;
             return target != null;
         }
 
@@ -181,13 +188,10 @@ public final class MineralFetch {
                 owner == null ||
                 mob.distanceToSqr(owner) > 1024
             ) return false;
-            return (
-                mob.hasCarriedMineral() ||
-                (timeout > 0 &&
-                    target != null &&
-                    eligible(target, owner) &&
-                    mob.distanceToSqr(target) <= range(mob) * range(mob))
-            );
+            if (mob.hasCarriedMineral()) return true;
+            if (timeout <= 0 || target == null || !eligible(target, owner)) return false;
+            double range = range(mob);
+            return mob.distanceToSqr(target) <= range * range;
         }
 
         @Override
