@@ -1,6 +1,7 @@
 package com.jvprz.spectrobesreforged.common.network;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationAccess;
 import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationCoop;
 import com.jvprz.spectrobesreforged.common.feature.excavation.ExcavationPuzzle;
 import java.util.*;
@@ -31,6 +32,7 @@ public record S2CExcavationCoop(int container, List<ExcavationCoop.Cursor> curso
                 b.writeVarInt(c.y());
                 b.writeVarInt(c.tool());
                 b.writeBoolean(c.using());
+                b.writeVarInt(c.role());
             }
         },
         b -> {
@@ -47,14 +49,17 @@ public record S2CExcavationCoop(int container, List<ExcavationCoop.Cursor> curso
                     y = b.readVarInt(),
                     tool = b.readVarInt();
                 boolean using = b.readBoolean();
+                int role = b.readVarInt();
                 if (
                     x < -1 ||
                     x >= ExcavationPuzzle.WIDTH * ExcavationPuzzle.CELL_PIXELS ||
                     y < -1 ||
                     y >= ExcavationPuzzle.HEIGHT * ExcavationPuzzle.CELL_PIXELS ||
-                    !ExcavationCoop.validTool(tool)
+                    !ExcavationCoop.validTool(tool) ||
+                    role < 0 ||
+                    role > 15
                 ) throw new IllegalArgumentException("Invalid excavation cursor");
-                cursors.add(new ExcavationCoop.Cursor(id, name, x, y, tool, using));
+                cursors.add(new ExcavationCoop.Cursor(id, name, x, y, tool, using, role));
             }
             return new S2CExcavationCoop(container, cursors);
         }

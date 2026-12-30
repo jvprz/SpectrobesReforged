@@ -42,6 +42,18 @@ class ExcavationCoopPacketTest {
             b.writeVarInt(1);
             b.writeVarInt(0);
             b.writeBoolean(true);
+            b.writeVarInt(0);
+            assertThrows(IllegalArgumentException.class, () -> S2CExcavationCoop.STREAM_CODEC.decode(b));
+            b.clear();
+            b.writeVarInt(1);
+            b.writeVarInt(1);
+            b.writeUUID(UUID.randomUUID());
+            b.writeUtf("Digger");
+            b.writeVarInt(1);
+            b.writeVarInt(1);
+            b.writeVarInt(0);
+            b.writeBoolean(true);
+            b.writeVarInt(99);
             assertThrows(IllegalArgumentException.class, () -> S2CExcavationCoop.STREAM_CODEC.decode(b));
         } finally {
             b.release();

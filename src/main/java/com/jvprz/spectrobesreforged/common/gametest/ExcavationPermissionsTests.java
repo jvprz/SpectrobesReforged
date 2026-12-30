@@ -27,12 +27,20 @@ public final class ExcavationPermissionsTests {
         var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(2,1,2)));
         var a=player(h);var b=player(h);var c=player(h);var d=player(h);var e=player(h);
         h.assertTrue(table.claim(a),"First opener reserves an empty table");
-        h.assertFalse(table.claim(b),"Reservation is private before choosing");
-        h.assertTrue(table.chooseAccess(a,true),"Leader can share");
-        h.assertTrue(table.claim(b) &&table.claim(c) &&table.claim(d),"Three additional nearby players can join");
+        h.assertFalse(table.claim(b),"A table starts private");
+        h.assertTrue(table.chooseAccess(a,true),"Leader can open the room");
+        h.assertTrue(table.claim(b) &&table.claim(c) &&table.claim(d),"Three more players can ask to join");
+        h.assertFalse(table.canWork(b),"A request cannot work until it is accepted");
+        h.assertFalse(table.accept(b,c.getUUID()),"Only the leader accepts");
+        h.assertTrue(table.accept(a,b.getUUID()) &&table.accept(a,c.getUUID()),"Leader accepts requests");
+        h.assertTrue(table.canWork(b),"An accepted guest can work");
         h.assertFalse(table.claim(e),"Fifth player cannot join");
-        table.release(b);h.assertTrue(table.claim(e),"A departing guest frees a place");
-        for(var p:java.util.List.of(a,c,d,e))table.release(p);
+        h.assertTrue(table.dismiss(a,d.getUUID()),"Leader can turn a request down");
+        h.assertTrue(table.claim(e),"A freed place takes a new request");
+        h.assertTrue(table.dismiss(a,b.getUUID()) &&!table.canWork(b),"Leader can expel a guest");
+        h.assertTrue(table.chooseAccess(a,false) &&!table.canWork(c),"Closing the room sends every guest away");
+        h.assertFalse(table.claim(b),"A closed room turns players away");
+        table.release(a);
         h.succeed();
     }
     @GameTest(template="server_smoke",timeoutTicks=100)
@@ -40,7 +48,7 @@ public final class ExcavationPermissionsTests {
         h.setBlock(2,1,2,ModBlocks.EXCAVATION_TABLE.get());
         var pos=h.absolutePos(new BlockPos(2,1,2));
         var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(pos);
-        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);
+        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);table.accept(a,b.getUUID());
         var ownerMenu=new ExcavationMenu(1,a.getInventory(),table,table.dataFor(a));
         var guestMenu=new ExcavationMenu(2,b.getInventory(),table,table.dataFor(b));
         guestMenu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
@@ -61,7 +69,7 @@ public final class ExcavationPermissionsTests {
     public static void sharedSessionCanContinueWithTheNextPlayersPiece(GameTestHelper h) {
         h.setBlock(2,1,2,ModBlocks.EXCAVATION_TABLE.get());
         var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(2,1,2)));
-        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);
+        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);table.accept(a,b.getUUID());
         var first=new ExcavationMenu(1,a.getInventory(),table,table.dataFor(a));
         var second=new ExcavationMenu(2,b.getInventory(),table,table.dataFor(b));
         first.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
@@ -77,7 +85,7 @@ public final class ExcavationPermissionsTests {
     public static void onlyDepositorExtractsAndCollectsWhileIdleDepositorGetsNoExperience(GameTestHelper h) {
         h.setBlock(2,1,2,ModBlocks.EXCAVATION_TABLE.get());
         var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(2,1,2)));
-        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);
+        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);table.accept(a,b.getUUID());
         var ownerMenu=new ExcavationMenu(1,a.getInventory(),table,table.dataFor(a));
         var guestMenu=new ExcavationMenu(2,b.getInventory(),table,table.dataFor(b));
         ownerMenu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
@@ -100,6 +108,27 @@ public final class ExcavationPermissionsTests {
     }
 
     @GameTest(template="server_smoke",timeoutTicks=100)
+    public static void onlyTheLeaderUsesBlastAndGigaAndExpelledPiecesGoBack(GameTestHelper h) {
+        h.setBlock(2,1,2,ModBlocks.EXCAVATION_TABLE.get());
+        var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(2,1,2)));
+        var a=player(h);var b=player(h);table.claim(a);table.chooseAccess(a,true);table.claim(b);table.accept(a,b.getUUID());
+        h.assertTrue(table.toolAllowed(a,ExcavationPuzzle.BLAST) &&table.toolAllowed(a,ExcavationPuzzle.GIGA),"Leader may use blast and Giga");
+        h.assertFalse(table.toolAllowed(b,ExcavationPuzzle.BLAST) ||table.toolAllowed(b,ExcavationPuzzle.GIGA),"Guests may not");
+        h.assertTrue(table.toolAllowed(b,ExcavationPuzzle.DRILL),"Guests keep the other tools");
+        var guestMenu=new ExcavationMenu(2,b.getInventory(),table,table.dataFor(b));
+        guestMenu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
+        h.assertTrue(table.dismiss(a,b.getUUID()),"Leader expels the guest");
+        h.assertTrue(table.getItem(0).isEmpty(),"The guest's piece leaves the table");
+        // Fake players are not in the level's player list, so the piece drops at the table instead of reaching them.
+        boolean returned=b.getInventory().contains(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()))
+            ||!h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(2,1,2))).inflate(3),
+                e->e.getItem().is(ModItems.RAW_CORONA_FOSSIL.get())).isEmpty();
+        h.assertTrue(returned,"and goes back to them, or drops at the table");
+        table.release(a);h.succeed();
+    }
+
+    @GameTest(template="server_smoke",timeoutTicks=100)
     public static void clientMenuAcceptsRawFossilsAfterPermissionSync(GameTestHelper h) {
         var p=player(h);
         var clientMenu=new ExcavationMenu(1,p.getInventory());
@@ -109,11 +138,11 @@ public final class ExcavationPermissionsTests {
         clientMenu.setData(ExcavationTableBlockEntity.DATA_COUNT,8|16|32);
         h.assertTrue(clientMenu.getSlot(0).mayPlace(raw),"Raw fossils can be placed after synchronized input permission");
         h.assertTrue(clientMenu.specimenRevision()==revision,"Permission flags are not excavation cells");
-        clientMenu.setData(ExcavationTableBlockEntity.DATA_COUNT,1|2);
-        h.assertTrue(clientMenu.permissionPending(),"Multiplayer privacy choice reaches the screen");
-        h.assertFalse(clientMenu.getSlot(0).mayPlace(raw),"Pending permission choice blocks input");
+        clientMenu.setData(ExcavationTableBlockEntity.DATA_COUNT,256);
+        h.assertTrue(clientMenu.waiting(),"A pending join request reaches the screen");
+        h.assertFalse(clientMenu.getSlot(0).mayPlace(raw),"A waiting player cannot place a piece");
         clientMenu.setData(ExcavationTableBlockEntity.DATA_COUNT,8|16|32);
-        h.assertTrue(clientMenu.getSlot(0).mayPlace(raw),"Choosing privacy enables the input again");
+        h.assertTrue(clientMenu.getSlot(0).mayPlace(raw),"Being accepted enables the input again");
         h.succeed();
     }
 

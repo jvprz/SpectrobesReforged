@@ -8,7 +8,12 @@ public final class ExcavationCoop {
     public static final int MAX_VIEWERS = 16,
         LEASE_TICKS = 10;
 
-    public record Cursor(UUID player, String name, int x, int y, int tool, boolean using) {}
+    /** {@code role & 3} is one of the {@link ExcavationAccess} roles; bit 4 owns the raw piece, bit 8 the clean one. */
+    public record Cursor(UUID player, String name, int x, int y, int tool, boolean using, int role) {
+        public Cursor(UUID player, String name, int x, int y, int tool, boolean using) {
+            this(player, name, x, y, tool, using, ExcavationAccess.NONE);
+        }
+    }
 
     private record Lease(UUID player, long until) {}
 
@@ -103,9 +108,18 @@ public final class ExcavationCoop {
     }
 
     public List<Cursor> snapshot(long now) {
+        return snapshot(now, id -> ExcavationAccess.NONE, List.of());
+    }
+
+    /** Cursors with each player's role, ordered as {@code order} (players missing from it go last). */
+    public List<Cursor> snapshot(long now, java.util.function.ToIntFunction<UUID> role, List<UUID> order) {
         return cursors
             .values()
             .stream()
+            .sorted(Comparator.comparingInt(c -> {
+                int at = order.indexOf(c.player());
+                return at < 0 ? Integer.MAX_VALUE : at;
+            }))
             .map(c ->
                 new Cursor(
                     c.player(),
@@ -113,7 +127,8 @@ public final class ExcavationCoop {
                     c.x(),
                     c.y(),
                     c.tool(),
-                    c.using() && c.player().equals(owner(c.tool(), now))
+                    c.using() && c.player().equals(owner(c.tool(), now)),
+                    role.applyAsInt(c.player())
                 )
             )
             .toList();

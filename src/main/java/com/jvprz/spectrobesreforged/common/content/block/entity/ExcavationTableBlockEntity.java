@@ -48,6 +48,8 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     private UUID viewer, inputOwner, outputOwner;
     private final ExcavationAccess access=new ExcavationAccess();
     private int status, lastReward, feedback;
+    /** Someone pressed Excavar on the current piece: the clock runs and the Inventario tab locks until it ends. */
+    private boolean started;
     private final ExcavationCoop coop = new ExcavationCoop();
     private final ExcavationCursorSync cursorSync = new ExcavationCursorSync();
     private final java.util.Set<UUID> contributors = new java.util.HashSet<>();
@@ -177,60 +179,162 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     @Override
     public boolean claim(Player player) {
         if (level == null || !player.isAlive() || player.isSpectator() || !stillValid(player)) return false;
-        UUID id=player.getUUID();
-        if(coop.isEmpty()) {
-            if((inputOwner!=null ||outputOwner!=null) &&!id.equals(inputOwner) &&!id.equals(outputOwner))return false;
-            access.begin(id,level.getServer()!=null &&level.getServer().getPlayerList().getPlayerCount()>1);
-            if(!items.get(0).isEmpty() &&inputOwner==null)inputOwner=id;
-            if(!items.get(1).isEmpty() &&outputOwner==null)outputOwner=id;
-        } else if(!access.join(id))return false;
-        if (!coop.add(id, player.getGameProfile().getName())) return false;
+        UUID id = player.getUUID();
+        if (coop.isEmpty()) {
+            if ((inputOwner != null || outputOwner != null) && !id.equals(inputOwner) && !id.equals(outputOwner))
+                return false;
+            access.begin(id);
+            if (!items.get(0).isEmpty() && inputOwner == null) inputOwner = id;
+            if (!items.get(1).isEmpty() && outputOwner == null) outputOwner = id;
+        } else if (!access.join(id)) return false;
+        if (!coop.add(id, player.getGameProfile().getName())) {
+            access.leave(id);
+            return false;
+        }
         if (viewer == null) viewer = player.getUUID();
         return true;
+    }
+
+    /** Why {@link #claim} turned this player away. */
+    public Component denial(Player player) {
+        var leader = access.leader() == null || level == null ? null : level.getPlayerByUUID(access.leader());
+        if (!coop.isEmpty() && !access.shared() && leader != null)
+            return Component.translatable("message.spectrobesreforged.excavation_private", leader.getGameProfile().getName());
+        return Component.translatable("message.spectrobesreforged.excavation_busy");
     }
 
     @Override
     public void release(Player player) {
         flush();
-        coop.leave(player.getUUID());
-        cursorSync.forget(player.getUUID());
-        if (player.getUUID().equals(viewer)) viewer = coop.viewers().stream().findFirst().orElse(null);
-        access.leave(player.getUUID(),viewer);
+        UUID id = player.getUUID();
+        coop.leave(id);
+        cursorSync.forget(id);
+        if (id.equals(viewer)) viewer = coop.viewers().stream().filter(access::member).filter(v -> !v.equals(id))
+            .findFirst().orElse(coop.viewers().stream().findFirst().orElse(null));
+        for (UUID dropped : access.leave(id)) sendAway(dropped, "excavation_closed");
     }
 
-    public boolean chooseAccess(Player player,boolean shared) {
-        return coop.contains(player.getUUID()) &&stillValid(player) &&access.choose(player.getUUID(),shared);
+    /** Leader: opens the room (others may ask to join) or closes it, sending every guest away. */
+    public boolean chooseAccess(Player player, boolean shared) {
+        if (!coop.contains(player.getUUID()) || !stillValid(player)) return false;
+        var removed = access.setShared(player.getUUID(), shared);
+        if (removed == null) return false;
+        for (UUID id : removed) sendAway(id, "excavation_closed");
+        return true;
     }
-    public boolean canWork(Player player) {return !access.pending() &&coop.contains(player.getUUID());}
-    public boolean canTake(Player player,int slot) {
-        UUID owner=slot==0?inputOwner:outputOwner;
-        return canWork(player) &&(owner==null ||owner.equals(player.getUUID()));
+
+    /** Leader: lets a pending player in. */
+    public boolean accept(Player leader, UUID id) {
+        return coop.contains(leader.getUUID()) && access.accept(leader.getUUID(), id);
     }
+
+    /** Leader: turns down a request or expels a guest. */
+    public boolean dismiss(Player leader, UUID id) {
+        if (!coop.contains(leader.getUUID())) return false;
+        boolean request = access.role(id) == ExcavationAccess.REQUEST;
+        if (!access.remove(leader.getUUID(), id)) return false;
+        sendAway(id, request ? "excavation_rejected" : "excavation_expelled");
+        return true;
+    }
+
+    /** The leader's participant list as clients see it: leader, guests, then requests. */
+    public java.util.List<UUID> participants() {
+        return access.order().stream().filter(coop::contains).toList();
+    }
+
+    /**
+     * Closes the table for a player who no longer belongs to the session and gives back the piece they left in it.
+     */
+    private void sendAway(UUID id, String message) {
+        if (level == null) return;
+        var player = level.getPlayerByUUID(id);
+        coop.leave(id);
+        cursorSync.forget(id);
+        returnPiece(id, player);
+        if (player instanceof ServerPlayer server) {
+            server.displayClientMessage(Component.translatable("message.spectrobesreforged." + message), true);
+            server.playNotifySound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BASS.value(),
+                net.minecraft.sounds.SoundSource.PLAYERS, .6F, .8F);
+            if (server.containerMenu instanceof ExcavationMenu menu && menu.table() == this) server.closeContainer();
+        }
+    }
+
+    /** A piece left by {@code id} goes back to them, or drops at the table when they are gone or full. */
+    private void returnPiece(UUID id, Player player) {
+        for (int slot = 0; slot < 2; slot++) {
+            UUID owner = slot == 0 ? inputOwner : outputOwner;
+            if (!id.equals(owner) || items.get(slot).isEmpty()) continue;
+            var stack = removeItem(slot, items.get(slot).getCount());
+            if (player == null || !player.getInventory().add(stack)) {
+                if (player != null) player.drop(stack, false);
+                else if (level != null) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + .5,
+                    worldPosition.getY() + 1, worldPosition.getZ() + .5, stack);
+            }
+        }
+    }
+
+    public boolean canWork(Player player) {
+        return access.member(player.getUUID()) && coop.contains(player.getUUID());
+    }
+
+    public boolean canTake(Player player, int slot) {
+        UUID owner = slot == 0 ? inputOwner : outputOwner;
+        return canWork(player) && (owner == null || owner.equals(player.getUUID()));
+    }
+
     public boolean canInsert(Player player) {
-        return canWork(player) &&(items.get(0).isEmpty() ||canTake(player,0));
+        return canWork(player) && items.get(1).isEmpty() && (items.get(0).isEmpty() || canTake(player, 0));
     }
+
     public void insertedBy(Player player) {
-        if(!items.get(0).isEmpty()) {inputOwner=player.getUUID();setChanged();}
+        if (!items.get(0).isEmpty()) {
+            inputOwner = player.getUUID();
+            setChanged();
+        }
     }
+
+    /** Excavar: starts the clock on the piece in the table. */
+    public boolean start(Player player) {
+        ensurePuzzle();
+        if (!canWork(player) || !stillValid(player) || status != 1 || puzzle == null || !items.get(1).isEmpty())
+            return false;
+        started = true;
+        return true;
+    }
+
+    /** The blast tool and the Giga tool are the leader's alone. */
+    public boolean toolAllowed(Player player, int tool) {
+        return (tool != ExcavationPuzzle.BLAST && tool != ExcavationPuzzle.GIGA) || access.leader(player.getUUID());
+    }
+
+    /** Bits: 2 leader, 4 room open, 8 may insert, 16/32 may take input/output, 64 started, 128 multiplayer, 256 waiting. */
     public int accessFlags(Player player) {
-        return (access.pending()?1:0) |(access.leader(player.getUUID())?2:0) |(access.shared()?4:0)
-            |(level!=null &&level.getServer()!=null &&level.getServer().getPlayerList().getPlayerCount()>1?128:0)
-            |(canInsert(player)?8:0) |(canTake(player,0)?16:0) |(canTake(player,1)?32:0);
+        return (access.leader(player.getUUID()) ? 2 : 0) | (access.shared() ? 4 : 0)
+            | (level != null && level.getServer() != null && level.getServer().getPlayerList().getPlayerCount() > 1 ? 128 : 0)
+            | (canInsert(player) ? 8 : 0) | (canTake(player, 0) ? 16 : 0) | (canTake(player, 1) ? 32 : 0)
+            | (started && status == 1 ? 64 : 0)
+            | (access.role(player.getUUID()) == ExcavationAccess.REQUEST ? 256 : 0);
     }
-    public boolean hasProtectedItems() {return inputOwner!=null ||outputOwner!=null;}
+
+    public boolean hasProtectedItems() {
+        return inputOwner != null || outputOwner != null;
+    }
+
     @Override
     public boolean canBreak(Player player) {
-        if(GuardedMachine.bypass(player))return true;
-        return (inputOwner==null ||inputOwner.equals(player.getUUID()))
-            &&(outputOwner==null ||outputOwner.equals(player.getUUID()))
-            &&(coop.isEmpty() ||access.leader(player.getUUID()));
+        if (GuardedMachine.bypass(player)) return true;
+        return (inputOwner == null || inputOwner.equals(player.getUUID()))
+            && (outputOwner == null || outputOwner.equals(player.getUUID()))
+            && (coop.isEmpty() || access.leader(player.getUUID()));
     }
+
     public void cursor(ServerPlayer player, int x, int y, int tool, boolean using) {
         if (level == null || !canWork(player) || !stillValid(player)) return;
         if (
             status != 1 ||
             !items.get(1).isEmpty() ||
             (tool == ExcavationPuzzle.GIGA && !player.getData(ModAttachments.EXCAVATION.get()).knows(resultPath)) ||
+            !toolAllowed(player, tool) ||
             !CarriedTools.available(player, tool)
         ) using = false;
         coop.touch(player.getUUID(), x, y, tool, using, level.getGameTime());
@@ -294,7 +398,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
                 table.coop.leave(id);
                 table.cursorSync.forget(id);
                 if (id.equals(table.viewer)) table.viewer = table.coop.viewers().stream().findFirst().orElse(null);
-                table.access.leave(id,table.viewer);
+                for (UUID dropped : table.access.leave(id)) table.sendAway(dropped, "excavation_closed");
             }
         }
         if (table.coop.isEmpty()) {
@@ -303,14 +407,15 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             return;
         }
         table.ensurePuzzle();
-        if (table.status == 1 && table.puzzle != null && table.items.get(1).isEmpty() &&!table.access.pending()) {
+        if (table.status == 1 && table.puzzle != null && table.items.get(1).isEmpty() && table.started) {
             table.puzzle.tick();
             // Keep the chunk marked for saving; the board is written into the item only when it leaves
             // the table, a viewer closes it or the world saves, so viewers are not resent the item every second.
             if (level.getGameTime() % 20 == 0) table.setChanged();
         }
         { // Cursor changes are delivered every tick; unchanged snapshots are still suppressed.
-            var snapshot = table.coop.snapshot(level.getGameTime());
+            var snapshot = table.coop.snapshot(level.getGameTime(), id -> table.access.role(id)
+                | (id.equals(table.inputOwner) ? 4 : 0) | (id.equals(table.outputOwner) ? 8 : 0), table.access.order());
             for (var id : table.coop.viewers())
                 if (
                     level.getPlayerByUUID(id) instanceof ServerPlayer player &&
@@ -405,6 +510,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             helpers.getCompound(i).hasUUID("Id")
         ) contributors.add(helpers.getCompound(i).getUUID("Id"));
         status = puzzle.integrity() > 0 ? 1 : 2;
+        started = puzzle.state().strokes() > 0 || puzzle.elapsedTicks() > 0;
         flush();
     }
 
@@ -471,8 +577,9 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             y < 0 ||
             y >= ExcavationPuzzle.HEIGHT
         ) return;
-        // Advanced tools only work while their real item is carried.
-        if (!CarriedTools.available(player, tool)) return;
+        // Advanced tools only work while their real item is carried; blast and Giga are the leader's.
+        if (!CarriedTools.available(player, tool) || !toolAllowed(player, tool)) return;
+        started = true;
         var skill = player.getData(ModAttachments.EXCAVATION.get());
         if (tool == ExcavationPuzzle.GIGA && !skill.knows(resultPath)) {
             feedback = 1;
@@ -534,7 +641,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
             status != 1 ||
             puzzle == null ||
             !puzzle.canExtract() ||
-            !canTake(player,0) ||
+            !(inputOwner == null || inputOwner.equals(player.getUUID())) ||
             !items.get(1).isEmpty() ||
             items.getFirst().isEmpty()
         ) return false;
@@ -571,6 +678,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         items.set(0, ItemStack.EMPTY);
         items.set(1, reward);
         status = 3;
+        started = false;
         lastReward = puzzle.experience();
         if (player instanceof ServerPlayer extractor) {
             var recipients = new java.util.LinkedHashMap<UUID, ServerPlayer>();
@@ -616,6 +724,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         status = 0;
         lastReward = 0;
         feedback = 0;
+        started = false;
     }
 
     @Override

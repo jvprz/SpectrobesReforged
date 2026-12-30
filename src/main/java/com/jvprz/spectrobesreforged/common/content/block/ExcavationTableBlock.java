@@ -93,10 +93,7 @@ public final class ExcavationTableBlock extends BaseEntityBlock {
     ) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ExcavationTableBlockEntity table) {
             if (table.claim(player)) player.openMenu(table);
-            else player.displayClientMessage(
-                net.minecraft.network.chat.Component.translatable("message.spectrobesreforged.excavation_busy"),
-                true
-            );
+            else player.displayClientMessage(table.denial(player), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

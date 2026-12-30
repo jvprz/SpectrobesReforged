@@ -17,10 +17,17 @@ public final class ExcavationMenu extends AbstractContainerMenu {
     private final ContainerData data;
     private final Player viewer;
     private final DataSlot access=DataSlot.standalone();
-    public boolean permissionPending() {return (access.get()&1)!=0;}
+    /** Button ids sent to {@link #clickMenuButton}; participant buttons add the participant's index. */
+    public static final int EXTRACT = 0, START = 2, CLOSE_ROOM = 10, OPEN_ROOM = 11, ACCEPT = 20, DISMISS = 30;
+    /** The synced access bits; see ExcavationTableBlockEntity.accessFlags. */
+    public int access() {return access.get();}
     public boolean sessionLeader() {return (access.get()&2)!=0;}
     public boolean multiplayer() {return (access.get()&128)!=0;}
     public boolean shared() {return (access.get()&4)!=0;}
+    /** A piece is being dug: the Inventario tab stays locked until it is extracted or breaks. */
+    public boolean started() {return (access.get()&64)!=0;}
+    /** This player asked to join and waits for the leader. */
+    public boolean waiting() {return (access.get()&256)!=0;}
     private boolean allowed(int bit) {return (access.get()&bit)!=0;}
     @Override public void broadcastChanges() {
         if(table()!=null)access.set(table().accessFlags(viewer));
@@ -74,8 +81,12 @@ public final class ExcavationMenu extends AbstractContainerMenu {
     /** Client: a changed buried silhouette invalidates the cached specimen bounds. */
     public void applyCell(int index,int value) {
         if(((cells[index]^value)&ExcavationPuzzle.FOSSIL)!=0)specimenRevision++;
+        if(cells[index]!=(byte)value)boardRevision++;
         cells[index]=(byte)value;
     }
+    private long boardRevision;
+    /** Client: bumps whenever any cell changes, so the board picture is redrawn only then. */
+    public long boardRevision() { return boardRevision; }
     private long specimenRevision;
     public long specimenRevision() { return specimenRevision; }
     private boolean playerInventoryVisible = true;
@@ -123,7 +134,8 @@ public final class ExcavationMenu extends AbstractContainerMenu {
         checkContainerSize(container, 2);
         checkContainerDataCount(data, ExcavationTableBlockEntity.DATA_COUNT);
         addSlot(
-            new Slot(container, 0, 12, 41) {
+            new Slot(container, 0, 124, 40) {
+                @Override public boolean isActive() {return playerInventoryVisible &&container.getItem(1).isEmpty();}
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return (table()!=null?table().canInsert(viewer):allowed(8)) &&ExcavationSpecimen.accepts(stack);
@@ -143,7 +155,8 @@ public final class ExcavationMenu extends AbstractContainerMenu {
             }
         );
         addSlot(
-            new Slot(container, 1, 42, 41) {
+            new Slot(container, 1, 124, 40) {
+                @Override public boolean isActive() {return playerInventoryVisible &&!container.getItem(1).isEmpty();}
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -154,7 +167,7 @@ public final class ExcavationMenu extends AbstractContainerMenu {
             }
         );
         for (int row = 0; row < 3; row++) for (int column = 0; column < 9; column++) addSlot(
-            new Slot(inventory, column + row * 9 + 9, 52 + column * 18, 101 + row * 18) {
+            new Slot(inventory, column + row * 9 + 9, 52 + column * 18, 109 + row * 18) {
                 @Override
                 public boolean isActive() {
                     return playerInventoryVisible;
@@ -162,7 +175,7 @@ public final class ExcavationMenu extends AbstractContainerMenu {
             }
         );
         for (int column = 0; column < 9; column++) addSlot(
-            new Slot(inventory, column, 52 + column * 18, 159) {
+            new Slot(inventory, column, 52 + column * 18, 167) {
                 @Override
                 public boolean isActive() {
                     return playerInventoryVisible;
@@ -206,8 +219,15 @@ public final class ExcavationMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int button) {
         if (!player.isAlive() || player.isSpectator() || !stillValid(player)) return false;
         if(table()==null)return false;
-        if(button==10 ||button==11)return table().chooseAccess(player,button==11);
-        return button == 0 &&table().extract(player);
+        var table=table();
+        if(button==CLOSE_ROOM ||button==OPEN_ROOM)return table.chooseAccess(player,button==OPEN_ROOM);
+        if(button==START)return table.start(player);
+        if(button>=ACCEPT &&button<DISMISS+10) {
+            var list=table.participants();int index=button%10;
+            if(index>=list.size())return false;
+            return button<DISMISS?table.accept(player,list.get(index)):table.dismiss(player,list.get(index));
+        }
+        return button == EXTRACT &&table.extract(player);
     }
 
     @Override

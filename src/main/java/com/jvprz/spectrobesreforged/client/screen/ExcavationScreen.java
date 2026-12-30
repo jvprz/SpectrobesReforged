@@ -1,250 +1,391 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
 import com.jvprz.spectrobesreforged.client.screen.excavation.*;
-import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
 import com.jvprz.spectrobesreforged.client.ui.UiSounds;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.jvprz.spectrobesreforged.common.feature.excavation.*;
-import com.jvprz.spectrobesreforged.common.feature.excavation.CarriedTools;
 import com.jvprz.spectrobesreforged.common.network.C2SExcavate;
 import com.jvprz.spectrobesreforged.common.network.C2SExcavationCursor;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.*;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+/**
+ * The excavation table, drawn as a hologram like the incubator. Two tabs: Inventario holds the piece slot, the
+ * Excavar button and the player's inventory; Excavar holds the dig board, its meters and the tool rails. Shared tables
+ * list their participants to the left of the panel, with join requests the owner accepts or turns down.
+ */
 public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMenu> {
 
-    private static final int BOARD_X = 41,
-        BOARD_Y = 76,
-        CELL = ExcavationBoardRenderer.CELL;
-    private static final int COLUMNS = ExcavationBoardRenderer.COLUMNS;
+    private static final int OY = 20, BOX = 24, GAP = 5, SIDE = 6, REQUEST_EXTRA = 13;
+    private static final int INVENTORY_WIDTH = 264, INVENTORY_HEIGHT = 198, DIG_WIDTH = 354, DIG_HEIGHT = 286;
+    private static final int SLOT_X = 124, SLOT_Y = 40;
+    private static final int WELL_X = 49, WELL_Y = 68, WELL_W = 257, WELL_H = 162;
+    private static final int BOARD_X = WELL_X + 2, BOARD_Y = WELL_Y + 2;
+    private static final int METER_Y = 37, METER_W = 59, METER_STEP = 66;
+    private static final int RAIL_LEFT = 13, RAIL_RIGHT = 317, RAIL_Y = WELL_Y + (WELL_H - 5 * ExcavationToolButton.SIZE) / 2;
+    private static final int PROGRESS_Y = WELL_Y + WELL_H + 11, PROGRESS_X0 = WELL_X + 30, PROGRESS_X1 = WELL_X + WELL_W - 14;
+    private static final int BUTTON_Y = DIG_HEIGHT - 26;
+    private static final int LEVEL_X = INVENTORY_WIDTH - 5 - 21, LEVEL_Y = 8;
+    private static final int CELL = ExcavationBoardRenderer.CELL, COLUMNS = ExcavationBoardRenderer.COLUMNS;
     private static final int BOARD_WIDTH = ExcavationBoardRenderer.BOARD_WIDTH,
         BOARD_HEIGHT = ExcavationBoardRenderer.BOARD_HEIGHT;
-    private static final int INVENTORY_WIDTH = 264,
-        INVENTORY_HEIGHT = 190;
-    private static final int EXCAVATION_WIDTH = 338,
-        EXCAVATION_HEIGHT = 260;
     private static final int[] TOOL_ORDER = ExcavationTools.RAIL;
     private static final String[] TOOLS = ExcavationTools.NAMES;
+    private static final int MEDAL_SECONDS = ExcavationOutcome.MEDAL_SECONDS;
+    private static final ResourceLocation DIGITS = ResourceLocation.fromNamespaceAndPath(
+        com.jvprz.spectrobesreforged.SpectrobesReforged.MODID, "textures/gui/hud/digits.png");
+
     private final List<Button> tools = new ArrayList<>();
     private final ExcavationEffects effects = new ExcavationEffects();
     private final ExcavationBoardRenderer board = new ExcavationBoardRenderer();
-    private int tool,
-        sendDelay,
-        confirmation;
-    private boolean scanning, working, danger;
-    private static final int MEDAL_SECONDS = ExcavationOutcome.MEDAL_SECONDS;
     private final ExcavationOutcome outcome = new ExcavationOutcome();
-    private int cursorDelay;
+    private int tool, sendDelay, confirmation, cursorDelay, tabWidth;
+    private boolean scanning, working, danger;
     private C2SExcavationCursor lastCursor;
-    private long lastCursorTick=Long.MIN_VALUE;
+    private long lastCursorTick = Long.MIN_VALUE;
     private double pointerX, pointerY;
-    private Button extract, scanner, inventoryTab, excavationTab, privateAccess, sharedAccess, openAccess;
+    /** Whole-screen scale, below 1 only when the window is too small for the panel at this GUI scale. */
+    private float scale = 1;
+    private Button extract, scanner, excavate, inventoryTab, excavationTab;
+    // Previous state, for sounds and the automatic return to the Inventario tab.
+    private int previousStatus = -1, previousRequests, previousFlags = -1;
+    private boolean previousClean;
 
     public ExcavationScreen(ExcavationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        effects.sampler(board::colorAt);
         updateViewDimensions();
     }
 
-    private Component text(String key, Object... args) {
+    private static Component text(String key, Object... args) {
         return ExcavationTools.text(key, args);
+    }
+
+    // ---------------------------------------------------------------- layout
+
+    private boolean inventoryView() {
+        return menu.playerInventoryVisible();
+    }
+
+    private void updateViewDimensions() {
+        imageWidth = inventoryView() ? INVENTORY_WIDTH : DIG_WIDTH;
+        imageHeight = inventoryView() ? INVENTORY_HEIGHT : DIG_HEIGHT;
+    }
+
+    @Override
+    protected void init() {
+        updateViewDimensions();
+        int realWidth = minecraft.getWindow().getGuiScaledWidth(), realHeight = minecraft.getWindow().getGuiScaledHeight();
+        float needWidth = imageWidth + 2 * (BOX + SIDE + REQUEST_EXTRA + 4), needHeight = imageHeight + OY + 6;
+        scale = Math.min(1F, Math.min(realWidth / needWidth, realHeight / needHeight));
+        width = (int) Math.ceil(realWidth / scale);
+        height = (int) Math.ceil(realHeight / scale);
+        super.init();
+        leftPos = (width - imageWidth) / 2 + (BOX + SIDE) / 2;
+        topPos = (height - imageHeight + OY) / 2;
+        tabWidth = Math.clamp(Math.max(font.width(text("inventory")), font.width(text("excavate"))) + 18, 70, 120);
+        tools.clear();
+        for (int index = 0; index < TOOL_ORDER.length; index++) {
+            int id = TOOL_ORDER[index];
+            tools.add(addRenderableWidget(new ExcavationToolButton(
+                leftPos + (index < 5 ? RAIL_LEFT : RAIL_RIGHT), topPos + RAIL_Y + (index % 5) * ExcavationToolButton.SIZE,
+                id, () -> tool, this::busyColor, this::ownerOnly, b -> select(id))));
+        }
+        int tabs = leftPos + imageWidth - tabWidth;
+        excavationTab = addRenderableWidget(tab(tabs, false));
+        inventoryTab = addRenderableWidget(tab(tabs - tabWidth - 2, true));
+        excavate = addRenderableWidget(plate(text("excavate"), leftPos + 132 - 38, topPos + SLOT_Y + 25, b -> startDigging()));
+        scanner = addRenderableWidget(plate(text("scanner"), leftPos + WELL_X, topPos + BUTTON_Y, b -> {
+            scanning = !scanning;
+            working = false;
+        }));
+        extract = addRenderableWidget(plate(text("extract"), leftPos + WELL_X + WELL_W - 76, topPos + BUTTON_Y, b -> {
+            working = false;
+            press(ExcavationMenu.EXTRACT);
+        }));
+        refreshButtons();
+    }
+
+    private Button tab(int x, boolean inventory) {
+        return new Button(x, topPos - OY, tabWidth, OY, text(inventory ? "inventory" : "excavate"),
+            b -> {
+                if (inventory) showInventory(true);
+                else startDigging();
+            }, narration -> narration.get()) {
+            @Override
+            protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+                // Drawn with the panel in renderBg, so the unselected tab sits behind it.
+            }
+        };
+    }
+
+    private static Button plate(Component label, int x, int y, Button.OnPress action) {
+        return new Button(x, y, 76, 16, label, action, narration -> narration.get()) {
+            @Override
+            protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+                var font = net.minecraft.client.Minecraft.getInstance().font;
+                ExcavationHolo.plate(g, getX(), getY(), !active ? 2 : isHoveredOrFocused() ? 1 : 0);
+                ExcavationHolo.fitted(g, font, getMessage(), getX() + 38, getY() + 4, 70,
+                    active ? ExcavationHolo.TEXT : 0xff5a8c87);
+            }
+        };
+    }
+
+    private void press(int button) {
+        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+    }
+
+    private void showInventory(boolean visible) {
+        if (inventoryView() == visible || !menu.getCarried().isEmpty()) return;
+        if (visible && inventoryLocked()) return;
+        menu.showPlayerInventory(visible);
+        working = false;
+        confirmation = 0;
+        rebuildWidgets();
+        sendCursor();
+    }
+
+    /** The Excavar button and tab: start the clock on the piece and open the board. */
+    private void startDigging() {
+        if (!canDig()) return;
+        if (!menu.started()) press(ExcavationMenu.START);
+        showInventory(false);
+    }
+
+    private boolean canDig() {
+        return menu.value(3) == 1 && menu.getSlot(1).getItem().isEmpty() && !menu.waiting();
+    }
+
+    /** While a piece is being dug the Inventario tab stays shut until it is extracted or breaks. */
+    private boolean inventoryLocked() {
+        return !inventoryView() && menu.started() && menu.value(3) == 1;
     }
 
     private void select(int next) {
         tool = next;
         working = false;
         confirmation = 0;
-        menu.showPlayerInventory(false);
         sendCursor();
-    }
-
-    private void showInventory(boolean visible) {
-        if (menu.playerInventoryVisible() == visible || !menu.getCarried().isEmpty()) return;
-        menu.showPlayerInventory(visible);
-        working = false;
-        confirmation = 0;
-        updateViewDimensions();
-        leftPos = (width - imageWidth) / 2;
-        topPos = (height - imageHeight) / 2;
-        positionWidgets();
-        refreshButtons();
-        sendCursor();
-    }
-
-    private void updateViewDimensions() {
-        boolean inventory = menu.playerInventoryVisible();
-        imageWidth = inventory ? INVENTORY_WIDTH : EXCAVATION_WIDTH;
-        imageHeight = inventory ? INVENTORY_HEIGHT : EXCAVATION_HEIGHT;
-    }
-
-    private void positionWidgets() {
-        int tabWidth = menu.playerInventoryVisible() ? 66 : 92;
-        int tabs = leftPos + imageWidth - 10 - tabWidth * 2 - 2;
-        inventoryTab.setRectangle(tabWidth, 18, tabs, topPos + 5);
-        excavationTab.setRectangle(tabWidth, 18, tabs + tabWidth + 2, topPos + 5);
-        for (int i = 0; i < tools.size(); i++) {
-            tools.get(i).setPosition(leftPos + (i < 5 ? 12 : 300), topPos + 78 + (i % 5) * 30);
-        }
-        scanner.setPosition(leftPos + 10, topPos + 240);
-        extract.setPosition(leftPos + 260, topPos + 240);
-        if(privateAccess!=null) {
-            privateAccess.setPosition(leftPos+imageWidth/2-109,topPos+imageHeight/2+17);
-            sharedAccess.setPosition(leftPos+imageWidth/2+3,topPos+imageHeight/2+17);
-            openAccess.setPosition(leftPos+imageWidth-104,topPos+imageHeight-14);
-        }
-    }
-
-    private Button viewTab(int x, boolean inventory) {
-        return new Button(
-            x,
-            topPos + 5,
-            92,
-            18,
-            text(inventory ? "inventory" : "excavate"),
-            button -> showInventory(inventory),
-            narration -> narration.get()
-        ) {
-            @Override
-            protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
-                boolean selected = menu.playerInventoryVisible() == inventory;
-                int edge = selected ? 0xff81e6c1 : isHoveredOrFocused() ? 0xffaecac3 : 0xff536e72;
-                g.fill(getX(), getY(), getX() + width, getY() + height, edge);
-                g.fill(
-                    getX() + 1,
-                    getY() + 1,
-                    getX() + width - 1,
-                    getY() + height - 1,
-                    selected ? 0xff31534e : 0xff202c32
-                );
-                drawFittedLabel(
-                    g,
-                    getMessage(),
-                    getX() + width / 2,
-                    getY() + 5,
-                    width - 8,
-                    selected ? 0xffe2fff4 : 0xffc3d5d1
-                );
-            }
-        };
-    }
-
-    @Override
-    protected void init() {
-        updateViewDimensions();
-        super.init();
-        tools.clear();
-        for (int index = 0; index < TOOL_ORDER.length; index++) {
-            int column = index / 5,
-                row = index % 5;
-            int id = TOOL_ORDER[index];
-            tools.add(addRenderableWidget(new ExcavationToolButton(
-                leftPos + (column == 0 ? 12 : 300), topPos + 78 + row * 30, id, () -> tool, this::busy, b -> select(id)
-            )));
-        }
-        inventoryTab = addRenderableWidget(viewTab(leftPos + 142, true));
-        excavationTab = addRenderableWidget(viewTab(leftPos + 236, false));
-        inventoryTab.setTooltip(Tooltip.create(text("view_shortcut", Component.literal("I"))));
-        excavationTab.setTooltip(Tooltip.create(text("view_shortcut", Component.literal("I"))));
-        scanner = addRenderableWidget(
-            DeviceUi.button(font, text("scanner"), leftPos + 10, topPos + 240, 68, 16, b -> {
-                scanning = !scanning;
-                working = false;
-            })
-        );
-        extract = addRenderableWidget(
-            DeviceUi.button(font, text("extract"), leftPos + 260, topPos + 240, 68, 16, b -> {
-                working = false;
-                if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(
-                    menu.containerId,
-                    0
-                );
-            })
-        );
-        privateAccess=addRenderableWidget(DeviceUi.button(font,text("private"),0,0,106,18,b->chooseAccess(false)));
-        sharedAccess=addRenderableWidget(DeviceUi.button(font,text("share"),0,0,106,18,b->chooseAccess(true)));
-        openAccess=addRenderableWidget(DeviceUi.button(font,text("share"),0,0,94,12,b->chooseAccess(true)));
-        openAccess.setTooltip(Tooltip.create(text("share_hint")));
-        positionWidgets();
-        refreshButtons();
-    }
-    private void chooseAccess(boolean shared) {
-        if(minecraft!=null &&minecraft.gameMode!=null)
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId,shared?11:10);
     }
 
     private void refreshButtons() {
-        boolean inventoryVisible = menu.playerInventoryVisible();
-        boolean digging = !inventoryVisible && menu.value(3) == 1 &&!menu.permissionPending();
+        boolean inventory = inventoryView();
+        boolean digging = !inventory && menu.value(3) == 1;
         for (int row = 0; row < tools.size(); row++) {
             var button = tools.get(row);
             int id = TOOL_ORDER[row];
             button.visible = digging;
-            button.active =
-                !busy(id) &&
-                menu.value(3) == 1 &&
-                (id != ExcavationPuzzle.RECOVERY || (menu.value(8) > 0 && menu.value(1) < 100)) &&
-                (id != ExcavationPuzzle.GIGA || menu.value(13) == 1) &&
-                CarriedTools.available(minecraft.player, id);
+            button.active = busyColor(id) == 0 && !ownerOnly(id) && menu.value(3) == 1 && !menu.waiting()
+                && (id != ExcavationPuzzle.RECOVERY || (menu.value(8) > 0 && menu.value(1) < 100))
+                && (id != ExcavationPuzzle.GIGA || menu.value(13) == 1)
+                && CarriedTools.available(minecraft.player, id);
         }
         boolean cursorEmpty = menu.getCarried().isEmpty();
-        inventoryTab.active = cursorEmpty &&!menu.permissionPending();
-        excavationTab.active = cursorEmpty &&!menu.permissionPending();
-        scanner.visible = digging;
-        extract.visible = digging;
+        inventoryTab.active = cursorEmpty && !inventoryLocked();
+        excavationTab.active = cursorEmpty && (!inventory || canDig());
+        excavate.visible = inventory;
+        excavate.active = cursorEmpty && canDig();
+        scanner.visible = extract.visible = digging;
         scanner.active = menu.value(3) == 1;
         scanner.setMessage(text(scanning ? "scanner_on" : "scanner"));
-        extract.active = menu.value(3) == 1 && menu.value(0) >= 90 && menu.getSlot(1).getItem().isEmpty() &&menu.getSlot(0).mayPickup(minecraft.player);
-        if(privateAccess!=null) {
-            privateAccess.visible=sharedAccess.visible=menu.permissionPending() &&menu.sessionLeader();
-            openAccess.visible=inventoryVisible &&!menu.permissionPending() &&menu.sessionLeader() &&!menu.shared() &&menu.multiplayer();
-        }
+        extract.active = menu.value(3) == 1 && menu.value(0) >= 90 && menu.getSlot(1).getItem().isEmpty()
+            && pieceOwner(4) && !menu.waiting();
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
+        int status = menu.value(3);
+        // Back to the Inventario tab with the clean piece once it is extracted (or the piece left the table).
+        if (!inventoryView() && previousStatus == 1 && (status == 3 || status == 0)) {
+            menu.showPlayerInventory(true);
+            rebuildWidgets();
+        }
+        playStateSounds(status);
+        previousStatus = status;
         refreshButtons();
-        if (busy(menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool)) working = false;
+        if (busyColor(menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool) != 0) working = false;
         if (--cursorDelay <= 0) {
             cursorDelay = 1;
             sendCursor();
         }
         if (sendDelay > 0) sendDelay--;
         if (confirmation > 0) confirmation--;
-        if(menu.permissionPending())working=false;
+        if (menu.waiting()) working = false;
         if (working && sendDelay == 0) sendWork();
-        if (menu.value(3) != 1) {
+        if (status != 1) {
             working = false;
             confirmation = 0;
             scanning = false;
         }
         effects.tick(menu);
-        boolean nowDanger = menu.value(3) == 1 && (menu.value(5) >= 75 || menu.value(6) >= 85 || menu.value(7) >= 85);
+        boolean nowDanger = status == 1 && (menu.value(5) >= 75 || menu.value(6) >= 85 || menu.value(7) >= 85);
         if (nowDanger && !danger) UiSounds.play("excavation.warning", .7F);
         danger = nowDanger;
     }
 
-    private boolean blink() {
-        return minecraft != null && minecraft.level != null && (minecraft.level.getGameTime() / 5) % 2 == 0;
+    /** Join requests arriving, being let in, the room opening or closing and collecting the clean piece. */
+    private void playStateSounds(int status) {
+        int flags = (menu.sessionLeader() ? 2 : 0) | (menu.shared() ? 4 : 0) | (menu.waiting() ? 256 : 0);
+        int requests = (int) participants().stream().filter(c -> (c.role() & 3) == ExcavationAccess.REQUEST).count();
+        boolean clean = !menu.getSlot(1).getItem().isEmpty();
+        if (previousFlags >= 0) {
+            if (menu.sessionLeader() && requests > previousRequests)
+                UiSounds.play(SoundEvents.NOTE_BLOCK_PLING, 1.5F, .6F);
+            if ((previousFlags & 256) != 0 && !menu.waiting())
+                UiSounds.play(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.3F, .5F);
+            if ((previousFlags & 4) != (flags & 4))
+                UiSounds.play(menu.shared() ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, 1.4F, .5F);
+            if (previousClean && !clean && status == 0) UiSounds.play(SoundEvents.ITEM_PICKUP, 1.2F, .6F);
+        }
+        previousFlags = flags;
+        previousRequests = requests;
+        previousClean = clean;
+    }
+
+    // ---------------------------------------------------------------- participants
+
+    private List<ExcavationCoop.Cursor> participants() {
+        var list = new ArrayList<ExcavationCoop.Cursor>();
+        for (var c : menu.coop()) if ((c.role() & 3) != ExcavationAccess.NONE && list.size() < 4) list.add(c);
+        return list;
+    }
+
+    private int columnX() {
+        return leftPos - SIDE - BOX;
+    }
+
+    private int boxY(int index) {
+        return topPos + index * (BOX + GAP);
+    }
+
+    private boolean lockVisible() {
+        return menu.multiplayer() || menu.shared();
+    }
+
+    private int lockY() {
+        return topPos + imageHeight - BOX;
+    }
+
+    /** Name of whoever owns the raw ({@code bit} 4) or clean ({@code bit} 8) piece, if they are at the table. */
+    private Component ownerName(int bit) {
+        for (var c : menu.coop()) if ((c.role() & bit) != 0) return Component.literal(c.name());
+        return text("someone");
+    }
+
+    private boolean pieceOwner(int bit) {
+        return (menu.access() & (bit == 4 ? 16 : 32)) != 0;
+    }
+
+    private void renderParticipants(GuiGraphics g) {
+        var list = participants();
+        UUID self = minecraft.player.getUUID();
+        int x = columnX();
+        for (int i = 0; i < list.size(); i++) {
+            var c = list.get(i);
+            int y = boxY(i), role = c.role() & 3;
+            boolean request = role == ExcavationAccess.REQUEST;
+            if (request) {
+                ExcavationHolo.requestBox(g, x - REQUEST_EXTRA, y);
+                if (menu.sessionLeader()) {
+                    ExcavationHolo.tick(g, x - REQUEST_EXTRA + 5, y + 6);
+                    ExcavationHolo.cross(g, x - REQUEST_EXTRA + 6, y + 14);
+                }
+            } else ExcavationHolo.box(g, x, y);
+            float light = request ? .6F : .8F;
+            RenderSystem.enableBlend();
+            g.setColor(light, light, light, 1);
+            var info = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(c.player());
+            PlayerFaceRenderer.draw(g, info != null ? info.getSkin() : DefaultPlayerSkin.get(c.player()), x + 4, y + 4, 16);
+            g.setColor(1, 1, 1, 1);
+            if (role == ExcavationAccess.GUEST) ExcavationHolo.rim(g, x + 3, y + 3, 18, 18,
+                ExcavationHolo.alpha(ExcavationCoopOverlay.color(c.player()), 150 / 255F));
+            if (role != ExcavationAccess.LEADER && c.player().equals(self) && !request)
+                ExcavationHolo.rim(g, x + 3, y + 3, 18, 18, ExcavationHolo.alpha(ExcavationCoopOverlay.color(c.player()), 150 / 255F));
+        }
+        if (lockVisible()) {
+            ExcavationHolo.box(g, x, lockY());
+            ExcavationHolo.lock(g, x + 8, lockY() + 7, menu.shared());
+        }
+    }
+
+    /** Index of the participant box under the mouse, and which part: 0 face, 1 accept, 2 reject; or null. */
+    private int[] participantAt(double mx, double my) {
+        var list = participants();
+        int x = columnX();
+        for (int i = 0; i < list.size(); i++) {
+            int y = boxY(i);
+            boolean request = (list.get(i).role() & 3) == ExcavationAccess.REQUEST;
+            if (my < y || my >= y + BOX) continue;
+            if (mx >= x && mx < x + BOX) return new int[] { i, 0 };
+            if (request && mx >= x - REQUEST_EXTRA && mx < x) return new int[] { i, my < y + BOX / 2 ? 1 : 2 };
+        }
+        return null;
+    }
+
+    private boolean overLock(double mx, double my) {
+        return lockVisible() && mx >= columnX() && mx < columnX() + BOX && my >= lockY() && my < lockY() + BOX;
+    }
+
+    private boolean clickParticipants(double mx, double my) {
+        if (overLock(mx, my)) {
+            if (menu.sessionLeader()) press(menu.shared() ? ExcavationMenu.CLOSE_ROOM : ExcavationMenu.OPEN_ROOM);
+            return true;
+        }
+        var hit = participantAt(mx, my);
+        if (hit == null) return false;
+        if (!menu.sessionLeader()) return true;
+        var who = participants().get(hit[0]);
+        int role = who.role() & 3;
+        if (hit[1] == 1) {
+            press(ExcavationMenu.ACCEPT + hit[0]);
+            UiSounds.play(SoundEvents.NOTE_BLOCK_BELL, 1.6F, .5F);
+        } else if (hit[1] == 2 || (hit[1] == 0 && role == ExcavationAccess.GUEST)) {
+            press(ExcavationMenu.DISMISS + hit[0]);
+            UiSounds.play(SoundEvents.NOTE_BLOCK_BASS, .8F, .6F);
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mx, double my, int left, int top, int button) {
+        boolean column = mx >= columnX() - REQUEST_EXTRA && mx < leftPos && my >= topPos && my < topPos + imageHeight;
+        boolean tabs = my >= topPos - OY && my < topPos && mx >= leftPos && mx < leftPos + imageWidth;
+        return super.hasClickedOutside(mx, my, left, top, button) && !column && !tabs;
+    }
+
+    // ---------------------------------------------------------------- tools and board input
+
+    /** Colour of another player holding this tool, or 0. */
+    private int busyColor(int id) {
+        var owner = menu.toolOwner(id);
+        if (owner == null || minecraft == null || minecraft.player == null || owner.player().equals(minecraft.player.getUUID()))
+            return 0;
+        return ExcavationCoopOverlay.color(owner.player());
+    }
+
+    private boolean ownerOnly(int id) {
+        return (id == ExcavationPuzzle.BLAST || id == ExcavationPuzzle.GIGA) && !menu.sessionLeader();
     }
 
     private boolean onBoard(double x, double y) {
-        return (
-            menu.value(3) == 1 &&
-            !menu.playerInventoryVisible() &&
-            menu.getCarried().isEmpty() &&
-            x >= leftPos + BOARD_X &&
-            x < leftPos + BOARD_X + BOARD_WIDTH &&
-            y >= topPos + BOARD_Y &&
-            y < topPos + BOARD_Y + BOARD_HEIGHT
-        );
+        return menu.value(3) == 1 && !inventoryView() && menu.getCarried().isEmpty()
+            && x >= leftPos + BOARD_X && x < leftPos + BOARD_X + BOARD_WIDTH
+            && y >= topPos + BOARD_Y && y < topPos + BOARD_Y + BOARD_HEIGHT;
     }
 
     private int boardX(double x) {
@@ -255,72 +396,45 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
         return (int) (y - topPos - BOARD_Y);
     }
 
-    private boolean busy(int id) {
-        var owner = menu.toolOwner(id);
-        return (
-            owner != null &&
-            minecraft != null &&
-            minecraft.player != null &&
-            !owner.player().equals(minecraft.player.getUUID())
-        );
-    }
-
     private void sendCursor() {
         if (minecraft == null || minecraft.player == null) return;
         boolean inside = onBoard(pointerX, pointerY);
-        int x = inside ? boardX(pointerX) : -1,
-            y = inside ? boardY(pointerY) : -1;
-        var packet=new C2SExcavationCursor(
-                menu.containerId,x,y,menu.value(9)>0?ExcavationPuzzle.TAP:tool,working &&inside);
-        long now=minecraft.level==null?0:minecraft.level.getGameTime();
+        int x = inside ? boardX(pointerX) : -1, y = inside ? boardY(pointerY) : -1;
+        var packet = new C2SExcavationCursor(menu.containerId, x, y, menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool,
+            working && inside);
+        long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
         // At most one packet per tick. Idle heartbeats preserve the short tool lease.
-        if(lastCursor!=null &&now>=lastCursorTick
-                &&(now==lastCursorTick ||packet.equals(lastCursor) &&now-lastCursorTick<4))return;
-        PacketDistributor.sendToServer(packet);lastCursor=packet;lastCursorTick=now;
-    }
-
-    private void renderCoop(GuiGraphics g) {
-        if (minecraft == null || minecraft.player == null) return;
-        int bx = leftPos + BOARD_X,
-            by = topPos + BOARD_Y;
-        if (!menu.playerInventoryVisible()) ExcavationCoopOverlay.render(g, font, menu, minecraft.player.getUUID(), bx, by);
-        if (menu.coop().size() > 1) g.drawCenteredString(
-            font,
-            text("coop_count", menu.coop().size()),
-            leftPos + imageWidth / 2,
-            topPos + (menu.playerInventoryVisible() ? 181 : 250),
-            0xffa3e3d0
-        );
+        if (lastCursor != null && now >= lastCursorTick
+            && (now == lastCursorTick || packet.equals(lastCursor) && now - lastCursorTick < 4)) return;
+        PacketDistributor.sendToServer(packet);
+        lastCursor = packet;
+        lastCursorTick = now;
     }
 
     private void sendWork() {
         if (!onBoard(pointerX, pointerY) || menu.value(3) != 1 || sendDelay > 0) return;
-        if (busy(menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool)) {
+        int action = menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool;
+        if (busyColor(action) != 0 || ownerOnly(action)) {
             working = false;
             return;
         }
-        int x = boardX(pointerX) / CELL,
-            y = boardY(pointerY) / CELL;
-        int action = menu.value(9) > 0 ? ExcavationPuzzle.TAP : tool;
-        PacketDistributor.sendToServer(new C2SExcavate(menu.containerId, x, y, action));
+        PacketDistributor.sendToServer(new C2SExcavate(menu.containerId, boardX(pointerX) / CELL, boardY(pointerY) / CELL, action));
         sendDelay = 2;
-        if (
-            action == ExcavationPuzzle.TAP ||
-            action == ExcavationPuzzle.RECOVERY ||
-            action == ExcavationPuzzle.BLAST ||
-            action == ExcavationPuzzle.GIGA
-        ) working = false;
+        if (action == ExcavationPuzzle.TAP || action == ExcavationPuzzle.RECOVERY || action == ExcavationPuzzle.BLAST
+            || action == ExcavationPuzzle.GIGA) working = false;
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        if(menu.permissionPending()) {
-            if(privateAccess!=null) {privateAccess.mouseClicked(x,y,button);sharedAccess.mouseClicked(x,y,button);}
-            return true;
-        }
+    public boolean mouseClicked(double rx, double ry, int button) {
+        double x = rx / scale, y = ry / scale;
         pointerX = x;
         pointerY = y;
-        if (button == 0 && onBoard(x, y)) {
+        if (button == 0 && clickParticipants(x, y)) return true;
+        if (button == 0 && inventoryLocked() && inventoryTab.isMouseOver(x, y)) {
+            UiSounds.play(SoundEvents.NOTE_BLOCK_BASS, .6F, .4F);
+            return true;
+        }
+        if (button == 0 && onBoard(x, y) && !menu.waiting()) {
             if (menu.value(9) == 0 && tool == ExcavationPuzzle.BLAST && confirmation == 0) {
                 confirmation = 100;
                 working = false;
@@ -334,36 +448,47 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        pointerX = x;
-        pointerY = y;
+    public boolean mouseDragged(double rx, double ry, int button, double dx, double dy) {
+        pointerX = rx / scale;
+        pointerY = ry / scale;
         if (working) return true;
-        return super.mouseDragged(x, y, button, dx, dy);
+        return super.mouseDragged(pointerX, pointerY, button, dx / scale, dy / scale);
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(double rx, double ry, int button) {
         if (button == 0) {
             working = false;
             sendCursor();
         }
-        return super.mouseReleased(x, y, button);
+        return super.mouseReleased(rx / scale, ry / scale, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double rx, double ry, double sx, double sy) {
+        return super.mouseScrolled(rx / scale, ry / scale, sx, sy);
+    }
+
+    @Override
+    public void mouseMoved(double rx, double ry) {
+        super.mouseMoved(rx / scale, ry / scale);
     }
 
     @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
-        if (minecraft != null &&minecraft.options.keyInventory.matches(key,scanCode))return super.keyPressed(key,scanCode,modifiers);
+        if (minecraft != null && minecraft.options.keyInventory.matches(key, scanCode)) return super.keyPressed(key, scanCode, modifiers);
         if (key == GLFW.GLFW_KEY_I) {
-            showInventory(!menu.playerInventoryVisible());
+            if (inventoryView()) startDigging();
+            else if (inventoryLocked()) UiSounds.play(SoundEvents.NOTE_BLOCK_BASS, .6F, .4F);
+            else showInventory(true);
             return true;
         }
-        if (menu.playerInventoryVisible()) return super.keyPressed(key, scanCode, modifiers);
+        if (inventoryView()) return super.keyPressed(key, scanCode, modifiers);
         if (key == GLFW.GLFW_KEY_R) {
             scanning = !scanning;
             working = false;
             return true;
         }
-
         if (key == GLFW.GLFW_KEY_1) {
             select(ExcavationPuzzle.DRILL);
             return true;
@@ -375,279 +500,249 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
         return super.keyPressed(key, scanCode, modifiers);
     }
 
-    private void meter(GuiGraphics g, int px, int py, String key, int value, int color) {
-        int x = leftPos + px,
-            y = topPos + py;
-        g.drawString(font, text(key, value), x, y, 0xffc6d9d6, false);
-        g.fill(x, y + 9, x + 78, y + 12, 0xff0a141a);
-        g.fill(x, y + 9, x + (value * 78) / 100, y + 12, color);
+    @Override
+    public void removed() {
+        board.close();
+        super.removed();
     }
 
-    private String statusKey() {
-        if (menu.value(3) == 0) return "insert";
-        if (menu.value(3) == 2) return "broken";
-        if (menu.value(3) == 3) return "finished";
-        if (confirmation > 0) return "confirm_blast";
-        if (menu.value(17) == 1) return "giga_locked";
-        if (menu.value(7) >= 85) return "gas_warning";
-        if (menu.value(6) >= 85) return "heat_warning";
-        if (onBoard(pointerX, pointerY) && menu.value(9) == 0) {
-            int cx = boardX(pointerX) / CELL,
-                cy = boardY(pointerY) / CELL;
-            int value = menu.cell(cy * COLUMNS + cx);
-            if ((value & ExcavationPuzzle.COVER) != 0) return "terrain_" + menu.value(10);
-            if ((value & ExcavationPuzzle.DUST) != 0) return "dust_hint";
-            if ((value & 7) > 1) return "rock_hint";
-            if ((value & 7) == 1) return "soil_hint";
-            return (value & ExcavationPuzzle.FOSSIL) != 0 ? "exposed_hint" : "clear_hint";
-        }
-        return "terrain_" + menu.value(10);
-    }
+    // ---------------------------------------------------------------- drawing
 
-    private Component skillLabel() {
-        return text("skill", menu.value(11), menu.value(12));
-    }
-
-    private int skillX() {
-        return leftPos + (menu.value(3) == 1 && !menu.playerInventoryVisible() ? 85 : 89);
-    }
-
-    private int skillY() {
-        return topPos + (menu.value(3) == 1 && !menu.playerInventoryVisible() ? 27 : 34);
-    }
-
-    private int skillWidth() {
-        return Math.min(font.width(skillLabel()), menu.playerInventoryVisible() ? 156 : 164);
-    }
-
-    private void drawSkill(GuiGraphics g) {
-        int labelWidth = skillWidth();
-        drawFittedLabel(g, skillLabel(), skillX() + labelWidth / 2, skillY(), labelWidth, 0xff91ddc4);
-    }
-
-    private void drawFittedLabel(GuiGraphics g, Component label, int centerX, int y, int maxWidth, int color) {
-        int width = font.width(label);
-        float scale = Math.min(1F, maxWidth / (float) Math.max(1, width));
-        g.pose().pushPose();
-        g.pose().translate(centerX, y, 0);
-        g.pose().scale(scale, scale, 1);
-        g.drawString(font, label, -(width / 2), 0, color, false);
-        g.pose().popPose();
+    private boolean blink() {
+        return minecraft != null && minecraft.level != null && (minecraft.level.getGameTime() / 5) % 2 == 0;
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        int x = leftPos,
-            y = topPos,
-            bx = x + BOARD_X,
-            by = y + BOARD_Y;
-        DeviceUi.frame(g, x, y, imageWidth, imageHeight);
-        g.fill(x + 5, y + 5, x + imageWidth - 5, y + 23, 0xff30434a);
-        if (menu.playerInventoryVisible()) {
-            g.fill(x + 8, y + 26, x + imageWidth - 8, y + 73, 0xff22343c);
-            g.renderOutline(x + 8, y + 26, imageWidth - 16, 47, 0xff405b62);
-            g.fill(x + 77, y + 28, x + 78, y + 71, 0xff405b62);
+        int x = leftPos, y = topPos;
+        boolean inventory = inventoryView();
+        int invX = inventoryTab.getX(), digX = excavationTab.getX();
+        ExcavationHolo.tab(g, inventory ? digX : invX, y, tabWidth, false);
+        ExcavationHolo.panel(g, inventory, x, y);
+        ExcavationHolo.tab(g, inventory ? invX : digX, y, tabWidth, true);
+        tabLabel(g, inventoryTab, inventory, inventoryTab.active);
+        tabLabel(g, excavationTab, !inventory, excavationTab.active);
+        ExcavationHolo.text(g, font, title, x + 8, y + 7, ExcavationHolo.TEXT);
+        if (inventory) renderInventoryView(g, x, y);
+        else renderDigView(g, x, y, mouseX, mouseY, partial);
+        renderParticipants(g);
+    }
+
+    private void tabLabel(GuiGraphics g, Button tab, boolean selected, boolean enabled) {
+        int color = selected ? ExcavationHolo.HI : enabled ? ExcavationHolo.alpha(ExcavationHolo.LIT, .8F) : ExcavationHolo.DIM;
+        ExcavationHolo.fitted(g, font, tab.getMessage(), tab.getX() + tabWidth / 2, topPos - (selected ? 13 : 11),
+            tabWidth - 8, color);
+    }
+
+    private void renderInventoryView(GuiGraphics g, int x, int y) {
+        drawLevel(g, x + LEVEL_X, y + LEVEL_Y, Math.clamp(menu.value(11), 0, 99));
+        boolean clean = !menu.getSlot(1).getItem().isEmpty();
+        ExcavationHolo.centered(g, font, text(clean ? "clean_piece" : "raw_piece"), x + SLOT_X + 8, y + SLOT_Y - 13,
+            ExcavationHolo.LIT);
+        if (clean || menu.getSlot(0).getItem().isEmpty())
+            ExcavationHolo.rim(g, x + SLOT_X - 1, y + SLOT_Y - 1, 18, 18, ExcavationHolo.HI);
+        ExcavationHolo.text(g, font, playerInventoryTitle, x + 52, y + 97, ExcavationHolo.LIT);
+    }
+
+    /** "LV" in yellow and two ice-blue digits, as on the Spectrobes' HUD. */
+    private void drawLevel(GuiGraphics g, int x, int y, int level) {
+        int[][] letters = { { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 3 }, { 3, 0 }, { 3, 1 }, { 3, 2 }, { 5, 0 }, { 5, 1 },
+            { 5, 2 }, { 4, 3 } };
+        for (int[] p : letters)
+            g.fill(x + 1 + p[0], y + p[1], x + 2 + p[0], y + p[1] + 1, p[1] < 2 ? 0xfff7f700 : 0xffd1d100);
+        String digits = String.format(Locale.ROOT, "%02d", level);
+        int dx = x + 10;
+        RenderSystem.enableBlend();
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < digits.length(); i++) {
+            int d = digits.charAt(i) - '0', off = pass == 0 ? 1 : 0;
+            g.blit(DIGITS, dx + i * 4 + off, y + off, d * 4, pass == 0 ? 8 : 0, 3, 4, 44, 21);
         }
-        if (!menu.playerInventoryVisible()) g.fill(x + 8, y + 26, x + 76, y + 65, 0xff26363d);
-        boolean inventoryVisible = menu.playerInventoryVisible();
-        boolean digging = !inventoryVisible && menu.value(3) == 1;
-        drawFittedLabel(g, text("slots"), x + 42, y + 29, 62, 0xffc2d5d3);
+    }
+
+    private void renderDigView(GuiGraphics g, int x, int y, int mouseX, int mouseY, float partial) {
+        boolean digging = menu.value(3) == 1;
+        int bx = x + BOARD_X, by = y + BOARD_Y;
         if (digging) {
-            g.fill(x + 81, y + 26, x + 253, y + 65, 0xff12272d);
-            g.fill(x + 258, y + 26, x + 330, y + 65, 0xff223b40);
-            for (int gx = 82; gx < 252; gx += 8) g.fill(x + gx, y + 27, x + gx + 1, y + 64, 0x183bbd9b);
-            for (int gy = 27; gy < 65; gy += 8) g.fill(x + 82, y + gy, x + 252, y + gy + 1, 0x183bbd9b);
-            drawSkill(g);
             boolean flash = blink();
-            meter(g, 85, 39, "integrity", menu.value(1), ExcavationOutcome.integrityColor(menu.value(1)));
-            meter(g, 169, 39, "stress", menu.value(5),
-                menu.value(5) >= 75 ? (flash ? 0xffff8a80 : 0xffdf625a) : 0xffe0bb61);
-            meter(g, 85, 52, "heat", menu.value(6), menu.value(6) >= 85 && flash ? 0xffffc08a : 0xffe38b54);
-            meter(g, 169, 52, "gas", menu.value(7), menu.value(7) >= 85 && flash ? 0xffe8ecef : 0xffb2b9be);
-            int percent = menu.value(0);
-            g.pose().pushPose();
-            g.pose().translate(x + 262, y + 28, 0);
-            g.pose().scale(1.5f, 1.5f, 1);
-            g.drawString(font, outcome.percentLabel(percent), 0, 0, percent >= 90 ? 0xffd6ffe9 : 0xffa0efd5, false);
-            g.pose().popPose();
-            // Progress bar: the notch marks where extraction unlocks (90%); the end is a full clean (100%).
-            int barX = x + 262, barY = y + 43, barW = 64;
-            g.fill(barX, barY, barX + barW, barY + 4, 0xff0a141a);
-            g.fill(barX, barY, barX + percent * barW / 100, barY + 4, percent >= 90 ? 0xff9ff0c8 : 0xff4fb796);
-            g.fill(barX + barW * 9 / 10, barY - 1, barX + barW * 9 / 10 + 1, barY + 5, 0xffe6cf9a);
-            g.drawString(font, outcome.timeLabel(menu.value(2)), x + 262, y + 51, 0xffc3d5d1, false);
-            int medal = ExcavationOutcome.medalState(menu);
-            int medalColor = medal == 1 ? 0xffffd75c : medal == 0 ? 0xffe9c766 : 0xff5d6b70;
-            g.drawString(font, Component.literal("\u2605"), x + 316, y + 29, medalColor, false);
-            if (medal == 0) {
-                String left = Integer.toString(MEDAL_SECONDS - menu.value(2));
-                g.drawString(font, left, x + 320 - font.width(left) / 2, y + 51,
-                    MEDAL_SECONDS - menu.value(2) <= 10 && blink() ? 0xffffe9a8 : 0xffd8c27a, false);
-            }
-        } else {
-            if (!inventoryVisible) g.fill(x + 81, y + 26, x + 330, y + 65, 0xff22343c);
-            drawSkill(g);
-            if (inventoryVisible) {
-                String hint = menu.getSlot(1).hasItem()
-                    ? "take_output"
-                    : menu.getSlot(0).hasItem()
-                      ? "start_digging"
-                      : "inventory_hint";
-                g.drawWordWrap(font, text(hint), x + 89, y + 46, 159, 0xffc6d1d3);
-            }
+            meter(g, 0, "integrity_name", menu.value(1), false);
+            meter(g, 1, "stress_name", menu.value(5), menu.value(5) >= 75 && flash);
+            meter(g, 2, "heat_name", menu.value(6), menu.value(6) >= 85 && flash);
+            meter(g, 3, "gas_name", menu.value(7), menu.value(7) >= 85 && flash);
+            ExcavationHolo.fitted(g, font, text(TOOLS[tool]), x + WELL_X + WELL_W / 2, y + WELL_Y - 14, WELL_W - 20,
+                ExcavationHolo.TEXT);
         }
-        if (!menu.playerInventoryVisible()) {
-            if (digging) {
-                g.fill(bx, by - 11, bx + BOARD_WIDTH, by - 2, 0xff243a40);
-                drawFittedLabel(g, text(TOOLS[tool]), bx + BOARD_WIDTH / 2, by - 11, BOARD_WIDTH - 12, 0xffd0eee4);
-            }
-            g.fill(
-                bx - 1,
-                by - 2,
-                bx + BOARD_WIDTH + 2,
-                by + BOARD_HEIGHT + 2,
-                effects.flashTicks() > 0 ? 0xffe45656 : 0xff111116
-            );
-            g.fill(bx, by, bx + BOARD_WIDTH, by + BOARD_HEIGHT, 0xff20282a);
-            for (int line = 0; line < BOARD_WIDTH; line += 10) {
-                g.fill(bx + line, by, bx + line + 1, by + BOARD_HEIGHT, 0xff2a3538);
-            }
-            for (int line = 0; line < BOARD_HEIGHT; line += 10) {
-                g.fill(bx, by + line, bx + BOARD_WIDTH, by + line + 1, 0xff2a3538);
-            }
-            board.render(g, menu, effects, bx, by, partial, scanning);
-            if (menu.value(3) == 1 && onBoard(mouseX, mouseY) && menu.value(9) == 0) {
-                int radius = ExcavationPuzzle.radius(tool),
-                    xx = bx + (boardX(mouseX) / CELL) * CELL,
-                    yy = by + (boardY(mouseY) / CELL) * CELL;
-                int l = Math.max(bx, xx - radius * CELL),
-                    t = Math.max(by, yy - radius * CELL);
-                g.renderOutline(
-                    l,
-                    t,
-                    Math.min(bx + BOARD_WIDTH, xx + (radius + 1) * CELL) - l,
-                    Math.min(by + BOARD_HEIGHT, yy + (radius + 1) * CELL) - t,
-                    0xffe6cf9a
-                );
-            }
-            outcome.render(g, font, menu, bx, by, BOARD_WIDTH, BOARD_HEIGHT);
-            if (digging && menu.value(9) > 0) {
-                int centerX = bx + BOARD_WIDTH / 2;
-                int centerY = by + BOARD_HEIGHT / 2;
-                g.fill(centerX - 78, centerY - 19, centerX + 78, centerY + 19, 0xdd171b22);
-                drawFittedLabel(g, text("surface", menu.value(9)), centerX, centerY - 13, 148, 0xfff1eee6);
-                drawFittedLabel(g, text("tap"), centerX, centerY + 3, 148, 0xffb6dbe8);
-            }
-        } else {
-            g.fill(x + 8, y + 74, x + imageWidth - 8, y + 181, 0xff202f37);
-            g.renderOutline(x + 8, y + 74, imageWidth - 16, 107, 0xff405b62);
-            g.drawString(font, playerInventoryTitle, x + 13, y + 84, 0xffc4e1d9, false);
-            g.fill(x + 10, y + 97, x + imageWidth - 10, y + 98, 0xff405b62);
-            g.fill(x + 50, y + 99, x + 214, y + 155, 0xff14212a);
-            g.fill(x + 50, y + 157, x + 214, y + 177, 0xff182731);
+        g.fill(bx, by, bx + BOARD_WIDTH, by + BOARD_HEIGHT, 0xff101416);
+        if (effects.flashTicks() > 0) ExcavationHolo.rim(g, bx - 1, by - 1, BOARD_WIDTH + 2, BOARD_HEIGHT + 2, 0xffe45656);
+        board.render(g, menu, effects, bx, by, partial, scanning);
+        if (digging) ExcavationCoopOverlay.render(g, menu, minecraft.player.getUUID(), bx, by);
+        if (digging && onBoard(mouseX, mouseY) && menu.value(9) == 0) {
+            int radius = ExcavationPuzzle.radius(tool),
+                xx = bx + (boardX(mouseX) / CELL) * CELL,
+                yy = by + (boardY(mouseY) / CELL) * CELL;
+            int l = Math.max(bx, xx - radius * CELL), t = Math.max(by, yy - radius * CELL);
+            g.renderOutline(l, t, Math.min(bx + BOARD_WIDTH, xx + (radius + 1) * CELL) - l,
+                Math.min(by + BOARD_HEIGHT, yy + (radius + 1) * CELL) - t, 0xffe6cf9a);
         }
-        int highlightedSlot = menu.getSlot(1).hasItem() ? 1 : menu.getSlot(0).hasItem() || digging ? -1 : 0;
-        for (var slot : menu.slots)
-            if (slot.isActive()) {
-                int rim = highlightedSlot >= 0 && slot == menu.getSlot(highlightedSlot) ? 0xff81e6c1 : 0xff0c171c;
-                g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, rim);
-                g.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xff4d6268);
-            }
-        if (digging && confirmation == 0) {
-            String status = statusKey();
-            boolean warning = status.equals("gas_warning") || status.equals("heat_warning");
-            drawFittedLabel(
-                g,
-                text(status),
-                bx + BOARD_WIDTH / 2,
-                by + BOARD_HEIGHT + 5,
-                174,
-                warning ? 0xffffbd87 : 0xffb4cbd0
-            );
+        outcome.render(g, font, menu, bx, by, BOARD_WIDTH, BOARD_HEIGHT);
+        if (digging && menu.value(9) > 0) {
+            int centerX = bx + BOARD_WIDTH / 2, centerY = by + BOARD_HEIGHT / 2;
+            g.fill(centerX - 78, centerY - 19, centerX + 78, centerY + 19, 0xdd0a2a30);
+            ExcavationHolo.fitted(g, font, text("surface", menu.value(9)), centerX, centerY - 13, 148, ExcavationHolo.TEXT);
+            ExcavationHolo.fitted(g, font, text("tap"), centerX, centerY + 3, 148, ExcavationHolo.LIT);
         }
-        if (confirmation > 0 && menu.value(3) == 1 && !menu.playerInventoryVisible()) {
+        if (confirmation > 0 && digging) {
             g.fill(bx + 2, by + BOARD_HEIGHT - 29, bx + BOARD_WIDTH - 2, by + BOARD_HEIGHT - 2, 0xee361b20);
             g.drawWordWrap(font, text("confirm_blast"), bx + 7, by + BOARD_HEIGHT - 25, BOARD_WIDTH - 14, 0xffffc2b6);
         }
-        if (effects.layerBreakTicks() > 0 && !menu.playerInventoryVisible()) {
-            g.fill(bx + 13, by + BOARD_HEIGHT - 20, bx + BOARD_WIDTH - 13, by + BOARD_HEIGHT - 3, 0xd91a2d2a);
-            g.drawCenteredString(font, text("layer_broken"), bx + BOARD_WIDTH / 2, by + BOARD_HEIGHT - 16, 0xffb4f0d5);
+        if (effects.layerBreakTicks() > 0) {
+            g.fill(bx + 13, by + BOARD_HEIGHT - 20, bx + BOARD_WIDTH - 13, by + BOARD_HEIGHT - 3, 0xd90a2a30);
+            ExcavationHolo.centered(g, font, text("layer_broken"), bx + BOARD_WIDTH / 2, by + BOARD_HEIGHT - 16, ExcavationHolo.TEXT);
         }
+        if (!digging) return;
+        // Progress: percentage, bar with the 90% extraction mark, and the medal star.
+        int percent = menu.value(0), py = y + PROGRESS_Y;
+        ExcavationHolo.text(g, font, Component.literal(percent + "%"), x + WELL_X + 1, py, percent >= 90 ? ExcavationHolo.HI : ExcavationHolo.LIT);
+        int x0 = x + PROGRESS_X0, x1 = x + PROGRESS_X1;
+        ExcavationHolo.well(g, x0, py + 1, x1 - x0, 5);
+        ExcavationHolo.fill(g, x0 + 1, py + 2, (x1 - x0 - 2) * percent / 100, 0xc828c8c8);
+        int mark = x0 + (x1 - x0) * 9 / 10;
+        g.fill(mark, py - 1, mark + 1, py + 7, 0xffffdc5a);
+        ExcavationHolo.star(g, x1 + 7, py, ExcavationOutcome.medalState(menu) == 2);
+    }
+
+    private void meter(GuiGraphics g, int index, String key, int value, boolean warn) {
+        int x = leftPos + WELL_X + index * METER_STEP, y = topPos + METER_Y;
+        ExcavationHolo.fitted(g, font, text(key), x + METER_W / 2, y - 11, METER_W + 4, ExcavationHolo.LIT);
+        ExcavationHolo.well(g, x, y, METER_W, 5);
+        ExcavationHolo.fill(g, x + 1, y + 1, (METER_W - 2) * Math.clamp(value, 0, 100) / 100, warn ? 0xc8ffc846 : 0xc828c8c8);
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        int space = menu.playerInventoryVisible() ? 108 : 126;
-        drawFittedLabel(g, title, 10 + space / 2, 9, space, 0xfff2f3f5);
+        // Titles are drawn with the hologram shadow in renderBg.
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void render(GuiGraphics g, int rx, int ry, float partial) {
+        int mouseX = (int) (rx / scale), mouseY = (int) (ry / scale);
         pointerX = mouseX;
         pointerY = mouseY;
+        g.pose().pushPose();
+        g.pose().scale(scale, scale, 1);
         super.render(g, mouseX, mouseY, partial);
-        if(menu.permissionPending()) {
-            g.pose().pushPose();g.pose().translate(0,0,300);
-            g.fill(leftPos,topPos,leftPos+imageWidth,topPos+imageHeight,0xd90b151b);
-            int px=leftPos+imageWidth/2-117,py=topPos+imageHeight/2-45;
-            DeviceUi.frame(g,px,py,234,86);
-            g.drawCenteredString(font,text("permissions"),px+117,py+10,0xffd0eee4);
-            g.drawWordWrap(font,text("share_hint"),px+10,py+25,214,0xffb7ced0);
-            privateAccess.render(g,mouseX,mouseY,partial);
-            sharedAccess.render(g,mouseX,mouseY,partial);
-            g.pose().popPose();
-            return;
-        }
-        renderCoop(g);
-        renderTooltip(g, mouseX, mouseY);
-        if (
-            mouseX >= skillX() &&
-            mouseX < skillX() + skillWidth() &&
-            mouseY >= skillY() &&
-            mouseY < skillY() + font.lineHeight
-        ) {
-            var lines = new ArrayList<>(font.split(text("skill_hint"), 210));
-            lines.addAll(
-                font.split(
-                    text("skill_damage_chance", ExcavationPuzzle.damageChanceAtMaxStress(menu.value(11)) + "%"),
-                    210
-                )
-            );
-            g.renderTooltip(font, lines, mouseX, mouseY);
-            return;
-        }
-        if (menu.value(3) == 1 && !menu.playerInventoryVisible()) {
-            int px = leftPos + 258, py = topPos + 26;
-            if (mouseX >= px + 52 && mouseX < px + 72 && mouseY >= py && mouseY < py + 39) {
-                int medal = ExcavationOutcome.medalState(menu);
-                var lines = new ArrayList<>(font.split(text("medal"), 210));
-                lines.addAll(font.split(text("medal_hint"), 210));
-                lines.addAll(font.split(medal == 1 ? text("medal_won")
-                    : medal == 0 ? text("medal_left", MEDAL_SECONDS - menu.value(2)) : text("medal_lost"), 210));
-                g.renderTooltip(font, lines, mouseX, mouseY);
-                return;
-            }
-            if (mouseX >= px && mouseX < px + 52 && mouseY >= py && mouseY < py + 39) {
-                g.renderTooltip(font, font.split(text("progress_hint"), 210), mouseX, mouseY);
-                return;
-            }
-        }
-        for (int row = 0; row < tools.size(); row++) if (tools.get(row).visible && tools.get(row).isHovered()) {
-            int id = TOOL_ORDER[row];
-            var lines = new ArrayList<net.minecraft.util.FormattedCharSequence>(font.split(text(TOOLS[id]), 220));
-            if (ClientConfig.excavationHints()) lines.addAll(font.split(text(TOOLS[id] + "_hint"), 220));
-            var owner = menu.toolOwner(id);
-            if (owner != null && busy(id)) lines.addAll(font.split(text("tool_busy", owner.name()), 220));
-            if (id == ExcavationPuzzle.RECOVERY) lines.addAll(font.split(text("repairs", menu.value(8)), 220));
-            if (!CarriedTools.available(minecraft.player, id)) lines.addAll(font.split(text("tool_needs_item"), 220));
-            g.renderTooltip(font, lines, mouseX, mouseY);
-        }
-        if (onBoard(mouseX, mouseY) && menu.value(4) > 0 && scanning) g.renderTooltip(
-            font,
-            BuiltInRegistries.ITEM.byId(menu.value(4)).getDescription(),
-            mouseX,
-            mouseY
-        );
+        renderForeignPiece(g);
+        if (!renderTooltips(g, mouseX, mouseY)) renderTooltip(g, mouseX, mouseY);
+        g.pose().popPose();
+    }
 
+    /** Someone else's clean piece: faded behind glass with a small padlock. */
+    private void renderForeignPiece(GuiGraphics g) {
+        if (!inventoryView() || menu.getSlot(1).getItem().isEmpty() || pieceOwner(8)) return;
+        int x = leftPos + SLOT_X, y = topPos + SLOT_Y;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 250);
+        g.fill(x, y, x + 16, y + 16, 0x8c0d3b42);
+        ExcavationHolo.padlock(g, x + 8, y + 6);
+        g.pose().popPose();
+    }
+
+    // ---------------------------------------------------------------- tooltips
+
+    private boolean tip(GuiGraphics g, int mouseX, int mouseY, Component... lines) {
+        var split = new ArrayList<FormattedCharSequence>();
+        for (var line : lines) split.addAll(font.split(line, 220));
+        g.renderTooltip(font, split, mouseX, mouseY);
+        return true;
+    }
+
+    private static Component gray(Component c) {
+        return c.copy().withStyle(ChatFormatting.GRAY);
+    }
+
+    private static Component aqua(Component c) {
+        return c.copy().withStyle(ChatFormatting.AQUA);
+    }
+
+    private static boolean inside(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private boolean renderTooltips(GuiGraphics g, int mx, int my) {
+        if (overLock(mx, my)) return menu.shared()
+            ? tip(g, mx, my, text("room_open"), gray(text(menu.sessionLeader() ? "room_open_hint" : "room_open_guest")))
+            : tip(g, mx, my, text("room_closed"), gray(text(menu.sessionLeader() ? "room_closed_hint" : "room_closed_guest")));
+        var hit = participantAt(mx, my);
+        if (hit != null) {
+            var c = participants().get(hit[0]);
+            var name = Component.literal(c.name());
+            int role = c.role() & 3;
+            if (role == ExcavationAccess.REQUEST) return menu.sessionLeader()
+                ? tip(g, mx, my, text("request", c.name()), gray(text("request_hint")))
+                : tip(g, mx, my, name, gray(text("waiting")));
+            if (role == ExcavationAccess.LEADER)
+                return tip(g, mx, my, name, text("owner").copy().withStyle(s -> s.withColor(0xffaa00)));
+            return menu.sessionLeader() ? tip(g, mx, my, name, gray(text("kick_hint"))) : tip(g, mx, my, name);
+        }
+        if (inventoryLocked() && inventoryTab.isMouseOver(mx, my))
+            return tip(g, mx, my, text("inventory"), gray(text("inventory_locked")));
+        if (inventoryView()) {
+            if (inside(mx, my, leftPos + LEVEL_X, topPos + LEVEL_Y - 2, 21, 8)) return tip(g, mx, my,
+                text("level_title", menu.value(11)), aqua(text("level_xp", menu.value(12), 250)), gray(text("skill_hint")),
+                gray(text("skill_damage_chance", ExcavationPuzzle.damageChanceAtMaxStress(menu.value(11)) + "%")));
+            if (!menu.getSlot(1).getItem().isEmpty() && !pieceOwner(8) && inside(mx, my, leftPos + SLOT_X, topPos + SLOT_Y, 16, 16)) {
+                var owner = ownerName(8);
+                return tip(g, mx, my, text("clean_owner", owner), gray(text("clean_owner_hint", owner)));
+            }
+            return false;
+        }
+        if (menu.value(3) != 1) return false;
+        for (int i = 0; i < 4; i++) {
+            int x = leftPos + WELL_X + i * METER_STEP;
+            if (!inside(mx, my, x, topPos + METER_Y - 12, METER_W, 18)) continue;
+            int value = menu.value(new int[] { 1, 5, 6, 7 }[i]);
+            var percent = aqua(Component.literal(value + " %"));
+            return switch (i) {
+                case 0 -> tip(g, mx, my, text("integrity_name"), percent, gray(text("integrity_tip")), gray(text("integrity_tip_medal")));
+                case 1 -> tip(g, mx, my, text("stress_name"), percent, gray(text("stress_tip")), gray(text("stress_tip_max")));
+                case 2 -> tip(g, mx, my, text("heat_name"), percent, gray(text("heat_tip")));
+                default -> tip(g, mx, my, text("gas_name"), percent, gray(text("gas_tip")));
+            };
+        }
+        for (int row = 0; row < tools.size(); row++) if (tools.get(row).visible && tools.get(row).isMouseOver(mx, my)) {
+            int id = TOOL_ORDER[row];
+            var lines = new ArrayList<Component>();
+            lines.add(text(TOOLS[id]));
+            if (ownerOnly(id)) lines.add(gray(text("owner_only")));
+            else {
+                var owner = menu.toolOwner(id);
+                if (owner != null && busyColor(id) != 0) lines.add(gray(text("tool_busy", owner.name())));
+                else if (ClientConfig.excavationHints()) lines.add(gray(text(TOOLS[id] + "_hint")));
+                if (id == ExcavationPuzzle.RECOVERY) lines.add(gray(text("repairs", menu.value(8))));
+                if (!CarriedTools.available(minecraft.player, id)) lines.add(gray(text("tool_needs_item")));
+            }
+            return tip(g, mx, my, lines.toArray(Component[]::new));
+        }
+        int py = topPos + PROGRESS_Y, starX = leftPos + PROGRESS_X1 + 7;
+        if (inside(mx, my, starX - 1, py - 1, 8, 8)) {
+            int medal = ExcavationOutcome.medalState(menu);
+            return tip(g, mx, my, text("medal"), gray(text("medal_hint")), aqua(medal == 1 ? text("medal_won")
+                : medal == 0 ? text("medal_left", MEDAL_SECONDS - menu.value(2)) : text("medal_lost")));
+        }
+        if (inside(mx, my, leftPos + WELL_X, py - 1, PROGRESS_X1 - WELL_X, 9))
+            return tip(g, mx, my, gray(text("progress_hint")));
+        if (scanner.visible && scanner.isMouseOver(mx, my)) return tip(g, mx, my, text("scanner_tip"), gray(text("scanner_key")));
+        if (extract.visible && extract.isMouseOver(mx, my)) return tip(g, mx, my, text("extract"), gray(text("extract_tip")));
+        if (onBoard(mx, my)) {
+            if (scanning && menu.value(4) > 0) return tip(g, mx, my, BuiltInRegistries.ITEM.byId(menu.value(4)).getDescription());
+            if (menu.value(9) > 0) return false;
+            if (menu.value(17) == 1) return tip(g, mx, my, gray(text("giga_locked")));
+            int cell = menu.cell((boardY(my) / CELL) * COLUMNS + boardX(mx) / CELL), terrain = menu.value(10);
+            if ((cell & ExcavationPuzzle.COVER) != 0)
+                return tip(g, mx, my, text("terrain_name_" + terrain), gray(text("terrain_tip_" + terrain)));
+            String hint = (cell & ExcavationPuzzle.DUST) != 0 ? "dust_hint" : (cell & 7) > 1 ? "rock_hint"
+                : (cell & 7) == 1 ? "soil_hint" : (cell & ExcavationPuzzle.FOSSIL) != 0 ? "exposed_hint" : "clear_hint";
+            return tip(g, mx, my, gray(text(hint)));
+        }
+        return false;
     }
 }

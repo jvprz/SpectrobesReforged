@@ -67,7 +67,7 @@ public class IncubatorMenu extends AbstractContainerMenu {
         );
 
         this.addSlot(
-            new Slot(incubatorContainer, 0, 100, 62) {
+            new Slot(incubatorContainer, 0, 80, 36) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return (incubator()==null ||incubator().canUse(inventory.player)) &&!isAwakening() && !isDelivering() && stack.getItem() instanceof FossilItem;
@@ -197,14 +197,14 @@ public class IncubatorMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory inventory) {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 28 + column * 18, 166 + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 139 + row * 18));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory inventory) {
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 28 + column * 18, 224));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 197));
         }
     }
 

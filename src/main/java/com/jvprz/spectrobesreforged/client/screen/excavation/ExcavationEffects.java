@@ -16,20 +16,58 @@ import java.util.List;
  */
 public final class ExcavationEffects {
 
-    /** A small square fragment in board coordinates, falling under gravity for a few ticks. */
+    /**
+     * A fragment in board coordinates: a chip of 1 to 3 px that falls under gravity, or a dust puff grain that drifts
+     * up and fades.
+     */
     public static final class Chip {
 
         float x, y, vx, vy;
-        int life = 12;
-        final int color;
+        int life;
+        final int maxLife, size, color;
+        final boolean puff;
 
         Chip(float x, float y, float vx, float vy, int color) {
+            this(x, y, vx, vy, color, 2, false, 12);
+        }
+
+        Chip(float x, float y, float vx, float vy, int color, int size, boolean puff, int life) {
             this.x = x;
             this.y = y;
             this.vx = vx;
             this.vy = vy;
             this.color = color;
+            this.size = size;
+            this.puff = puff;
+            this.life = life;
+            this.maxLife = life;
         }
+    }
+
+    public static final int LAYER_BREAK_TICKS = 14;
+    private static final int[] DUST = { 0xffeee3bd, 0xffd6c8a0, 0xffc7b586, 0xfff7edd1 };
+    /** Reads the colour the board showed at a pixel, so chips match the material they came from. */
+    private java.util.function.IntBinaryOperator sampler = (x, y) -> 0xff968371;
+    private long layerBreakSeed, random = 0x9e3779b97f4a7c15L;
+
+    public void sampler(java.util.function.IntBinaryOperator sampler) {
+        this.sampler = sampler;
+    }
+
+    public long layerBreakSeed() {
+        return layerBreakSeed;
+    }
+
+    private int next(int bound) {
+        random = random * 6364136223846793005L + 1442695040888963407L;
+        return (int) ((random >>> 33) % bound);
+    }
+
+    /** A small cloud of pale grains around (x, y). */
+    private void puff(float x, float y, int grains) {
+        for (int i = 0; i < grains && chips.size() < MAX_CELL_CHIPS + 60; i++) chips.add(new Chip(
+            x + next(7) - 3, y + next(7) - 3, (next(9) - 4) * .12F, -.15F - next(4) * .08F,
+            DUST[next(DUST.length)], 1, true, 8 + next(6)));
     }
 
     private static final int MAX_CELL_CHIPS = 100;
@@ -75,15 +113,15 @@ public final class ExcavationEffects {
             ));
         }
         if (status == 1 && previousStatus == 1 && previousOpening > opening && previousOpening > 0) {
-            layerBreakTicks = 12;
+            layerBreakTicks = LAYER_BREAK_TICKS;
+            layerBreakSeed = random;
             brokenLayerMaterial = ExcavationProfile.openingTexture(previousOpening, menu.value(10), menu.value(18));
-            if (!reduced) for (int i = 0; i < 36; i++) chips.add(new Chip(
-                (i * 47) % BOARD_WIDTH,
-                (i * 61) % BOARD_HEIGHT,
-                ((i % 7) - 3) * .5f,
-                -1.4f - (i % 4) * .35f,
-                0xffc4c6c1
-            ));
+            if (!reduced) for (int i = 0; i < 36; i++) {
+                int x = next(BOARD_WIDTH), y = next(BOARD_HEIGHT);
+                chips.add(new Chip(x, y, (next(7) - 3) * .5f, -1.4f - next(4) * .35f, sampler.applyAsInt(x, y),
+                    1 + next(3), false, 12));
+                if (i % 3 == 0) puff(x, y, 4);
+            }
         }
         if (status != 1) layerBreakTicks = 0;
         previousOpening = opening;
@@ -97,13 +135,13 @@ public final class ExcavationEffects {
                 chips.size() < MAX_CELL_CHIPS &&
                 status == 1 &&
                 i % 3 == 0
-            ) chips.add(new Chip(
-                (i % COLUMNS) * CELL + 2,
-                (i / COLUMNS) * CELL + 2,
-                (((i * 37) % 11) - 5) * .22f,
-                -.6f - (i % 4) * .15f,
-                (previousCells[i] & ExcavationPuzzle.DUST) != 0 ? 0xffeee3bd : 0xff968371
-            ));
+            ) {
+                int x = (i % COLUMNS) * CELL + next(CELL), y = (i / COLUMNS) * CELL + next(CELL);
+                boolean dusty = (previousCells[i] & ExcavationPuzzle.DUST) != 0;
+                chips.add(new Chip(x, y, (next(11) - 5) * .22f, -.6f - next(4) * .15f,
+                    dusty ? DUST[next(DUST.length)] : sampler.applyAsInt(x, y), 1 + next(3), false, 12));
+                if (next(3) == 0) puff(x, y, 3);
+            }
             previousCells[i] = value;
         }
         snapshotReady = status == 1;
@@ -112,7 +150,8 @@ public final class ExcavationEffects {
         for (var c : chips) {
             c.x += c.vx;
             c.y += c.vy;
-            c.vy += .12f;
+            if (c.puff) c.vx *= .9f;
+            else c.vy += .12f;
         }
     }
 }

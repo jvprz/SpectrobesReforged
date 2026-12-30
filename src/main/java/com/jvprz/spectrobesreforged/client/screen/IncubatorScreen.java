@@ -1,40 +1,52 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
+import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.incubator.MicrophoneInput;
-import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
-import com.jvprz.spectrobesreforged.client.ui.icon.SpectrobeIcons;
 import com.jvprz.spectrobesreforged.common.config.ClientConfig;
 import com.jvprz.spectrobesreforged.common.feature.incubator.menu.IncubatorMenu;
-import com.jvprz.spectrobesreforged.common.feature.training.SpectrobeNames;
 import com.jvprz.spectrobesreforged.common.registry.ModSounds;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
-/** BTP-inspired signal bands and countdown, adapted to nearby Minecraft sounds. */
+/**
+ * Translucent hologram in the colours of the incubator's own screen: fossil slot, a nine-cell
+ * signal meter (three cells per colour), a progress bar and the start/stop button.
+ */
 public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
 
-    private static final int[] COLORS = { 0xff6abfe8, 0xff9b9de9, 0xffdb93dc };
-    private Button action;
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+        SpectrobesReforged.MODID,
+        "textures/gui/incubator_screen.png"
+    );
+    private static final int TEXT = 0xffd6fff5, SHADOW = 0xff062e36, PAUSED = 0xffd6a55e;
+    /** Ticks the opening unfold takes. */
+    private static final float OPEN_TICKS = 7;
+
+    private HologramButton action;
     private MicrophoneInput microphone;
     private int microphoneTicks;
     private float displayed;
     private int previousSeconds = -1,
         successTicks;
     private boolean wasAwakening;
-    private int resultColor, resultFossilId;
+    private int resultColor;
+    private int openTicks;
 
     public IncubatorScreen(IncubatorMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 216;
-        imageHeight = 248;
+        imageWidth = 176;
+        imageHeight = 221;
     }
 
     private Component text(String key, Object... args) {
@@ -57,19 +69,19 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
     protected void init() {
         super.init();
         shownAwakening = null;
-        action = addRenderableWidget(
-            DeviceUi.button(font, text("start"), leftPos + 64, topPos + 134, 88, 18, b -> {
-                if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(
-                    menu.containerId,
-                    menu.isAwakening()
-                        ? IncubatorMenu.STOP_BUTTON_ID
-                        : ClientConfig.microphoneAwakening()
-                          ? IncubatorMenu.MICROPHONE_START_BUTTON_ID
-                          : IncubatorMenu.START_BUTTON_ID
-                );
-            })
-        );
+        action = addRenderableWidget(new HologramButton(leftPos + 50, topPos + 103));
         refresh();
+    }
+
+    private void press() {
+        if (minecraft != null && minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(
+            menu.containerId,
+            menu.isAwakening()
+                ? IncubatorMenu.STOP_BUTTON_ID
+                : ClientConfig.microphoneAwakening()
+                  ? IncubatorMenu.MICROPHONE_START_BUTTON_ID
+                  : IncubatorMenu.START_BUTTON_ID
+        );
     }
 
     /** The button's current state; message and tooltip are only rebuilt when it flips. */
@@ -87,6 +99,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        openTicks++;
         refresh();
         if (
             menu.canUseMicrophone() &&
@@ -121,7 +134,6 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
         if (wasAwakening && menu.isDelivering()) {
             successTicks = 42;
             resultColor = menu.getSelectedColor();
-            resultFossilId = menu.getDeliveredFossilId();
             if (minecraft != null) {
                 minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.AWAKENING_COMPLETE.get(), 1F));
             }
@@ -130,158 +142,53 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
         wasAwakening = menu.isAwakening();
     }
 
-    private void panel(GuiGraphics g, int x, int y, int width, int height, int color) {
-        g.fill(leftPos + x, topPos + y, leftPos + x + width, topPos + y + height, color);
-        g.renderOutline(leftPos + x, topPos + y, width, height, 0xff405b6b);
+    /** Blits part of the sheet; callers turn blending on, since the sheet is translucent. */
+    private void sprite(GuiGraphics g, int x, int y, int u, int v, int w, int h) {
+        g.blit(TEXTURE, leftPos + x, topPos + y, u, v, w, h, 256, 256);
     }
 
-    private void bracket(GuiGraphics g, int x, int y, int w, int h, int color) {
-        int xx = leftPos + x,
-            yy = topPos + y;
-        for (int side = 0; side < 2; side++) for (int bottom = 0; bottom < 2; bottom++) {
-            int px = xx + side * (w - 1),
-                py = yy + bottom * (h - 1);
-            g.fill(px - (side == 1 ? 6 : 0), py, px + (side == 0 ? 7 : 1), py + 1, color);
-            g.fill(px, py - (bottom == 1 ? 6 : 0), px + 1, py + (bottom == 0 ? 7 : 1), color);
-        }
+    private void label(GuiGraphics g, Component text, int x, int y, int color) {
+        g.drawString(font, text, x + 1, y + 1, SHADOW, false);
+        g.drawString(font, text, x, y, color, false);
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
         boolean complete = menu.isDelivering() || successTicks > 0;
-        int selectedColor = menu.isDelivering() || !complete ? menu.getSelectedColor() : resultColor;
-        int color = COLORS[Math.clamp(selectedColor, 0, 2)];
-        boolean running = menu.isAwakening() && menu.isPowered();
-        float time = minecraft == null || minecraft.level == null ? 0 : minecraft.level.getGameTime() + partial;
-        DeviceUi.frame(g, leftPos, topPos, imageWidth, imageHeight);
-        panel(g, 8, 6, 200, 148, 0xff1b2b34);
-        g.fill(leftPos + 9, topPos + 7, leftPos + 207, topPos + 31, 0xff2e434b);
-        g.drawString(
-            font,
-            font.plainSubstrByWidth(title.getString(), 164),
-            leftPos + 14,
-            topPos + 15,
-            DeviceUi.TEXT,
-            false
-        );
-        drawInputIcon(g);
-
-        var fossil = menu.getSlot(0).getItem();
-        Component specimenName = fossil.isEmpty() ? text("fossil") : fossil.getHoverName();
-        int id = menu.isDelivering() ? menu.getDeliveredFossilId() : resultFossilId;
-        var item = net.minecraft.world.item.Item.byId(id);
-        var path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
-        String species = path.endsWith("_fossil") ? path.substring(0, path.length() - 7) : "";
-        if (complete && !species.isEmpty()) specimenName =
-            SpectrobeNames.name(species, false);
-        g.drawCenteredString(
-            font,
-            font.plainSubstrByWidth(specimenName.getString(), 184),
-            leftPos + 108,
-            topPos + 37,
-            DeviceUi.TEXT
-        );
-
-        // Symmetrical chamber: the actual, clickable fossil slot is at its center.
-        panel(g, 70, 49, 76, 42, 0xff14242c);
-        bracket(g, 67, 47, 82, 46, running || complete ? color : DeviceUi.EDGE);
-        g.fill(leftPos + 76, topPos + 86, leftPos + 140, topPos + 88, DeviceUi.EDGE);
-        g.fill(leftPos + 98, topPos + 60, leftPos + 118, topPos + 80, 0xff0d1c24);
-        if (running && !ClientConfig.reducedMotion()) {
-            int scan = 51 + (int) (time % 32);
-            g.fill(leftPos + 73, topPos + scan, leftPos + 143, topPos + scan + 1, 0x305bd7ee);
-        }
-        if (complete && !species.isEmpty()) {
-            var icon = SpectrobeIcons.icon(species, selectedColor);
-            if (SpectrobeIcons.exists(species, selectedColor)) g.blit(
-                icon,
-                leftPos + 96,
-                topPos + 57,
-                0,
-                0,
-                24,
-                24,
-                24,
-                24
-            );
-        }
-        g.drawString(font, text("seconds", seconds()), leftPos + 16, topPos + 64, 0xffbdd4df, false);
-        g.drawString(font, text("variant", selectedColor + 1), leftPos + 154, topPos + 63, color, false);
-        // Each number sits directly above its complete signal band (5 / 5 / 6 cells).
-        for (int band = 0; band < 3; band++) {
-            int center = band == 0 ? 47 : band == 1 ? 102 : 163;
-            g.drawCenteredString(
-                font,
-                Component.literal("" + (band + 1)),
-                leftPos + center,
-                topPos + 94,
-                band == selectedColor ? COLORS[band] : 0xff78919e
-            );
-        }
-
-        panel(g, 14, 105, 188, 9, 0xff08141f);
+        int selectedColor = complete && !menu.isDelivering() ? resultColor : menu.getSelectedColor();
+        RenderSystem.enableBlend();
+        // The panel carries a one-pixel halo, so it starts one pixel up and left.
+        sprite(g, -1, -1, 0, 0, 178, 223);
+        if (menu.isAwakening() || complete) sprite(g, 7 + 54 * Math.clamp(selectedColor, 0, 2), 68, 178, 0, 54, 2);
         float level = ClientConfig.reducedMotion()
             ? menu.getCapturedFrequency()
             : Mth.lerp(partial, displayed, menu.getCapturedFrequency());
-        for (int i = 0; i < 16; i++) {
-            int band = i < 5 ? 0 : i < 10 ? 1 : 2,
-                x = leftPos + 21 + i * 11;
-            boolean lit = i < Math.round(level);
-            g.fill(x, topPos + 107, x + 9, topPos + 112, lit ? COLORS[band] : 0xff263a4a);
-            if (lit) g.fill(x, topPos + 107, x + 9, topPos + 108, 0xffddf5ff);
-            if (i == 4 || i == 9) g.fill(x + 10, topPos + 106, x + 11, topPos + 113, 0xff658196);
+        for (int i = 0, lit = litCells(Math.round(level)); i < lit; i++) sprite(g, 7 + i * 18, 71, i * 18, 224, 18, 18);
+        int fill = (160 * Math.clamp(menu.getAwakeningProgress(), 0, 200)) / 200;
+        if (fill > 0) {
+            if (menu.isPowered()) sprite(g, 8, 93, 0, 243, fill, 3);
+            else g.fill(leftPos + 8, topPos + 93, leftPos + 8 + fill, topPos + 96, PAUSED);
         }
-        int progress = Math.clamp(menu.getAwakeningProgress(), 0, 200);
-        g.fill(leftPos + 14, topPos + 128, leftPos + 202, topPos + 130, 0xff263e4e);
-        g.fill(
-            leftPos + 14,
-            topPos + 128,
-            leftPos + 14 + (188 * progress) / 200,
-            topPos + 130,
-            menu.isPowered() ? color : 0xffd6a55e
-        );
-        String statusLine = font.plainSubstrByWidth(status().getString(), 184);
-        g.drawString(
-            font,
-            statusLine,
-            leftPos + 108 - font.width(statusLine) / 2,
-            topPos + 117,
-            menu.isPowered() ? 0xffc7dce6 : 0xffffc888,
-            false
-        );
+        if (microphoneSelected()) sprite(g, 164, 5, 178, 52, 7, 10);
+        else sprite(g, 163, 5, 186, 52, 9, 10);
+        RenderSystem.disableBlend();
+        label(g, title, leftPos + 8, topPos + 6, TEXT);
+        label(g, playerInventoryTitle, leftPos + 8, topPos + 128, TEXT);
+    }
 
-        g.drawString(font, playerInventoryTitle, leftPos + 28, topPos + 155, 0xffa9c0cd, false);
-        for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) {
-            panel(g, 27 + col * 18, 165 + row * 18, 18, 18, 0xff4b6269);
-            g.fill(
-                leftPos + 28 + col * 18,
-                topPos + 166 + row * 18,
-                leftPos + 44 + col * 18,
-                topPos + 167 + row * 18,
-                0xff08121b
-            );
-        }
-        for (int col = 0; col < 9; col++) panel(g, 27 + col * 18, 223, 18, 18, 0xff4b6269);
+    /**
+     * Each colour band has three cells: signal 1-5 lights cells 1-3, 6-10 cells 4-6 and 11-16
+     * cells 7-9, so the lit group always matches the colour the signal chooses.
+     */
+    static int litCells(int signal) {
+        if (signal <= 0) return 0;
+        if (signal <= 5) return (signal * 3 + 4) / 5;
+        if (signal <= 10) return 3 + ((signal - 5) * 3 + 4) / 5;
+        return 6 + (Math.min(signal, 16) - 10 + 1) / 2;
     }
 
     private boolean microphoneSelected() {
         return menu.isAwakening() ? menu.getSignalSource() == 4 : ClientConfig.microphoneAwakening();
-    }
-
-    private void drawInputIcon(GuiGraphics g) {
-        int x = leftPos + 188,
-            y = topPos + 11;
-        boolean enabled = microphoneSelected();
-        int color = microphone != null && microphone.failed() ? 0xffdf9878 : enabled ? DeviceUi.ACCENT : 0xff8b9da7;
-        g.fill(x, y, x + 14, y + 16, 0xff20353e);
-        // Pixel microphone capsule, cradle, stem and foot; slash means game sounds.
-        g.fill(x + 5, y + 2, x + 9, y + 8, color);
-        g.fill(x + 3, y + 6, x + 4, y + 10, color);
-        g.fill(x + 10, y + 6, x + 11, y + 10, color);
-        g.fill(x + 4, y + 10, x + 10, y + 11, color);
-        g.fill(x + 6, y + 11, x + 8, y + 13, color);
-        g.fill(x + 4, y + 13, x + 10, y + 14, color);
-        if (!enabled) for (int i = 0; i < 11; i++) g.fill(x + 1 + i, y + 13 - i, x + 3 + i, y + 14 - i, 0xffd19b7b);
     }
 
     private void stopMicrophone() {
@@ -298,11 +205,37 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int x, int y) {}
 
+    /** True while the opening unfold has the pose stack scaled. */
+    private boolean unfolding;
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        // The world blur and dimming stay full screen; only the hologram itself unfolds.
+        // AbstractContainerScreen draws the dimming and then renderBg here, so the scale goes in between.
+        float open = ClientConfig.reducedMotion() ? 1 : Math.min(1, (openTicks + partial) / OPEN_TICKS);
+        unfolding = open < 1;
+        if (unfolding) {
+            renderTransparentBackground(g);
+            float middle = topPos + imageHeight / 2F;
+            g.pose().pushPose();
+            g.pose().translate(0, middle, 0);
+            float eased = 1 - (1 - open) * (1 - open) * (1 - open); // ease-out: fast start, gentle landing
+            g.pose().scale(1, Math.max(eased, 0.02F), 1);
+            g.pose().translate(0, -middle, 0);
+            renderBg(g, partial, mouseX, mouseY);
+        } else super.renderBackground(g, mouseX, mouseY, partial);
+    }
+
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
+        if (unfolding) {
+            g.pose().popPose();
+            unfolding = false;
+            return;
+        }
         renderTooltip(g, mouseX, mouseY);
-        if (isHovering(186, 9, 18, 20, mouseX, mouseY)) {
+        if (isHovering(161, 3, 14, 14, mouseX, mouseY)) {
             var method = Component.translatable(
                 "spectrobesreforged.voice.mode." + (microphoneSelected() ? "microphone" : "game")
             );
@@ -315,7 +248,7 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
                 mouseY
             );
             else g.renderTooltip(font, description, mouseX, mouseY);
-        } else if (isHovering(14, 94, 188, 20, mouseX, mouseY)) {
+        } else if (isHovering(7, 67, 162, 23, mouseX, mouseY)) {
             g.renderTooltip(
                 font,
                 List.of(
@@ -330,6 +263,38 @@ public class IncubatorScreen extends AbstractContainerScreen<IncubatorMenu> {
                 mouseX,
                 mouseY
             );
-        } else if (isHovering(14, 116, 188, 11, mouseX, mouseY)) g.renderTooltip(font, status(), mouseX, mouseY);
+        } else if (isHovering(7, 91, 162, 7, mouseX, mouseY)) {
+            g.renderTooltip(font, List.of(status(), text("seconds", seconds())), Optional.empty(), mouseX, mouseY);
+        }
+    }
+
+    /** Start/stop button drawn from the hologram sheet: normal, hover and disabled plates. */
+    private final class HologramButton extends AbstractButton {
+
+        HologramButton(int x, int y) {
+            super(x, y, 76, 16, Component.empty());
+        }
+
+        @Override
+        public void onPress() {
+            press();
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            int v = !active ? 36 : isHoveredOrFocused() ? 20 : 4;
+            RenderSystem.enableBlend();
+            g.blit(TEXTURE, getX(), getY(), 178, v, width, height, 256, 256);
+            RenderSystem.disableBlend();
+            Component message = getMessage();
+            int x = getX() + (width - font.width(message)) / 2;
+            g.drawString(font, message, x + 1, getY() + 5, SHADOW, false);
+            g.drawString(font, message, x, getY() + 4, active ? TEXT : 0xff7fa8a4, false);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput output) {
+            defaultButtonNarrationText(output);
+        }
     }
 }
