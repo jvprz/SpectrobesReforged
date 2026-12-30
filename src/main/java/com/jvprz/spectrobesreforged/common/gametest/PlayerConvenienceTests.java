@@ -82,7 +82,7 @@ public final class PlayerConvenienceTests {
 
         var layout = data.layout();
         h.assertTrue(layout.create(), "A second page");
-        h.assertTrue(layout.move(List.of(first.id()), 30, null), "The favorite moves to it");
+        h.assertTrue(layout.move(List.of(first.id()), com.jvprz.spectrobesreforged.common.feature.prizmod.data.PrizmodLayout.PAGE_SIZE, null), "The favorite moves to it");
         h.assertFalse(layout.delete(1), "Its page cannot be deleted");
         h.assertTrue(data.findAnywhere(first.id()).isPresent(), "The favorite is still in the collection");
         a.containerMenu = a.inventoryMenu;

@@ -1,6 +1,11 @@
 package com.jvprz.spectrobesreforged.client.screen;
 
+import com.jvprz.spectrobesreforged.SpectrobesReforged;
+import com.jvprz.spectrobesreforged.client.screen.excavation.ExcavationHolo;
 import com.jvprz.spectrobesreforged.client.ui.UiSounds;
+import com.jvprz.spectrobesreforged.common.config.ClientConfig;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.resources.ResourceLocation;
 import static com.jvprz.spectrobesreforged.common.network.C2SOrganizePrizmod.Action.*;
 
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
@@ -39,21 +44,46 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         PER_PAGE = PrizmodCollection.PER_PAGE;
     private static final int DETAILS_X = 10,
         DETAILS_WIDTH = PrizmodDetailsPanel.WIDTH;
+    /** The hologram panel; the tabs stand {@link #OY} above it and the team island sits to its right. */
+    private static final int PANEL_WIDTH = 366,
+        PANEL_HEIGHT = 226,
+        OY = 20;
     private static final int GRID_X = 174,
         GRID_Y = 68,
         GRID_WIDTH = 182;
-    private static final int SLOT_STEP_X = 30,
-        SLOT_STEP_Y = 26,
-        SLOT_WIDTH = 28,
-        SLOT_HEIGHT = 24;
+    /** Storage cells touch like an inventory's: 16x16 icons in 18x18 wells. */
+    private static final int CELLS_X = 184,
+        CELL = 18,
+        SLOT_WIDTH = CELL,
+        SLOT_HEIGHT = CELL;
+    /** The team island: a header, the six adults level with the grid's rows, then the companion. */
+    private static final int TEAM_X = PANEL_WIDTH + 6,
+        TEAM_WIDTH = 44,
+        TEAM_HEAD = 14,
+        TEAM_Y = GRID_Y - TEAM_HEAD,
+        TEAM_SLOT_X = TEAM_X + (TEAM_WIDTH - CELL) / 2,
+        COMPANION_Y = GRID_Y + 6 * CELL + 9;
+    private static final ResourceLocation PANEL = ResourceLocation.fromNamespaceAndPath(
+        SpectrobesReforged.MODID, "textures/gui/prizmod/panel.png"),
+        TEAM_ISLAND = ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/gui/prizmod/team.png"),
+        INDEX_PANEL = ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/gui/prizmod/index.png"),
+        GUIDE_PANEL = ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/gui/prizmod/guide.png"),
+        PLAIN_PANEL = ResourceLocation.fromNamespaceAndPath(SpectrobesReforged.MODID, "textures/gui/prizmod/plain.png");
+    private static final int STORAGE = 0, INDEX = 1, GUIDE = 2, TRADE = 3;
+    private static final float OPEN_TICKS = 7;
+    /** Ticks a dragged Spectrobe rests on {@code <} or {@code >} before the page turns. */
+    private static final int FLIP_TICKS = 10;
 
     private static int slotX(int slot) {
-        return GRID_X + 2 + (slot % COLUMNS) * SLOT_STEP_X;
+        return CELLS_X + (slot % COLUMNS) * CELL;
     }
 
     private static int slotY(int slot) {
-        return GRID_Y + 2 + (slot / COLUMNS) * SLOT_STEP_Y;
+        return GRID_Y + (slot / COLUMNS) * CELL;
     }
+
+    private int tabWidth, openTicks, flipTicks, pointerX, pointerY;
+    private boolean unfolding;
 
 
     private UUID selected;
@@ -106,8 +136,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     public PrizmodScreen(PrizmodMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 366;
-        imageHeight = 255;
+        imageWidth = PANEL_WIDTH + 6 + TEAM_WIDTH;
+        imageHeight = PANEL_HEIGHT;
     }
 
     private Component text(String key, Object... args) {
@@ -158,7 +188,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     private Button command(String glyph, String hint, int x, int y, int width, Button.OnPress handler) {
         var button = addRenderableWidget(
-            DeviceUi.button(font, Component.literal(glyph), leftPos + x, topPos + y, width, 16, handler)
+            ExcavationHolo.button(font, Component.literal(glyph), leftPos + x, topPos + y, width, 16, handler)
         );
         button.setTooltip(Tooltip.create(text(hint)));
         return button;
@@ -248,13 +278,15 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private Button button(String key, int x, int y, int width, Button.OnPress action) {
-        return addRenderableWidget(DeviceUi.button(font, text(key), leftPos + x, topPos + y, width, 16, action));
+        return addRenderableWidget(ExcavationHolo.button(font, text(key), leftPos + x, topPos + y, width, 16, action));
     }
 
     @Override
     protected void init() {
         String query = search == null ? "" : search.getValue();
         super.init();
+        topPos = (height - imageHeight + OY) / 2;
+        tabWidth = Math.clamp(Arrays.stream(tabLabels()).mapToInt(font::width).max().orElse(0) + 18, 70, 120);
         // Kept across re-inits (window resize) so the 3D preview is not rebuilt.
         if (details == null) {
             details = new PrizmodDetailsPanel(font);
@@ -263,16 +295,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         feedButtons.clear();
         tooltipKeys.clear();
         scanMinerals();
-        var trade=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.trade.title"),
-                leftPos+92,topPos+6,76,16,b->tradePanel=new PrizmodTradePanel(()->tradePanel=null)));
-        trade.setTooltip(Tooltip.create(Component.translatable("gui.spectrobesreforged.trade.storage_only")));
-        var index=addRenderableWidget(DeviceUi.button(font,text("index"),
-                leftPos+290,topPos+6,66,16,b->indexPanel=new PrizmodIndexPanel(()->indexPanel=null)));
-        index.setTooltip(Tooltip.create(text("index_hint")));
-        var guide=addRenderableWidget(DeviceUi.button(font,Component.translatable("gui.spectrobesreforged.guide.button"),
-                leftPos+252,topPos+6,36,16,b->guidePanel=new PrizmodGuidePanel(()->guidePanel=null)));
-        guide.setTooltip(Tooltip.create(Component.translatable("gui.spectrobesreforged.guide.title")));
-        search = addRenderableWidget(new EditBox(font, leftPos + GRID_X, topPos + 26, 96, 18, text("search")));
+        search = addRenderableWidget(new EditBox(font, leftPos + GRID_X + 4, topPos + 31, 90, 10, text("search")));
+        search.setBordered(false);
+        search.setTextColor(ExcavationHolo.TEXT);
         search.setMaxLength(64);
         search.setHint(text("search"));
         search.setValue(query);
@@ -281,20 +306,20 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             marked.clear();
             holding = List.of();
         });
-        filterButton = button("all", 274, 26, 48, b -> {
+        filterButton = button("all", 274, 27, 48, b -> {
             collection.cycleFilter();
             page = 0;
             marked.clear();
             holding = List.of();
         });
-        sortButton = button("sort_name", 326, 26, 30, b -> {
+        sortButton = button("sort_name", 326, 27, 30, b -> {
             collection.cycleSort();
             page = 0;
             marked.clear();
             holding = List.of();
         });
-        previous = button("previous", GRID_X, 201, 22, b -> changePage(page - 1));
-        next = button("next", 334, 201, 22, b -> changePage(page + 1));
+        previous = button("previous", GRID_X, 204, 22, b -> changePage(page - 1));
+        next = button("next", 334, 204, 22, b -> changePage(page + 1));
         companion = button("companion", 10, 179, 76, b -> moveTo(2, 0));
         store = button("store", 10, 179, 76, b -> moveTo(0, Integer.MAX_VALUE));
         team = button("team", 10, 179, 76, b -> {
@@ -325,11 +350,13 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                 font, leftPos + DETAILS_X, topPos + 53 + i * 21, () -> feedStack(row), b -> sendFeed(row)
             )));
         }
-        jumpPage = addRenderableWidget(new EditBox(font, leftPos + 220, topPos + 201, 90, 16, text("jump_page")));
+        jumpPage = addRenderableWidget(new EditBox(font, leftPos + 204, topPos + 208, 122, 10, text("jump_page")));
+        jumpPage.setBordered(false);
+        jumpPage.setTextColor(ExcavationHolo.TEXT);
         jumpPage.setFilter(value -> value.matches("[0-9]{0,3}"));
         jumpPage.setMaxLength(3);
         jumpPage.setVisible(false);
-        jumpButton = command("", "jump_page", 220, 201, 90, b -> {
+        jumpButton = command("", "jump_page", 200, 204, 130, b -> {
             jumpPage.setValue(Integer.toString(page + 1));
             jumpPage.setVisible(true);
             if (editingName()) {
@@ -339,7 +366,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             jumpPage.setFocused(true);
             refresh();
         });
-        pageName = addRenderableWidget(new EditBox(font, leftPos + GRID_X, topPos + 47, 112, 16, text("rename_page")));
+        pageName = addRenderableWidget(new EditBox(font, leftPos + GRID_X + 4, topPos + 51, 76, 10, text("rename_page")));
+        pageName.setBordered(false);
+        pageName.setTextColor(ExcavationHolo.TEXT);
         pageName.setMaxLength(PrizmodLayout.MAX_NAME);
         pageName.setVisible(false);
         addPage = command("+", "new_page", 292, 47, 15, b -> {
@@ -363,11 +392,11 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             else if (selected != null && layout().positions().containsKey(selected)) holding = List.of(selected);
             refresh();
         });
-        earlierPage = command("«", "page_earlier", 198, 201, 16, b -> {
+        earlierPage = command("«", "page_earlier", 260, 47, 15, b -> {
             organize(REORDER, page, page - 1, "", List.of(), null);
             changePage(page - 1);
         });
-        laterPage = command("»", "page_later", 316, 201, 16, b -> {
+        laterPage = command("»", "page_later", 276, 47, 15, b -> {
             organize(REORDER, page, page + 1, "", List.of(), null);
             changePage(page + 1);
         });
@@ -491,7 +520,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     @Override
     protected void containerTick() {
         super.containerTick();
+        openTicks++;
         if (feedbackTicks > 0) feedbackTicks--;
+        turnPageWhileDragging();
         scanMinerals();
         if (requestedPage >= 0) {
             if (pageNames().size() > beforeCreate) {
@@ -500,6 +531,18 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             } else if (minecraft.level != null && minecraft.level.getGameTime() >= createTimeout) requestedPage = -1;
         }
         refresh();
+    }
+
+    /** A dragged Spectrobe that rests on {@code <} or {@code >} turns the page, so it can be dropped on another one. */
+    private void turnPageWhileDragging() {
+        Button over = !dragging || holding.isEmpty() ? null
+            : previous.active && previous.isMouseOver(pointerX, pointerY) ? previous
+            : next.active && next.isMouseOver(pointerX, pointerY) ? next : null;
+        if (over == null) flipTicks = 0;
+        else if (++flipTicks >= FLIP_TICKS) {
+            flipTicks = 0;
+            changePage(page + (over == next ? 1 : -1));
+        }
     }
 
     @Override
@@ -519,14 +562,14 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     private PrizmodHit hit(double mx, double my) {
         int slot = gridSlot(mx, my);
         if (slot >= 0) return pageEntries()[slot];
-        if (inside(mx, my, DETAILS_X, 223, DETAILS_WIDTH, 27) && ClientPrizmodState.BABY != null) {
+        if (overCompanion(mx, my) && ClientPrizmodState.BABY != null) {
             return new PrizmodHit(2, 0, ClientPrizmodState.BABY);
         }
         for (int i = 0; i < 6; i++) {
             if (
                 i < ClientPrizmodState.TEAM.size() &&
                 ClientPrizmodState.TEAM.get(i) != null &&
-                inside(mx, my, GRID_X + i * 30, 232, 27, 18)
+                inside(mx, my, TEAM_SLOT_X, GRID_Y + i * CELL, CELL, CELL)
             ) return new PrizmodHit(1, i, ClientPrizmodState.TEAM.get(i));
         }
         return null;
@@ -538,7 +581,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         if (indexPanel != null) return indexPanel.mouseScrolled(vertical);
         // The trade panel covers the grid: scrolling must not page it underneath.
         if (tradePanel != null) return true;
-        if (vertical != 0 && inside(x, y, GRID_X, GRID_Y, GRID_WIDTH, ROWS * SLOT_STEP_Y + 2)) {
+        if (vertical != 0 && inside(x, y, CELLS_X, GRID_Y, COLUMNS * CELL, ROWS * CELL)) {
             changePage(page + (vertical < 0 ? 1 : -1));
             return true;
         }
@@ -606,7 +649,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private int teamSlotAt(double x, double y) {
-        for (int i = 0; i < 6; i++) if (inside(x, y, GRID_X + i * 30, 232, 27, 18)) return i;
+        for (int i = 0; i < 6; i++) if (inside(x, y, TEAM_SLOT_X, GRID_Y + i * CELL, CELL, CELL)) return i;
         return -1;
     }
 
@@ -626,7 +669,7 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     }
 
     private boolean overCompanion(double x, double y) {
-        return inside(x, y, DETAILS_X, 223, DETAILS_WIDTH, 27);
+        return inside(x, y, TEAM_SLOT_X, COMPANION_Y, CELL, CELL);
     }
 
     private boolean equipHeldChild(double x, double y) {
@@ -642,6 +685,11 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
+        int tab = tabAt(x, y);
+        if (button == 0 && tab >= 0) {
+            showTab(tab);
+            return true;
+        }
         if(guidePanel!=null)return guidePanel.mouseClicked(x,y,button);
         if(indexPanel!=null)return indexPanel.mouseClicked(x,y,button);
         if(tradePanel!=null)return tradePanel.mouseClicked(x,y,button);
@@ -675,7 +723,8 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
         if(tradePanel!=null ||indexPanel!=null ||guidePanel!=null)return true;
-        if (button == 0 && pressed != null && Math.abs(x - pressX) + Math.abs(y - pressY) >= 4) {
+        // A few pixels of travel before a press becomes a drag, so a slightly shaky click still only selects.
+        if (button == 0 && pressed != null && Math.hypot(x - pressX, y - pressY) >= 6) {
             holding = List.of(pressed);
             dragging = true;
             return true;
@@ -789,50 +838,115 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
         PrizmodUi.icon(g, e, x, y, size);
     }
 
-    private void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.fill(leftPos + x, topPos + y, leftPos + x + w, topPos + y + h, 0xff1c2a34);
-        g.renderOutline(leftPos + x, topPos + y, w, h, 0xff394e5b);
+    // ---------------------------------------------------------------- tabs
+
+    private Component[] tabLabels() {
+        return new Component[] {
+            text("collection"),
+            text("index"),
+            Component.translatable("gui.spectrobesreforged.guide.button"),
+            Component.translatable("gui.spectrobesreforged.trade.title")
+        };
     }
 
+    private int openTab() {
+        return indexPanel != null ? INDEX : guidePanel != null ? GUIDE : tradePanel != null ? TRADE : STORAGE;
+    }
+
+    /** The right edge and the top of the frame the tabs stand on: the Prizmod's panel, or the open view's frame. */
+    /** Every tab draws inside the same panel, so the tabs never move. */
+    private int tabsRight() {
+        return leftPos + PANEL_WIDTH;
+    }
+
+    private int tabsTop() {
+        return topPos;
+    }
+
+    private int tabX(int tab) {
+        return tabsRight() - tabWidth * (4 - tab) - 2 * (3 - tab);
+    }
+
+    private int tabAt(double x, double y) {
+        int top = tabsTop();
+        if (y < top - OY || y >= top) return -1;
+        for (int tab = 0; tab < 4; tab++) if (x >= tabX(tab) && x < tabX(tab) + tabWidth) return tab;
+        return -1;
+    }
+
+    private void showTab(int tab) {
+        if (tab == openTab()) return;
+        if (tradePanel != null) tradePanel.close();
+        indexPanel = null;
+        guidePanel = null;
+        tradePanel = null;
+        holding = List.of();
+        pressed = null;
+        dragging = false;
+        switch (tab) {
+            case INDEX -> indexPanel = new PrizmodIndexPanel(() -> indexPanel = null);
+            case GUIDE -> guidePanel = new PrizmodGuidePanel(() -> guidePanel = null);
+            case TRADE -> tradePanel = new PrizmodTradePanel(() -> tradePanel = null);
+            default -> {}
+        }
+        uiSound("prizmod.page");
+    }
+
+    /** The unselected tabs, then (on the storage view) the panel with a gap under the selected one, then that tab. */
+    private void renderTabs(GuiGraphics g, ResourceLocation panel) {
+        int selected = openTab(), top = tabsTop();
+        for (int tab = 0; tab < 4; tab++) if (tab != selected) ExcavationHolo.tab(g, tabX(tab), top, tabWidth, false, false);
+        if (panel != null) ExcavationHolo.panel(g, panel, PANEL_WIDTH + 2, PANEL_HEIGHT + 2, leftPos, topPos,
+            tabX(selected) - 1, tabWidth + 2);
+        ExcavationHolo.tab(g, tabX(selected), top, tabWidth, true, selected == TRADE);
+        var labels = tabLabels();
+        for (int tab = 0; tab < 4; tab++) ExcavationHolo.fitted(g, font, labels[tab], tabX(tab) + tabWidth / 2,
+            top - (tab == selected ? 13 : 11), tabWidth - 8,
+            tab == selected ? ExcavationHolo.HI : ExcavationHolo.alpha(ExcavationHolo.LIT, .8F));
+    }
+
+    private void tabTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        var hint = switch (tabAt(mouseX, mouseY)) {
+            case INDEX -> text("index_hint");
+            case GUIDE -> Component.translatable("gui.spectrobesreforged.guide.title");
+            case TRADE -> Component.translatable("gui.spectrobesreforged.trade.storage_only");
+            default -> null;
+        };
+        if (hint != null) g.renderTooltip(font, font.split(hint, 200), mouseX, mouseY);
+    }
+
+    // ---------------------------------------------------------------- drawing
+
+    private static void rim(GuiGraphics g, int x, int y, int color) {
+        g.renderOutline(x, y, CELL, CELL, color);
+    }
+
+    /** Whether a Spectrobe is being dragged over this cell, which then lights up as the drop target. */
+    private boolean dropTarget(int x, int y, int mouseX, int mouseY) {
+        return !holding.isEmpty() && inside(mouseX, mouseY, x, y, CELL, CELL);
+    }
+
+    /** A storage cell: the well is part of the panel, so only its rim, the icon and its marks are drawn here. */
     private void card(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int mouseX, int mouseY) {
         int px = leftPos + x,
             py = topPos + y;
-        if (entry != null && holding.contains(entry.id())) {
-            g.fill(px, py, px + SLOT_WIDTH, py + SLOT_HEIGHT, 0xff14232c);
-            g.renderOutline(px, py, SLOT_WIDTH, SLOT_HEIGHT, 0xff405761);
-            return;
-        }
-        boolean active = entry != null && entry.id().equals(selected);
-        boolean hover = entry != null && inside(mouseX, mouseY, x, y, SLOT_WIDTH, SLOT_HEIGHT);
-        g.fill(
-            px,
-            py,
-            px + SLOT_WIDTH,
-            py + SLOT_HEIGHT,
-            active ? 0xff315365 : entry == null ? 0xff182933 : 0xff233b48
-        );
-        boolean markedEntry = entry != null && (marked.contains(entry.id()) || holding.contains(entry.id()));
-        if (
-            active ||
-            hover ||
-            markedEntry ||
-            (!holding.isEmpty() && inside(mouseX, mouseY, x, y, SLOT_WIDTH, SLOT_HEIGHT))
-        ) {
-            g.renderOutline(
-                px,
-                py,
-                SLOT_WIDTH,
-                SLOT_HEIGHT,
-                markedEntry ? 0xffefc57c : active ? DeviceUi.ACCENT : 0xff739ca8
-            );
-        }
-        if (entry == null) return;
-        icon(g, entry, px + 6, py + 3, 16);
-        if (favorites().contains(entry.id())) star(g, px + 22, py + 2);
+        boolean target = manual() && dropTarget(x, y, mouseX, mouseY);
+        if (target) rim(g, px, py, ExcavationHolo.HI);
+        // The picked-up Spectrobe leaves its cell empty while it travels.
+        if (entry == null || holding.contains(entry.id())) return;
+        boolean active = entry.id().equals(selected);
+        boolean markedEntry = marked.contains(entry.id());
+        if (!target && (markedEntry || active)) rim(g, px, py, markedEntry ? ExcavationHolo.AMBER : ExcavationHolo.HI);
+        else if (!target && inside(mouseX, mouseY, x, y, CELL, CELL)) rim(g, px, py, ExcavationHolo.alpha(ExcavationHolo.LIT, .8F));
+        // The occupant of the drop target fades: the two will swap places.
+        if (target) RenderSystem.setShaderColor(1, 1, 1, .35F);
+        icon(g, entry, px + 1, py + 1, 16);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        if (favorites().contains(entry.id())) star(g, px + 12, py + 1);
         if (entry.hpCur() < entry.hp()) {
-            int health = HealthBar.pixels(entry.hpCur(), entry.hp(), 22);
-            g.fill(px + 3, py + 21, px + 25, py + 22, 0xff172831);
-            g.fill(px + 3, py + 21, px + 3 + health, py + 22, 0xff73cfa9);
+            int health = HealthBar.pixels(entry.hpCur(), entry.hp(), 16);
+            g.fill(px + 1, py + 16, px + 17, py + 17, 0xc8062e36);
+            g.fill(px + 1, py + 16, px + 1 + health, py + 17, 0xff73cfa9);
         }
     }
 
@@ -848,38 +962,29 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {
-        DeviceUi.frame(g, leftPos, topPos, imageWidth, imageHeight);
-        g.drawString(
-            font,
-            Component.translatable("gui.spectrobesreforged.prizmod"),
-            leftPos + 10,
-            topPos + 8,
-            DeviceUi.TEXT,
-            false
-        );
-        int total = collection.total();
-        g.drawString(font, text("count", total), leftPos + GRID_X, topPos + 8, 0xff9eb6c5, false);
-        panel(g, GRID_X, GRID_Y, GRID_WIDTH, ROWS * SLOT_STEP_Y + 2);
-        if (!editingName()) {
+        renderTabs(g, PANEL);
+        ExcavationHolo.text(g, font, Component.translatable("gui.spectrobesreforged.prizmod"), leftPos + 8, topPos + 7,
+            ExcavationHolo.TEXT);
+        var count = text("count", collection.total());
+        ExcavationHolo.text(g, font, count, leftPos + PANEL_WIDTH - 8 - font.width(count), topPos + 7,
+            ExcavationHolo.alpha(ExcavationHolo.LIT, .7F));
+        if (editingName()) ExcavationHolo.well(g, leftPos + GRID_X, topPos + 47, 84, 16);
+        else {
             Component label =
                 manual() && !pageNames().get(page).isEmpty()
                     ? Component.literal(pageNames().get(page))
                     : text("collection");
-            g.drawString(
-                font,
-                font.plainSubstrByWidth(label.getString(), manual() ? 112 : 180),
-                leftPos + GRID_X,
-                topPos + 51,
-                0xff9eb6c5,
-                false
-            );
+            ExcavationHolo.text(g, font, Component.literal(font.plainSubstrByWidth(label.getString(), manual() ? 84 : 180)),
+                leftPos + GRID_X, topPos + 51, ExcavationHolo.LIT);
         }
+        if (editingPageNumber()) ExcavationHolo.well(g, leftPos + 200, topPos + 204, 130, 16);
         var cells = pageEntries();
         for (int slot = 0; slot < PER_PAGE; slot++) {
             card(g, cells[slot] == null ? null : cells[slot].entry(), slotX(slot), slotY(slot), mouseX, mouseY);
         }
         if (!manual() && Arrays.stream(cells).allMatch(Objects::isNull)) {
-            g.drawCenteredString(font, text("no_results"), leftPos + GRID_X + GRID_WIDTH / 2, topPos + 122, 0xffa8bbc6);
+            ExcavationHolo.centered(g, font, text("no_results"), leftPos + CELLS_X + COLUMNS * CELL / 2,
+                topPos + GRID_Y + ROWS * CELL / 2 - 4, ExcavationHolo.LIT);
         }
         var pageStatus =
             feedbackTicks > 0
@@ -889,15 +994,9 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
                   : !marked.isEmpty()
                     ? text("marked_count", marked.size())
                     : text("move_group_short");
-        if (feedbackTicks > 0 || !holding.isEmpty() || !marked.isEmpty()) g.drawString(
-            font,
-            font.plainSubstrByWidth(pageStatus.getString(), DETAILS_WIDTH),
-            leftPos + DETAILS_X,
-            topPos + 208,
-            0xffa6c1cd,
-            false
-        );
-        panel(g, DETAILS_X, 24, DETAILS_WIDTH, 178);
+        if (feedbackTicks > 0 || !holding.isEmpty() || !marked.isEmpty()) ExcavationHolo.text(g, font,
+            Component.literal(font.plainSubstrByWidth(pageStatus.getString(), DETAILS_WIDTH)),
+            leftPos + DETAILS_X, topPos + 208, feedbackTicks > 0 ? ExcavationHolo.AMBER : ExcavationHolo.LIT);
         var selection = selection();
         if (selection == null) g.drawWordWrap(
             font,
@@ -905,55 +1004,57 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
             leftPos + DETAILS_X + 8,
             topPos + 64,
             140,
-            0xffb5c8d4
+            ExcavationHolo.LIT
         );
         else details.render(g, selection.entry(), leftPos + DETAILS_X + 5, topPos, mouseX, mouseY, feeding, healing, listed().isEmpty());
-        panel(g, DETAILS_X, 223, DETAILS_WIDTH, 27);
-        boolean canEquip = heldChild() != null;
-        if (canEquip) g.renderOutline(
-            leftPos + DETAILS_X,
-            topPos + 223,
-            DETAILS_WIDTH,
-            27,
-            overCompanion(mouseX, mouseY) ? DeviceUi.ACCENT : 0xff62888c
-        );
-        g.drawString(
-            font,
-            text("companion"),
-            leftPos + 15,
-            topPos + 226,
-            canEquip ? DeviceUi.ACCENT : 0xff8db7cc,
-            false
-        );
-        var baby = ClientPrizmodState.BABY;
-        var babyName = baby == null ? text("empty") : SpectrobeNames.name(baby.species(), false);
-        g.drawString(
-            font,
-            net.minecraft.locale.Language.getInstance().getVisualOrder(font.substrByWidth(babyName, 119)),
-            leftPos + 15,
-            topPos + 238,
-            0xffdbe8ee,
-            false
-        );
-        icon(g, baby, leftPos + 145, topPos + 229, 16);
-        g.drawString(font, text("team_label"), leftPos + GRID_X, topPos + 222, 0xff8db7cc, false);
+        renderTeamIsland(g, mouseX, mouseY);
+    }
+
+    /** The island beside the panel: the adult team, and below a divider the companion. */
+    private void renderTeamIsland(GuiGraphics g, int mouseX, int mouseY) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        g.blit(TEAM_ISLAND, leftPos + TEAM_X - 1, topPos + TEAM_Y - 1, 0, 0, TEAM_WIDTH + 2, 160, TEAM_WIDTH + 2, 160);
+        ExcavationHolo.fitted(g, font, text("team"), leftPos + TEAM_X + TEAM_WIDTH / 2, topPos + TEAM_Y + 3,
+            TEAM_WIDTH - 4, ExcavationHolo.LIT);
+        int x = leftPos + TEAM_SLOT_X;
+        boolean single = holding.size() == 1;
         for (int i = 0; i < 6; i++) {
-            int x = GRID_X + i * 30;
-            panel(g, x, 232, 27, 18);
+            int y = topPos + GRID_Y + i * CELL;
             var entry = i < ClientPrizmodState.TEAM.size() ? ClientPrizmodState.TEAM.get(i) : null;
-            if (entry != null && entry.id().equals(selected)) g.renderOutline(
-                leftPos + x,
-                topPos + 232,
-                27,
-                18,
-                DeviceUi.ACCENT
-            );
-            icon(g, entry, leftPos + x + 5, topPos + 233, 16);
-            if (entry != null) PartBadge.render(g, entry.progress().part(), leftPos + x + 18, topPos + 241);
+            boolean travelling = entry != null && holding.contains(entry.id());
+            if (single && dropTarget(TEAM_SLOT_X, GRID_Y + i * CELL, mouseX, mouseY)) rim(g, x, y, ExcavationHolo.HI);
+            else if (entry != null && entry.id().equals(selected)) rim(g, x, y, ExcavationHolo.HI);
+            if (entry == null || travelling) continue;
+            icon(g, entry, x + 1, y + 1, 16);
+            PartBadge.render(g, entry.progress().part(), x + 10, y + 10);
             // The member that is out wears a small light in the corner of its slot.
-            if (entry != null && ClientCombat.isOut(entry.id()))
-                g.fill(leftPos + x + 21, topPos + 233, leftPos + x + 25, topPos + 237, 0xff7fe0a0);
+            if (ClientCombat.isOut(entry.id())) g.fill(x + 14, y + 1, x + 17, y + 4, 0xff7fe0a0);
         }
+        int y = topPos + COMPANION_Y;
+        var baby = ClientPrizmodState.BABY;
+        if (heldChild() != null) rim(g, x, y, overCompanion(mouseX, mouseY) ? ExcavationHolo.HI : ExcavationHolo.alpha(ExcavationHolo.LIT, .8F));
+        else if (baby != null && baby.id().equals(selected)) rim(g, x, y, ExcavationHolo.HI);
+        icon(g, baby, x + 1, y + 1, 16);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        // The world dimming stays full screen; only the hologram unfolds from its middle.
+        float open = ClientConfig.reducedMotion() ? 1 : Math.min(1, (openTicks + partial) / OPEN_TICKS);
+        unfolding = open < 1;
+        if (!unfolding) {
+            super.renderBackground(g, mouseX, mouseY, partial);
+            return;
+        }
+        renderTransparentBackground(g);
+        float middle = topPos - OY + (imageHeight + OY) / 2F;
+        float eased = 1 - (1 - open) * (1 - open) * (1 - open);
+        g.pose().pushPose();
+        g.pose().translate(0, middle, 0);
+        g.pose().scale(1, Math.max(eased, 0.02F), 1);
+        g.pose().translate(0, -middle, 0);
+        renderBg(g, partial, mouseX, mouseY);
     }
 
     private boolean medalTooltip(GuiGraphics g, int mouseX, int mouseY) {
@@ -968,15 +1069,36 @@ public final class PrizmodScreen extends AbstractContainerScreen<PrizmodMenu> {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        if(guidePanel!=null) {guidePanel.render(g,width,height,mouseX,mouseY,partial);return;}
-        if(indexPanel!=null) {indexPanel.render(g,width,height,mouseX,mouseY,partial);return;}
-        if(tradePanel!=null) {tradePanel.render(g,width,height,mouseX,mouseY,partial);return;}
+        pointerX = mouseX;
+        pointerY = mouseY;
+        if (indexPanel != null || guidePanel != null || tradePanel != null) {
+            // The other tabs live inside the same panel, under the same title and tabs.
+            renderTransparentBackground(g);
+            renderTabs(g, indexPanel != null ? INDEX_PANEL : guidePanel != null ? GUIDE_PANEL : PLAIN_PANEL);
+            ExcavationHolo.text(g, font, Component.translatable("gui.spectrobesreforged.prizmod"), leftPos + 8, topPos + 7,
+                ExcavationHolo.TEXT);
+            Component status = indexPanel != null ? indexPanel.progress() : guidePanel != null ? guidePanel.progress()
+                : tradePanel.partner();
+            if (status != null) ExcavationHolo.text(g, font, status, leftPos + PANEL_WIDTH - 8 - font.width(status),
+                topPos + 7, ExcavationHolo.LIT);
+            if (indexPanel != null) indexPanel.render(g, leftPos, topPos, mouseX, mouseY);
+            else if (guidePanel != null) guidePanel.render(g, leftPos, topPos, mouseX, mouseY, partial);
+            else tradePanel.render(g, leftPos, topPos, mouseX, mouseY, partial);
+            tabTooltip(g, mouseX, mouseY);
+            return;
+        }
         super.render(g, mouseX, mouseY, partial);
+        if (unfolding) {
+            g.pose().popPose();
+            unfolding = false;
+            return;
+        }
+        tabTooltip(g, mouseX, mouseY);
         if (holding.isEmpty() && medalTooltip(g, mouseX, mouseY)) return;
         var hit = hit(mouseX, mouseY);
         if (!holding.isEmpty()) {
             var held = collection.find(holding.getFirst());
-            if (held != null && held.type() == PrizmodHit.BOX) {
+            if (held != null) {
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 220);
                 icon(g, held.entry(), mouseX + 5, mouseY + 5, 16);

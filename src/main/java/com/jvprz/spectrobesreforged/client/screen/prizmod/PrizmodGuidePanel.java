@@ -2,7 +2,7 @@ package com.jvprz.spectrobesreforged.client.screen.prizmod;
 
 import com.jvprz.spectrobesreforged.SpectrobesReforged;
 import com.jvprz.spectrobesreforged.client.feature.prizmod.ClientPrizmodState;
-import com.jvprz.spectrobesreforged.client.ui.DeviceUi;
+import com.jvprz.spectrobesreforged.client.screen.excavation.ExcavationHolo;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * The explorer's guide inside the Prizmod: the gameplay loop as short chapters, with each step ticked from the
- * player's own progress and a "next step" hint. Drawn as a modal inside the Prizmod screen, like the index.
+ * player's own progress and a "next step" hint. Drawn inside the Prizmod panel, under its Guide tab.
  */
 public final class PrizmodGuidePanel {
 
@@ -25,7 +25,7 @@ public final class PrizmodGuidePanel {
 
     private final Runnable close;
     private final List<Button> buttons = new ArrayList<>();
-    private int selected = -1, x, y, w, h, builtWidth = -1, builtHeight = -1;
+    private int selected = -1, x = Integer.MIN_VALUE, y;
 
     public PrizmodGuidePanel(Runnable close) {
         this.close = close;
@@ -50,18 +50,16 @@ public final class PrizmodGuidePanel {
         return step.advancement() == null ? ClientPrizmodState.BABY != null : advancement(step.advancement());
     }
 
-    private void rebuild(int width, int height) {
-        builtWidth = width;
-        builtHeight = height;
-        w = Math.min(340, width - 16);
-        h = Math.min(236, height - 16);
-        x = (width - w) / 2;
-        y = (height - h) / 2;
+    /** The chapter list, the page well and the wiki plate, in panel coordinates. */
+    private static final int LIST_X = 10, LIST_Y = 36, PAGE_X = 136, PAGE_Y = 36, PAGE_W = 220, PAGE_H = 184;
+
+    private void rebuild(int left, int top) {
+        x = left;
+        y = top;
         if (selected < 0) selected = GuideChapters.firstOpen(PrizmodGuidePanel::done);
         var font = Minecraft.getInstance().font;
         buttons.clear();
-        buttons.add(DeviceUi.button(font, text("back"), x + 8, y + h - 24, 80, 16, b -> close.run()));
-        buttons.add(DeviceUi.button(font, text("wiki"), x + w - 118, y + h - 24, 110, 16, b -> openWiki()));
+        buttons.add(ExcavationHolo.button(font, text("wiki"), left + LIST_X, top + 204, LIST_WIDTH, 16, b -> openWiki()));
     }
 
     private void openWiki() {
@@ -75,11 +73,11 @@ public final class PrizmodGuidePanel {
     }
 
     private int listX() {
-        return x + 8;
+        return x + LIST_X;
     }
 
     private int listY() {
-        return y + 40;
+        return y + LIST_Y;
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
@@ -99,18 +97,18 @@ public final class PrizmodGuidePanel {
         return true;
     }
 
-    public void render(GuiGraphics g, int width, int height, int mx, int my, float partial) {
-        if (builtWidth != width || builtHeight != height) rebuild(width, height);
+    /** "Steps a/b" for the Prizmod's title row. */
+    public Component progress() {
+        return text("progress", GuideChapters.requiredDone(PrizmodGuidePanel::done), GuideChapters.requiredSteps());
+    }
+
+    /** Draws the guide inside the Prizmod panel whose corner is {@code left}, {@code top}. */
+    public void render(GuiGraphics g, int left, int top, int mx, int my, float partial) {
+        if (x != left || y != top || buttons.isEmpty()) rebuild(left, top);
         var font = Minecraft.getInstance().font;
-        g.fill(0, 0, width, height, 0xb0081017);
-        DeviceUi.frame(g, x, y, w, h);
-        g.fill(x + 5, y + 5, x + w - 5, y + 22, 0xff30434a);
-        g.drawString(font, text("title"), x + 10, y + 10, 0xffd0eee4, false);
         int doneCount = GuideChapters.requiredDone(PrizmodGuidePanel::done), total = GuideChapters.requiredSteps();
-        var steps = text("progress", doneCount, total);
-        g.drawString(font, steps, x + w - 10 - font.width(steps), y + 10, 0xffa6c1cd, false);
-        g.fill(x + 8, y + 27, x + w - 8, y + 31, 0xff0e1b24);
-        g.fill(x + 8, y + 27, x + 8 + (w - 16) * doneCount / Math.max(1, total), y + 31, 0xff5fdcff);
+        int barWidth = 344 * doneCount / Math.max(1, total);
+        ExcavationHolo.fill(g, x + 11, y + 26, barWidth, 0xff2fb4d2);
 
         // Chapter list.
         for (int i = 0; i < GuideChapters.CHAPTERS.size(); i++) {
@@ -118,22 +116,21 @@ public final class PrizmodGuidePanel {
             int ry = listY() + i * ROW;
             boolean hover = mx >= listX() && mx < listX() + LIST_WIDTH && my >= ry && my < ry + ROW - 2;
             boolean complete = GuideChapters.chapterDone(chapter, PrizmodGuidePanel::done);
-            g.fill(listX(), ry, listX() + LIST_WIDTH, ry + ROW - 2, i == selected ? 0xff2a4350 : hover ? 0xff223846 : 0xff1c2a34);
-            g.renderOutline(listX(), ry, LIST_WIDTH, ROW - 2, i == selected ? DeviceUi.ACCENT : 0xff2f4049);
-            String label = (complete ? "✓ " : "") + text(chapter.key() + ".name").getString();
-            g.drawString(font, font.plainSubstrByWidth(label, LIST_WIDTH - 8), listX() + 5, ry + 5, complete ? 0xff8fe3b0 : i == selected ? 0xffe1f0f5 : 0xffa6c1cd, false);
+            ExcavationHolo.plate(g, listX(), ry, LIST_WIDTH, ROW - 2, i == selected || hover ? 1 : 0);
+            String label = font.plainSubstrByWidth(text(chapter.key() + ".name").getString(), LIST_WIDTH - (complete ? 20 : 10));
+            ExcavationHolo.text(g, font, Component.literal(label), listX() + 5, ry + 5,
+                complete ? 0xff8fe3b0 : i == selected ? ExcavationHolo.HI : ExcavationHolo.TEXT);
+            if (complete) ExcavationHolo.tick(g, listX() + LIST_WIDTH - 11, ry + 7);
         }
 
         // The selected chapter's page.
         var chapter = GuideChapters.CHAPTERS.get(selected);
-        int px = listX() + LIST_WIDTH + 8, py = listY(), pw = x + w - 8 - px, ph = y + h - 30 - py;
-        g.fill(px, py, px + pw, py + ph, 0xff1c2a34);
-        g.renderOutline(px, py, pw, ph, 0xff2f4049);
+        int px = x + PAGE_X, py = y + PAGE_Y, pw = PAGE_W, ph = PAGE_H;
         int cy = py + 6;
-        g.drawString(font, text(chapter.key() + ".name"), px + 6, cy, 0xffe1f0f5, false);
+        ExcavationHolo.text(g, font, text(chapter.key() + ".name"), px + 6, cy, ExcavationHolo.HI);
         cy += 12;
         for (var line : font.split(text(chapter.key() + ".intro"), pw - 12)) {
-            g.drawString(font, line, px + 6, cy, 0xffa6c1cd, false);
+            g.drawString(font, line, px + 6, cy, ExcavationHolo.LIT, false);
             cy += 10;
         }
         cy += 3;
@@ -150,11 +147,12 @@ public final class PrizmodGuidePanel {
         cy += 21;
         for (var step : chapter.steps()) {
             boolean stepDone = done(step);
-            g.drawString(font, stepDone ? "✓" : "○", px + 6, cy, stepDone ? 0xff4fbf7d : 0xff536e72, false);
+            if (stepDone) ExcavationHolo.tick(g, px + 6, cy + 1);
+            else g.renderOutline(px + 6, cy, 7, 7, 0xff536e72);
             Component label = text("step." + step.key());
             if (step.optional()) label = Component.empty().append(label).append(" ").append(text("optional"));
             for (var line : font.split(label, pw - 22)) {
-                g.drawString(font, line, px + 16, cy, stepDone ? 0xff8fa6b2 : 0xffd0eee4, false);
+                g.drawString(font, line, px + 16, cy, stepDone ? ExcavationHolo.DIM : ExcavationHolo.TEXT, false);
                 cy += 10;
             }
             cy += 2;
@@ -164,10 +162,10 @@ public final class PrizmodGuidePanel {
         var hintLines = font.split(hint, pw - 16);
         int hy = py + ph - 6 - hintLines.size() * 10;
         if (hy > cy) {
-            g.fill(px + 4, hy - 4, px + pw - 4, py + ph - 3, 0xff223846);
-            g.fill(px + 4, hy - 4, px + 6, py + ph - 3, next == null ? 0xff4fbf7d : 0xffffd270);
+            g.fill(px + 4, hy - 4, px + pw - 4, py + ph - 3, 0xaa223846);
+            g.fill(px + 4, hy - 4, px + 6, py + ph - 3, next == null ? 0xff4fbf7d : ExcavationHolo.AMBER);
             for (var line : hintLines) {
-                g.drawString(font, line, px + 10, hy, 0xffe1f0f5, false);
+                g.drawString(font, line, px + 10, hy, ExcavationHolo.TEXT, false);
                 hy += 10;
             }
         }

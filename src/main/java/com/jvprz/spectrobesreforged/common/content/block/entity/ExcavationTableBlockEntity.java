@@ -207,6 +207,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
     public void release(Player player) {
         flush();
         UUID id = player.getUUID();
+        if (level != null && !level.isClientSide) handBack(player);
         coop.leave(id);
         cursorSync.forget(id);
         if (id.equals(viewer)) viewer = coop.viewers().stream().filter(access::member).filter(v -> !v.equals(id))
@@ -259,18 +260,61 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
         }
     }
 
-    /** A piece left by {@code id} goes back to them, or drops at the table when they are gone or full. */
+    /** A piece left by {@code id} goes back to them raw (an expelled player never loses it), or drops at the table. */
     private void returnPiece(UUID id, Player player) {
-        for (int slot = 0; slot < 2; slot++) {
-            UUID owner = slot == 0 ? inputOwner : outputOwner;
-            if (!id.equals(owner) || items.get(slot).isEmpty()) continue;
-            var stack = removeItem(slot, items.get(slot).getCount());
-            if (player == null || !player.getInventory().add(stack)) {
-                if (player != null) player.drop(stack, false);
-                else if (level != null) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + .5,
-                    worldPosition.getY() + 1, worldPosition.getZ() + .5, stack);
-            }
+        if (id.equals(inputOwner) && !items.get(0).isEmpty()) give(player, takeBackRaw(false));
+        if (id.equals(outputOwner) && !items.get(1).isEmpty()) give(player, removeItem(1, items.get(1).getCount()));
+    }
+
+    /**
+     * Closing the table works like a crafting table: the player's pieces come back. A dig left unfinished resets the
+     * table and the piece returns raw; if it was already damaged it breaks instead, so leaving cannot dodge a bad dig.
+     */
+    private void handBack(Player player) {
+        UUID id = player.getUUID();
+        if (id.equals(inputOwner) && !items.get(0).isEmpty() && items.get(1).isEmpty()) {
+            var back = takeBackRaw(true);
+            if (back.isEmpty()) {
+                if (level != null) level.playSound(null, worldPosition, ModSounds.sfx("excavation.shatter"), SoundSource.BLOCKS, .8F, 1F);
+                player.displayClientMessage(Component.translatable("message.spectrobesreforged.excavation_abandoned_broken"), true);
+            } else give(player, back);
         }
+        if (id.equals(outputOwner) && !items.get(1).isEmpty()) give(player, removeItem(1, items.get(1).getCount()));
+    }
+
+    /**
+     * Takes the raw piece out with its dig progress wiped. With {@code mayBreak}, a piece already damaged during the
+     * dig is destroyed and this returns an empty stack.
+     */
+    private ItemStack takeBackRaw(boolean mayBreak) {
+        ensurePuzzle();
+        boolean worked = puzzle != null && (started || puzzle.state().strokes() > 0);
+        boolean broken = mayBreak && worked && puzzle.integrity() < 100;
+        var stack = items.get(0).copy();
+        items.set(0, ItemStack.EMPTY);
+        inputOwner = null;
+        reset();
+        setChanged();
+        if (broken) return ItemStack.EMPTY;
+        ItemData.migrate(stack);
+        stack.remove(ModComponents.EXCAVATION_BOARD.get());
+        return stack;
+    }
+
+    /** Breaking the table follows the same rule as leaving it, so it is no way round a damaged dig either. */
+    public void prepareForRemoval() {
+        if (!items.get(0).isEmpty() && items.get(1).isEmpty()) {
+            var back = takeBackRaw(true);
+            items.set(0, back);
+        }
+    }
+
+    private void give(Player player, ItemStack stack) {
+        if (stack.isEmpty()) return;
+        if (player != null && player.getInventory().add(stack)) return;
+        if (player != null) player.drop(stack, false);
+        else if (level != null) net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX() + .5,
+            worldPosition.getY() + 1, worldPosition.getZ() + .5, stack);
     }
 
     public boolean canWork(Player player) {
@@ -279,7 +323,7 @@ public final class ExcavationTableBlockEntity extends BlockEntity implements net
 
     public boolean canTake(Player player, int slot) {
         UUID owner = slot == 0 ? inputOwner : outputOwner;
-        return canWork(player) && (owner == null || owner.equals(player.getUUID()));
+        return canWork(player) && !(slot == 0 && started && status == 1) && (owner == null || owner.equals(player.getUUID()));
     }
 
     public boolean canInsert(Player player) {

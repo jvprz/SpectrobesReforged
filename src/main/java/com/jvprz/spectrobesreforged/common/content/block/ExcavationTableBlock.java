@@ -102,6 +102,7 @@ public final class ExcavationTableBlock extends BaseEntityBlock {
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
         if (!state.is(next.getBlock()) && level.getBlockEntity(pos) instanceof ExcavationTableBlockEntity table) {
             table.flush();
+            table.prepareForRemoval();
             Containers.dropContents(level, pos, table);
         }
         super.onRemove(state, level, pos, next, moved);

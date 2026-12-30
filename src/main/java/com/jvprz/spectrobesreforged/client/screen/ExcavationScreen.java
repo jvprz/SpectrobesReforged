@@ -64,6 +64,11 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
     // Previous state, for sounds and the automatic return to the Inventario tab.
     private int previousStatus = -1, previousRequests, previousFlags = -1;
     private boolean previousClean;
+    /** Ticks the opening unfold takes, as on the incubator. */
+    private static final float OPEN_TICKS = 7;
+    private int openTicks;
+    /** True while the opening unfold has the pose stack scaled. */
+    private boolean unfolding;
 
     public ExcavationScreen(ExcavationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -209,6 +214,7 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
     @Override
     protected void containerTick() {
         super.containerTick();
+        openTicks++;
         int status = menu.value(3);
         // Back to the Inventario tab with the clean piece once it is extracted (or the piece left the table).
         if (!inventoryView() && previousStatus == 1 && (status == 3 || status == 0)) {
@@ -517,9 +523,9 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
         int x = leftPos, y = topPos;
         boolean inventory = inventoryView();
         int invX = inventoryTab.getX(), digX = excavationTab.getX();
-        ExcavationHolo.tab(g, inventory ? digX : invX, y, tabWidth, false);
-        ExcavationHolo.panel(g, inventory, x, y);
-        ExcavationHolo.tab(g, inventory ? invX : digX, y, tabWidth, true);
+        ExcavationHolo.tab(g, inventory ? digX : invX, y, tabWidth, false, false);
+        ExcavationHolo.panel(g, inventory, x, y, (inventory ? invX : digX) - 1, tabWidth + 2);
+        ExcavationHolo.tab(g, inventory ? invX : digX, y, tabWidth, true, !inventory);
         tabLabel(g, inventoryTab, inventory, inventoryTab.active);
         tabLabel(g, excavationTab, !inventory, excavationTab.active);
         ExcavationHolo.text(g, font, title, x + 8, y + 7, ExcavationHolo.TEXT);
@@ -618,6 +624,25 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        // The world dimming stays full screen; only the hologram (tabs and participants included) unfolds from its middle.
+        float open = ClientConfig.reducedMotion() ? 1 : Math.min(1, (openTicks + partial) / OPEN_TICKS);
+        unfolding = open < 1;
+        if (!unfolding) {
+            super.renderBackground(g, mouseX, mouseY, partial);
+            return;
+        }
+        renderTransparentBackground(g);
+        float middle = topPos - OY + (imageHeight + OY) / 2F;
+        float eased = 1 - (1 - open) * (1 - open) * (1 - open); // ease-out: fast start, gentle landing
+        g.pose().pushPose();
+        g.pose().translate(0, middle, 0);
+        g.pose().scale(1, Math.max(eased, 0.02F), 1);
+        g.pose().translate(0, -middle, 0);
+        renderBg(g, partial, mouseX, mouseY);
+    }
+
+    @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         // Titles are drawn with the hologram shadow in renderBg.
     }
@@ -630,6 +655,12 @@ public final class ExcavationScreen extends AbstractContainerScreen<ExcavationMe
         g.pose().pushPose();
         g.pose().scale(scale, scale, 1);
         super.render(g, mouseX, mouseY, partial);
+        if (unfolding) {
+            g.pose().popPose();
+            g.pose().popPose();
+            unfolding = false;
+            return;
+        }
         renderForeignPiece(g);
         if (!renderTooltips(g, mouseX, mouseY)) renderTooltip(g, mouseX, mouseY);
         g.pose().popPose();

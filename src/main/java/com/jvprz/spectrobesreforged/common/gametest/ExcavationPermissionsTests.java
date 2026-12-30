@@ -62,8 +62,12 @@ public final class ExcavationPermissionsTests {
         restored.loadWithComponents(saved,h.getLevel().registryAccess());restored.setLevel(h.getLevel());
         h.assertTrue(saved.getUUID("InputOwner").equals(b.getUUID()),"Depositor is persisted");
         table.release(a);table.release(b);
-        h.assertFalse(table.claim(a),"Other players cannot claim an unattended owned specimen");
-        h.assertTrue(table.claim(b),"Owner can return after closing");table.release(b);h.succeed();
+        h.assertTrue(table.getItem(0).isEmpty(),"Closing the table hands the owner's piece back");
+        h.assertTrue(b.getInventory().items.stream().anyMatch(s->s.is(ModItems.RAW_CORONA_FOSSIL.get()))
+            ||!h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(3),e->e.getItem().is(ModItems.RAW_CORONA_FOSSIL.get())).isEmpty(),
+            "The piece reaches its owner, or drops at the table");
+        h.succeed();
     }
     @GameTest(template="server_smoke",timeoutTicks=100)
     public static void sharedSessionCanContinueWithTheNextPlayersPiece(GameTestHelper h) {
@@ -120,12 +124,40 @@ public final class ExcavationPermissionsTests {
         h.assertTrue(table.dismiss(a,b.getUUID()),"Leader expels the guest");
         h.assertTrue(table.getItem(0).isEmpty(),"The guest's piece leaves the table");
         // Fake players are not in the level's player list, so the piece drops at the table instead of reaching them.
-        boolean returned=b.getInventory().contains(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()))
+        boolean returned=b.getInventory().items.stream().anyMatch(s->s.is(ModItems.RAW_CORONA_FOSSIL.get()))
             ||!h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                 new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(2,1,2))).inflate(3),
                 e->e.getItem().is(ModItems.RAW_CORONA_FOSSIL.get())).isEmpty();
         h.assertTrue(returned,"and goes back to them, or drops at the table");
         table.release(a);h.succeed();
+    }
+
+    @GameTest(template="server_smoke",timeoutTicks=100)
+    public static void leavingAnUnfinishedDigReturnsItRawOrBreaksItIfDamaged(GameTestHelper h) {
+        h.setBlock(2,1,2,ModBlocks.EXCAVATION_TABLE.get());
+        var table=(ExcavationTableBlockEntity)h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(2,1,2)));
+        var a=player(h);table.claim(a);
+        var menu=new ExcavationMenu(1,a.getInventory(),table,table.dataFor(a));
+        menu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
+        h.assertTrue(table.start(a),"Excavar starts the dig");
+        table.work(a,15,15,ExcavationPuzzle.TAP);
+        table.release(a);
+        h.assertTrue(table.getItem(0).isEmpty(),"Leaving empties the table");
+        var back=a.getInventory().items.stream().filter(s->s.is(ModItems.RAW_CORONA_FOSSIL.get())).findFirst();
+        h.assertTrue(back.isPresent(),"An undamaged piece comes back");
+        h.assertTrue(!back.get().has(ModComponents.EXCAVATION_BOARD.get()),"It comes back raw, without dig progress");
+        a.getInventory().clearContent();
+        table.claim(a);
+        menu=new ExcavationMenu(2,a.getInventory(),table,table.dataFor(a));
+        menu.getSlot(0).setByPlayer(new ItemStack(ModItems.RAW_CORONA_FOSSIL.get()));
+        table.start(a);
+        var raw=table.getItem(0);table.flush();
+        var data=raw.get(ModComponents.EXCAVATION_BOARD.get()).copy();data.putInt("Integrity",80);data.putInt("Strokes",3);
+        table.removeItem(0,1);raw.set(ModComponents.EXCAVATION_BOARD.get(),data);menu.getSlot(0).setByPlayer(raw);
+        table.release(a);
+        h.assertTrue(table.getItem(0).isEmpty() &&a.getInventory().items.stream().noneMatch(s->s.is(ModItems.RAW_CORONA_FOSSIL.get())),
+            "A damaged piece breaks when its owner leaves");
+        h.succeed();
     }
 
     @GameTest(template="server_smoke",timeoutTicks=100)

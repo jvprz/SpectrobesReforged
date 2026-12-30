@@ -80,7 +80,7 @@ class PrizmodCollectionTest {
 
     @Test
     void manualPagesPlaceEntriesAtTheirSavedSlots() {
-        var layout = new PrizmodLayout(List.of("Main", "Second"), Map.of(komainu, 31, spiko, 0, aoi, 7), List.of(aoi));
+        var layout = new PrizmodLayout(List.of("Main", "Second"), Map.of(komainu, PrizmodLayout.PAGE_SIZE + 1, spiko, 0, aoi, 7), List.of(aoi));
         load(layout);
         var collection = new PrizmodCollection();
         assertEquals(2, collection.pages(""));

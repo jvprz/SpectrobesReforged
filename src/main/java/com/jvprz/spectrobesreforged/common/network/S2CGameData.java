@@ -44,16 +44,23 @@ public record S2CGameData(String json) implements CustomPacketPayload {
     /** What the Prizmod species index needs to list a species before the player owns one. */
     /**
      * {@code adult} and {@code evolved} name the rest of the species' evolution line (not playable yet), or are
-     * empty where the data does not go that far.
+     * empty where the data does not go that far. {@code stats} is HP, attack and defense as base and max pairs
+     * (empty from older servers); {@code biomes} are the biome ids the species favors.
      */
-    public record IndexEntry(int number, String element, String adult, String evolved) {
+    public record IndexEntry(int number, String element, String adult, String evolved, List<Integer> stats, List<String> biomes) {
         public IndexEntry(int number, String element) {
             this(number, element, "", "");
+        }
+
+        public IndexEntry(int number, String element, String adult, String evolved) {
+            this(number, element, adult, evolved, List.of(), List.of());
         }
 
         public IndexEntry {
             adult = adult == null ? "" : adult;
             evolved = evolved == null ? "" : evolved;
+            stats = stats == null || stats.size() != 6 ? List.of() : List.copyOf(stats);
+            biomes = biomes == null ? List.of() : biomes.stream().limit(16).filter(b -> b != null && b.length() <= 128).sorted().toList();
             if (!adult.isEmpty() && !adult.matches("[a-z0-9_]{1,64}") || !evolved.isEmpty() && !evolved.matches("[a-z0-9_]{1,64}")) {
                 throw new IllegalArgumentException("Invalid evolution line");
             }
@@ -139,6 +146,11 @@ public record S2CGameData(String json) implements CustomPacketPayload {
         return GSON.fromJson(json, Snapshot.class);
     }
 
+    private static List<Integer> stats(com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStats stats) {
+        return List.of(stats.hp().base(), stats.hp().max(), stats.attack().base(), stats.attack().max(),
+            stats.defense().base(), stats.defense().max());
+    }
+
     public static S2CGameData capture() {
         Map<String, Integer> ranges = new TreeMap<>();
         Map<String, EvolutionRequirements> evolution = new TreeMap<>();
@@ -153,7 +165,8 @@ public record S2CGameData(String json) implements CustomPacketPayload {
             var line = UpcomingForms.lineOf(species);
             index.put(
                 species.key(),
-                new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT), line.adult(), line.evolved())
+                new IndexEntry(species.id(), species.type().name().toLowerCase(java.util.Locale.ROOT), line.adult(), line.evolved(),
+                    stats(species.stats()), List.copyOf(species.favoriteBiomes()))
             );
             var rules = species.evolution();
             if (rules.canEvolve()) evolution.put(

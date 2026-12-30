@@ -44,11 +44,10 @@ public final class PrizmodPreview {
         return location != null && mc.getResourceManager().getResource(location).isPresent();
     }
 
-    private void rebuild(Minecraft mc, ClientPrizmodState.Entry entry, boolean reduced) {
+    private void rebuild(Minecraft mc, UUID id, String species, boolean reduced) {
         preview = null;
-        previewId = entry.id();
-        previewSpecies = entry.species();
-        String species = entry.species();
+        previewId = id;
+        previewSpecies = species;
         // Unknown/datapack-only species may not have client models: keep a safe portrait fallback.
         available =
             exists(mc, "geo/entity/spectrobe/" + species + ".geo.json") &&
@@ -74,21 +73,30 @@ public final class PrizmodPreview {
     public void render(GuiGraphics g, ClientPrizmodState.Entry entry, int x, int y, int mouseX, int mouseY) {
         g.fillGradient(x, y, x + WIDTH, y + HEIGHT, 0xff14232d, 0xff213944);
         g.renderOutline(x, y, WIDTH, HEIGHT, DeviceUi.EDGE);
+        if (!model(g, entry.id(), entry.species(), entry.stage(), entry.color(), x, y, WIDTH, HEIGHT, mouseX, mouseY))
+            PrizmodUi.icon(g, entry, x + 22, y + 15, 40);
+    }
+
+    /**
+     * Draws a species' animated model filling the box, with no frame. {@code id} tells two Spectrobes of one species
+     * apart; null for a species with no owner, such as an index entry.
+     *
+     * @return false when the species has no model, so the caller draws its icon instead
+     */
+    public boolean model(GuiGraphics g, UUID id, String species, String stage, int color, int x, int y, int w, int h,
+        int mouseX, int mouseY) {
         var mc = Minecraft.getInstance();
-        if (mc.level == null) return;
+        if (mc.level == null) return false;
         boolean reduced = ClientConfig.reducedMotion();
         if (
-            !entry.id().equals(previewId) ||
-            !entry.species().equals(previewSpecies) ||
+            !java.util.Objects.equals(id, previewId) ||
+            !species.equals(previewSpecies) ||
             (preview != null && (preview.level() != mc.level || preview.isPreviewAnimationFrozen() != reduced))
-        ) rebuild(mc, entry, reduced);
-        if (preview == null || !available) {
-            PrizmodUi.icon(g, entry, x + 22, y + 15, 40);
-            return;
-        }
-        preview.setTextureVariant(entry.color());
+        ) rebuild(mc, id, species, reduced);
+        if (preview == null || !available) return false;
+        preview.setTextureVariant(color);
         try {
-            preview.setStage(SpectrobeStage.valueOf(entry.stage().toUpperCase(Locale.ROOT)));
+            preview.setStage(SpectrobeStage.valueOf(stage.toUpperCase(Locale.ROOT)));
         } catch (IllegalArgumentException unknownStage) {
             preview.setStage(SpectrobeStage.CHILD);
         }
@@ -96,20 +104,22 @@ public final class PrizmodPreview {
         float time = (Util.getMillis() - started) / 1000F;
         float yaw = reduced
             ? 1.10F
-            : 1.10F + .16F * Mth.sin(time * 1.35F) + Mth.clamp((mouseX - x - 42) / 160F, -.19F, .19F);
-        float pitch = reduced ? 0F : .065F * Mth.sin(time * .9F) + Mth.clamp((mouseY - y - 35) / 300F, -.10F, .10F);
-        int scale = Mth.clamp(Math.round(Math.min(72F / framing.width(), 54F / framing.height()) / .75F), 12, 132);
+            : 1.10F + .16F * Mth.sin(time * 1.35F) + Mth.clamp((mouseX - x - w / 2F) / 160F, -.19F, .19F);
+        float pitch = reduced ? 0F : .065F * Mth.sin(time * .9F) + Mth.clamp((mouseY - y - h / 2F) / 300F, -.10F, .10F);
+        float fit = Math.min((w - 12) / framing.width(), (h - 16) / framing.height());
+        int scale = Mth.clamp(Math.round(fit / .75F), 12, 200);
         InventoryScreen.renderEntityInInventoryFollowsAngle(
             g,
             x + 2,
             y + 2,
-            x + 82,
-            y + 68,
+            x + w - 2,
+            y + h - 2,
             scale,
             framing.centerY() * .75F - preview.getBbHeight() / 2F,
             yaw,
             pitch,
             preview
         );
+        return true;
     }
 }

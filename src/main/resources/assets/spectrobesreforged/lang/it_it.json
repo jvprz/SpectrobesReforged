@@ -556,6 +556,17 @@
   "gui.spectrobesreforged.prizmod_ui.index_undiscovered": "Non ancora scoperto",
   "gui.spectrobesreforged.prizmod_ui.index_next_chapter": "Prossimamente nel capitolo 2",
   "gui.spectrobesreforged.prizmod_ui.index_later": "Più avanti",
+  "gui.spectrobesreforged.prizmod_ui.sheet_element": "Elemento",
+  "gui.spectrobesreforged.prizmod_ui.sheet_range": "Raggio",
+  "gui.spectrobesreforged.prizmod_ui.sheet_stats": "Statistiche (base → max)",
+  "gui.spectrobesreforged.prizmod_ui.sheet_hp": "PS",
+  "gui.spectrobesreforged.prizmod_ui.sheet_attack": "Attacco",
+  "gui.spectrobesreforged.prizmod_ui.sheet_defense": "Difesa",
+  "gui.spectrobesreforged.prizmod_ui.sheet_evolution": "Evoluzione",
+  "gui.spectrobesreforged.prizmod_ui.sheet_no_evolution": "Non si evolve",
+  "gui.spectrobesreforged.prizmod_ui.sheet_minerals": "%s minerali",
+  "gui.spectrobesreforged.prizmod_ui.sheet_biomes": "Bioma preferito",
+  "gui.spectrobesreforged.prizmod_ui.sheet_no_biome": "Nessuno",
   "gui.spectrobesreforged.prizmod_ui.index_all_colors": "★ Tutti i colori trovati",
   "gui.spectrobesreforged.prizmod_ui.index_loading": "In attesa dei dati delle specie…",
   "jei.spectrobesreforged.excavation": "Scavo",
@@ -1225,5 +1236,6 @@
   "message.spectrobesreforged.excavation_private": "Tavolo privato di %s",
   "message.spectrobesreforged.excavation_closed": "Il tavolo è stato chiuso.",
   "message.spectrobesreforged.excavation_rejected": "La tua richiesta di unirti al tavolo è stata rifiutata.",
-  "message.spectrobesreforged.excavation_expelled": "Sei stato espulso dal tavolo."
+  "message.spectrobesreforged.excavation_expelled": "Sei stato espulso dal tavolo.",
+  "message.spectrobesreforged.excavation_abandoned_broken": "Il pezzo era danneggiato e si è rotto quando hai lasciato lo scavo."
 }

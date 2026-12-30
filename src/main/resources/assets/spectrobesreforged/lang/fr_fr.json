@@ -556,6 +556,17 @@
   "gui.spectrobesreforged.prizmod_ui.index_undiscovered": "Pas encore découvert",
   "gui.spectrobesreforged.prizmod_ui.index_next_chapter": "Bientôt dans le chapitre 2",
   "gui.spectrobesreforged.prizmod_ui.index_later": "Plus tard",
+  "gui.spectrobesreforged.prizmod_ui.sheet_element": "Élément",
+  "gui.spectrobesreforged.prizmod_ui.sheet_range": "Portée",
+  "gui.spectrobesreforged.prizmod_ui.sheet_stats": "Stats (base → max.)",
+  "gui.spectrobesreforged.prizmod_ui.sheet_hp": "PV",
+  "gui.spectrobesreforged.prizmod_ui.sheet_attack": "Attaque",
+  "gui.spectrobesreforged.prizmod_ui.sheet_defense": "Défense",
+  "gui.spectrobesreforged.prizmod_ui.sheet_evolution": "Évolution",
+  "gui.spectrobesreforged.prizmod_ui.sheet_no_evolution": "N'évolue pas",
+  "gui.spectrobesreforged.prizmod_ui.sheet_minerals": "%s minéraux",
+  "gui.spectrobesreforged.prizmod_ui.sheet_biomes": "Biome favori",
+  "gui.spectrobesreforged.prizmod_ui.sheet_no_biome": "Aucun",
   "gui.spectrobesreforged.prizmod_ui.index_all_colors": "★ Toutes les couleurs trouvées",
   "gui.spectrobesreforged.prizmod_ui.index_loading": "En attente des données d’espèces…",
   "jei.spectrobesreforged.excavation": "Excavation",
@@ -1225,5 +1236,6 @@
   "message.spectrobesreforged.excavation_private": "Table privée de %s",
   "message.spectrobesreforged.excavation_closed": "La table a été fermée.",
   "message.spectrobesreforged.excavation_rejected": "Ta demande pour rejoindre la table a été refusée.",
-  "message.spectrobesreforged.excavation_expelled": "Tu as été expulsé de la table."
+  "message.spectrobesreforged.excavation_expelled": "Tu as été expulsé de la table.",
+  "message.spectrobesreforged.excavation_abandoned_broken": "La pièce était abîmée et s'est brisée quand tu as quitté la fouille."
 }

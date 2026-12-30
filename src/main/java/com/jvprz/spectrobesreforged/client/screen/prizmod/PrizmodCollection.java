@@ -14,7 +14,7 @@ import net.minecraft.locale.Language;
  */
 public final class PrizmodCollection {
 
-    public static final int COLUMNS = 6, ROWS = 5, PER_PAGE = COLUMNS * ROWS;
+    public static final int COLUMNS = 9, ROWS = 7, PER_PAGE = COLUMNS * ROWS;
     public static final int FILTERS = 6, SORTS = 3;
     /** Filters 1–3 match these elements; 4 is perfect (crowned) and 5 is favorites. */
     public static final String[] ELEMENT_FILTERS = { "", "corona", "aurora", "flash" };

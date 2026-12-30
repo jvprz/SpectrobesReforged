@@ -26,12 +26,12 @@ class PrizmodLayoutTest {
         assertEquals(1, layout.positions().get(b.id()));
         assertTrue(layout.create());
         assertTrue(layout.rename(1, "Favoritos"));
-        assertTrue(layout.move(List.of(a.id()), 47, null));
+        assertTrue(layout.move(List.of(a.id()), 80, null));
         layout.toggleFavorite(a.id());
         var saved = PrizmodData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
         var restored = PrizmodData.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
         assertEquals(List.of("", "Favoritos"), restored.layout().pages());
-        assertEquals(47, restored.layout().positions().get(a.id()));
+        assertEquals(80, restored.layout().positions().get(a.id()));
         assertEquals(1, restored.layout().positions().get(b.id()));
         assertTrue(restored.layout().favorites().contains(a.id()));
         assertEquals(2, restored.getBox().size());
@@ -57,12 +57,33 @@ class PrizmodLayoutTest {
         assertTrue(layout.create());
         assertFalse(layout.move(List.of(a.id(), b.id()), 2, null));
         assertEquals(1, layout.positions().get(a.id()));
-        assertFalse(layout.move(List.of(a.id(), a.id()), 30, null));
-        assertTrue(layout.move(List.of(b.id(), a.id()), 35, null));
-        assertEquals(35, layout.positions().get(b.id()));
-        assertEquals(36, layout.positions().get(a.id()));
+        assertFalse(layout.move(List.of(a.id(), a.id()), 63, null));
+        assertTrue(layout.move(List.of(b.id(), a.id()), 68, null));
+        assertEquals(68, layout.positions().get(b.id()));
+        assertEquals(69, layout.positions().get(a.id()));
         assertEquals(2, layout.positions().get(c.id()));
         assertEquals(3, layout.positions().size());
+    }
+
+    @Test
+    void savesWithSixByFivePagesKeepEachSpectrobeOnItsPage() {
+        var a = UUID.randomUUID();
+        var b = UUID.randomUUID();
+        var legacy = new com.google.gson.JsonObject();
+        var pages = new com.google.gson.JsonArray();
+        pages.add("");
+        pages.add("Aurora");
+        legacy.add("pages", pages);
+        var positions = new com.google.gson.JsonObject();
+        positions.addProperty(a.toString(), 29);
+        positions.addProperty(b.toString(), 31);
+        legacy.add("positions", positions);
+        legacy.add("favorites", new com.google.gson.JsonArray());
+        var layout = PrizmodLayout.CODEC.parse(JsonOps.INSTANCE, legacy).getOrThrow();
+        assertEquals(29, layout.positions().get(a));
+        assertEquals(PrizmodLayout.PAGE_SIZE + 1, layout.positions().get(b));
+        var saved = PrizmodLayout.CODEC.encodeStart(JsonOps.INSTANCE, layout).getOrThrow();
+        assertEquals(layout, PrizmodLayout.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
     }
 
     @Test

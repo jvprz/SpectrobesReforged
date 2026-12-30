@@ -132,6 +132,33 @@ class SpeciesIndexTest {
     }
 
     @Test
+    void baseStatsAndBiomesTravelWithTheIndexAndBadListsAreDropped() {
+        var entry = new S2CGameData.IndexEntry(1, "corona", "komanoto", "", List.of(120, 200, 65, 125, 55, 105),
+            List.of("minecraft:savanna_plateau", "minecraft:savanna"));
+        var copy = new Gson().fromJson(new Gson().toJson(entry), S2CGameData.IndexEntry.class);
+        assertEquals(entry, copy);
+        assertEquals(List.of("minecraft:savanna", "minecraft:savanna_plateau"), copy.biomes());
+        assertEquals(List.of(), new S2CGameData.IndexEntry(1, "corona", "", "", List.of(1, 2), null).stats());
+        var old = new Gson().fromJson("{\"number\":10,\"element\":\"aurora\"}", S2CGameData.IndexEntry.class);
+        assertEquals(List.of(), old.stats());
+        assertEquals(List.of(), old.biomes());
+    }
+
+    @Test
+    void aPlayableAdultIsShownInItsChildsLineNotAsALineOfItsOwn() {
+        var rows = PrizmodIndexPanel.rows(
+            Map.of(
+                "komainu", new S2CGameData.IndexEntry(1, "corona", "komanoto", "komadoros"),
+                "komanoto", new S2CGameData.IndexEntry(2, "corona"),
+                "spiko", new S2CGameData.IndexEntry(4, "aurora")
+            ),
+            Map.of("komanoto", 0b001)
+        );
+        assertEquals(List.of("komainu", "spiko"), rows.stream().map(PrizmodIndexPanel.Row::species).toList());
+        assertEquals("komanoto", rows.get(0).adult());
+    }
+
+    @Test
     void theIndexScrollsByWholeRowsAndNeverPastTheEnd() {
         assertEquals(0, PrizmodIndexPanel.maxScroll(4, 6));
         assertEquals(16, PrizmodIndexPanel.maxScroll(22, 6));

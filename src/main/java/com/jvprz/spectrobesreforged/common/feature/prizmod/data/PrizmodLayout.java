@@ -8,7 +8,9 @@ import net.minecraft.core.UUIDUtil;
 /** Storage coordinates belong to collection IDs, independently of the dense save list. */
 public final class PrizmodLayout {
 
-    public static final int PAGE_SIZE = 30;
+    /** A page is a 9x7 grid. Saves from before it carry no {@code page_size} and used 6x5 pages of 30. */
+    public static final int PAGE_SIZE = 63;
+    static final int LEGACY_PAGE_SIZE = 30;
     public static final int MAX_PAGES = 547;
     public static final int MAX_NAME = 24;
     public static final Codec<PrizmodLayout> CODEC = RecordCodecBuilder.create(i ->
@@ -20,7 +22,8 @@ public final class PrizmodLayout {
                     .forGetter(PrizmodLayout::positions),
                 UUIDUtil.STRING_CODEC.listOf()
                     .fieldOf("favorites")
-                    .forGetter(l -> List.copyOf(l.favorites))
+                    .forGetter(l -> List.copyOf(l.favorites)),
+                Codec.INT.optionalFieldOf("page_size", LEGACY_PAGE_SIZE).forGetter(l -> PAGE_SIZE)
             )
             .apply(i, PrizmodLayout::new)
     );
@@ -34,6 +37,12 @@ public final class PrizmodLayout {
     }
 
     public PrizmodLayout(List<String> pages, Map<UUID, Integer> positions, List<UUID> favorites) {
+        this(pages, positions, favorites, PAGE_SIZE);
+    }
+
+    /** A layout saved with pages of {@code savedPageSize}: every Spectrobe keeps its page and its order on it. */
+    PrizmodLayout(List<String> pages, Map<UUID, Integer> positions, List<UUID> favorites, int savedPageSize) {
+        if (savedPageSize != PAGE_SIZE) positions = migrate(positions, savedPageSize);
         pages.stream().limit(MAX_PAGES).map(PrizmodLayout::cleanName).forEach(this.pages::add);
         if (this.pages.isEmpty()) this.pages.add("");
         var occupied = new BitSet();
@@ -44,6 +53,15 @@ public final class PrizmodLayout {
             }
         });
         this.favorites.addAll(favorites);
+    }
+
+    private static Map<UUID, Integer> migrate(Map<UUID, Integer> positions, int savedPageSize) {
+        if (savedPageSize <= 0 || savedPageSize > PAGE_SIZE) return Map.of();
+        var moved = new LinkedHashMap<UUID, Integer>();
+        positions.forEach((id, slot) -> {
+            if (slot >= 0) moved.put(id, (slot / savedPageSize) * PAGE_SIZE + slot % savedPageSize);
+        });
+        return moved;
     }
 
     public PrizmodLayout copy() {
