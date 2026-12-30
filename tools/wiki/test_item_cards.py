@@ -12,7 +12,7 @@ class IllustratedRecipesTest(unittest.TestCase):
         import re
         for language in LANGUAGE_NAMES:
             folder=self.output if language=='en' else self.output/language
-            pages=''.join((folder/(slug+'.html')).read_text(encoding='utf-8') for slug in ['getting-started','prizmod','minerals','awakening'])
+            pages=''.join((folder/(slug+'.html')).read_text(encoding='utf-8') for slug in ['getting-started','prizmod','minerals','awakening','vortices'])
             shown=set(re.findall(r'data-recipe="([^"]+)"',pages))
             self.assertEqual(expected,shown,language)
             self.assertNotIn('__ITEM_ASSETS__',pages)

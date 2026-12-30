@@ -1,0 +1,177 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:silk_touch",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:corona_fossil_ore"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "danawa"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "dongor"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "inkana"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "komainu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mesa"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "tenkro"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "vilar"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "zoza"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_corona_fossil"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/corona_fossil_ore"
+}

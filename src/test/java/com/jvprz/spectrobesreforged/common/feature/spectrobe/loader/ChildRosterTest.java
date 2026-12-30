@@ -131,7 +131,7 @@ class ChildRosterTest {
             assertTrue(puzzle.canExtract(), key);
             assertEquals(100, puzzle.integrity(), key);
             var loot = json(
-                resources.resolve("data/spectrobesreforged/loot_table/blocks/" + element + "_fossil_ore.json")
+                Path.of("src/generated/resources/data/spectrobesreforged/loot_table/blocks/" + element + "_fossil_ore.json")
             );
             assertTrue(
                 loot

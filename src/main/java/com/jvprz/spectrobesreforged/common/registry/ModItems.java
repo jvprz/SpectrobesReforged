@@ -174,6 +174,11 @@ public final class ModItems {
         Map.entry("mossari", SpectrobeType.FLASH)
     );
 
+    /** Species whose fossils carry this element, sorted by key: the even pick of a fossil ore. */
+    public static List<String> fossilSpecies(SpectrobeType element) {
+        return FOSSIL_TABLE.stream().filter(f -> f.getValue() == element).map(Map.Entry::getKey).sorted().toList();
+    }
+
     /** Clean fossil items by species key, e.g. {@code FOSSILS.get("komainu")}. */
     public static final Map<String, DeferredItem<Item>> FOSSILS = fossils();
 

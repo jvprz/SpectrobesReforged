@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,part=foot,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot",
+      "y": 270
+    },
+    "facing=east,part=foot,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot_on",
+      "y": 270
+    },
+    "facing=east,part=head,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_head",
+      "y": 270
+    },
+    "facing=east,part=head,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_head_on",
+      "y": 270
+    },
+    "facing=north,part=foot,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot",
+      "y": 180
+    },
+    "facing=north,part=foot,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot_on",
+      "y": 180
+    },
+    "facing=north,part=head,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_head",
+      "y": 180
+    },
+    "facing=north,part=head,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_head_on",
+      "y": 180
+    },
+    "facing=south,part=foot,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot"
+    },
+    "facing=south,part=foot,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot_on"
+    },
+    "facing=south,part=head,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_head"
+    },
+    "facing=south,part=head,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_head_on"
+    },
+    "facing=west,part=foot,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot",
+      "y": 90
+    },
+    "facing=west,part=foot,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_foot_on",
+      "y": 90
+    },
+    "facing=west,part=head,powered=false": {
+      "model": "spectrobesreforged:block/yellow_incubator_head",
+      "y": 90
+    },
+    "facing=west,part=head,powered=true": {
+      "model": "spectrobesreforged:block/yellow_incubator_head_on",
+      "y": 90
+    }
+  }
+}

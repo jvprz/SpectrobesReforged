@@ -1,7 +1,0 @@
-{
-  "parent": "spectrobesreforged:block/incubator_foot",
-  "textures": {
-    "0": "spectrobesreforged:block/green_incubator",
-    "particle": "spectrobesreforged:block/green_incubator"
-  }
-}

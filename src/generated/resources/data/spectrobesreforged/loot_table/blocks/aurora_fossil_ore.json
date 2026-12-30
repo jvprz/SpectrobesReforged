@@ -1,0 +1,163 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:silk_touch",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:aurora_fossil_ore"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "bartor"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "gejio"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "grilda"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kubaku"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "masetto"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "segu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "spiko"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_aurora_fossil"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/aurora_fossil_ore"
+}

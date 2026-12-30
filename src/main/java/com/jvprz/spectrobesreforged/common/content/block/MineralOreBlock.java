@@ -13,6 +13,10 @@ public class MineralOreBlock extends DustOreBlock {
         this.tier = tier;
     }
 
+    public MineralTier tier() {
+        return tier;
+    }
+
     @Override
     protected Vector3f dustColor(BlockState state) {
         return switch (tier) {

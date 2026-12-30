@@ -1,0 +1,265 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:silk_touch",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "spectrobesreforged:red_sandy_coronium_ore",
+              "function": "minecraft:copy_state",
+              "properties": [
+                "grade"
+              ]
+            }
+          ],
+          "name": "spectrobesreforged:red_sandy_coronium_ore"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "block": "spectrobesreforged:red_sandy_coronium_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "grade": "0"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 4,
+                  "terrain": 1
+                },
+                "spectrobesreforged:specimen": {
+                  "family": "coronium",
+                  "key": "coronium_c"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:red_sand_raw_coronium_mineral"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "block": "spectrobesreforged:red_sandy_coronium_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "grade": "1"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 4,
+                  "terrain": 1
+                },
+                "spectrobesreforged:specimen": {
+                  "family": "coronium",
+                  "key": "coronium_b"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:red_sand_raw_coronium_mineral"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "block": "spectrobesreforged:red_sandy_coronium_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "grade": "2"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 4,
+                  "terrain": 1
+                },
+                "spectrobesreforged:specimen": {
+                  "family": "coronium",
+                  "key": "coronium_a"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:red_sand_raw_coronium_mineral"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "block": "spectrobesreforged:red_sandy_coronium_ore",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "grade": "3"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 4,
+                  "terrain": 1
+                },
+                "spectrobesreforged:specimen": {
+                  "family": "coronium",
+                  "key": "coronium_a_plus"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:red_sand_raw_coronium_mineral"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/red_sandy_coronium_ore"
+}

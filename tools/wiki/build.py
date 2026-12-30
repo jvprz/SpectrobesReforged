@@ -21,8 +21,18 @@ def load(path):
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
+def specimen(entry):
+    """The species or mineral a raw loot entry already knows, from its set_components function."""
+    for function in entry.get('functions', []):
+        if function.get('function') == 'minecraft:set_components':
+            key = function.get('components', {}).get('spectrobesreforged:specimen', {}).get('key')
+            if key: return key
+    return None
+
+
 def references(root, language="en"):
     resources = root / 'src/main/resources/data/spectrobesreforged'
+    generated = root / 'src/generated/resources/data/spectrobesreforged'
     locale = {'en':'en_us','es':'es_es','fr':'fr_fr','de':'de_de','it':'it_it','pt-BR':'pt_br'}[language]
     names = load(root / f'src/main/resources/assets/spectrobesreforged/lang/{locale}.json')
 
@@ -76,16 +86,14 @@ def references(root, language="en"):
 
     drops = []
     for element in ['corona', 'aurora', 'flash']:
-        loot = load(resources / f'loot_table/blocks/{element}_fossil_ore.json')
+        loot = load(generated / f'loot_table/blocks/{element}_fossil_ore.json')
         fossils = []
         for pool in loot['pools']:
             for entry in pool['entries']:
                 name = entry.get('name', '')
                 if name.startswith('spectrobesreforged:raw_'):
-                    for function in entry.get('functions', []):
-                        if function.get('function') == 'minecraft:set_custom_data':
-                            match = re.search(r'Fossil:"([a-z_]+)"', function.get('tag', ''))
-                            if match: fossils.append('spectrobesreforged:' + match[1] + '_fossil')
+                    species = specimen(entry)
+                    if species: fossils.append('spectrobesreforged:' + species + '_fossil')
                 elif name.endswith('_fossil'):
                     fossils.append(name)
         drops.append([element.capitalize(), ', '.join(cards.icon(f) + ' (`' + f.split(':')[-1] + '`)' for f in fossils)])
@@ -111,18 +119,14 @@ def references(root, language="en"):
         identifier = tier + '_mineral_ore'
         placements = load(resources / f'worldgen/placed_feature/{identifier}.json')['placement']
         height = next(p['height'] for p in placements if p['type'] == 'minecraft:height_range')
-        loot = load(resources / f'loot_table/blocks/{identifier}.json')
+        loot = load(generated / f'loot_table/blocks/{identifier}.json')
         pool = []
         for loot_pool in loot['pools']:
             for entry in loot_pool['entries']:
                 name = entry.get('name', '')
                 if name == 'spectrobesreforged:' + identifier:
                     continue
-                result = None
-                for function in entry.get('functions', []):
-                    if function.get('function') == 'minecraft:set_custom_data':
-                        match = re.search(r'Mineral:"([a-z_]+)"', function.get('tag', ''))
-                        if match: result = match[1]
+                result = specimen(entry)
                 label = item(name) + (' → ' + item(result) if result else '')
                 if label not in pool: pool.append(label)
         ore_rows.append([tier.upper().replace('_PLUS', '+'),

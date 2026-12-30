@@ -22,7 +22,7 @@ class MineralCatalogResourcesTest {
             var data = entry.getAsJsonObject();
             String id = data.get("id").getAsString();
             assertTrue(ids.add(id));
-            assertTrue(Files.isRegularFile(root.resolve("assets/spectrobesreforged/models/item/" + id + ".json")), id);
+            assertTrue(Files.isRegularFile(Path.of("src/generated/resources/assets/spectrobesreforged/models/item/" + id + ".json")), id);
             for (String lang : List.of("en_us", "es_es", "fr_fr", "de_de", "it_it", "pt_br")) {
                 var text = JsonParser.parseString(
                     Files.readString(root.resolve("assets/spectrobesreforged/lang/" + lang + ".json"))

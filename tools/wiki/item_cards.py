@@ -52,9 +52,9 @@ class ItemCards:
         if namespace == 'minecraft':
             texture = {'glass':'block/glass','glass_pane':'block/glass','calibrated_sculk_sensor':'block/calibrated_sculk_sensor_top','oak_planks':'block/oak_planks'}.get(key,'item/'+key)
             return VANILLA+texture+'.png'
-        model = read(self.assets/'models/item'/(key+'.json'))
+        model = read(self.blocks.resource('spectrobesreforged:item/'+key,'models','.json'))
         while not model.get('textures'):
-            model = read(self.assets/'models'/(model['parent'].split(':',1)[1]+'.json'))
+            model = read(self.blocks.resource(model['parent'],'models','.json'))
         textures = model['textures']
         value = textures.get('layer0',textures.get('top',textures.get('all')))
         if value and value.startswith('minecraft:'):return VANILLA+value.split(':',1)[1]+'.png'
@@ -134,7 +134,8 @@ def tint(texture, colour, target):
 
 def copy_icons(root, output):
     cards = ItemCards(root,'en')
-    for model in (cards.assets/'models/item').glob('*.json'):
+    generated = cards.root/'src/generated/resources/assets/spectrobesreforged/models/item'
+    for model in [*(cards.assets/'models/item').glob('*.json'), *generated.glob('*.json')]:
         try: texture = cards.texture('spectrobesreforged:'+model.stem)
         except (KeyError,FileNotFoundError,AssertionError): continue
         if texture.startswith('https://'):continue

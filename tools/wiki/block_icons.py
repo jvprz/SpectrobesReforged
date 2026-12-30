@@ -16,9 +16,14 @@ VANILLA = Path(__file__).with_name('vanilla')
 class BlockIcons:
     def __init__(self, root):
         self.assets = root / 'src/main/resources/assets'
+        # Block states and most models are written by the data generator (./gradlew runData).
+        self.generated = root / 'src/generated/resources/assets'
 
     def resource(self, identifier, kind, suffix):
         ns, key = identifier.split(':', 1) if ':' in identifier else ('minecraft', identifier)
+        if ns != 'minecraft':
+            generated = self.generated / ns / kind / (key + suffix)
+            if generated.is_file(): return generated
         base = VANILLA if ns == 'minecraft' else self.assets / ns
         return base / kind / (key + suffix)
 

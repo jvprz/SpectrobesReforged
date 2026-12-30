@@ -13,18 +13,39 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * The mod's models, blockstates and loot tables are written by hand. These checks give the safety a
- * data generator would: every reference inside them must point at a file that exists, every block
- * must have its item model and loot table, and every item must have an English name.
+ * The mod's resources come from two folders: hand-made ones in src/main/resources and generated ones
+ * in src/generated/resources, read here as one. Every reference must point at a file that exists in
+ * either, every block must have its item model and loot table, and every item must have an English name.
  *
  * <p>Only the mod's own namespace is checked; references to vanilla assets are left to the game.
  */
 class AssetIntegrityTest {
 
     private static final String MOD = "spectrobesreforged";
-    private static final Path RESOURCES = Path.of("src/main/resources");
-    private static final Path ASSETS = RESOURCES.resolve("assets/" + MOD);
-    private static final Path DATA = RESOURCES.resolve("data/" + MOD);
+    private static final List<Path> ROOTS = List.of(Path.of("src/main/resources"), Path.of("src/generated/resources"));
+    private static final String ASSETS = "assets/" + MOD + "/";
+    private static final String DATA = "data/" + MOD + "/";
+
+    private static boolean exists(String path) {
+        return ROOTS.stream().anyMatch(root -> Files.exists(root.resolve(path)));
+    }
+
+    /** Every JSON file under a folder of either root, by its name inside that folder. */
+    private static Map<String, Path> json(String dir) throws IOException {
+        var found = new TreeMap<String, Path>();
+        for (var root : ROOTS) {
+            var base = root.resolve(dir);
+            if (!Files.isDirectory(base)) continue;
+            try (Stream<Path> files = Files.walk(base)) {
+                for (var file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                    String relative = base.relativize(file).toString().replace('\\', '/');
+                    var previous = found.put(relative.substring(0, relative.length() - ".json".length()), file);
+                    if (previous != null) throw new AssertionError("In both folders: " + dir + relative);
+                }
+            }
+        }
+        return found;
+    }
 
     private static JsonObject read(Path file) {
         try {
@@ -32,18 +53,6 @@ class AssetIntegrityTest {
         } catch (IOException | RuntimeException e) {
             throw new AssertionError("Unreadable JSON: " + file, e);
         }
-    }
-
-    private static List<Path> json(Path dir) throws IOException {
-        if (!Files.isDirectory(dir)) return List.of();
-        try (Stream<Path> files = Files.walk(dir)) {
-            return files.filter(p -> p.toString().endsWith(".json")).sorted().toList();
-        }
-    }
-
-    private static String name(Path dir, Path file) {
-        String relative = dir.relativize(file).toString().replace('\\', '/');
-        return relative.substring(0, relative.length() - ".json".length());
     }
 
     /** The path of a {@code spectrobesreforged:} reference, or {@code null} for other namespaces. */
@@ -55,10 +64,10 @@ class AssetIntegrityTest {
     @Test
     void theChecksReallySeeTheResources() throws IOException {
         // Guards against a wrong path silently turning every other check into a no-op.
-        assertTrue(json(ASSETS.resolve("blockstates")).size() >= 50);
-        assertTrue(json(ASSETS.resolve("models/item")).size() >= 200);
-        assertTrue(json(DATA.resolve("loot_table/blocks")).size() >= 50);
-        assertTrue(json(DATA.resolve("recipe")).size() >= 30);
+        assertTrue(json(ASSETS + "blockstates").size() >= 50);
+        assertTrue(json(ASSETS + "models/item").size() >= 200);
+        assertTrue(json(DATA + "loot_table/blocks").size() >= 50);
+        assertTrue(json(DATA + "recipe").size() >= 30);
     }
 
     private static void collectModels(JsonElement variant, Set<String> out) {
@@ -70,31 +79,31 @@ class AssetIntegrityTest {
     @Test
     void blockstatesModelsAndTexturesReferenceExistingFiles() throws IOException {
         var missing = new ArrayList<String>();
-        for (var file : json(ASSETS.resolve("blockstates"))) {
-            var state = read(file);
+        for (var entry : json(ASSETS + "blockstates").entrySet()) {
+            var state = read(entry.getValue());
             var models = new TreeSet<String>();
             if (state.has("variants")) state.getAsJsonObject("variants").entrySet().forEach(e -> collectModels(e.getValue(), models));
             if (state.has("multipart")) for (var part : state.getAsJsonArray("multipart"))
                 collectModels(part.getAsJsonObject().get("apply"), models);
             for (var model : models) {
                 String path = own(model);
-                if (path != null && !Files.exists(ASSETS.resolve("models/" + path + ".json")))
-                    missing.add("blockstate " + name(ASSETS.resolve("blockstates"), file) + " -> model " + model);
+                if (path != null && !exists(ASSETS + "models/" + path + ".json"))
+                    missing.add("blockstate " + entry.getKey() + " -> model " + model);
             }
         }
-        for (var file : json(ASSETS.resolve("models"))) {
-            var model = read(file);
-            String label = "model " + name(ASSETS.resolve("models"), file);
+        for (var entry : json(ASSETS + "models").entrySet()) {
+            var model = read(entry.getValue());
+            String label = "model " + entry.getKey();
             if (model.has("parent")) {
                 String parent = own(model.get("parent").getAsString());
-                if (parent != null && !Files.exists(ASSETS.resolve("models/" + parent + ".json")))
+                if (parent != null && !exists(ASSETS + "models/" + parent + ".json"))
                     missing.add(label + " -> parent " + model.get("parent").getAsString());
             }
             if (model.has("textures")) for (var texture : model.getAsJsonObject("textures").entrySet()) {
                 String value = texture.getValue().getAsString();
                 if (value.startsWith("#")) continue;
                 String path = own(value);
-                if (path != null && !Files.exists(ASSETS.resolve("textures/" + path + ".png")))
+                if (path != null && !exists(ASSETS + "textures/" + path + ".png"))
                     missing.add(label + " -> texture " + value);
             }
         }
@@ -104,24 +113,21 @@ class AssetIntegrityTest {
     @Test
     void everyBlockHasAnItemModelAndALootTable() throws IOException {
         var missing = new ArrayList<String>();
-        for (var file : json(ASSETS.resolve("blockstates"))) {
-            String block = name(ASSETS.resolve("blockstates"), file);
-            if (!Files.exists(ASSETS.resolve("models/item/" + block + ".json"))) missing.add(block + ": item model");
-            if (!Files.exists(DATA.resolve("loot_table/blocks/" + block + ".json"))) missing.add(block + ": loot table");
+        for (String block : json(ASSETS + "blockstates").keySet()) {
+            if (!exists(ASSETS + "models/item/" + block + ".json")) missing.add(block + ": item model");
+            if (!exists(DATA + "loot_table/blocks/" + block + ".json")) missing.add(block + ": loot table");
         }
-        for (var file : json(DATA.resolve("loot_table/blocks"))) {
-            String block = name(DATA.resolve("loot_table/blocks"), file);
-            if (!Files.exists(ASSETS.resolve("blockstates/" + block + ".json"))) missing.add(block + ": loot table without a block");
+        for (String block : json(DATA + "loot_table/blocks").keySet()) {
+            if (!exists(ASSETS + "blockstates/" + block + ".json")) missing.add(block + ": loot table without a block");
         }
         assertTrue(missing.isEmpty(), "Missing block assets:\n" + String.join("\n", missing));
     }
 
     @Test
     void everyItemHasAnEnglishName() throws IOException {
-        var lang = read(ASSETS.resolve("lang/en_us.json"));
+        var lang = read(Path.of("src/main/resources", ASSETS, "lang/en_us.json"));
         var missing = new ArrayList<String>();
-        for (var file : json(ASSETS.resolve("models/item"))) {
-            String item = name(ASSETS.resolve("models/item"), file);
+        for (String item : json(ASSETS + "models/item").keySet()) {
             if (!lang.has("item." + MOD + "." + item) && !lang.has("block." + MOD + "." + item)) missing.add(item);
         }
         assertTrue(missing.isEmpty(), "Items without an en_us name:\n" + String.join("\n", missing));
@@ -144,13 +150,13 @@ class AssetIntegrityTest {
     @Test
     void lootTablesAndRecipesOnlyReferenceItemsThatExist() throws IOException {
         var missing = new ArrayList<String>();
-        for (var dir : List.of(DATA.resolve("loot_table"), DATA.resolve("recipe"))) {
-            for (var file : json(dir)) {
+        for (var dir : List.of(DATA + "loot_table", DATA + "recipe")) {
+            for (var entry : json(dir).entrySet()) {
                 var references = new TreeSet<String>();
-                collectItemReferences(read(file), references);
+                collectItemReferences(read(entry.getValue()), references);
                 for (var item : references) {
-                    if (!Files.exists(ASSETS.resolve("models/item/" + item + ".json")))
-                        missing.add(RESOURCES.relativize(file).toString().replace('\\', '/') + " -> " + MOD + ":" + item);
+                    if (!exists(ASSETS + "models/item/" + item + ".json"))
+                        missing.add(dir + "/" + entry.getKey() + " -> " + MOD + ":" + item);
                 }
             }
         }

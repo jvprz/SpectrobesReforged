@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "block": "spectrobesreforged:purple_incubator",
+          "condition": "minecraft:block_state_property",
+          "properties": {
+            "part": "foot"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:purple_incubator"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/purple_incubator"
+}

@@ -1,0 +1,191 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:silk_touch",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:frozen_flash_fossil_ore"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "aoi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "harumi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "kasumi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "mossari"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "nagu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "samukabu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:excavation_site": {
+                  "rock": 0,
+                  "terrain": 2
+                },
+                "spectrobesreforged:specimen": {
+                  "key": "shakin"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:ice_raw_flash_fossil"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/frozen_flash_fossil_ore"
+}

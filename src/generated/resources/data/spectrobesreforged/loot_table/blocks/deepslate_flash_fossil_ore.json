@@ -1,0 +1,163 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:match_tool",
+          "predicate": {
+            "predicates": {
+              "minecraft:enchantments": [
+                {
+                  "enchantments": "minecraft:silk_touch",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "spectrobesreforged:deepslate_flash_fossil_ore"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:inverted",
+          "term": {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "predicates": {
+                "minecraft:enchantments": [
+                  {
+                    "enchantments": "minecraft:silk_touch",
+                    "levels": {
+                      "min": 1
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "aoi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "harumi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "kasumi"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "mossari"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "nagu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "samukabu"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        },
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "components": {
+                "spectrobesreforged:specimen": {
+                  "key": "shakin"
+                }
+              },
+              "function": "minecraft:set_components"
+            }
+          ],
+          "name": "spectrobesreforged:raw_flash_fossil"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "spectrobesreforged:blocks/deepslate_flash_fossil_ore"
+}

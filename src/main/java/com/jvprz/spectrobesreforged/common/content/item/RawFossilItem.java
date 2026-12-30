@@ -6,6 +6,7 @@ import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeSpeci
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeStage;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.data.SpectrobeType;
 import com.jvprz.spectrobesreforged.common.feature.spectrobe.registry.SpectrobeSpeciesRegistry;
+import com.jvprz.spectrobesreforged.common.registry.ModItems;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -39,12 +40,8 @@ public final class RawFossilItem extends Item {
             .sorted()
             .toList();
         if (!loaded.isEmpty()) return loaded;
-        // Only before species data loads; keep in sync with the Child species files, sorted like above.
-        return switch (element) {
-            case CORONA -> List.of("danawa", "dongor", "inkana", "komainu", "mesa", "tenkro", "vilar", "zoza");
-            case AURORA -> List.of("bartor", "gejio", "grilda", "kubaku", "masetto", "segu", "spiko");
-            case FLASH -> List.of("aoi", "harumi", "kasumi", "mossari", "nagu", "samukabu", "shakin");
-        };
+        // Only before species data loads: the registered fossils of this element, sorted like above.
+        return ModItems.fossilSpecies(element);
     }
 
     @Override
